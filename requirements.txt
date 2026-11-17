@@ -1,3 +1,5 @@
 # 运行时依赖（fundana 包本体只需要这两个）
 PyYAML>=6.0
 requests>=2.31
+# Windows 原生 Python 不带系统时区库，zoneinfo 需要 tzdata；Linux/macOS 由 marker 跳过
+tzdata>=2024.1; sys_platform == "win32"

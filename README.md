@@ -47,6 +47,10 @@ pip install -r requirements.txt
 
 > 所有命令都在**仓库根目录**执行。`python3 -m fundana` 依赖当前目录在 `sys.path` 里，
 > 在别的目录下运行会报 `No module named fundana`。
+>
+> **Windows**：原生 Windows 能改代码、跑单测、开只读网页，但 `publish` 的原子提交点依赖
+> 目录符号链接（`os.replace` 在 Windows 上不能覆盖它），全流程请走 WSL2——
+> 步骤、已知差异与排障见 [docs/windows.md](docs/windows.md)。
 
 ---
 
@@ -578,3 +582,4 @@ grep -rn --exclude-dir=.git --exclude-dir=var --exclude-dir=reports -E '(/home/|
 | [docs/runbook.md](docs/runbook.md) | 本机运行手册（采集耗时、增量策略、维护） |
 | [docs/runbook-github-actions.md](docs/runbook-github-actions.md) | GitHub Actions 每日发布手册（时间线、状态包契约、排障、回滚） |
 | [docs/web.md](docs/web.md) | 网页前端与 API |
+| [docs/windows.md](docs/windows.md) | Windows 迁移：WSL2 / 原生差异、状态包恢复、排障 |
