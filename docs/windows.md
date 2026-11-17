@@ -23,9 +23,10 @@
 
 1. `fundana/publish/commit.py:70` 用 `os.symlink(..., target_is_directory=True)` 建指针，
    没有「开发者模式」就抛 `OSError: [WinError 1314] 客户端没有所需的特权`；
-2. `commit.py:73` 用 `os.replace()` 覆盖旧指针，Windows 上 `MoveFileEx` **不能替换目录符号链接**，
-   所以即便开了开发者模式，第一次 publish 成功、第二次开始失败。
-   `verify` 的 `current_revision()` 又硬要求 `pointer.is_symlink()`（`fundana/publish/verify.py:27`），
+2. `commit.py:71` 用 `os.replace()` 覆盖旧指针。CPython 在 Windows 上走 `MoveFileExW`，
+   替换目录符号链接会失败（**按 API 语义推断，未在真 Windows 上逐条实测**），
+   所以即便开了开发者模式，也可能第一次 publish 成功、第二次开始失败。
+   `verify` 的 `current_revision()` 又硬要求 `pointer.is_symlink()`（`fundana/publish/verify.py:25`），
    换成 junction 也过不了。
 
 要彻底支持原生 Windows，得把「当前发布指向哪个 revision」抽象成可替换的指针（symlink / 文本文件 / 目录重命名任选），
