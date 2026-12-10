@@ -483,7 +483,7 @@ rc13 **没有** F-37 的 eligible 分母修正：12-09 当日覆盖 7,710 / 8,74
 | 16:40 | `repair-metrics --as-of 2026-12-08 --contract fundana-risk-2026.12.1`：recomputed 8,394 / failed 0；旧契约 296,100 行归档 `fund_metric_invalid` | `fund_metric` 契约分布 |
 | 16:50 | 迁移前后比对：表 73 → 77（+4 表、删 0），行数差异全部可解释 | `stage68/migration_diff_result.json` |
 | 17:02 | 1.0.6 上无 force daily `20261210T170855-daily-1cacb2` → `skipped / coverage_below_publish_threshold`（89.44% < 90%） | run 表 + run_context |
-| 17:09 | 该 run 被终止，`daily_lock.released_at=2026-12-09T17:09:12`（fence 11）→ 心跳/释放无泄漏 | lock 表 |
+| 17:09 | 该 run 在 17:09:12 被终止，最终 status 记为 `skipped`（非 abandoned），`daily_lock.released_at=2026-12-09T17:09:12`（fence 11）→ 心跳/释放无泄漏 | `run` + `daily_lock` 表 |
 | 17:12 | 修 `daily.publish_gate()`；构建 `1.0.7-rc1` → 定版 **1.0.7** `sha256:7a72ea02…`（141 文件与工作树全等） | `docker images` + sha 比对 |
 | 17:14 | `compose up -d --no-build api scheduler`（同 ID、healthy、RestartCount 0） | `docker ps` |
 | 17:14–17:18 | 无 force daily `20261210T171416-daily-177d1d` → **success 237.3s**，24/24 阶段 ok | run_stage |

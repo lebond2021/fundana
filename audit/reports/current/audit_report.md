@@ -588,7 +588,7 @@ Stage 6.5 及更早证据保留在 git 提交 `3ceb521` 的同一文件中（本
 | 16:27–16:53 | 补救备份 `backup --include-raw --label pre-1.0.6` → `backups/prod-pre106/20261210T162718-pre-1.0.6`，**8,464,351,105 B**，schema 0058、gen 96、quick_check ok、reports↔DB 一致、卷外、valid；`verify` ok = true |
 | 16:0x–16:4x | `repair-metrics --as-of 2026-12-08 --contract fundana-risk-2026.12.1`：recomputed 8,394 / failed 0；旧契约 11.4 / 11.5 / 11.6 共 296,100 行归档到 `fund_metric_invalid`（reason 全为 `basis_reset`），**不按 fcode 删历史** |
 | 16:5x | 迁移前后比对（`stage68/migration_diff_result.json`）：表 73 → 77，新增 4 表、删除 0；行数差异全部可解释（`fund_metric` 220,554 → 151,092；`fund_metric_daily` 316,629 → 376,305；`fund_nav_daily` 10,452,044 → 10,452,573；`schema_migration` 50 → 58） |
-| 17:02 | 1.0.6 上跑无 force daily 仍 `deferred_pending_disclosure / coverage_below_publish_threshold`（89.44% < 90%）→ 暴露 `publish_gate` 未认 policy 的接线缺口 |
+| 17:02 | 1.0.6 上跑无 force daily（`20261210T170234-daily-81686b`）仍 `coverage_below_publish_threshold`（89.44% < 90%）→ 暴露 `publish_gate` 未认 policy 的接线缺口；17:08 的 `20261210T170855-daily-1cacb2` 在 17:09:12 被终止并释放日更锁（status 记 skipped） |
 | 17:12 | 修 `daily.publish_gate()`（提交 `6bf5f40`）；重建 `fundana:1.0.7-rc1` → 定版 **1.0.7** `sha256:7a72ea02…`（141 文件与工作树 sha256 全等；镜像内回归 1,426 / skipped 12 / OK 138.9s） |
 | 17:14 | `compose up -d --no-build api scheduler` 切 1.0.7（两容器同 ID、healthy、RestartCount 0） |
 | 17:14–17:18 | 无 force daily `20261210T171416-daily-177d1d` **success 237.3s**，24 阶段全 ok → **generation 97** `908d533c…` / run `20261210T171730-screen-b1afd9` / context `16af610b…` / nav = metric **2026-12-09** |
