@@ -967,10 +967,13 @@ def cmd_nav_fuse(args: argparse.Namespace) -> int:
                              note=args.note, page_size=args.page_size,
                              max_pages=args.max_pages)
     finally:
+        # 释放失败不得静默：2026-12-10 生产上 Lease 缺 release() 导致 AttributeError
+        # 被吞、锁挂到 TTL，后续 daily/融合全被 lock_held 挡住。
         try:
-            lease.release()
-        except Exception:                          # noqa: BLE001 - 释放失败不影响结果
-            pass
+            if not lease.release():
+                print("[WARN] 融合结束但日更锁未释放，请检查 daily_lock", file=sys.stderr)
+        except Exception as exc:                   # noqa: BLE001 - 释放失败不影响融合结果
+            print("[WARN] 释放日更锁失败: %s" % exc, file=sys.stderr)
     res["ok"] = True
     db.finish_run(conn, run_id, "success", notes=json.dumps(
         {k: res.get(k) for k in ("source", "as_of", "codes", "inserted",

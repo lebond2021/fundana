@@ -10,7 +10,7 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-from fundana import collect, db, navfusion, ops_health
+from fundana import collect, db, lock as lock_mod, navfusion, ops_health
 from fundana.metrics import engine as metrics_engine
 
 
@@ -206,6 +206,42 @@ class StallBlockTest(Base):
         got = ops_health._stall_block(self.conn, datetime.now(db.CN), warn_windows=1)
         self.assertEqual(got["status"], "warn")
         self.assertEqual(got["reasons"], ["no_effective_nav_date"])
+
+
+class LeaseReleaseTest(Base):
+    """2026-12-10 生产事故：Lease 缺 release()，cmd_nav_fuse 的 finally 被
+    except Exception 吞掉，融合跑完锁挂到 TTL，后续 daily 与融合全部 lock_held。
+    这里钉住"显式释放必须真的释放、重复释放安全、释放后 __exit__ 不报错"。
+    """
+
+    def test_explicit_release_frees_lock(self):
+        lease = lock_mod.Lease(self.conn, lock_mod.DAILY_LOCK, run_id="r1")
+        lease.__enter__()
+        self.assertIsNone(lock_mod.holder(self.conn, lock_mod.DAILY_LOCK)["released_at"])
+        self.assertTrue(lease.release())
+        row = lock_mod.holder(self.conn, lock_mod.DAILY_LOCK)
+        self.assertIsNotNone(row["released_at"])
+        # 释放后另一个租约可以正常拿到
+        other = lock_mod.Lease(self.conn, lock_mod.DAILY_LOCK, run_id="r2")
+        other.__enter__()
+        self.assertEqual(other.owner, lock_mod.holder(self.conn, lock_mod.DAILY_LOCK)["owner"])
+        other.release()
+
+    def test_release_twice_returns_false(self):
+        lease = lock_mod.Lease(self.conn, lock_mod.DAILY_LOCK, run_id="r1")
+        lease.__enter__()
+        self.assertTrue(lease.release())
+        self.assertFalse(lease.release())
+
+    def test_exit_after_release_is_safe(self):
+        with lock_mod.Lease(self.conn, lock_mod.DAILY_LOCK, run_id="r1") as lease:
+            self.assertTrue(lease.release())
+        row = lock_mod.holder(self.conn, lock_mod.DAILY_LOCK)
+        self.assertIsNotNone(row["released_at"])
+        events = [r[0] for r in self.conn.execute(
+            "SELECT action FROM daily_lock_event WHERE lock_name=? ORDER BY rowid",
+            (lock_mod.DAILY_LOCK,)).fetchall()]
+        self.assertEqual(events.count("released"), 1)
 
 
 if __name__ == "__main__":

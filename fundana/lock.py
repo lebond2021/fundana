@@ -288,10 +288,27 @@ class Lease:
         if not self.check():
             raise LockLost(self.name, self.owner, self.fence, holder(self.conn, self.name))
 
+    def release(self) -> bool:
+        """显式释放（不等 __exit__）。
+
+        2026-12-10 生产事故：cmd_nav_fuse 在 finally 里调 lease.release()，
+        但 Lease 当时只有 __exit__，AttributeError 被 except Exception 吞掉，
+        融合跑完锁一直挂到 TTL —— 后续 daily / 融合全部被 lock_held 挡住。
+        显式方法既修好该调用点，也让"提前释放"成为受支持的用法。
+        """
+        if not self.owner:
+            return False
+        ok = release(self.conn, self.name, self.owner,
+                     "lost_heartbeat" if self.lost else None)
+        if ok:
+            self.owner = None
+        return ok
+
     def __exit__(self, *exc: Any) -> None:
         if self.owner:
             release(self.conn, self.name, self.owner,
                     "lost_heartbeat" if self.lost else None)
+            self.owner = None
 
 
 def status(conn, name: str) -> dict[str, Any]:
