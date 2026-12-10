@@ -109,6 +109,17 @@ sources:
     rate_qps: 3
     parser: tx_nav
     note: 腾讯单只最新净值（容灾备用；只给逐只自报日期，不给历史）；upstream=unknown independence=unverified（与东财同日值逐位一致，上游关系未证实）
+  tx_nav_batch:
+    domain: validation
+    method: GET
+    url: "https://qt.gtimg.cn/?q={codes}"
+    encoding: gbk
+    headers:
+      Referer: "https://gu.qq.com/"
+    ttl_days: 0.25
+    rate_qps: 3
+    parser: tx_nav
+    note: 腾讯批量净值（codes=逗号分隔的 jj<code> 列表，一次最多约 40 只）；供未证实日期复核用；upstream=unknown independence=unverified
   em_lsjz:
     domain: validation
     method: GET

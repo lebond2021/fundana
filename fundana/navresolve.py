@@ -25,6 +25,9 @@ PROVEN = "provider_dated"
 TOL = 1e-4
 DEFAULT_BATCH = 40
 DEFAULT_MAX_CODES = 3000
+# 批量源：url 模板用 {codes}，一次请求可查多只（腾讯 v_jj<code> 多行响应）。
+# 单只源 tx_nav 的模板是 jj{code}，把逗号列表塞进 key 只会得到一只。
+BATCH_SOURCES = {"tx_nav": "tx_nav_batch"}
 
 
 def _has_evidence_col(conn: sqlite3.Connection) -> bool:
@@ -62,8 +65,13 @@ def confirm(conn: sqlite3.Connection, fetcher: Any, nav_date: str, *,
         return stats
     for i in range(0, len(todo), batch):
         chunk = todo[i:i + batch]
+        batch_source = BATCH_SOURCES.get(source, source)
         try:
-            res = fetcher.get(source, key=",".join(chunk))
+            if batch_source != source:
+                res = fetcher.get(batch_source, key=chunk[0],
+                                  variables={"codes": ",".join("jj" + c for c in chunk)})
+            else:
+                res = fetcher.get(source, key=",".join(chunk))
             stats["requests"] += 1
             parsed = parsers.parse_tx_nav(res.text)
         except Exception as exc:                                  # noqa: BLE001

@@ -809,7 +809,10 @@ def cmd_resolve_nav(args: argparse.Namespace) -> int:
             print("库里没有净值行")
             return 2
         fetcher = Fetcher(cfg, conn, "resolve-%s" % nav_date)
-        out = navresolve.confirm(conn, fetcher, nav_date, limit=args.limit,
+        codes = None
+        if args.limit:
+            codes = navresolve.unresolved_codes(conn, nav_date, limit=args.limit)
+        out = navresolve.confirm(conn, fetcher, nav_date, codes=codes,
                                  max_codes=args.max_codes or 3000,
                                  dry_run=args.dry_run)
         print(json.dumps(out, ensure_ascii=False, indent=2))
