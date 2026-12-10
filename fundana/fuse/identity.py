@@ -159,7 +159,63 @@ def run_share_classes(conn, business_date: str) -> dict[str, Any]:
     conn.executemany(
         "INSERT INTO fund_family(family_id, canonical_name, company_name, member_count, evidence_json,"
         " created_at) VALUES(?,?,?,?,?,?) ON CONFLICT(family_id) DO UPDATE SET"
+        " canonical_name=excluded.canonical_name, company_name=excluded.company_name,"
         " member_count=excluded.member_count, evidence_json=excluded.evidence_json", fam_rows)
+    repaired = repair_family_consistency(conn)
     conn.commit()
     return {"share_classes": len(classes), "families": len(fam_rows),
-            "multi_member_families": sum(1 for f in families.values() if len(f["members"]) > 1)}
+            "multi_member_families": sum(1 for f in families.values() if len(f["members"]) > 1),
+            **repaired}
+
+
+def repair_family_consistency(conn) -> dict[str, int]:
+    """F-62：让 fund_family / fund_share_class 只反映当前真实份额关系。
+
+    * 删掉 fund_share_class 里已不在 fund 表的孤儿份额行；
+    * 删掉没有任何份额成员的家族（历史轮次遗留，member_count 会虚高）；
+    * member_count 一律按 fund_share_class 实测重算，不再信任历史写入值；
+    * is_primary 按"同族经常性费率最低"重选，费率相同则无字母份额优先、再按代码排序。
+
+    幂等：同样的输入重复执行结果不变；不合并任何未确认的实体关系。
+    """
+    orphan_classes = conn.execute(
+        "DELETE FROM fund_share_class WHERE fcode NOT IN (SELECT fcode FROM fund)").rowcount or 0
+    empty_families = conn.execute(
+        "DELETE FROM fund_family WHERE family_id NOT IN"
+        " (SELECT DISTINCT family_id FROM fund_share_class WHERE family_id IS NOT NULL)").rowcount or 0
+    # member_count 与 evidence_json 同步为实测值（evidence 里保留成员清单便于审计）
+    fams = conn.execute(
+        "SELECT family_id, canonical_name, company_name FROM fund_family").fetchall()
+    recount = 0
+    for f in fams:
+        members = [r["fcode"] for r in conn.execute(
+            "SELECT fcode FROM fund_share_class WHERE family_id=? ORDER BY fcode",
+            (f["family_id"],)).fetchall()]
+        evidence = {"method": "company+name_without_class", "members": members,
+                    "member_count_source": "fund_share_class"}
+        conn.execute(
+            "UPDATE fund_family SET member_count=?, evidence_json=? WHERE family_id=?",
+            (len(members), json.dumps(evidence, ensure_ascii=False), f["family_id"]))
+        recount += 1
+    # is_primary：同族内经常性费率最低者；无 profile 的按缺失处理（不冒充最低）
+    primary_changed = 0
+    for f in fams:
+        rows = conn.execute(
+            "SELECT s.fcode, s.class_letter, s.is_primary, p.recurring_fee_pct"
+            " FROM fund_share_class s LEFT JOIN fund_profile p ON p.fcode=s.fcode"
+            " WHERE s.family_id=?", (f["family_id"],)).fetchall()
+        if not rows:
+            continue
+        def _key(r):
+            fee = r["recurring_fee_pct"]
+            return (fee is None, float(fee) if fee is not None else 0.0,
+                    r["class_letter"] is not None, r["fcode"])
+        best = sorted(rows, key=_key)[0]["fcode"]
+        for r in rows:
+            want = 1 if r["fcode"] == best else 0
+            if (r["is_primary"] or 0) != want:
+                conn.execute("UPDATE fund_share_class SET is_primary=? WHERE fcode=?",
+                             (want, r["fcode"]))
+                primary_changed += 1
+    return {"orphan_share_classes": orphan_classes, "empty_families": empty_families,
+            "families_recounted": recount, "primary_flags_changed": primary_changed}

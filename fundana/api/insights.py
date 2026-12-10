@@ -27,12 +27,16 @@ PEER_METRICS = (
 )
 
 
-def _cost_profile(profile) -> dict | None:
-    """持有期总成本（ADR-059）：{'365': {...}, '1095': {...}}，口径同 fundana.fees.holding。"""
+def _cost_profile(profile, redemption_tiers=None) -> dict | None:
+    """持有期总成本（ADR-059）：30/90/180/365/1095/1825 六档，口径同 fees.holding。
+
+    redemption_tiers 来自 fund_fee_tier(kind='redemption')；缺表时短持有期赎回费记未知，
+    不用 0 冒充免费，也不把赎回费混进质量分口径的 total_pct。
+    """
     if not profile:
         return None
     prof = cost_profile(profile["recurring_fee_pct"], profile["max_sub_fee_pct"],
-                        profile["has_discount"])
+                        profile["has_discount"], redemption_tiers=redemption_tiers)
     return {str(k): v for k, v in prof.items()} or None
 
 
@@ -235,6 +239,9 @@ def compare(conn, codes: list[str], contract: str, days: int = COMPARE_DAYS) -> 
                             (code, TAIL_WINDOW_DAYS, TAIL_CONTRACT)).fetchone()
         pick = conn.execute("SELECT board, rank, formal_score FROM screen_pick WHERE fcode=?"
                             " ORDER BY run_id DESC LIMIT 1", (code,)).fetchone()
+        red_tiers = conn.execute(
+            "SELECT days_lo, days_hi, rate_pct FROM fund_fee_tier"
+            " WHERE fcode=? AND kind='redemption' ORDER BY tier_no", (code,)).fetchall()
         nav = []
         if start:
             rows = conn.execute(
@@ -264,7 +271,7 @@ def compare(conn, codes: list[str], contract: str, days: int = COMPARE_DAYS) -> 
             "confidence_label": label_confidence(style["confidence"] if style else None),
             "scale_billion": profile["asset_scale_billion"] if profile else None,
             "recurring_fee_pct": profile["recurring_fee_pct"] if profile else None,
-            "cost": _cost_profile(profile),
+            "cost": _cost_profile(profile, red_tiers),
             "benchmark_text": profile["benchmark_text"] if profile else None,
             "board_label": label_board(pick["board"]) if pick else None,
             "rank": pick["rank"] if pick else None,

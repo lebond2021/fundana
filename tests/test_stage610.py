@@ -205,6 +205,44 @@ class MetricWindowEvidenceTest(unittest.TestCase):
         self.assertIsNotNone(r["mdd_dec"])          # 原始已观测回撤照旧保留
         self.assertIn("max_gap", r["risk_estimable_reason"])
 
+    def test_weekly_series_is_low_freq_not_observed_only(self):
+        d0 = date.fromisoformat("2023-01-02")
+        rows = []
+        for i in range(170):
+            d = d0 + timedelta(days=7 * i)
+            nav = round(1.0 + i * 0.0004, 6)
+            rows.append(("000003", d.isoformat(), nav, nav, 0.02, "em_pzd", "0" * 64, 0))
+        self.conn.executemany(
+            "INSERT INTO fund_nav_daily(fcode,nav_date,unit_nav,acc_nav,growth_pct,"
+            "nav_source,raw_sha256,revision_no) VALUES(?,?,?,?,?,?,?,?)", rows)
+        self.conn.commit()
+        as_of = rows[-1][1]
+        metrics_engine.compute_fund(self.conn, self.cfg, "000003", as_of)
+        r = self.conn.execute(
+            "SELECT mdd_observed_only, max_gap_days, obs_freq_days, risk_estimable,"
+            " risk_estimable_reason FROM fund_metric WHERE fcode=? AND period_days=365",
+            ("000003",)).fetchone()
+        self.assertEqual(r["risk_estimable"], 1)
+        # 合法周频不是"跨缺口"：不得把节奏粗当成漏观测，只记 low_freq 信息。
+        self.assertEqual(r["mdd_observed_only"], 0)
+        self.assertGreater(r["obs_freq_days"], 2.5)
+        self.assertIn("low_freq", r["risk_estimable_reason"] or "")
+
+    def test_long_holiday_gap_is_not_flagged(self):
+        # 春节/国庆连休可达 10~11 天：属于正常日历，不得因此标 observed_only。
+        rows = _seed_series(self.conn)
+        d0 = date.fromisoformat(rows[-200][1])
+        skips = {(d0 + timedelta(days=k)).isoformat() for k in range(11)}
+        self.conn.execute("DELETE FROM fund_nav_daily WHERE fcode=? AND nav_date IN (%s)"
+                          % ",".join("?" * len(skips)), ("000003", *sorted(skips)))
+        self.conn.commit()
+        as_of = rows[-1][1]
+        metrics_engine.compute_fund(self.conn, self.cfg, "000003", as_of)
+        r = self.conn.execute(
+            "SELECT mdd_observed_only, max_gap_days FROM fund_metric"
+            " WHERE fcode=? AND period_days=365", ("000003",)).fetchone()
+        self.assertGreaterEqual(r["max_gap_days"], 11)
+        self.assertEqual(r["mdd_observed_only"], 0)
     def test_too_few_observations_is_not_estimable(self):
         rows = _seed_series(self.conn, days=40)
         as_of = rows[-1][1]
@@ -411,3 +449,69 @@ class BoardQuotaTest(unittest.TestCase):
     def test_production_mode_stays_coupled(self):
         from fundana.screen import thresholds as T
         self.assertEqual(T.FORMAL_BOARD_QUOTA_MODE, "coupled")
+
+
+# ── F-62：家族/份额一致性修复 ─────────────────────────────────────────────
+class FamilyConsistencyTest(unittest.TestCase):
+    """fund_family 必须由 fund_share_class 实测重算，且可重复执行。"""
+
+    def setUp(self):
+        from fundana.fuse import identity
+        self.identity = identity
+        self.tmp = tempfile.TemporaryDirectory()
+        self.cfg = _Cfg(Path(self.tmp.name))
+        self.conn = db.connect(self.cfg)
+        db.migrate(self.conn)
+
+    def tearDown(self):
+        self.conn.close()
+        self.tmp.cleanup()
+
+    def _seed(self):
+        for code, name in (("100001", "测试债券A"), ("100002", "测试债券C")):
+            self.conn.execute(
+                "INSERT INTO fund(fcode,name,type_group,fund_status,last_seen_date,identity_status)"
+                " VALUES(?,?,?,?,?,?)", (code, name, "bond", "active", "2026-12-09", "ok"))
+        self.conn.executemany(
+            "INSERT INTO fund_profile(fcode,recurring_fee_pct) VALUES(?,?)",
+            [("100001", 0.40), ("100002", 0.80)])
+        self.conn.executemany(
+            "INSERT INTO fund_share_class(fcode,family_id,class_letter,is_primary)"
+            " VALUES(?,?,?,?)",
+            [("100001", "C::测试债券", "A", 0), ("100002", "C::测试债券", "C", 1),
+             ("999999", "C::已消失", "A", 1)])
+        self.conn.executemany(
+            "INSERT INTO fund_family(family_id,canonical_name,company_name,member_count,"
+            " evidence_json,created_at) VALUES(?,?,?,?,?,?)",
+            [("C::测试债券", "测试债券", "C", 5, "{}", "2026-12-09T00:00:00+08:00"),
+             ("C::已消失", "已消失", "C", 1, "{}", "2026-12-09T00:00:00+08:00")])
+        self.conn.commit()
+
+    def test_repair_prunes_orphans_and_recounts_members(self):
+        self._seed()
+        got = self.identity.repair_family_consistency(self.conn)
+        self.conn.commit()
+        self.assertEqual(got["orphan_share_classes"], 1)
+        self.assertEqual(got["empty_families"], 1)
+        fams = {r["family_id"]: r["member_count"] for r in
+                self.conn.execute("SELECT family_id, member_count FROM fund_family")}
+        self.assertEqual(fams, {"C::测试债券": 2})       # 历史 member_count=5 被实测值取代
+
+    def test_primary_is_cheapest_share_not_letter_guess(self):
+        self._seed()
+        self.identity.repair_family_consistency(self.conn)
+        self.conn.commit()
+        got = {r["fcode"]: r["is_primary"] for r in self.conn.execute(
+            "SELECT fcode, is_primary FROM fund_share_class WHERE family_id=?",
+            ("C::测试债券",))}
+        self.assertEqual(got, {"100001": 1, "100002": 0})   # A 类经常性 0.40 < C 类 0.80
+
+    def test_repair_is_idempotent(self):
+        self._seed()
+        self.identity.repair_family_consistency(self.conn)
+        self.conn.commit()
+        again = self.identity.repair_family_consistency(self.conn)
+        self.conn.commit()
+        self.assertEqual(again["orphan_share_classes"], 0)
+        self.assertEqual(again["empty_families"], 0)
+        self.assertEqual(again["primary_flags_changed"], 0)

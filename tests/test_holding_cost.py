@@ -48,10 +48,38 @@ class TestHoldingCost(unittest.TestCase):
         self.assertAlmostEqual(c, 0.80)
 
     def test_cost_profile_horizons(self):
+        # 30/90/180/365/1095/1825 六个真实持有期情景（Stage 6.10 §10.3）
         prof = holding.cost_profile(0.40, 0.80, True)
-        self.assertEqual(sorted(prof), [365, 1095, 1825])
+        self.assertEqual(sorted(prof), [30, 90, 180, 365, 1095, 1825])
         self.assertLess(prof[1095]["total_pct"], prof[365]["total_pct"])
         self.assertLess(prof[1825]["total_pct"], prof[1095]["total_pct"])
+
+    def test_redemption_rate_by_tier(self):
+        tiers = [{"days_lo": 0, "days_hi": 7, "rate_pct": 1.5},
+                 {"days_lo": 7, "days_hi": 365, "rate_pct": 0.5}]
+        self.assertAlmostEqual(holding.redemption_rate(tiers, 3), 1.5)
+        self.assertAlmostEqual(holding.redemption_rate(tiers, 30), 0.5)
+        # 满一年通常免赎回费；无档位表时不得用 0 冒充"免费"
+        self.assertEqual(holding.redemption_rate(tiers, 400), 0.0)
+        self.assertIsNone(holding.redemption_rate(None, 30))
+        self.assertIsNone(holding.redemption_rate([], 30))
+
+    def test_redemption_fee_never_double_counts_recurring(self):
+        row = holding.holding_cost(0.40, 0.80, True, 30, redemption_pct=1.5)
+        # total_pct 仍是旧口径（经常性 + 申购费摊薄），赎回费只在展示字段里单独出现，
+        # 避免把一次性交易费用混进基金内在质量分。
+        self.assertAlmostEqual(row["total_pct"], 0.40 + 0.08 * 365 / 30, places=3)
+        self.assertAlmostEqual(row["redemption_pct"], 1.5)
+        self.assertAlmostEqual(row["redemption_amortized_pct"], 1.5 * 365 / 30, places=2)
+        self.assertAlmostEqual(row["total_with_redemption_pct"],
+                               row["total_pct"] + 1.5 * 365 / 30, places=3)
+
+    def test_profile_marks_unknown_short_horizon_redemption(self):
+        prof = holding.cost_profile(0.40, 0.80, True,
+                                   redemption_tiers=[{"days_lo": 0, "days_hi": 7,
+                                                      "rate_pct": 1.5}])
+        self.assertIsNone(prof[30]["redemption_pct"])      # 30 天落在档位表外 → 未知
+        self.assertAlmostEqual(prof[1095]["redemption_pct"], 0.0)
 
     def test_five_year_amortization(self):
         row = holding.holding_cost(0.40, 0.80, False, 1825)

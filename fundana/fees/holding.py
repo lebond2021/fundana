@@ -20,26 +20,78 @@ from __future__ import annotations
 from typing import Any
 
 DISCOUNT_FACTOR = 0.1          # 第三方平台常见 1 折
-DEFAULT_HORIZONS = (365, 1095, 1825)  # 1 年 / 3 年 / 5 年
+# 短持有期（30/90/180 天）用于回答"拿不久会不会被赎回费和申购费吃掉"，
+# 1/3/5 年用于长期成本比较。顺序即展示顺序。
+DEFAULT_HORIZONS = (30, 90, 180, 365, 1095, 1825)
+# 合同普遍"持有满 1 年免收赎回费"；门槛只比较持续持有成本，不把赎回费计入质量分。
+REDEMPTION_WAIVER_DAYS = 365
+
+
+def _col(row: Any, key: str) -> Any:
+    """同时接受 sqlite3.Row / dict / 对象。"""
+    if row is None:
+        return None
+    try:
+        return row[key]
+    except (KeyError, IndexError, TypeError):
+        return getattr(row, key, None)
+
+
+def redemption_rate(tiers: Any, horizon_days: int) -> float | None:
+    """按阶梯表取赎回费率（%）。
+
+    * h >= 365：按合同通行条款视为免收 → 0.0；
+    * h < 365：取 days_lo <= h < days_hi 的档；找不到匹配档返回 None（未知，不用 0 冒充免费）；
+    * 没有阶梯表（tiers 为 None）同样返回 None。
+    """
+    if horizon_days <= 0 or tiers is None:
+        return None
+    if horizon_days >= REDEMPTION_WAIVER_DAYS:
+        return 0.0
+    best: tuple[float, float] | None = None
+    for t in tiers:
+        lo = _col(t, "days_lo")
+        hi = _col(t, "days_hi")
+        rate = _col(t, "rate_pct")
+        if rate is None:
+            continue
+        lo_f = float(lo or 0)
+        hi_f = float(hi) if hi is not None else float("inf")
+        if lo_f <= horizon_days < hi_f:
+            if best is None or lo_f >= best[0]:
+                best = (lo_f, float(rate))
+    return best[1] if best else None
 
 
 def holding_cost(recurring_pct: float | None, max_sub_fee_pct: float | None,
                  has_discount: bool | None, horizon_days: int,
-                 discount_factor: float = DISCOUNT_FACTOR) -> dict[str, Any] | None:
-    """返回 {horizon_days, recurring_pct, purchase_effective_pct, amortized_purchase_pct, total_pct, discount_applied}。"""
+                 discount_factor: float = DISCOUNT_FACTOR,
+                 redemption_pct: float | None = 0.0) -> dict[str, Any] | None:
+    """单档持有期成本。
+
+    total_pct 保持旧口径（经常性 + 申购费摊薄），不把赎回费混进质量分；赎回费只出现在
+    redemption_pct / redemption_amortized_pct / total_with_redemption_pct 三个展示字段里。
+    redemption_pct 为 None 表示该档费率未知（缺阶梯表或档位不连续），不用 0 冒充免费。
+    """
     if recurring_pct is None or horizon_days <= 0:
         return None
     sub = max_sub_fee_pct or 0.0
     discounted = bool(has_discount)
     purchase = sub * discount_factor if discounted else sub
-    amortized = purchase / (horizon_days / 365.0)
+    years = horizon_days / 365.0
+    amortized = purchase / years
+    total = float(recurring_pct) + amortized
+    red_amort = None if redemption_pct is None else (float(redemption_pct) / years)
     return {
         "horizon_days": int(horizon_days),
         "recurring_pct": round(float(recurring_pct), 4),
         "purchase_effective_pct": round(purchase, 4),
         "amortized_purchase_pct": round(amortized, 4),
-        "total_pct": round(float(recurring_pct) + amortized, 4),
+        "total_pct": round(total, 4),
         "discount_applied": discounted,
+        "redemption_pct": None if redemption_pct is None else round(float(redemption_pct), 4),
+        "redemption_amortized_pct": None if red_amort is None else round(red_amort, 4),
+        "total_with_redemption_pct": None if red_amort is None else round(total + red_amort, 4),
     }
 
 
@@ -60,11 +112,18 @@ def cost_sql(fcode_expr: str, alias: str = "fp", horizon_days: int = 365,
 
 def cost_profile(recurring_pct: float | None, max_sub_fee_pct: float | None,
                  has_discount: bool | None,
-                 horizons: tuple[int, ...] = DEFAULT_HORIZONS) -> dict[int, dict[str, Any]]:
-    """多档持有期成本，键为天数。"""
+                 horizons: tuple[int, ...] = DEFAULT_HORIZONS,
+                 redemption_tiers: Any = None) -> dict[int, dict[str, Any]]:
+    """多档持有期成本，键为天数。
+
+    redemption_tiers 为 fund_fee_tier(kind='redemption') 的行序列；缺省 None 表示没有
+    阶梯表，此时短持有期赎回费按未知处理（不假装免费）。
+    """
     out: dict[int, dict[str, Any]] = {}
     for h in horizons:
-        row = holding_cost(recurring_pct, max_sub_fee_pct, has_discount, h)
+        red = redemption_rate(redemption_tiers, h) if redemption_tiers is not None else None
+        row = holding_cost(recurring_pct, max_sub_fee_pct, has_discount, h,
+                          redemption_pct=red)
         if row is not None:
             out[int(h)] = row
     return out

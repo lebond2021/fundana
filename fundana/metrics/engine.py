@@ -72,11 +72,12 @@ def nav_signature(rows: Iterable[window_mod.NavRow]) -> str:
     return h.hexdigest()[:32]
 
 
-# F-66：回撤只可能在"已观测点"上算出来。日频基金相邻观测间隔约 1.4 自然日
-# （周末 3 天、春节/长假 4~5 天），超过 5 天即说明窗口内至少漏掉一个应披露日；
-# 平均间隔超过 2.5 天则说明披露节奏本身比日频粗（周频约 7）。
-# 这两个阈值只是**证据标记**的门槛，不改变任何已观测回撤数值。
-GAP_OBSERVED_ONLY_DAYS = 5
+# F-66：回撤只可能在"已观测点"上算出来。日频基金相邻观测间隔的常态上限由交易所
+# 休市决定：周末 3 天、春节/国庆连休可达 10~11 天，因此"漏观测"的门槛必须高于长假，
+# 取 15 天（>最大合法休市跨度）。低于该值的间隔属于正常日历，不构成证据缺陷。
+# 平均间隔 >2.5 天只说明披露节奏比日频粗（周频约 7 天），单列为 low_freq 信息，
+# 不把合法周频当成"跨缺口回撤"。
+GAP_OBSERVED_ONLY_DAYS = 15
 FREQ_OBSERVED_ONLY_DAYS = 2.5
 
 
@@ -93,10 +94,12 @@ def _risk_evidence(win, metrics: dict[str, Any], unusable: bool) -> dict[str, An
         parts.append("dropped_obs_%d" % int(win.dropped_obs))
     if max_gap > GAP_OBSERVED_ONLY_DAYS:
         parts.append("max_gap_%dd" % int(max_gap))
+    info = []
     if (freq or 0) > FREQ_OBSERVED_ONLY_DAYS:
-        parts.append("freq_%.1fd" % float(freq))
+        info.append("low_freq_%.1fd" % float(freq))
+    reason = "+".join(parts + info) if (parts or info) else None
     return {**base, "mdd_observed_only": 1 if parts else 0, "risk_estimable": 1,
-            "risk_estimable_reason": "+".join(parts) if parts else None}
+            "risk_estimable_reason": reason}
 
 
 def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = False,
