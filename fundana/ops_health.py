@@ -919,6 +919,50 @@ def _scheduler_block(cfg, now: datetime) -> dict[str, Any]:
             "heartbeat": data}
 
 
+def _stall_block(conn, now: datetime, *, warn_windows: int = 3) -> dict[str, Any]:
+    """连续窗口停滞告警（Stage 6.7 §九）。
+
+    "最近一次 skipped" 看不出停摆有多严重：12-09 21:30 failed、12-10 08:00
+    skipped、12-10 12:44 skipped 连成一片时，健康页仍只写"最近一次日更 skipped"。
+    这里按 run 表倒数，数出连续多少个日更窗口没有成功（含合法延后），
+    并把每轮原因列出来，超过 warn_windows 直接 warn。
+    """
+    import re
+
+    try:
+        rows = conn.execute(
+            "SELECT run_id, status, notes, started_at, finished_at FROM run"
+            " WHERE mode='daily' ORDER BY started_at DESC LIMIT 20").fetchall()
+    except Exception as exc:                      # noqa: BLE001 - 空库/缺表
+        return {"status": "unknown", "detail": "读取 run 表失败：%s" % exc}
+
+    def _reason(notes: str | None) -> str | None:
+        text = notes or ""
+        m = (re.search(r'"reason"\s*:\s*"([^"]+)"', text)
+             or re.search(r"reason=([a-z_]+)", text))
+        return m.group(1) if m else None
+
+    consecutive = 0
+    reasons: list[str] = []
+    last_success = None
+    for row in rows:
+        if row["status"] == "success":
+            last_success = row["finished_at"] or row["started_at"]
+            break
+        consecutive += 1
+        reasons.append(_reason(row["notes"]) or str(row["status"]))
+
+    detail = "最近 %d 个日更窗口没有成功" % consecutive if consecutive else "最近一轮日更成功"
+    if consecutive:
+        detail += "（原因：%s）" % "、".join(reasons[:5])
+    if last_success:
+        detail += "；上次成功 %s" % last_success
+    status = "warn" if consecutive >= int(warn_windows) else "ok"
+    return {"status": status, "consecutive_windows": consecutive,
+            "reasons": reasons[:5], "last_success_at": last_success,
+            "warn_windows": int(warn_windows), "detail": detail}
+
+
 def snapshot(conn, cfg, *, now: datetime | None = None,
              reap_first: bool = False) -> dict[str, Any]:
     """日更健康总览。reap_first=True 时先回收僵尸 run 再出快照。"""
@@ -932,6 +976,8 @@ def snapshot(conn, cfg, *, now: datetime | None = None,
         "nav": nav,
         "publish": _publish_block(conn, nav_eff, cfg, now),
         "scheduler": _scheduler_block(cfg, now),
+        "stall": _stall_block(conn, now,
+                              warn_windows=cfg.get("ops", "stall_warn_windows", default=3)),
     }
     gap = gap_stats(conn, now=now)
     gap_status = "ok" if gap["open"] == 0 else "warn"

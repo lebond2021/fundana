@@ -721,6 +721,40 @@ def _snapshot_write_verdict(conn, showday, rows, business_date, *,
     return out
 
 
+def write_nav_payload(conn, payload, revisions=None, *, has_evidence: bool) -> None:
+    """写入 B1 当日净值（canonical），并执行"证据只升不降"规则。
+
+    抽成独立函数是为了让证据规则可被单独回归：这段 SQL 决定了一行净值到底
+    算不算"日期已证"，写在 collect_nav_snapshot 深处时只能靠整批快照间接验证。
+    """
+    ev_col = ", date_evidence" if has_evidence else ""
+    ev_ph = ",?" if has_evidence else ""
+    # 同一 (fcode, nav_date) 重跑时，弱证据不得覆盖强证据（先由融合层写入
+    # provider_dated，再跑一次 B1 快照得到 flat_unproven，不能把"供应商已确认"
+    # 降级成"未证实"）。但继承的前提是**仍是同一观测值**：同一天净值被修订后，
+    # 旧的 provider_dated 是针对旧数值的证据，不能顺延给新值。
+    ev_update = (", date_evidence=CASE"
+                 " WHEN fund_nav_daily.date_evidence IN ('provider_dated','prev_pair','change')"
+                 "  AND excluded.date_evidence IN ('flat_unproven','unproven_no_reference')"
+                 "  AND fund_nav_daily.unit_nav = excluded.unit_nav"
+                 " THEN fund_nav_daily.date_evidence"
+                 " ELSE excluded.date_evidence END") if has_evidence else ""
+    conn.executemany(
+        "INSERT INTO fund_nav_daily(fcode, nav_date, unit_nav, acc_nav, growth_pct, nav_source,"
+        " raw_sha256, revision_no" + ev_col + ") VALUES(?,?,?,?,?,?,?,?" + ev_ph + ")"
+        " ON CONFLICT(fcode, nav_date) DO UPDATE SET unit_nav=excluded.unit_nav,"
+        # B1 对定开/封闭基金不给日涨幅（None），不能把 pzd 已经算好的涨幅抹成 NULL；
+        # 同理累计净值缺失时保留旧值。缺失 ≠ 0，也 ≠ 覆盖。
+        " acc_nav=COALESCE(excluded.acc_nav, fund_nav_daily.acc_nav),"
+        " growth_pct=COALESCE(excluded.growth_pct, fund_nav_daily.growth_pct),"
+        " nav_source=excluded.nav_source, raw_sha256=excluded.raw_sha256,"
+        " revision_no=excluded.revision_no" + ev_update, payload)
+    if revisions:
+        conn.executemany(
+            "INSERT OR IGNORE INTO fund_nav_revision(fcode, nav_date, detected_at, old_unit,"
+            " new_unit, old_growth, new_growth, source) VALUES(?,?,?,?,?,?,?,?)", revisions)
+
+
 def collect_nav_snapshot(fetcher: Fetcher, business_date: str,
                          types: str = "bond", include_previous: bool = True) -> dict[str, Any]:
     """一次请求拿全市场当日净值：只保留本类型基金，写 fund_nav_daily + 当日可购状态。
@@ -802,30 +836,7 @@ def collect_nav_snapshot(fetcher: Fetcher, business_date: str,
         row_t = (r["code"], nav_date, r["unit_nav"], r["acc_nav"], r["growth_pct"],
                  "em_b1", res.raw_sha256, revision_no)
         payload.append(row_t + (evidence,) if has_evidence else row_t)
-    ev_col = ", date_evidence" if has_evidence else ""
-    ev_ph = ",?" if has_evidence else ""
-    # P0-2：同一 (fcode, nav_date) 重跑时，弱证据不得覆盖强证据。
-    # 例如先由融合层写入 provider_dated，再跑一次 B1 快照得到 flat_unproven，
-    # 若直接 excluded 覆盖，就把"有供应商日期"降级成"未证实"。
-    ev_update = (", date_evidence=CASE"
-                 " WHEN fund_nav_daily.date_evidence IN ('provider_dated','prev_pair','change')"
-                 "  AND excluded.date_evidence IN ('flat_unproven','unproven_no_reference')"
-                 " THEN fund_nav_daily.date_evidence"
-                 " ELSE excluded.date_evidence END") if has_evidence else ""
-    conn.executemany(
-        "INSERT INTO fund_nav_daily(fcode, nav_date, unit_nav, acc_nav, growth_pct, nav_source,"
-        " raw_sha256, revision_no" + ev_col + ") VALUES(?,?,?,?,?,?,?,?" + ev_ph + ")"
-        " ON CONFLICT(fcode, nav_date) DO UPDATE SET unit_nav=excluded.unit_nav,"
-        # B1 对定开/封闭基金不给日涨幅（None），不能把 pzd 已经算好的涨幅抹成 NULL；
-        # 同理累计净值缺失时保留旧值。缺失 ≠ 0，也 ≠ 覆盖。
-        " acc_nav=COALESCE(excluded.acc_nav, fund_nav_daily.acc_nav),"
-        " growth_pct=COALESCE(excluded.growth_pct, fund_nav_daily.growth_pct),"
-        " nav_source=excluded.nav_source, raw_sha256=excluded.raw_sha256,"
-        " revision_no=excluded.revision_no" + ev_update, payload)
-    if revisions:
-        conn.executemany(
-            "INSERT OR IGNORE INTO fund_nav_revision(fcode, nav_date, detected_at, old_unit,"
-            " new_unit, old_growth, new_growth, source) VALUES(?,?,?,?,?,?,?,?)", revisions)
+    write_nav_payload(conn, payload, revisions, has_evidence=has_evidence)
 
     # B1 的 showday[1] 是前一交易日净值。只写 showday[0] 会让「最新日」停在
     # 上一交易日：2026-11-03 只披露 185 只 11-02 净值时，全市场 11-02 永远缺失。

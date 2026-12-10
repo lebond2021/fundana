@@ -930,6 +930,80 @@ def cmd_republish(args: argparse.Namespace) -> int:
     return 0 if res.get("ok") else 1
 
 
+def cmd_nav_fuse(args: argparse.Namespace) -> int:
+    """受控多源融合：只填空档、逐行写证据、可撤源（Stage 6.7 §7.1）。"""
+    from . import lock as lock_mod
+    from . import navfusion
+    from .fetch.http import Fetcher
+
+    cfg = load_config()
+    conn = db.connect(cfg)
+    db.migrate(conn)
+    as_of = args.as_of or db.today_cn()
+    codes = [c.strip() for c in (args.codes or "").split(",") if c.strip()]
+    if not codes:
+        if not args.from_missing:
+            print("[FAIL] 需要 --codes 或 --from-missing")
+            return 2
+        codes = navfusion.select_missing(conn, cfg, as_of, limit=args.limit)
+    if not codes:
+        print(json.dumps({"ok": True, "codes": 0, "note": "没有符合条件的目标基金"},
+                         ensure_ascii=False))
+        return 0
+    run_id = db.start_run(conn, "nav-fuse", cfg.config_hash, cfg.code_version,
+                          notes="source=%s as_of=%s n=%d" % (args.source, as_of, len(codes)))
+    lease = lock_mod.Lease(conn, lock_mod.DAILY_LOCK, run_id=run_id, ttl=lock_mod.DEFAULT_TTL)
+    try:
+        lease.__enter__()
+    except lock_mod.LockHeld as exc:
+        db.finish_run(conn, run_id, "skipped", notes="lock_held: %s" % exc)
+        print(json.dumps({"ok": False, "error": "日更正在运行，融合不与日更并发",
+                          "detail": str(exc)}, ensure_ascii=False))
+        return 1
+    try:
+        fetcher = Fetcher(cfg, conn, run_id)
+        res = navfusion.fuse(conn, cfg, fetcher, codes, as_of=as_of,
+                             source=args.source, dry_run=args.dry_run,
+                             note=args.note, page_size=args.page_size,
+                             max_pages=args.max_pages)
+    finally:
+        try:
+            lease.release()
+        except Exception:                          # noqa: BLE001 - 释放失败不影响结果
+            pass
+    res["ok"] = True
+    db.finish_run(conn, run_id, "success", notes=json.dumps(
+        {k: res.get(k) for k in ("source", "as_of", "codes", "inserted",
+                                 "skipped_existing", "conflicts", "dry_run")},
+        ensure_ascii=False))
+    print(json.dumps(res, ensure_ascii=False, indent=2, default=str))
+    return 0
+
+
+def cmd_nav_retract(args: argparse.Namespace) -> int:
+    """撤源：整行归档到 fund_nav_retracted，再按受影响基金重算指标（F-44）。"""
+    from . import navfusion
+
+    cfg = load_config()
+    conn = db.connect(cfg)
+    db.migrate(conn)
+    res = navfusion.retract_source(conn, cfg, source=args.source, reason=args.reason,
+                                   as_of=args.as_of, sweep=not args.no_sweep)
+    print(json.dumps(res, ensure_ascii=False, indent=2, default=str))
+    return 0
+
+
+def cmd_nav_fusion_events(args: argparse.Namespace) -> int:
+    """最近几次融合/撤源事件（审计用）。"""
+    from . import navfusion
+
+    cfg = load_config()
+    conn = db.connect(cfg)
+    print(json.dumps(navfusion.events(conn, limit=args.limit),
+                     ensure_ascii=False, indent=2, default=str))
+    return 0
+
+
 def cmd_replay(args: argparse.Namespace) -> int:
     """离线复算：不触网，从 fund_nav_daily 重算指标并与已存 fund_metric 逐字段比对。"""
     from .metrics import engine as metrics_engine
@@ -1965,6 +2039,30 @@ def build_parser() -> argparse.ArgumentParser:
     dh.add_argument("--json", action="store_true")
     dh.add_argument("--out", default=None)
     dh.set_defaults(func=cmd_data_health)
+
+    nf = sub.add_parser("nav-fuse", help="受控多源净值融合：只填空档、逐行写证据")
+    nf.add_argument("--source", default="tx_nav", choices=("tx_nav", "dj_nav"))
+    nf.add_argument("--as-of", default=None, help="目标净值日，默认今天（北京时间）")
+    nf.add_argument("--codes", default=None, help="逗号分隔的基金代码")
+    nf.add_argument("--from-missing", action="store_true",
+                    help="自动挑：近 60 天 >=30 条净值但目标日缺失的基金")
+    nf.add_argument("--limit", type=int, default=40, help="--from-missing 时最多几只")
+    nf.add_argument("--dry-run", action="store_true")
+    nf.add_argument("--note", default=None)
+    nf.add_argument("--page-size", type=int, default=1000)
+    nf.add_argument("--max-pages", type=int, default=40)
+    nf.set_defaults(func=cmd_nav_fuse)
+
+    nr = sub.add_parser("nav-retract", help="撤源：归档该来源写入的净值并重算指标")
+    nr.add_argument("--source", required=True, choices=("tx_nav", "dj_nav"))
+    nr.add_argument("--reason", default="source_disabled")
+    nr.add_argument("--as-of", default=None)
+    nr.add_argument("--no-sweep", action="store_true", help="只归档不重算指标")
+    nr.set_defaults(func=cmd_nav_retract)
+
+    nfe = sub.add_parser("nav-fusion-events", help="最近的融合/撤源事件")
+    nfe.add_argument("--limit", type=int, default=20)
+    nfe.set_defaults(func=cmd_nav_fusion_events)
 
     sv = sub.add_parser("serve", help="本地只读 API")
     sv.add_argument("--host", default=None)

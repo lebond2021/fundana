@@ -360,3 +360,37 @@ def raw_evidence(conn, cfg, shas, *, sample_limit: int = 5) -> dict[str, Any]:
     out["ok"] = bool(out["checked"]) and out["file_missing"] == 0 and out["row_missing"] == 0 \
         and out["hash_mismatch"] == 0 and out["decompress_failed"] == 0
     return out
+
+def select_missing(conn, cfg, as_of: str, *, limit: int = 40,
+                   recent_days: int = 6, min_rows: int = 10,
+                   lookback_days: int = 60) -> list[str]:
+    """挑"最近还在披露、但目标日没有净值"的基金（TX-01 试点范围）。
+
+    判据三条，缺一不可：
+      1) 目标日当天没有任何净值；
+      2) 最近 recent_days 天里有净值（说明这只基金还在正常披露，不是停更/清盘）；
+      3) 近 lookback_days 天净值条数 >= min_rows（排除偶发披露的极稀疏基金）。
+
+    这里不逐只跑 navcadence（8k 只太慢），也不假设目标日一定该有净值——
+    "该不该有"由数据源自己回答：融合层只写来源逐行自报为该日期的值，
+    来源没给就什么都不写。选择器只决定"问谁"，不决定"写什么"。
+    """
+    from . import fundtypes, freshness
+
+    clause, params = fundtypes.where(cfg.get("universe", "types") or None,
+                                    column="f.type_group")
+    active = freshness._active_clause(conn)
+    sql = ("SELECT f.fcode, COUNT(n.nav_date) AS rows FROM fund f"
+           " LEFT JOIN fund_nav_daily n ON n.fcode=f.fcode"
+           "  AND n.nav_date<? AND n.nav_date>=date(?, ?)"
+           " WHERE " + clause + active +
+           " AND NOT EXISTS(SELECT 1 FROM fund_nav_daily c WHERE c.fcode=f.fcode"
+           "  AND c.nav_date=? AND c.unit_nav IS NOT NULL)"
+           " AND EXISTS(SELECT 1 FROM fund_nav_daily r WHERE r.fcode=f.fcode"
+           "  AND r.nav_date>=date(?, ?) AND r.nav_date<? AND r.unit_nav IS NOT NULL)"
+           " GROUP BY f.fcode HAVING rows>=?"
+           " ORDER BY rows DESC, f.fcode LIMIT ?")
+    args = [as_of, as_of, "-%d day" % int(lookback_days), *params,
+            as_of, as_of, "-%d day" % int(recent_days), as_of,
+            int(min_rows), int(limit)]
+    return [r[0] for r in conn.execute(sql, args)]

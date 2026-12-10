@@ -38,12 +38,14 @@ def load_series(conn, fcode: str, as_of: str) -> list[window_mod.NavRow]:
            " WHERE fcode=? AND nav_date<=?")
     params = [fcode, as_of]
     if _has_evidence_col(conn):
-        # NULL（历史遗留行，0053 之前的写入）必须当作"没有证据标记"照常保留：
-        # SQL 三值逻辑下 NOT (x AND NULL) 仍是 NULL，会把当天的历史行整行滤掉，
-        # 指标终点就会莫名其妙退到前一个交易日。
-        sql += (" AND NOT (nav_date=? AND COALESCE(date_evidence,'') IN"
-                " ('flat_unproven','unproven_no_reference'))")
-        params.append(as_of)
+        # 未证实行在"任何日期"都不能进入指标：日期一变旧就自动变成可信历史，
+        # 等于让"没披露、靠上一日平盘推出来的行"冒充正式净值，直接污染长周期
+        # 收益/回撤/风险指标。这里只排除带明确未证实标记的行；
+        # NULL（0053 之前的写入）视为"历史遗留、无标记"，照常保留——
+        # 一是不能用今天的证据标准重写过去，二是 SQL 三值逻辑下
+        # NOT (x AND NULL) 仍是 NULL，会把整段历史滤空。
+        sql += (" AND COALESCE(date_evidence,'') NOT IN"
+                " ('flat_unproven','unproven_no_reference')")
     rows = conn.execute(sql + " ORDER BY nav_date", params).fetchall()
     return [window_mod.NavRow(r["nav_date"], r["unit_nav"], r["acc_nav"], r["growth_pct"]) for r in rows]
 
