@@ -63,7 +63,7 @@ def _nav(conn, code, day, value=1.0, evidence="change"):
 
 
 class EffectiveDenominatorTest(unittest.TestCase):
-    """P0-1：全量分母决定有效日，eligible 不得顶替。"""
+    """P0-1：选日用 eligible（F-37），发布资格认应披露池全量。"""
 
     def _pool(self, conn):
         # 20 只：18 只有净值历史，2 只从无净值；12-09 只有 17 只有净值。
@@ -74,25 +74,29 @@ class EffectiveDenominatorTest(unittest.TestCase):
         for i in range(17):
             _nav(conn, "%06d" % i, "2026-12-09", 1.0 + i / 1000)
 
-    def test_full_pool_denominator_wins_over_eligible(self):
+    def test_effective_date_uses_eligible_but_publication_needs_full_pool(self):
         conn = _conn()
         self._pool(conn)
         rep = universe.coverage_report(conn, Cfg(), "2026-12-09")
         sd = rep["should_disclose"]
-        # 12-09：全量 17/20 = 85%，eligible 17/18 = 94.4%
-        # 新口径必须跳过 12-09，选 12-08（18/20 = 90%）。
-        self.assertEqual(sd["effective_date"], "2026-12-08")
-        self.assertAlmostEqual(sd["effective_coverage_pct"], 90.0, places=2)
-        row09 = [r for r in sd["by_date"] if r["date"] == "2026-12-09"][0]
-        self.assertAlmostEqual(row09["coverage_pct"], 85.0, places=2)
-        self.assertAlmostEqual(row09["coverage_pct_eligible"], 94.44, places=1)
+        # 12-09：eligible 17/18 = 94.4% → 选日合格；全量 17/20 = 85% → 不许发布。
+        self.assertEqual(sd["effective_date"], "2026-12-09")
+        self.assertFalse(sd["publish_qualified"])
+        self.assertEqual(sd["publish_blocker"], "coverage_below_publish_threshold")
+        self.assertAlmostEqual(sd["publish_coverage_pct"], 85.0, places=2)
+        self.assertAlmostEqual(sd["effective_coverage_pct"], 94.44, places=1)
+        self.assertAlmostEqual(sd["effective_coverage_pct_eligible"], 94.44, places=1)
+        # 12-08 全量 18/20 = 90% → 那天才是可发布日期。
+        row08 = [r for r in sd["by_date"] if r["date"] == "2026-12-08"][0]
+        self.assertAlmostEqual(row08["coverage_pct"], 90.0, places=2)
 
     def test_not_before_blocks_older_qualified_date(self):
         conn = _conn()
         self._pool(conn)
         rep = universe.coverage_report(conn, Cfg(), "2026-12-09",
-                                       not_before="2026-12-09")
+                                       not_before="2026-12-10")
         self.assertIsNone(rep["should_disclose"]["effective_date"])
+        self.assertFalse(rep["should_disclose"]["publish_qualified"])
 
     def test_pending_decision_uses_full_pool(self):
         from fundana import daily

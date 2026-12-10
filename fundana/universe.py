@@ -307,21 +307,24 @@ def coverage_report(conn, cfg, business_date: str, types=None,
     # 让有效日随新基金入库不断倒退。
     eligible = sum(1 for m in pools["members"]
                    if m.get("included") and m.get("first_nav_date"))
-    # Stage 6.6 / P0-1：90% 门槛的作用对象回到"应披露池全量"。
-    # Stage 6.4 曾把选日分母换成 eligible（有净值历史的成员），结果是
-    # 12-09 全量只有 89.42% 也被判成有效日并发布了新榜单——那等于用口径
-    # 把 90% 门禁做上去。eligible 现在只作诊断（coverage_pct_eligible），
-    # 不再决定哪一天够门槛。新基金进池导致的短期下探由 F-42 的"等待披露"兜住。
-    sd_eff = _effective(sd_cov["by_date"], should, need, not_before=not_before)
-    # 有效日用的是"有净值历史的成员"分母（eligible），下载/门槛判定必须同源，
-    # 否则会出现"有效日=12-09（eligible 口径 90.4%）但覆盖率报 88.17%"的自相矛盾。
-    # 两个口径都留在 by_date 里，各自写清分母，谁也别冒充谁。
     if eligible:
         sd_by_date = [{**r, "eligible": eligible,
                        "coverage_pct_eligible": round(100.0 * r["funds"] / eligible, 2)}
                       for r in sd_cov["by_date"]]
     else:
         sd_by_date = sd_cov["by_date"]
+    # Stage 6.6 / P0-1：两件事分开。
+    #   选日（effective_date）：分母 = eligible（有净值历史的成员）。这是 F-37
+    #     的成果——从无净值的新基金回答不了"哪天是全市场有效净值日"，把它们
+    #     留在日期分母里只会让有效日随新基金入库不断倒退。
+    #   发布资格（publish_qualified）：分母 = 应披露池**全量**，90% 门槛只认这个。
+    #     选日合格但全量不足 → 允许继续等披露，不允许发布新榜单。
+    # Stage 6.4 把发布资格也换成 eligible，等于用口径把 90% 做上去（12-09 全量
+    # 89.42% 却发布了新榜单），这里把它拆回来。
+    sd_eff = _effective(sd_by_date, eligible or should, need, not_before=not_before)
+    # 有效日用的是"有净值历史的成员"分母（eligible），下载/门槛判定必须同源，
+    # 否则会出现"有效日=12-09（eligible 口径 90.4%）但覆盖率报 88.17%"的自相矛盾。
+    # 两个口径都留在 by_date 里，各自写清分母，谁也别冒充谁。
     sc_eff = _effective(sc_cov["by_date"], screen_n, need, not_before=not_before)
     mo_eff = _effective(mo_cov["by_date"], monitor_n, need, not_before=not_before)
 
@@ -349,6 +352,13 @@ def coverage_report(conn, cfg, business_date: str, types=None,
 
     def _pct(row: dict[str, Any] | None) -> float | None:
         return round(row["coverage_pct"], 2) if row else None
+
+    # P0-1：发布资格用同一日期的**全量**覆盖率复核（sd_cov 就是全量分母）。
+    _full_at_eff = next((r for r in sd_cov["by_date"]
+                         if sd_eff and r["date"] == sd_eff["date"]), None)
+    full_pct_eff = _pct(_full_at_eff)
+    publish_qualified = bool(sd_eff and full_pct_eff is not None
+                             and full_pct_eff >= need * 100.0)
 
     # 新发现基金的补全率：最近 new_fund_days 天首次入库的基金里，业务日当天
     # 已有净值的比例。它只回答"新基金有没有被采集到"，不进 90% 门槛。
@@ -397,7 +407,16 @@ def coverage_report(conn, cfg, business_date: str, types=None,
         "should_disclose": {
             "size": should, "covered": sd_now["funds"] if sd_now else None,
             "coverage_pct": _pct(sd_now), "effective_date": sd_eff["date"] if sd_eff else None,
-            "effective_coverage_pct": _pct(sd_eff),
+            # effective_coverage_pct = 选日口径（eligible 分母），沿用历史语义，
+            # 健康页/API 一直读它；发布门槛改读 publish_coverage_pct（全量分母）。
+            "effective_coverage_pct": (sd_eff.get("coverage_pct_eligible")
+                                       if sd_eff and sd_eff.get("coverage_pct_eligible") is not None
+                                       else _pct(sd_eff)),
+            "publish_coverage_pct": full_pct_eff,
+            "publish_qualified": publish_qualified,
+            "publish_blocker": (None if publish_qualified else
+                                ("no_effective_date" if not sd_eff
+                                 else "coverage_below_publish_threshold")),
             # 诊断口径：同一天按 eligible 分母算出来的百分比，不参与门槛判定。
             "effective_coverage_pct_eligible": next(
                 (r.get("coverage_pct_eligible") for r in sd_by_date

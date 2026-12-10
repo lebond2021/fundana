@@ -467,6 +467,25 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
         say(f"候选有效净值日 {as_of} 早于已发布 {published_nav}，本轮不推进：{detail['reason']}")
         return {"status": "controlled_skip", "run_id": run_id, "nav_date": nav_date,
                 "reason": "candidate_before_published", "stages": stages}
+    # P0-1：选日合格 ≠ 允许发布。选日分母是 eligible（F-37），发布门槛认
+    # 应披露池全量；两者不一致时安全等待披露，不拿口径把 90% 做上去。
+    _sd = (ctx.get("coverage_report") or {}).get("should_disclose") or {}
+    if as_of and _sd and _sd.get("publish_qualified") is False:
+        detail = {"reason": "coverage_below_publish_threshold", "nav_date": nav_date,
+                  "candidate_nav_as_of": as_of, "context_id": ctx.get("context_id"),
+                  "min_coverage_pct": ctx.get("min_coverage_pct"),
+                  "candidate_coverage_pct": _sd.get("publish_coverage_pct"),
+                  "candidate_coverage_pct_eligible": _sd.get("effective_coverage_pct_eligible"),
+                  "universe": ctx.get("universe"),
+                  "published_nav_as_of": published_nav}
+        stages.append({"stage": "deferred_pending_disclosure", "ok": True, **detail})
+        db.finish_run(conn, run_id, "skipped",
+                      notes=json.dumps(detail, ensure_ascii=False)[:900])
+        say(f"有效日 {as_of} 全量覆盖 {detail['candidate_coverage_pct']}% < "
+            f"{detail['min_coverage_pct']}%，本轮等待披露完成，保留已发布 {published_nav}")
+        return {"status": "deferred_pending_disclosure", "run_id": run_id,
+                "nav_date": nav_date, "published_nav_as_of": published_nav,
+                "reason": "coverage_below_publish_threshold", "stages": stages}
     if not as_of:
         # F-42 方案 D：当日披露还没完成时安全等待，而不是退回更旧的日期。
         floor = cfg.get("collect", "pending_disclosure_floor", default=PENDING_DISCLOSURE_FLOOR)
