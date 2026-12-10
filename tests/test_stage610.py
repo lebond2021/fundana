@@ -522,9 +522,11 @@ class FuseStatsTest(unittest.TestCase):
 
     def test_counts_come_from_profile_and_coverage(self):
         from fundana import daily
-        stats = daily._fuse_stats({"profile": {"profiles": 9058, "conflicts": 3},
-                                   "coverage": {"funds": 8742}})
-        self.assertEqual(stats["funds"], 9058)
+        stats = daily._fuse_stats({
+            "funds_ok": 9215, "profile_conflicts": 3,
+            "stages": {"profile": {"profiles": 9058},
+                       "coverage": {"funds": 8742}}})
+        self.assertEqual(stats["funds"], 9215)
         self.assertEqual(stats["profiles"], 9058)
         self.assertEqual(stats["conflicts"], 3)
         self.assertEqual(stats["coverage"], 8742)

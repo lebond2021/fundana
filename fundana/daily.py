@@ -214,15 +214,20 @@ PENDING_DISCLOSURE_FLOOR = 0.50
 def _fuse_stats(fused: dict[str, Any]) -> dict[str, Any]:
     """把 run_fuse 的平铺返回整理成日志/阶段计数。
 
-    F-68（Stage 6.10）：run_fuse 返回 {"identity","profile","coverage",...}，
-    旧代码读 fused["stages"]["profile"] 永远得到空 dict，日更日志长期打印
-    "融合：基金 None 只，画像 None 条"。计数只从真实返回里取，缺键给 None，
-    不编造 0。
+    F-68（Stage 6.10）：run_fuse 的真实结构是 coverage.build_report() 的结果，
+    各阶段统计嵌在 fused["stages"] 下（identity/purge/share_classes/profile/...），
+    而"基金/画像/冲突/覆盖"的权威计数分别是顶层 funds_ok、stages.profile.profiles、
+    顶层 profile_conflicts、stages.coverage.funds。旧代码读
+    fused["stages"]["profile"]["written"] 与 fused["funds"]（不存在的键），
+    日更日志长期打印"融合：基金 None 只，画像 None 条"。缺键给 None，不编造 0。
     """
-    prof = (fused or {}).get("profile") or {}
-    cov = (fused or {}).get("coverage") or {}
-    return {"funds": prof.get("profiles"), "profiles": prof.get("profiles"),
-            "conflicts": prof.get("conflicts"), "coverage": cov.get("funds")}
+    stages = (fused or {}).get("stages") or {}
+    prof = stages.get("profile") or {}
+    cov = stages.get("coverage") or {}
+    return {"funds": (fused or {}).get("funds_ok"),
+            "profiles": prof.get("profiles"),
+            "conflicts": (fused or {}).get("profile_conflicts"),
+            "coverage": cov.get("funds")}
 
 
 def publish_gate(ctx: dict[str, Any], *, mode: str | None = None) -> dict[str, Any]:
