@@ -38,7 +38,10 @@ def load_series(conn, fcode: str, as_of: str) -> list[window_mod.NavRow]:
            " WHERE fcode=? AND nav_date<=?")
     params = [fcode, as_of]
     if _has_evidence_col(conn):
-        sql += (" AND NOT (nav_date=? AND date_evidence IN"
+        # NULL（历史遗留行，0053 之前的写入）必须当作"没有证据标记"照常保留：
+        # SQL 三值逻辑下 NOT (x AND NULL) 仍是 NULL，会把当天的历史行整行滤掉，
+        # 指标终点就会莫名其妙退到前一个交易日。
+        sql += (" AND NOT (nav_date=? AND COALESCE(date_evidence,'') IN"
                 " ('flat_unproven','unproven_no_reference'))")
         params.append(as_of)
     rows = conn.execute(sql + " ORDER BY nav_date", params).fetchall()

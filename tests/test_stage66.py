@@ -148,6 +148,14 @@ class SeriesEvidenceTest(unittest.TestCase):
         rows = engine_mod.load_series(conn, "000001", "2026-12-09")
         self.assertEqual([r.nav_date for r in rows], ["2026-12-08"])
 
+    def test_legacy_null_evidence_row_is_kept(self):
+        # 0053 之前写入的历史行没有证据标记；NULL 不能被 SQL 三值逻辑当成"未证实"。
+        conn = _conn()
+        _nav(conn, "000001", "2026-12-07", 1.0, "change")
+        _nav(conn, "000001", "2026-12-08", 1.1, None)
+        rows = engine_mod.load_series(conn, "000001", "2026-12-08")
+        self.assertEqual([r.nav_date for r in rows], ["2026-12-07", "2026-12-08"])
+
     def test_verified_as_of_row_is_kept(self):
         conn = _conn()
         _nav(conn, "000001", "2026-12-08", 1.0, "change")

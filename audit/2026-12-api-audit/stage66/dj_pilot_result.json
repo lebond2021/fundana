@@ -1,0 +1,38 @@
+{
+ "cfg_root": "/app",
+ "raw_dir": "/app/var/raw/sha256",
+ "candidates": [
+  "003450",
+  "005817",
+  "006045",
+  "006083"
+ ],
+ "fuse": {
+  "source": "dj_nav",
+  "codes": 4,
+  "inserted": 0,
+  "skipped_existing": 3810,
+  "skipped_future": 0,
+  "skipped_invalid": 0,
+  "conflicts": 1,
+  "pages": 10,
+  "raw_missing": 0
+ },
+ "raw_file_level": {
+  "checked": 2,
+  "rows_found": 2,
+  "files_found": 2,
+  "hash_ok": 2,
+  "hash_mismatch": 0,
+  "file_missing": 0,
+  "row_missing": 0,
+  "decompress_failed": 0,
+  "samples": [],
+  "ok": true
+ },
+ "dj_rows": 6,
+ "dj_codes": [
+  "005817",
+  "006083"
+ ]
+}
