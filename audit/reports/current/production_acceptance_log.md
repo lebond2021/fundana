@@ -561,3 +561,57 @@ rc13 **没有** F-37 的 eligible 分母修正：12-09 当日覆盖 7,710 / 8,74
 - 12-12 周六不计交易日；12-14 是否交易日按真实日历确认，不无故遗漏。
 - 旧 rc13 的失败记录（12-09 21:30 失败、12-10 07:30 漏跑）**永久保留**，不因版本升级而重写。
 
+
+
+## 22. Stage 6.10 生产窗口与部署记录（2026-12-10 21:30 → 23:2x）
+
+### 22.1 12-10 21:30 窗口（1.0.10，合法跳过）
+
+| 项 | 值 |
+| --- | --- |
+| run_id | `20261210T213001-daily-d4c52e` |
+| 时间 | 21:30:01 → 21:33:59（238s） |
+| status | **skipped**（`coverage_below_publish_threshold`） |
+| nav_date | 2026-12-10（candidate 88.64%，eligible 92.38%，universe 8,742） |
+| 门禁 | 当时为 1.0.10，**只有旧 90% 线**；88.64% < 90% → 不发布；notes 里的 `coverage_policy_blocked_by=["due_coverage_below_97"]` 来自新策略快照，二者同时记录 |
+| publication | 保持 gen97 / nav 2026-12-09 |
+| multi_source | 两源 `skipped: disabled`（镜像内 config 尚无 multi_source 段） |
+
+这是**合法跳过**：数据不满足发布资格时保持当前 publication，不用 force 制造成功。
+
+### 22.2 12-10 23:08 手工触发的第一次试点档发布（gen98）
+
+| 项 | 值 |
+| --- | --- |
+| run_id | `20261210T230800-daily-0464e5`（notes `types=bond force=False trigger=manual`） |
+| 时间 | 23:08:00 → 23:12:54（295s） |
+| status | **success** |
+| 运行上下文 | `62e958de536df62c5e8fb566743f2632`，nav_as_of 2026-12-10 |
+| 覆盖（pilot 档） | 全量 7,749/8,742 = **88.64%** ≥ 88%；到期 7,713/7,932 = **97.24%** ≥ 97%；`mode=active_pilot`、`qualified=true`、`blocked_by=[]` |
+| 其它覆盖读数 | expected_disclosure 7,693/7,818 = 98.40%；usable 8,324/8,742 = 95.22%；overdue 130/8,273 = 1.57%；due_basis_mix calendar 7,818 / carryover_missed 5 / conservative_class 109 / lifecycle_pending 360 / not_due_calendar 450 |
+| screen | `20261210T231210-screen-c5bc91`：universe 8,720、base_pass 3,075、formal 153、published 44、locked 14、watch 106、rookie 93、core 43、core10 10、long 20、stable 33、enhanced 11 |
+| 发布 | **generation 98** `a50fdb160e504062ba9a61c814aa79ac`，nav 2026-12-10，`publish_verify` ok、problems [] |
+| tracker | 新增 0 / 保持 40 / 回归 4 / 退出 4（prev gen97） |
+| 关键意义 | **这是 active_pilot 双门禁第一次在生产真正放行**（全量 88.64% 未过旧 90% 线，靠到期 97.24% 通过试点档），同时证明 1.0.12 的 `coverage_policy.gate_decision` / `daily.publish_gate` / `_manual_publish_gate` 三处口径一致 |
+
+**必须如实标注的三点**：① 该发布 `trigger=manual`，**不计入自然窗口验收**；② 它发生在 1.0.12（23:12），随后 23:2x 部署 1.0.13，故 1.0.13 的自然验收从 12-11 起算；③ 21:30 与 23:08 的差异来自采集时点 —— 21:30 时 12-10 净值尚未采全（到期覆盖不足 97%），23:08 时已补上，**不是门禁标准变化**。
+
+### 22.3 1.0.13 部署（23:2x）
+
+- 镜像 `fundana:1.0.13` = `sha256:c11b983ef4332ca65c054d533b036038d6e57a502d92b4bc1c0c21d3c42058d2`，GIT_SHA `fc7e899`，含 F-68 修复与 `multi_source.dj_nav{enabled:true,dry_run:true,limit:10}`。
+- 无新增迁移（schema 仍 0059），因此**未**新建迁移前保护包；最近保护点仍是 `backups/20261210T220640-pre-1.0.11`（8,662,817,855 B，verify ok）。
+- `docker compose up -d api` → `fundana-api` Up healthy on 1.0.13；`/api/v1/healthz` ok / tables 77。
+- scheduler 仍处停止状态，待 DJ 验证完成后启动，由 12-11 07:30 自然窗口执行真实定时链路。
+
+### 22.4 收尾：1.0.14 / 1.0.15 部署与家族数据修复（2026-12-10 23:28–23:52）
+
+| 时间 | 动作 | 证据 |
+| --- | --- | --- |
+| 23:28 | `fundana:1.0.14`（`sha256:2c67a6d571…`，GIT_SHA 3be10a8）替换 1.0.13；api/scheduler 双双 healthy | `docker ps`、`/api/v1/healthz` ok / tables 77 |
+| 23:28 | scheduler 从 Exited 恢复为 Up（1.0.14） | 容器状态 |
+| 23:44 | `fundana:1.0.15`（`sha256:b2ccb91a2f20…`，GIT_SHA ffa9984，含 445 家族补齐）上线 | `docker ps` 两容器 healthy |
+| 23:52 | 生产执行 `identity.repair_family_consistency`：`families_backfilled 445` / `families_recounted 5,313` / `primary_flags_changed 0` | 输出：家族 5,313、成员 9,215、缺失家族 0、is_primary 5,313 |
+
+**没有迁移、没有重发布**：1.0.14 与 1.0.15 均无 schema 变更（仍是 0059），故未新建保护点；最近保护点仍为 `backups/20261210T220640-pre-1.0.11`（8,662,817,855B，verify ok）。
+
+**自然调度验收**：1.0.15 是今晚最终运行版本。2026-12-10 的三个 run（21:30 skipped、23:08 manual、23:20 manual）都不计入；12-11 07:30 为第 1 个观察窗口。当前 **0/3**（政策试点 0/5）。

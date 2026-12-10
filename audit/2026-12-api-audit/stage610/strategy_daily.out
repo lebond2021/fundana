@@ -1,0 +1,84 @@
+2024-03-31 pool 4886 rules 8
+2024-06-30 pool 4997 rules 8
+2024-09-30 pool 5240 rules 8
+2024-12-31 pool 5572 rules 8
+2025-03-31 pool 5853 rules 8
+2025-06-30 pool 6109 rules 8
+2025-09-30 pool 6391 rules 8
+2025-12-31 pool 6642 rules 8
+2026-03-31 pool 6847 rules 8
+2026-06-30 pool 7073 rules 8
+{
+ "EW_ALL": {
+  "mdd_daily_mean": -0.004547,
+  "mdd_daily_worst": -0.008109,
+  "member_mdd_mean": -0.010709,
+  "ret_mean_pct": 1.3176,
+  "n_mean": 5960.5,
+  "days_mean": 133.1,
+  "cohorts": 10
+ },
+ "SIMPLE_SHARPE_TOP50": {
+  "mdd_daily_mean": -0.001555,
+  "mdd_daily_worst": -0.006207,
+  "member_mdd_mean": -0.001825,
+  "ret_mean_pct": 1.1644,
+  "n_mean": 50,
+  "days_mean": 121.9,
+  "cohorts": 10
+ },
+ "LOWFEE_TOP50": {
+  "mdd_daily_mean": -0.003445,
+  "mdd_daily_worst": -0.007142,
+  "member_mdd_mean": -0.004507,
+  "ret_mean_pct": 1.1553,
+  "n_mean": 50,
+  "days_mean": 132.3,
+  "cohorts": 10
+ },
+ "RANDOM_11": {
+  "mdd_daily_mean": -0.00492,
+  "mdd_daily_worst": -0.007666,
+  "member_mdd_mean": -0.010026,
+  "ret_mean_pct": 1.2891,
+  "n_mean": 50,
+  "days_mean": 122.6,
+  "cohorts": 10
+ },
+ "RANDOM_23": {
+  "mdd_daily_mean": -0.00465,
+  "mdd_daily_worst": -0.00783,
+  "member_mdd_mean": -0.010501,
+  "ret_mean_pct": 1.2832,
+  "n_mean": 50,
+  "days_mean": 122.6,
+  "cohorts": 10
+ },
+ "RANDOM_37": {
+  "mdd_daily_mean": -0.005036,
+  "mdd_daily_worst": -0.006735,
+  "member_mdd_mean": -0.010595,
+  "ret_mean_pct": 1.3222,
+  "n_mean": 50,
+  "days_mean": 122.6,
+  "cohorts": 10
+ },
+ "RANDOM_53": {
+  "mdd_daily_mean": -0.004912,
+  "mdd_daily_worst": -0.008448,
+  "member_mdd_mean": -0.010484,
+  "ret_mean_pct": 1.2828,
+  "n_mean": 50,
+  "days_mean": 122.5,
+  "cohorts": 10
+ },
+ "RANDOM_71": {
+  "mdd_daily_mean": -0.005207,
+  "mdd_daily_worst": -0.007557,
+  "member_mdd_mean": -0.010173,
+  "ret_mean_pct": 1.5993,
+  "n_mean": 50,
+  "days_mean": 122.6,
+  "cohorts": 10
+ }
+}

@@ -1,0 +1,332 @@
+{
+ "period": "2026Q3",
+ "funds_total": 7897,
+ "rows": 144224,
+ "stats": {
+  "funds_checked": 7823,
+  "funds_with_bad_row": 322,
+  "bad_rows": 1879,
+  "rows_checked": 144111,
+  "raw_top1_ge20": 1796,
+  "clean_top1_ge20": 1804,
+  "flip_top1_ge20": 360,
+  "mv_missing_rows": 0
+ },
+ "examples": [
+  {
+   "fcode": "000054",
+   "n_rows": 16,
+   "n_bad": 5,
+   "implied_nav_median_yi": 2.06,
+   "bad": [
+    {
+     "bond": "26电网MTN015",
+     "pct_nav": 8.7,
+     "mv_wan": 62.63,
+     "implied_yi": 0.0,
+     "ratio": 0.035
+    },
+    {
+     "bond": "26国新控股MTN003(稳增长扩投资专项债)",
+     "pct_nav": 8.49,
+     "mv_wan": 61.13,
+     "implied_yi": 0.0,
+     "ratio": 0.035
+    },
+    {
+     "bond": "24农行二级资本债02A",
+     "pct_nav": 7.86,
+     "mv_wan": 56.59,
+     "implied_yi": 0.0,
+     "ratio": 0.035
+    }
+   ]
+  },
+  {
+   "fcode": "000319",
+   "n_rows": 22,
+   "n_bad": 8,
+   "implied_nav_median_yi": 0.66,
+   "bad": [
+    {
+     "bond": "华海转债",
+     "pct_nav": 0.14,
+     "mv_wan": 48.06,
+     "implied_yi": 0.0,
+     "ratio": 5.195
+    },
+    {
+     "bond": "兴业转债",
+     "pct_nav": 0.21,
+     "mv_wan": 71.82,
+     "implied_yi": 0.0,
+     "ratio": 5.175
+    },
+    {
+     "bond": "福莱转债",
+     "pct_nav": 0.07,
+     "mv_wan": 24.38,
+     "implied_yi": 0.0,
+     "ratio": 5.27
+    }
+   ]
+  },
+  {
+   "fcode": "000320",
+   "n_rows": 22,
+   "n_bad": 8,
+   "implied_nav_median_yi": 0.66,
+   "bad": [
+    {
+     "bond": "华海转债",
+     "pct_nav": 0.14,
+     "mv_wan": 48.06,
+     "implied_yi": 0.0,
+     "ratio": 5.195
+    },
+    {
+     "bond": "兴业转债",
+     "pct_nav": 0.21,
+     "mv_wan": 71.82,
+     "implied_yi": 0.0,
+     "ratio": 5.175
+    },
+    {
+     "bond": "福莱转债",
+     "pct_nav": 0.07,
+     "mv_wan": 24.38,
+     "implied_yi": 0.0,
+     "ratio": 5.27
+    }
+   ]
+  },
+  {
+   "fcode": "000395",
+   "n_rows": 13,
+   "n_bad": 4,
+   "implied_nav_median_yi": 3.97,
+   "bad": [
+    {
+     "bond": "25农发21",
+     "pct_nav": 7.55,
+     "mv_wan": 25301.21,
+     "implied_yi": 0.0,
+     "ratio": 8.438
+    },
+    {
+     "bond": "25江苏银行01",
+     "pct_nav": 6.4,
+     "mv_wan": 21457.91,
+     "implied_yi": 0.0,
+     "ratio": 8.442
+    },
+    {
+     "bond": "25中信银行小微债",
+     "pct_nav": 6.0,
+     "mv_wan": 20131.37,
+     "implied_yi": 0.0,
+     "ratio": 8.449
+    }
+   ]
+  },
+  {
+   "fcode": "000396",
+   "n_rows": 13,
+   "n_bad": 4,
+   "implied_nav_median_yi": 3.97,
+   "bad": [
+    {
+     "bond": "25农发21",
+     "pct_nav": 7.55,
+     "mv_wan": 25301.21,
+     "implied_yi": 0.0,
+     "ratio": 8.438
+    },
+    {
+     "bond": "25江苏银行01",
+     "pct_nav": 6.4,
+     "mv_wan": 21457.91,
+     "implied_yi": 0.0,
+     "ratio": 8.442
+    },
+    {
+     "bond": "25中信银行小微债",
+     "pct_nav": 6.0,
+     "mv_wan": 20131.37,
+     "implied_yi": 0.0,
+     "ratio": 8.449
+    }
+   ]
+  },
+  {
+   "fcode": "000561",
+   "n_rows": 11,
+   "n_bad": 5,
+   "implied_nav_median_yi": 10.77,
+   "bad": [
+    {
+     "bond": "24国开清发02",
+     "pct_nav": 11.95,
+     "mv_wan": 2025.85,
+     "implied_yi": 0.0,
+     "ratio": 0.157
+    },
+    {
+     "bond": "21国开15",
+     "pct_nav": 19.07,
+     "mv_wan": 3232.62,
+     "implied_yi": 0.0,
+     "ratio": 0.157
+    },
+    {
+     "bond": "24国开03",
+     "pct_nav": 12.2,
+     "mv_wan": 2069.25,
+     "implied_yi": 0.0,
+     "ratio": 0.157
+    }
+   ]
+  },
+  {
+   "fcode": "000562",
+   "n_rows": 11,
+   "n_bad": 5,
+   "implied_nav_median_yi": 10.77,
+   "bad": [
+    {
+     "bond": "24国开清发02",
+     "pct_nav": 11.95,
+     "mv_wan": 2025.85,
+     "implied_yi": 0.0,
+     "ratio": 0.157
+    },
+    {
+     "bond": "21国开15",
+     "pct_nav": 19.07,
+     "mv_wan": 3232.62,
+     "implied_yi": 0.0,
+     "ratio": 0.157
+    },
+    {
+     "bond": "24国开03",
+     "pct_nav": 12.2,
+     "mv_wan": 2069.25,
+     "implied_yi": 0.0,
+     "ratio": 0.157
+    }
+   ]
+  },
+  {
+   "fcode": "001086",
+   "n_rows": 93,
+   "n_bad": 4,
+   "implied_nav_median_yi": 1.22,
+   "bad": [
+    {
+     "bond": "25国债08",
+     "pct_nav": 6.75,
+     "mv_wan": 111.46,
+     "implied_yi": 0.0,
+     "ratio": 0.136
+    },
+    {
+     "bond": "25国债19",
+     "pct_nav": 35.98,
+     "mv_wan": 594.46,
+     "implied_yi": 0.0,
+     "ratio": 0.136
+    },
+    {
+     "bond": "26国债01",
+     "pct_nav": 40.66,
+     "mv_wan": 671.77,
+     "implied_yi": 0.0,
+     "ratio": 0.136
+    }
+   ]
+  }
+ ],
+ "top_clean_concentration": [
+  {
+   "fcode": "016451",
+   "raw_top1": 52.13,
+   "clean_top1": 15014.12,
+   "clean_top10": 46121.72,
+   "clean_sum": 46122.72,
+   "n": 11
+  },
+  {
+   "fcode": "019803",
+   "raw_top1": 52.13,
+   "clean_top1": 15014.12,
+   "clean_top10": 46121.72,
+   "clean_sum": 46122.72,
+   "n": 11
+  },
+  {
+   "fcode": "003440",
+   "raw_top1": 30.34,
+   "clean_top1": 3843.33,
+   "clean_top10": 12636.38,
+   "clean_sum": 12638.73,
+   "n": 11
+  },
+  {
+   "fcode": "003441",
+   "raw_top1": 30.34,
+   "clean_top1": 3843.33,
+   "clean_top10": 12636.38,
+   "clean_sum": 12638.73,
+   "n": 11
+  },
+  {
+   "fcode": "021012",
+   "raw_top1": 30.34,
+   "clean_top1": 3843.33,
+   "clean_top10": 12636.38,
+   "clean_sum": 12638.73,
+   "n": 11
+  },
+  {
+   "fcode": "016885",
+   "raw_top1": 34.75,
+   "clean_top1": 1539.01,
+   "clean_top10": 6689.31,
+   "clean_sum": 6709.38,
+   "n": 13
+  },
+  {
+   "fcode": "016801",
+   "raw_top1": 57.01,
+   "clean_top1": 950.5,
+   "clean_top10": 1248.38,
+   "clean_sum": 1248.38,
+   "n": 9
+  },
+  {
+   "fcode": "016802",
+   "raw_top1": 57.01,
+   "clean_top1": 950.5,
+   "clean_top10": 1248.38,
+   "clean_sum": 1248.38,
+   "n": 9
+  },
+  {
+   "fcode": "023168",
+   "raw_top1": 57.01,
+   "clean_top1": 950.5,
+   "clean_top10": 1248.38,
+   "clean_sum": 1248.38,
+   "n": 9
+  },
+  {
+   "fcode": "018928",
+   "raw_top1": 103.0,
+   "clean_top1": 935.45,
+   "clean_top10": 1111.56,
+   "clean_sum": 1111.56,
+   "n": 7
+  }
+ ],
+ "clean_sum_over_150": 649
+}

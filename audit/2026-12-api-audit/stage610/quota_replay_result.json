@@ -1,0 +1,96 @@
+{
+  "run_id": "20261210T171730-screen-b1afd9",
+  "pre_trim": {
+    "bond_stable": 67,
+    "bond_enhanced": 11,
+    "trim_counts": {
+      "bond_stable": 34
+    },
+    "trim_examples_n": 20
+  },
+  "published": {
+    "bond_stable": 33,
+    "bond_enhanced": 11
+  },
+  "quota_function": {
+    "target": 320,
+    "ratio": 0.25,
+    "scenarios": {
+      "coupled_production": [
+        33,
+        11
+      ],
+      "independent_50_20": [
+        50,
+        11
+      ],
+      "independent_40_20": [
+        40,
+        11
+      ],
+      "independent_320_320": [
+        67,
+        11
+      ]
+    }
+  },
+  "quota_note": "trim examples 只保留前 20 条，因此 added 列表在需要 >20 只时无法从产物完整还原",
+  "stable_added_under_50": [
+    "016799",
+    "006496",
+    "006055",
+    "004555",
+    "006070",
+    "040040",
+    "002864",
+    "020092",
+    "019954",
+    "005350",
+    "008646",
+    "020060",
+    "019369",
+    "000015",
+    "006073",
+    "530021",
+    "018880"
+  ],
+  "stable_added_removed_examples": [
+    "020135",
+    "013951",
+    "012395"
+  ],
+  "enhanced_added_under_20": [],
+  "family_overlap_with_published": [],
+  "published_stable_summary": {
+    "label": "published_stable",
+    "n": 33,
+    "composite_min": 67.9987,
+    "composite_median": 75.8876,
+    "composite_max": 85.7508,
+    "rank_score_min": 72.2984,
+    "rank_score_median": 75.8749,
+    "rank_score_max": 85.3485,
+    "styles": {
+      "bond_short": 13,
+      "bond_pure": 10,
+      "bond_credit": 7,
+      "bond_index": 2,
+      "bond_rate": 1
+    }
+  },
+  "added_stable_summary": {
+    "label": "added_17",
+    "n": 17,
+    "composite_min": 65.3098,
+    "composite_median": 69.3399,
+    "composite_max": 75.9093,
+    "rank_score_min": 68.7963,
+    "rank_score_median": 70.788,
+    "rank_score_max": 72.2768,
+    "styles": {
+      "bond_pure": 8,
+      "bond_short": 7,
+      "bond_credit": 2
+    }
+  }
+}

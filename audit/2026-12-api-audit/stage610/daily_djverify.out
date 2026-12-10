@@ -1,0 +1,1034 @@
+名录 30751 行，申赎状态 30000 行
+未证实净值复核：候选 2 / 命中 0 / 日期不符 2 / 数值不符 0
+缺口日历：4689 条 → {'not_expected': 1860, 'not_due': 2206, 'due': 623}
+缺口队列：重试 132 条，补上 6，未解决 4683（其中放弃重试 0）
+多源补缺：{"tx_nav": {"ok": true, "skipped": "disabled"}, "dj_nav": {"ok": true, "source": "dj_nav", "as_of": "2026-12-10", "codes": 10, "inserted": 40, "skipped_existing": 8921, "skipped_future": 0, "skipped_invalid": 0, "conflicts": 0, "raw_missing": 0, "dry_run": true}}
+快照 2026-12-10：本类型写入 7747 行（全市场 25632 行），基金池 8742 只，有效净值日 2026-12-10（覆盖 88.71%）
+缺口发现：当天缺 500 只，历史单日 538 条，从未净值 353 只，新入队 2
+跨源核对：17085 行，不一致 0，缺一侧 321
+跨源抽样：12 只，743 行，不一致 3，降级 2
+指标：8388 只完成 / 354 只无净值跳过 / 0 只失败，102.5s
+可比性：8416 只，可比 7799，0.5s
+因子：7729 只（可靠 7537），42.1s
+MRAR：5791 只（跳过 3415），10.1s
+融合：基金 None 只，画像 None 条，冲突 None，覆盖 None 只
+筛选：universe=8720 formal=153 locked=14
+发布前自检告警：duplicate_of_current: 与 generation 98（run 20261210T231210-screen-c5bc91）榜单完全相同，仅当指标/报告内容有修正才需要重发
+发布 generation 99（e270edc3de45），跟踪：新增 0 保持 40 退出 4，替换同日快照 1 份
+raw 证据补取：尝试 20，成功 12，失败 8
+前瞻 cohort 20261210T232537-screen-2704af：成员 2227 只；历史 cohort 刷新——新成熟 0 条、未到期 6 条、不可验证 0 条
+v9 shadow：core10 重叠 5/10，core50 重叠 35/50
+影子前瞻 cohort shadow-v9-20261210T232537-screen-2704af：成员 107 条，已到期 0 条，未到期 216 条
+{
+  "status": "ok",
+  "nav_date": "2026-12-10",
+  "as_of": "2026-12-10",
+  "run_id": "20261210T232537-screen-2704af",
+  "screen": {
+    "run_id": "20261210T232537-screen-2704af",
+    "as_of": "2026-12-10",
+    "universe": 8720,
+    "base_pass": 3075,
+    "relief": 0,
+    "relief_checked": 0,
+    "research_pool": 36,
+    "formal": 153,
+    "l9_pass": 153,
+    "published": 44,
+    "locked": 442,
+    "locked_qualified": 14,
+    "watch": 106,
+    "rookie": 93,
+    "core": 43,
+    "core10": 10,
+    "long": 20,
+    "boards": {
+      "bond_stable": 33,
+      "bond_enhanced": 11,
+      "bond_core": 43,
+      "bond_core10": 10,
+      "bond_long": 20,
+      "bond_watch": 106,
+      "bond_locked": 14,
+      "bond_rookie": 30
+    },
+    "batch_id": "daily-2026-12-10-v11",
+    "batch_frozen": true,
+    "board_diff": "/app/reports/screen/20261210T232537-screen-2704af/board_diff.json",
+    "dynamic_binding": {
+      "rule": "composite_and_k_of_n",
+      "min_dimensions": 5,
+      "composite_inactive": true,
+      "composite_q70_raw": 56.0768,
+      "composite_floor": 62.0,
+      "composite_min": 62.0,
+      "binding_counts_all": {
+        "annual_1y": 25,
+        "calmar": 4,
+        "fee": 8,
+        "min_dimensions": 34,
+        "non_negative": 10,
+        "sharpe": 23,
+        "sortino": 2
+      },
+      "binding_counts_fixed_pass": {
+        "annual_1y": 25,
+        "calmar": 4,
+        "fee": 8,
+        "min_dimensions": 34,
+        "non_negative": 10,
+        "sharpe": 23,
+        "sortino": 2
+      },
+      "fixed_pass_blocked_by_dynamic": 34,
+      "fixed_pass_blocked_composite_only": 0,
+      "threshold_unavailable": 0,
+      "threshold_availability": {
+        "usable": true,
+        "reason": "ok",
+        "n": 2201,
+        "missing": [],
+        "present": [
+          "composite_min",
+          "annual_min_pct",
+          "sharpe_min",
+          "sortino_min",
+          "calmar_min",
+          "non_negative_min_pct",
+          "fee_max_pct"
+        ],
+        "metadata_present": [
+          "n",
+          "composite_q70_raw",
+          "composite_floor",
+          "dynamic_inactive",
+          "style_floor"
+        ],
+        "required": [
+          "composite_min",
+          "annual_min_pct",
+          "sharpe_min",
+          "sortino_min",
+          "calmar_min",
+          "non_negative_min_pct",
+          "fee_max_pct"
+        ]
+      },
+      "allow_missing_thresholds": [],
+      "frozen": true,
+      "freeze_skipped": null,
+      "styles_with_own": [
+        "bond_credit",
+        "bond_index",
+        "bond_pure",
+        "bond_rate",
+        "bond_short"
+      ],
+      "styles_dynamic_inactive": [
+        "bond_credit",
+        "bond_index",
+        "bond_pure",
+        "bond_rate",
+        "bond_short"
+      ],
+      "params": {
+        "fixed": {
+          "composite_min": 62.0
+        },
+        "hysteresis": {
+          "annual_1y": 0.5,
+          "calmar": 0.3,
+          "composite": 5.0,
+          "fee": 0.08,
+          "non_negative_1y": 2.0,
+          "sharpe": 0.1,
+          "sortino": 0.1
+        },
+        "min_style_n": 15,
+        "mother_n": 2201,
+        "quantiles": {
+          "annual_1y": 0.55,
+          "calmar_1y": 0.5,
+          "composite": 0.7,
+          "fee": 0.85,
+          "non_negative_1y": 0.45,
+          "sharpe_1y": 0.5,
+          "sortino_1y": 0.5
+        },
+        "winsor": [
+          0.05,
+          0.95
+        ]
+      },
+      "mother_n": 2201,
+      "winsor": [
+        0.05,
+        0.95
+      ],
+      "quantile_raw": {
+        "annual_1y": 0.025986,
+        "calmar_1y": 6.715762,
+        "composite": 56.0768,
+        "fee": 0.6,
+        "non_negative_1y": 78.008299,
+        "sharpe_1y": 1.667197,
+        "sortino_1y": 7.920305
+      },
+      "by_scope_meta": {
+        "global": {
+          "n": 2201,
+          "mother_n": 2201,
+          "composite_q70_raw": 56.0768,
+          "composite_floor": 62.0,
+          "dynamic_inactive": true,
+          "style_floor": {
+            "annual": 2.0,
+            "calmar": 2.5,
+            "fee": 1.0,
+            "mdd": 0.02,
+            "non_negative": 70.0,
+            "sharpe": 0.8,
+            "sortino": 0.8,
+            "vol": 0.05
+          },
+          "quantile_raw": {
+            "annual_1y": 0.025986,
+            "calmar_1y": 6.715762,
+            "composite": 56.0768,
+            "fee": 0.6,
+            "non_negative_1y": 78.008299,
+            "sharpe_1y": 1.667197,
+            "sortino_1y": 7.920305
+          },
+          "quantiles": {
+            "annual_1y": 0.55,
+            "calmar_1y": 0.5,
+            "composite": 0.7,
+            "fee": 0.85,
+            "non_negative_1y": 0.45,
+            "sharpe_1y": 0.5,
+            "sortino_1y": 0.5
+          },
+          "winsor": [
+            0.05,
+            0.95
+          ]
+        },
+        "bond_credit": {
+          "n": 219,
+          "mother_n": 219,
+          "composite_q70_raw": 59.2452,
+          "composite_floor": 62.0,
+          "dynamic_inactive": true,
+          "style_floor": {
+            "annual": 2.0,
+            "calmar": 2.5,
+            "fee": 1.0,
+            "mdd": 0.02,
+            "non_negative": 72.0,
+            "sharpe": 0.8,
+            "sortino": 0.8,
+            "vol": 0.05
+          },
+          "quantile_raw": {
+            "annual_1y": 0.029129,
+            "calmar_1y": 3.826605,
+            "composite": 59.2452,
+            "fee": 0.88,
+            "non_negative_1y": 67.634855,
+            "sharpe_1y": 1.442395,
+            "sortino_1y": 5.14907
+          },
+          "quantiles": {
+            "annual_1y": 0.55,
+            "calmar_1y": 0.5,
+            "composite": 0.7,
+            "fee": 0.85,
+            "non_negative_1y": 0.45,
+            "sharpe_1y": 0.5,
+            "sortino_1y": 0.5
+          },
+          "winsor": [
+            0.05,
+            0.95
+          ]
+        },
+        "bond_index": {
+          "n": 300,
+          "mother_n": 300,
+          "composite_q70_raw": 53.3648,
+          "composite_floor": 62.0,
+          "dynamic_inactive": true,
+          "style_floor": {
+            "annual": 2.0,
+            "calmar": 2.5,
+            "fee": 0.85,
+            "mdd": 0.02,
+            "non_negative": 72.0,
+            "sharpe": 0.8,
+            "sortino": 0.8,
+            "vol": 0.05
+          },
+          "quantile_raw": {
+            "annual_1y": 0.028877,
+            "calmar_1y": 9.400993,
+            "composite": 53.3648,
+            "fee": 0.45,
+            "non_negative_1y": 73.858921,
+            "sharpe_1y": 2.110883,
+            "sortino_1y": 9.020801
+          },
+          "quantiles": {
+            "annual_1y": 0.55,
+            "calmar_1y": 0.5,
+            "composite": 0.7,
+            "fee": 0.85,
+            "non_negative_1y": 0.45,
+            "sharpe_1y": 0.5,
+            "sortino_1y": 0.5
+          },
+          "winsor": [
+            0.05,
+            0.95
+          ]
+        },
+        "bond_pure": {
+          "n": 960,
+          "mother_n": 960,
+          "composite_q70_raw": 54.3764,
+          "composite_floor": 62.0,
+          "dynamic_inactive": true,
+          "style_floor": {
+            "annual": 2.0,
+            "calmar": 2.8,
+            "fee": 0.95,
+            "mdd": 0.018,
+            "non_negative": 74.0,
+            "sharpe": 0.8,
+            "sortino": 0.8,
+            "vol": 0.045
+          },
+          "quantile_raw": {
+            "annual_1y": 0.02981,
+            "calmar_1y": 5.944211,
+            "composite": 54.3764,
+            "fee": 0.6,
+            "non_negative_1y": 77.178423,
+            "sharpe_1y": 1.912326,
+            "sortino_1y": 6.997505
+          },
+          "quantiles": {
+            "annual_1y": 0.55,
+            "calmar_1y": 0.5,
+            "composite": 0.7,
+            "fee": 0.85,
+            "non_negative_1y": 0.45,
+            "sharpe_1y": 0.5,
+            "sortino_1y": 0.5
+          },
+          "winsor": [
+            0.05,
+            0.95
+          ]
+        },
+        "bond_rate": {
+          "n": 96,
+          "mother_n": 96,
+          "composite_q70_raw": 54.9535,
+          "composite_floor": 62.0,
+          "dynamic_inactive": true,
+          "style_floor": {
+            "annual": 2.0,
+            "calmar": 2.5,
+            "fee": 1.0,
+            "mdd": 0.02,
+            "non_negative": 65.0,
+            "sharpe": 0.5,
+            "sortino": 0.5,
+            "vol": 0.05
+          },
+          "quantile_raw": {
+            "annual_1y": 0.032155,
+            "calmar_1y": 6.426247,
+            "composite": 54.9535,
+            "fee": 0.65,
+            "non_negative_1y": 67.219917,
+            "sharpe_1y": 1.681749,
+            "sortino_1y": 5.734334
+          },
+          "quantiles": {
+            "annual_1y": 0.55,
+            "calmar_1y": 0.5,
+            "composite": 0.7,
+            "fee": 0.85,
+            "non_negative_1y": 0.45,
+            "sharpe_1y": 0.5,
+            "sortino_1y": 0.5
+          },
+          "winsor": [
+            0.05,
+            0.95
+          ]
+        },
+        "bond_short": {
+          "n": 626,
+          "mother_n": 626,
+          "composite_q70_raw": 59.008,
+          "composite_floor": 62.0,
+          "dynamic_inactive": true,
+          "style_floor": {
+            "annual": 2.0,
+            "calmar": 4.0,
+            "fee": 0.95,
+            "mdd": 0.008,
+            "non_negative": 86.0,
+            "sharpe": 1.0,
+            "sortino": 1.0,
+            "vol": 0.025
+          },
+          "quantile_raw": {
+            "annual_1y": 0.018864,
+            "calmar_1y": 8.480612,
+            "composite": 59.008,
+            "fee": 0.6,
+            "non_negative_1y": 88.381743,
+            "sharpe_1y": 0.790274,
+            "sortino_1y": 10.0
+          },
+          "quantiles": {
+            "annual_1y": 0.55,
+            "calmar_1y": 0.5,
+            "composite": 0.7,
+            "fee": 0.85,
+            "non_negative_1y": 0.45,
+            "sharpe_1y": 0.5,
+            "sortino_1y": 0.5
+          },
+          "winsor": [
+            0.05,
+            0.95
+          ]
+        }
+      }
+    },
+    "dynamic_binding_path": "/app/reports/screen/20261210T232537-screen-2704af/dynamic_binding.json",
+    "pit": {
+      "as_of": "2026-12-10",
+      "mode": "snapshot",
+      "source": "daily",
+      "rows": 71919,
+      "codes": 7991,
+      "degraded": false,
+      "lookahead_rows": 0,
+      "lookahead_codes": 0,
+      "snapshot_rows": 0,
+      "daily_rows": 45361,
+      "reason": "as_of_snapshot_filled",
+      "filled_rows": 26558,
+      "filled_codes": 7991,
+      "filled_fields": 0
+    },
+    "nav_as_of": "2026-12-10",
+    "metric_as_of": "2026-12-10",
+    "freshness_status": "ok",
+    "freshness_warnings": [
+      "as_of_frozen_drift",
+      "nav_partial_latest",
+      "nav_behind_business_date"
+    ],
+    "board_diff_summary": {
+      "bond_stable": {
+        "added": 4,
+        "removed": 27
+      },
+      "bond_enhanced": {
+        "added": 11,
+        "removed": 0
+      },
+      "bond_core": {
+        "added": 11,
+        "removed": 3
+      },
+      "bond_core10": {
+        "added": 3,
+        "removed": 3
+      },
+      "bond_long": {
+        "added": 20,
+        "removed": 0
+      },
+      "bond_watch": {
+        "added": 51,
+        "removed": 7
+      },
+      "bond_locked": {
+        "added": 6,
+        "removed": 1
+      },
+      "bond_rookie": {
+        "added": 6,
+        "removed": 6
+      }
+    },
+    "uncovered": {
+      "index_bond": 0,
+      "as_of": "2026-11-02",
+      "note": "指数型-固收（债券指数/ETF/联接）679 只已纳入 universe（ADR-061），按 bond_index 独立分位组比较；未覆盖：QDII 债基 166 只、偏债混合 1,475 只（2026-11-02 目录；非债券型口径，试点见 docs/hybrid-pilot-2026-11.md）"
+    },
+    "dynamic_thresholds": {
+      "styles_with_own": [
+        "bond_credit",
+        "bond_index",
+        "bond_pure",
+        "bond_rate",
+        "bond_short"
+      ],
+      "global": {
+        "annual_min_pct": 2.5986,
+        "annual_min_pct_exit": 2.0986,
+        "n": 2201,
+        "calmar_min": 6.715762,
+        "calmar_min_exit": 6.415762,
+        "composite_min": 62.0,
+        "composite_min_exit": 57.0,
+        "fee_max_pct": 0.6,
+        "fee_max_pct_exit": 0.68,
+        "non_negative_min_pct": 78.008299,
+        "non_negative_min_pct_exit": 76.008299,
+        "sharpe_min": 1.667197,
+        "sharpe_min_exit": 1.567197,
+        "sortino_min": 7.920305,
+        "sortino_min_exit": 7.820305,
+        "mother_n": 2201,
+        "composite_q70_raw": 56.0768,
+        "composite_floor": 62.0,
+        "dynamic_inactive": true,
+        "style_floor": {
+          "annual": 2.0,
+          "calmar": 2.5,
+          "fee": 1.0,
+          "mdd": 0.02,
+          "non_negative": 70.0,
+          "sharpe": 0.8,
+          "sortino": 0.8,
+          "vol": 0.05
+        },
+        "quantile_raw": {
+          "annual_1y": 0.025986,
+          "calmar_1y": 6.715762,
+          "composite": 56.0768,
+          "fee": 0.6,
+          "non_negative_1y": 78.008299,
+          "sharpe_1y": 1.667197,
+          "sortino_1y": 7.920305
+        },
+        "quantiles": {
+          "annual_1y": 0.55,
+          "calmar_1y": 0.5,
+          "composite": 0.7,
+          "fee": 0.85,
+          "non_negative_1y": 0.45,
+          "sharpe_1y": 0.5,
+          "sortino_1y": 0.5
+        },
+        "winsor": [
+          0.05,
+          0.95
+        ]
+      },
+      "frozen": true
+    }
+  },
+  "stages": [
+    {
+      "stage": "directory",
+      "ok": true,
+      "rows": 30751
+    },
+    {
+      "stage": "status",
+      "ok": true,
+      "rows": 30000
+    },
+    {
+      "stage": "index",
+      "ok": true,
+      "rows": 6000,
+      "factor_ok": true,
+      "series": {
+        "000012": {
+          "label": "国债指数",
+          "ok": true,
+          "source": "tx_index_kline",
+          "rows": 2000,
+          "first": "2018-09-07",
+          "last": "2026-12-09",
+          "from_cache": true,
+          "attempts": [
+            {
+              "source": "em_index_kline",
+              "status": "timeout",
+              "ok": false
+            },
+            {
+              "source": "tx_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        },
+        "000013": {
+          "label": "企债指数",
+          "ok": true,
+          "source": "tx_index_kline",
+          "rows": 2000,
+          "first": "2018-09-07",
+          "last": "2026-12-09",
+          "from_cache": true,
+          "attempts": [
+            {
+              "source": "tx_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        },
+        "000832": {
+          "label": "中证转债",
+          "ok": true,
+          "source": "tx_index_kline",
+          "rows": 2000,
+          "first": "2018-09-06",
+          "last": "2026-12-09",
+          "from_cache": true,
+          "attempts": [
+            {
+              "source": "tx_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        }
+      },
+      "chinabond": {
+        "ok": true,
+        "status": "ok",
+        "rows": 6237,
+        "code": "CBC_CFZS_00",
+        "name": "中债-新综合财富(总值)指数",
+        "first": "2002-01-04",
+        "last": "2026-12-10",
+        "raw_sha256": "51b4de32e5f54895a346457b64a613d6581cfde09f54113eb6c8ccfc7335617f",
+        "from_cache": false
+      }
+    },
+    {
+      "stage": "snapshot",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "status": "ok",
+        "nav_date": "2026-12-10",
+        "showday": [
+          "2026-12-10",
+          "2026-12-09"
+        ],
+        "write_policy": "label_verified",
+        "verdict": "normal",
+        "verdict_reason": "labels_match_values",
+        "labels_shifted": false,
+        "label_shift_ratio": 0.23992248062015503,
+        "label_shift_sample": 7760,
+        "label_shift_reason": "labels_match_values",
+        "verdict_sample": 7760,
+        "verdict_cur_ratio": 0.23992248062015503,
+        "verdict_prev_ratio": 1.0,
+        "verdict_cur_hits": 1857,
+        "verdict_prev_hits": 7760,
+        "verdict_missing_ref": 12,
+        "laggard_skipped": 5,
+        "deferred_rows": 0,
+        "previous_date": "2026-12-09",
+        "previous_written": 7760,
+        "snapshot_rows": 25632,
+        "universe": 8754,
+        "written": 7747,
+        "revisions": 0,
+        "by_date_evidence": {
+          "change": 5883,
+          "flat_unproven": 1852,
+          "unproven_no_reference": 12
+        },
+        "unproven_rows": 1864,
+        "unproven_ratio": 0.2406,
+        "buyable_written": 8325,
+        "raw_sha256": "10ae3daa8158b7b15a04583ce5a7f1d67c280c1e52f065bc5d8b5847f3cc0beb",
+        "declared_total": 25632
+      }
+    },
+    {
+      "stage": "nav_resolve",
+      "ok": true,
+      "detail": {
+        "nav_date": "2026-12-10",
+        "source": "tx_nav",
+        "candidates": 2,
+        "requests": 1,
+        "resolved": 0,
+        "date_mismatch": 2,
+        "value_mismatch": 0,
+        "not_returned": 0,
+        "errors": [],
+        "dry_run": false,
+        "ok": true,
+        "unresolved": 2
+      }
+    },
+    {
+      "stage": "nav_backfill",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "status": "not_needed",
+        "missing": [],
+        "attempted": 0,
+        "succeeded": 0,
+        "failed": 0,
+        "nav_rows": 0,
+        "candidates": 0
+      }
+    },
+    {
+      "stage": "gap_calendar",
+      "ok": true,
+      "checked": 4689,
+      "by_state": {
+        "not_expected": 1860,
+        "not_due": 2206,
+        "due": 623
+      },
+      "by_class": {
+        "weekly": 3010,
+        "unknown_schedule": 291,
+        "daily": 245,
+        "irregular": 50,
+        "lifecycle_pending": 1093
+      }
+    },
+    {
+      "stage": "nav_gap_queue",
+      "ok": true,
+      "consumed": {
+        "attempted": 132,
+        "resolved": 6,
+        "still_missing": 77,
+        "fetch_failed": 49,
+        "gave_up": 0,
+        "by_reason": {
+          "never_nav": 49,
+          "missing_on_as_of": 83
+        },
+        "plan": {
+          "limit": 500,
+          "eligible": 132,
+          "quota": {
+            "never_nav": 100,
+            "missing_on_as_of": 250
+          },
+          "used": {
+            "never_nav": 49,
+            "missing_on_as_of": 83
+          },
+          "skipped_states": {
+            "not_expected": 1860,
+            "not_due": 2206
+          },
+          "open_by_reason": {
+            "never_nav": 49,
+            "missing_on_as_of": 83
+          }
+        }
+      },
+      "enqueued": 0,
+      "open": 4683,
+      "oldest": "2026-11-27",
+      "by_state": {
+        "due": 617,
+        "not_due": 2206,
+        "not_expected": 1860
+      }
+    },
+    {
+      "stage": "multi_source",
+      "ok": true,
+      "as_of": "2026-12-10",
+      "ran": [
+        "dj_nav"
+      ],
+      "sources": {
+        "tx_nav": {
+          "ok": true,
+          "skipped": "disabled"
+        },
+        "dj_nav": {
+          "ok": true,
+          "source": "dj_nav",
+          "as_of": "2026-12-10",
+          "codes": 10,
+          "inserted": 40,
+          "skipped_existing": 8921,
+          "skipped_future": 0,
+          "skipped_invalid": 0,
+          "conflicts": 0,
+          "raw_missing": 0,
+          "dry_run": true
+        }
+      }
+    },
+    {
+      "stage": "run_context",
+      "ok": true,
+      "nav_as_of": "2026-12-10",
+      "universe": 8742,
+      "coverage_pct": 88.71,
+      "universe_hash": "3d110c0b5411",
+      "by_reason": {
+        "included": 8388,
+        "lifecycle_liquidated": 445,
+        "no_nav_never": 39,
+        "stale_no_nav": 28,
+        "unknown_lifecycle": 314,
+        "grace_new_fund": 1
+      }
+    },
+    {
+      "stage": "nav_gap_discover",
+      "ok": true,
+      "as_of": "2026-12-10",
+      "business_date": "2026-12-10",
+      "missing_on_as_of": 500,
+      "historical_gap": 538,
+      "never_nav": 353,
+      "enqueued": 2,
+      "skipped_over_limit": true
+    },
+    {
+      "stage": "cross_check",
+      "ok": true,
+      "batch_id": "daily-e7663602a20175a9",
+      "written": 17085,
+      "mismatch": 0,
+      "missing": 321,
+      "date_shift_confirmed": 0,
+      "date_shift_suspected": 18
+    },
+    {
+      "stage": "cross_sample",
+      "ok": true,
+      "codes": 12,
+      "batch_id": "cross_sample-72547494423e4a3b",
+      "written": 743,
+      "degraded": 2,
+      "missing": 0,
+      "vendors": [
+        "danjuan"
+      ],
+      "mismatch": 3,
+      "sources": {
+        "dj_nav": 10
+      }
+    },
+    {
+      "stage": "metric_consistency",
+      "ok": true,
+      "stale": 0,
+      "archived": 0,
+      "recomputed": 0,
+      "failed": [],
+      "by_reason": {}
+    },
+    {
+      "stage": "metrics",
+      "ok": true,
+      "funds": 8742,
+      "computed": 8388,
+      "skipped_no_nav": 354,
+      "failed": 0,
+      "elapsed_s": 102.5
+    },
+    {
+      "stage": "comparability",
+      "ok": true,
+      "as_of": "2026-12-10",
+      "rows": 8416,
+      "comparable": 7799,
+      "flagged": {
+        "amortized_cost": 157,
+        "zero_risk": 12,
+        "sparse_nav": 465,
+        "stale_nav": 67,
+        "return_proxy": 1
+      },
+      "elapsed_s": 0.5
+    },
+    {
+      "stage": "factors",
+      "ok": true,
+      "computed": 7729,
+      "reliable": 7537,
+      "skipped": 1486,
+      "elapsed_s": 42.1
+    },
+    {
+      "stage": "mrar",
+      "ok": true,
+      "computed": 5791,
+      "skipped": 3415,
+      "elapsed_s": 10.1
+    },
+    {
+      "stage": "fuse",
+      "ok": true,
+      "run_id": "20261210T232516-fuse-65ef97",
+      "funds": null,
+      "profiles": null,
+      "conflicts": null,
+      "coverage": null
+    },
+    {
+      "stage": "screen",
+      "ok": true,
+      "run_id": "20261210T232537-screen-2704af",
+      "universe": 8720,
+      "formal": 153,
+      "locked": 14,
+      "locked_l3": 442
+    },
+    {
+      "stage": "publish_signature",
+      "ok": true,
+      "reason": "material_change",
+      "changed": [
+        "inputs"
+      ],
+      "signature": "a5b6b564e4eb7e32b6caed1844aac406755180f655a0fcdc8d5825c9bae32c77"
+    },
+    {
+      "stage": "publish_precheck",
+      "ok": true,
+      "counts": {
+        "bond_stable": 33,
+        "bond_enhanced": 11,
+        "bond_core": 43,
+        "bond_core10": 10,
+        "bond_long": 20,
+        "bond_watch": 106,
+        "bond_locked": 14,
+        "bond_rookie": 30
+      },
+      "warnings": [
+        "duplicate_of_current: 与 generation 98（run 20261210T231210-screen-c5bc91）榜单完全相同，仅当指标/报告内容有修正才需要重发"
+      ]
+    },
+    {
+      "stage": "publish",
+      "ok": true,
+      "generation": 99,
+      "publication_id": "e270edc3de454a448891ddcc634055a1",
+      "tracker": {
+        "skipped": false,
+        "publication_id": "e270edc3de454a448891ddcc634055a1",
+        "business_date": "2026-12-10",
+        "prev_publication_id": "908d533c7a444b9ca30bdd2b9fec6890",
+        "snapshots_total": 18,
+        "formal_count": 44,
+        "superseded": [
+          "a50fdb160e504062ba9a61c814aa79ac"
+        ],
+        "entered": 0,
+        "held": 40,
+        "returned": 4,
+        "exited": 4
+      }
+    },
+    {
+      "stage": "publish_verify",
+      "ok": true,
+      "pointer_kind": "symlink",
+      "generation": 99,
+      "problems": []
+    },
+    {
+      "stage": "maintenance",
+      "ok": true,
+      "status": "not_due",
+      "tasks": {},
+      "codes": 251
+    },
+    {
+      "stage": "raw_evidence",
+      "ok": true,
+      "scanned": 500,
+      "missing": 500,
+      "external": 0,
+      "refetched": {
+        "attempted": 20,
+        "ok": 12,
+        "failed": 8,
+        "skipped": null
+      }
+    },
+    {
+      "stage": "forward",
+      "ok": true,
+      "cohort": "20261210T232537-screen-2704af",
+      "members": 2227,
+      "matured": 0,
+      "not_ready": 8908,
+      "refresh_matured": 0,
+      "refresh_not_ready": 6,
+      "refresh_unverifiable": 0,
+      "refresh_skipped": {
+        "horizon_not_due": 82,
+        "already_matured": 24581,
+        "bad_cohort_date": 0
+      }
+    },
+    {
+      "stage": "shadow_rank",
+      "ok": true,
+      "core10_overlap": 5,
+      "core50_overlap": 35
+    },
+    {
+      "stage": "shadow_forward",
+      "ok": true,
+      "cohort": "shadow-v9-20261210T232537-screen-2704af",
+      "members": 107,
+      "matured": 0,
+      "not_ready": 216
+    },
+    {
+      "stage": "db_optimize",
+      "ok": true
+    }
+  ],
+  "generation": 99,
+  "publication_id": "e270edc3de454a448891ddcc634055a1",
+  "tracker": {
+    "skipped": false,
+    "publication_id": "e270edc3de454a448891ddcc634055a1",
+    "business_date": "2026-12-10",
+    "prev_publication_id": "908d533c7a444b9ca30bdd2b9fec6890",
+    "snapshots_total": 18,
+    "formal_count": 44,
+    "superseded": [
+      "a50fdb160e504062ba9a61c814aa79ac"
+    ],
+    "entered": 0,
+    "held": 40,
+    "returned": 4,
+    "exited": 4
+  },
+  "elapsed_s": 344.5
+}

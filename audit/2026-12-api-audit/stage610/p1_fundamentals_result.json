@@ -1,0 +1,314 @@
+{
+  "holding_coverage": {
+    "rows": 1900540,
+    "funds": 7928,
+    "periods": 43,
+    "min_p": "2016Q1",
+    "max_p": "2026Q3"
+  },
+  "holding_by_period": [
+    {
+      "report_period": "2026Q3",
+      "rows": 147513,
+      "funds": 7897
+    },
+    {
+      "report_period": "2026Q2",
+      "rows": 85364,
+      "funds": 7716
+    },
+    {
+      "report_period": "2026Q1",
+      "rows": 86308,
+      "funds": 7556
+    },
+    {
+      "report_period": "2025Q4",
+      "rows": 93265,
+      "funds": 7436
+    },
+    {
+      "report_period": "2025Q3",
+      "rows": 91896,
+      "funds": 7215
+    },
+    {
+      "report_period": "2025Q2",
+      "rows": 95619,
+      "funds": 6965
+    },
+    {
+      "report_period": "2025Q1",
+      "rows": 89525,
+      "funds": 6771
+    },
+    {
+      "report_period": "2024Q4",
+      "rows": 87592,
+      "funds": 6552
+    }
+  ],
+  "holding_bond_class": [
+    {
+      "cls": "convertible",
+      "n": 1111926
+    },
+    {
+      "cls": "other",
+      "n": 405123
+    },
+    {
+      "cls": "rate",
+      "n": 329113
+    },
+    {
+      "cls": "credit",
+      "n": 54378
+    }
+  ],
+  "concentration_latest": {
+    "report_period": "2026Q3",
+    "funds": 7897,
+    "top1": {
+      "n": 7897,
+      ">=5": 6726,
+      ">=8": 4818,
+      ">=10": 3562,
+      ">=15": 2516,
+      ">=20": 1866
+    },
+    "top3": {
+      "n": 7897,
+      ">=10": 7328,
+      ">=15": 6247,
+      ">=20": 5014,
+      ">=30": 3033
+    },
+    "top10": {
+      "n": 7897,
+      ">=20": 7351,
+      ">=30": 6327,
+      ">=50": 4169,
+      ">=80": 2129
+    },
+    "sum_pct_median": 58.01,
+    "unknown_issuer_pct_median": 16.27,
+    "sum_pct_above_100": 1632,
+    "top_examples": [
+      {
+        "fcode": "016314",
+        "n_bonds": 1,
+        "sum_pct": 125.54,
+        "top1": 125.54,
+        "top3": 125.54,
+        "top10": 125.54,
+        "iss_top1": null,
+        "iss_top3": null,
+        "unknown_issuer_pct": 125.54
+      },
+      {
+        "fcode": "016315",
+        "n_bonds": 1,
+        "sum_pct": 125.54,
+        "top1": 125.54,
+        "top3": 125.54,
+        "top10": 125.54,
+        "iss_top1": null,
+        "iss_top3": null,
+        "unknown_issuer_pct": 125.54
+      },
+      {
+        "fcode": "008659",
+        "n_bonds": 5,
+        "sum_pct": 177.3,
+        "top1": 105.24,
+        "top3": 160.11,
+        "top10": 177.3,
+        "iss_top1": 9.7,
+        "iss_top3": 9.7,
+        "unknown_issuer_pct": 167.6
+      },
+      {
+        "fcode": "010502",
+        "n_bonds": 3,
+        "sum_pct": 155.54,
+        "top1": 105.19,
+        "top3": 155.54,
+        "top10": 155.54,
+        "iss_top1": null,
+        "iss_top3": null,
+        "unknown_issuer_pct": 155.54
+      },
+      {
+        "fcode": "018928",
+        "n_bonds": 7,
+        "sum_pct": 196.78,
+        "top1": 103.0,
+        "top3": 171.09,
+        "top10": 196.78,
+        "iss_top1": 33.89,
+        "iss_top3": 40.08,
+        "unknown_issuer_pct": 156.7
+      },
+      {
+        "fcode": "018929",
+        "n_bonds": 7,
+        "sum_pct": 196.78,
+        "top1": 103.0,
+        "top3": 171.09,
+        "top10": 196.78,
+        "iss_top1": 33.89,
+        "iss_top3": 40.08,
+        "unknown_issuer_pct": 156.7
+      },
+      {
+        "fcode": "020351",
+        "n_bonds": 10,
+        "sum_pct": 279.36,
+        "top1": 102.2,
+        "top3": 182.43,
+        "top10": 279.36,
+        "iss_top1": 155.19,
+        "iss_top3": 155.19,
+        "unknown_issuer_pct": 124.17
+      },
+      {
+        "fcode": "003155",
+        "n_bonds": 8,
+        "sum_pct": 143.81,
+        "top1": 99.57,
+        "top3": 121.22,
+        "top10": 143.81,
+        "iss_top1": 9.89,
+        "iss_top3": 19.28,
+        "unknown_issuer_pct": 124.53
+      },
+      {
+        "fcode": "017677",
+        "n_bonds": 8,
+        "sum_pct": 143.81,
+        "top1": 99.57,
+        "top3": 121.22,
+        "top10": 143.81,
+        "iss_top1": 9.89,
+        "iss_top3": 19.28,
+        "unknown_issuer_pct": 124.53
+      },
+      {
+        "fcode": "024523",
+        "n_bonds": 4,
+        "sum_pct": 163.87,
+        "top1": 99.08,
+        "top3": 160.75,
+        "top10": 163.87,
+        "iss_top1": 3.12,
+        "iss_top3": 3.12,
+        "unknown_issuer_pct": 160.75
+      }
+    ]
+  },
+  "coverage_vs_pool": {
+    "active_funds": 8754,
+    "holding_funds": 7928,
+    "src_rows": 1900540,
+    "src_funds": 7928
+  },
+  "family_tables": {
+    "fund_family": {
+      "n": 8268,
+      "mc": 14866
+    },
+    "fund_share_class": {
+      "n": 9215,
+      "fams": 5313
+    }
+  },
+  "family_orphans": {
+    "families_without_members": 3400,
+    "shareclass_families_missing": 445,
+    "shareclass_rows": 9215,
+    "primary_rows": 1599
+  },
+  "member_count_mismatch": {
+    "mismatched_families": 3400
+  },
+  "multi_primary_families": [],
+  "primary_missing_families": 3714,
+  "dup_fcode_shareclass": 0,
+  "class_letter_dist": [
+    {
+      "l": "A",
+      "n": 3062
+    },
+    {
+      "l": "C",
+      "n": 2976
+    },
+    {
+      "l": "<null>",
+      "n": 1154
+    },
+    {
+      "l": "T",
+      "n": 555
+    },
+    {
+      "l": "E",
+      "n": 405
+    },
+    {
+      "l": "D",
+      "n": 402
+    },
+    {
+      "l": "B",
+      "n": 138
+    },
+    {
+      "l": "8",
+      "n": 53
+    },
+    {
+      "l": "6",
+      "n": 49
+    },
+    {
+      "l": "0",
+      "n": 49
+    },
+    {
+      "l": "3",
+      "n": 47
+    },
+    {
+      "l": "2",
+      "n": 45
+    }
+  ],
+  "family_size_dist": [
+    {
+      "member_count": 1,
+      "fams": 2947
+    },
+    {
+      "member_count": 2,
+      "fams": 4226
+    },
+    {
+      "member_count": 3,
+      "fams": 933
+    },
+    {
+      "member_count": 4,
+      "fams": 143
+    },
+    {
+      "member_count": 5,
+      "fams": 18
+    },
+    {
+      "member_count": 6,
+      "fams": 1
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+{
+ "period": "2026Q3",
+ "run_id": "20261210T171730-screen-b1afd9",
+ "production_blocked_L8R": 11,
+ "risk_reasons": {
+  "risk:top10": 9,
+  "risk:top1": 5,
+  "risk:credit_issuer": 2,
+  "risk:convertible": 2,
+  "risk:credit_issuer_top3": 1
+ },
+ "funds_checked": 7823,
+ "grade_flips": {
+  "pass->pass": 6245,
+  "block->block": 1060,
+  "block->pass": 215,
+  "pass->block": 303
+ },
+ "examples": [
+  {
+   "fcode": "000104",
+   "style": "bond_convertible",
+   "rate_like": false,
+   "raw_top1": 42.03,
+   "clean_top1": 13.84,
+   "raw_top10": 62.82,
+   "clean_top10": 24.23,
+   "grade_raw": "block",
+   "grade_clean": "pass"
+  },
+  {
+   "fcode": "000394",
+   "style": "bond_short",
+   "rate_like": false,
+   "raw_top1": 20.46,
+   "clean_top1": 20.45,
+   "raw_top10": 88.97,
+   "clean_top10": 93.77,
+   "grade_raw": "pass",
+   "grade_clean": "block"
+  },
+  {
+   "fcode": "000395",
+   "style": "bond_rate",
+   "rate_like": true,
+   "raw_top1": 8.8,
+   "clean_top1": 63.71,
+   "raw_top10": 71.88,
+   "clean_top10": 256.84,
+   "grade_raw": "pass",
+   "grade_clean": "block"
+  },
+  {
+   "fcode": "000396",
+   "style": "bond_rate",
+   "rate_like": true,
+   "raw_top1": 8.8,
+   "clean_top1": 63.71,
+   "raw_top10": 71.88,
+   "clean_top10": 256.84,
+   "grade_raw": "pass",
+   "grade_clean": "block"
+  },
+  {
+   "fcode": "000561",
+   "style": "bond_credit",
+   "rate_like": true,
+   "raw_top1": 29.25,
+   "clean_top1": 29.26,
+   "raw_top10": 149.24,
+   "clean_top10": 93.32,
+   "grade_raw": "block",
+   "grade_clean": "pass"
+  },
+  {
+   "fcode": "000562",
+   "style": "bond_credit",
+   "rate_like": true,
+   "raw_top1": 29.25,
+   "clean_top1": 29.26,
+   "raw_top10": 149.24,
+   "clean_top10": 93.32,
+   "grade_raw": "block",
+   "grade_clean": "pass"
+  },
+  {
+   "fcode": "000578",
+   "style": "bond_convertible",
+   "rate_like": false,
+   "raw_top1": 10.78,
+   "clean_top1": 10.77,
+   "raw_top10": 73.92,
+   "clean_top10": 99.82,
+   "grade_raw": "pass",
+   "grade_clean": "block"
+  },
+  {
+   "fcode": "001086",
+   "style": "bond_secondary_enhanced",
+   "rate_like": false,
+   "raw_top1": 40.66,
+   "clean_top1": 8.59,
+   "raw_top10": 132.35,
+   "clean_top10": 77.76,
+   "grade_raw": "block",
+   "grade_clean": "pass"
+  },
+  {
+   "fcode": "001087",
+   "style": "bond_secondary_enhanced",
+   "rate_like": false,
+   "raw_top1": 40.66,
+   "clean_top1": 8.59,
+   "raw_top10": 132.35,
+   "clean_top10": 77.76,
+   "grade_raw": "block",
+   "grade_clean": "pass"
+  },
+  {
+   "fcode": "001941",
+   "style": "bond_short",
+   "rate_like": false,
+   "raw_top1": 20.46,
+   "clean_top1": 20.45,
+   "raw_top10": 88.97,
+   "clean_top10": 93.77,
+   "grade_raw": "pass",
+   "grade_clean": "block"
+  },
+  {
+   "fcode": "001988",
+   "style": "bond_credit",
+   "rate_like": true,
+   "raw_top1": 28.19,
+   "clean_top1": 14.66,
+   "raw_top10": 134.74,
+   "clean_top10": 104.52,
+   "grade_raw": "block",
+   "grade_clean": "pass"
+  },
+  {
+   "fcode": "001989",
+   "style": "bond_credit",
+   "rate_like": true,
+   "raw_top1": 28.19,
+   "clean_top1": 14.66,
+   "raw_top10": 134.74,
+   "clean_top10": 104.52,
+   "grade_raw": "block",
+   "grade_clean": "pass"
+  }
+ ]
+}

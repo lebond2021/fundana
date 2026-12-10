@@ -565,3 +565,39 @@ Stage 6.7 遗留的 5 项分析缺陷（F-46…F-50）与口径决策项 F-56 �
 - enhanced 0 → 11、long 0 → 20 **不是模型变好**，是 `positive_ratio_pct` 新指标解禁（gen96 reason=`positive:missing`）与 5 年覆盖口径变化（`coverage_ratio_5y` 0.0 → 1.0）。
 - watch 63 → 107 的主因是 `buyable_confirmed_no`（107 只全部命中），语义正确。
 
+## Stage 6.10 更新（2026-12-10 23:40，生产 1.0.15 / `sha256:b2ccb91a…` / schema 0059 / generation 99）
+
+本轮关闭 4 项 Stage 6.9 留下的数据/语义缺陷（F-62 / F-64 / F-65 / F-66），新增 5 项（F-67…F-71），其中 4 项已修。**FIXED 仍按「代码 + 隔离验证 + 生产生效」三态计**；F-68 的代码与测试已完成、生产生效要等下一次自然 run 打日志，故标 `代码✓/验证✓/生产待触发`。
+
+| ID | 级别 | 缺陷 | 代码实现 | 隔离验证 | 生产生效 | 状态 |
+| --- | --- | --- | --- | --- | --- | --- |
+| **F-62** | P2 | `fund_family` 腐化：8,268 行 / 成员合计 14,866 / 3,400 个空家族 / 445 个份额指向的家族缺失 / is_primary 仅 1,599 | ✓ `fuse/identity.py::repair_family_consistency`：删孤儿份额、删空家族、按实测重算 member_count、is_primary 取同族最低经常性费率、**补齐 445 个缺失家族骨架并在 evidence 保留 `backfilled_from_share_class`** | ✓ `test_stage610::FamilyConsistencyTest` 4 项（含幂等与补齐） | ✓ 生产实跑：家族 8,268→**5,313**、成员 14,866→**9,215**、空家族 3,400→**0**、缺失家族 445→**0**、is_primary 1,599→**5,313**（每族恰 1 个）、member_count 不一致 0 | **FIXED**（残留：class_letter 仍有 T/E/D/B 与数字脏值；补齐家族的 company_name 为空） |
+| **F-64** | P2 | `screen_decision.confidence` 是批次级常数（1,631 条共享 80.954、5,639 条 NULL）却以逐基金置信度暴露 | ✓ 每候选统一算 `data_quality`，落 `confidence / confidence_scope=data_quality_score / confidence_available / confidence_unavailable_reason / data_quality_score`；`DATA_QUALITY_ITEMS.metrics_filled` 目标 10→8（旧值永不可达，满分被压成 97）；API meta 增 `confidence_scope` 与中文说明 | ✓ `test_stage610::ConfidenceSemanticsTest` 2 项（满分 ≤100 且 tier=high；缺指标只掉分不伪造） | ✓ gen98 的 8,720 条 decision 全部非空，80.954 饱和值消失（分布 83.579×4,062 / 82.411×516 / 0.0×306 …） | **FIXED** |
+| **F-65** | P2 | `/funds/{code}/decision` 的 `metric_end_date` 恒 null | ✓ 根因是 `fund_metric_daily` 从来没有 end_date 列；0059 加列，`pit.py` 按「表里真有这一列」拼接，`_write_daily` 写窗口起止日，`screen/engine.py::_load_candidates` 读真实 end_date 并给 `metric_end_date_reason` / `metric_as_of` / `metric_stale_days` | ✓ `test_stage610::MetricEndDateReadTest` 2 项（2026-12-08 + stale 1；NULL 时给 `metric_row_without_end_date`） | ✓ 生产：12-10×7,444 / `no_365d_metric`×751 / 12-04 stale 6×412 / 12-09 stale 1×78 | **FIXED** |
+| **F-66** | P1 | 跨缺口 `mdd_dec` 是「观测到的最大回撤」却未打标 | ✓ 0059 加 `mdd_observed_only / max_gap_days / obs_freq_days / risk_estimable / risk_estimable_reason`；`GAP_OBSERVED_ONLY_DAYS=15`（高于春节/国庆休市跨度）、低频仅作 `low_freq_%dd` 信息项；观测不足 → `risk_estimable=0` | ✓ `test_stage610` 4 项（挖 20 天空洞→标记并保留原值；周频→只记 low_freq；11 天休市→不标记；观测不足→不估计） | ✓ 生产重建后 365d 8,411 行：observed_only **94**（全为 dropped_obs）、inestimable **1,039**、`max_gap>15` 且可估计者 **0**（阈值与标记自洽）。**修前同口径误标 7,370** | **FIXED** |
+| **F-67** | P1 | 真实前瞻「全部 not_ready」：175,932 条观察永不重算 | ✓ `forward.evaluate(due_only=True)` 只评已到期 horizon 且跳过已 matured；`_observe` 支持预载序列；`daily.py` 先评新建 cohort 再评全部到期；CLI 加 `--due-only` | ✓ `test_stage610::ForwardRefreshTest` 6 项（只成熟到期 / 幂等跳过 / 全量评估 / 断流记 unverifiable） | ✓ 生产 `forward --due-only`：evaluated 21 cohort、**matured 24,581**、not_ready 6、unverifiable 0、skipped 74；证据 LEVEL_2、matured_formal_observations 1,284 | **FIXED** |
+| **F-68** | P2 | 日更日志长期打印「融合：基金 None 只，画像 None 条」 | ✓ `daily._fuse_stats` 改读真实键：顶层 `funds_ok`、`stages.profile.profiles`、顶层 `profile_conflicts`、`stages.coverage.funds`；缺键给 None 不编造 0 | ✓ `test_stage610::FuseStatsTest` 2 项 | 代码已部署 1.0.14；**日志要等下一次自然 run 才打** | **FIXED（生产待触发）** |
+| **F-69** | P2 | 同一 `nav_as_of` 重复发布只告警不阻断（gen98→gen99 同 nav 日、榜单逐只相同） | ✗ 未改 | ✓ 两次 run 的 publication/榜单逐只比对 | 已在生产发生 | **OPEN**（待 D-71 裁决阻断策略） |
+| **F-70** | P1 | 未证实拆分被无条件记为 0 收益（§6.3 分析残留） | ✓ `metrics/window.py`：`reconstruct_return` 仅 `split_kind==clean` 返回 0.0；`_return_series` 对 `abs(split_ratio-1)>0.05` 且非 clean 的区间丢弃并推进净值水平（不构造 0%、不跨缺口重算） | ✓ `test_stage610::UnprovenSplitTest` 4 项 | ✓ 生产 `undefined_reasons_json LIKE '%split%'` 命中 **0 行**（当前语料无拆分事件；属代码级修正，无数据面变化） | **FIXED** |
+| **F-71** | P1 | 30 只 `VERIFIED_TOTAL_RETURN` 在无事件级证据下被评为「已验证真实总收益」 | ✓ 证据等级重定义（VERIFIED 需事件级分红/拆分证据）；本轮实际降级：**0 VERIFIED / 47 VENDOR_CONSISTENT / 55 INSUFFICIENT / 5 CONFLICT** | ✓ `stage610/return_evidence.py` 逐只重算（中位/最大单期误差、链式差、事件日） | ✓ 报告口径已改（§19.4），不再对外声称已验证 | **FIXED**（数据缺口：库内无分红/公司行为表） |
+
+**统计（71 项 = F-01…F-71）**：**FIXED 62 / PARTIAL 4（F-10、F-39、F-42、F-49）/ OPEN 3（F-29、F-63、F-69）/ BY-DESIGN 1（F-34）/ DEFERRED 1（F-21）**。
+
+- 与 Stage 6.9 的差异：66 → 71 项；F-62 / F-64 / F-65 / F-66 由 OPEN 转 **FIXED**；新增 F-67（FIXED）、F-68（FIXED，生产待触发）、F-69（OPEN）、F-70（FIXED）、F-71（FIXED）。
+- 计数校验：62 + 4 + 3 + 1 + 1 = 71，与表内条目一一对应。
+- **F-63 仍未修**：非正式榜的家族代表仍按分数先到先得（020060 core / 020061 rookie 跨榜同族）。它需要与 D-65 的「份额代表按成本」一起设计，单改会造成榜单成员抖动，故本轮不动。
+
+**三态核对（Stage 6.10）**
+
+| 项 | 代码实现 | 隔离验证 | 生产生效 |
+| --- | --- | --- | --- |
+| F-62 家族一致性 | ✓ | ✓ 4 项 | ✓ 生产实跑（空家族 0 / 缺失 0 / primary 5,313） |
+| F-64 confidence 语义 | ✓ | ✓ 2 项 | ✓ gen98 8,720 条 |
+| F-65 metric_end_date | ✓ | ✓ 2 项 | ✓ 7,444 条真实日期 |
+| F-66 回撤证据五列 | ✓ | ✓ 4 项 | ✓ 重建后 94 / 1,039 / 0 |
+| F-67 前瞻成熟刷新 | ✓ | ✓ 6 项 | ✓ 24,581 条 matured |
+| F-68 fuse 计数 | ✓ | ✓ 2 项 | 待下一次自然 run 打日志 |
+| F-70 未证实拆分 | ✓ | ✓ 4 项 | ✓ 语料无拆分，0 命中 |
+| F-71 证据等级降级 | ✓ | ✓ 逐只重算 | ✓ 报告口径已改 |
+| 覆盖率三档模式（§8.4） | ✓ | ✓ 8 项（pilot 拒绝旧线 / formal 需双线） | ✓ gen98 首次双门禁放行 |
+| 持有成本六档 + 赎回费（§10.3） | ✓ | ✓ 14 项 | ✓ insights 已接 |

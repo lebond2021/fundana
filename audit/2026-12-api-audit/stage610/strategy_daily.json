@@ -1,0 +1,905 @@
+{
+ "cohorts": [
+  {
+   "cohort": "2024-03-31",
+   "pool_n": 4886,
+   "window": [
+    "2024-03-31",
+    "2024-10-02"
+   ],
+   "rules": [
+    {
+     "rule": "EW_ALL",
+     "n": 4886,
+     "days": 132,
+     "coverage_mean": 0.9988,
+     "mdd_daily": -0.004502,
+     "member_mdd_mean": -0.011881,
+     "total_return_pct": 1.505
+    },
+    {
+     "rule": "SIMPLE_SHARPE_TOP50",
+     "n": 50,
+     "days": 124,
+     "coverage_mean": 0.9987,
+     "mdd_daily": -0.003509,
+     "member_mdd_mean": -0.00389,
+     "total_return_pct": 1.159
+    },
+    {
+     "rule": "LOWFEE_TOP50",
+     "n": 50,
+     "days": 131,
+     "coverage_mean": 0.9988,
+     "mdd_daily": -0.003132,
+     "member_mdd_mean": -0.004293,
+     "total_return_pct": 1.6575
+    },
+    {
+     "rule": "RANDOM_11",
+     "n": 50,
+     "days": 124,
+     "coverage_mean": 0.999,
+     "mdd_daily": -0.005024,
+     "member_mdd_mean": -0.012714,
+     "total_return_pct": 1.7808
+    },
+    {
+     "rule": "RANDOM_23",
+     "n": 50,
+     "days": 124,
+     "coverage_mean": 0.9981,
+     "mdd_daily": -0.00783,
+     "member_mdd_mean": -0.017543,
+     "total_return_pct": 1.2527
+    },
+    {
+     "rule": "RANDOM_37",
+     "n": 50,
+     "days": 124,
+     "coverage_mean": 0.999,
+     "mdd_daily": -0.003048,
+     "member_mdd_mean": -0.009806,
+     "total_return_pct": 1.3708
+    },
+    {
+     "rule": "RANDOM_53",
+     "n": 50,
+     "days": 124,
+     "coverage_mean": 0.9994,
+     "mdd_daily": -0.004717,
+     "member_mdd_mean": -0.012749,
+     "total_return_pct": 1.6777
+    },
+    {
+     "rule": "RANDOM_71",
+     "n": 50,
+     "days": 124,
+     "coverage_mean": 0.9997,
+     "mdd_daily": -0.005144,
+     "member_mdd_mean": -0.011917,
+     "total_return_pct": 1.5152
+    }
+   ]
+  },
+  {
+   "cohort": "2024-06-30",
+   "pool_n": 4997,
+   "window": [
+    "2024-06-30",
+    "2025-01-01"
+   ],
+   "rules": [
+    {
+     "rule": "EW_ALL",
+     "n": 4995,
+     "days": 128,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.00452,
+     "member_mdd_mean": -0.011688,
+     "total_return_pct": 2.207
+    },
+    {
+     "rule": "SIMPLE_SHARPE_TOP50",
+     "n": 50,
+     "days": 126,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.006207,
+     "member_mdd_mean": -0.006529,
+     "total_return_pct": 1.4513
+    },
+    {
+     "rule": "LOWFEE_TOP50",
+     "n": 50,
+     "days": 126,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.004068,
+     "member_mdd_mean": -0.005103,
+     "total_return_pct": 2.2582
+    },
+    {
+     "rule": "RANDOM_11",
+     "n": 50,
+     "days": 126,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.004225,
+     "member_mdd_mean": -0.010215,
+     "total_return_pct": 2.009
+    },
+    {
+     "rule": "RANDOM_23",
+     "n": 50,
+     "days": 126,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.004689,
+     "member_mdd_mean": -0.007761,
+     "total_return_pct": 1.9098
+    },
+    {
+     "rule": "RANDOM_37",
+     "n": 50,
+     "days": 126,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.004473,
+     "member_mdd_mean": -0.009684,
+     "total_return_pct": 1.9817
+    },
+    {
+     "rule": "RANDOM_53",
+     "n": 50,
+     "days": 126,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.002854,
+     "member_mdd_mean": -0.007539,
+     "total_return_pct": 1.9791
+    },
+    {
+     "rule": "RANDOM_71",
+     "n": 50,
+     "days": 126,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.006395,
+     "member_mdd_mean": -0.013051,
+     "total_return_pct": 2.317
+    }
+   ]
+  },
+  {
+   "cohort": "2024-09-30",
+   "pool_n": 5240,
+   "window": [
+    "2024-09-30",
+    "2025-04-03"
+   ],
+   "rules": [
+    {
+     "rule": "EW_ALL",
+     "n": 5238,
+     "days": 137,
+     "coverage_mean": 0.9993,
+     "mdd_daily": -0.004671,
+     "member_mdd_mean": -0.011211,
+     "total_return_pct": 1.9495
+    },
+    {
+     "rule": "SIMPLE_SHARPE_TOP50",
+     "n": 50,
+     "days": 122,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.003724,
+     "member_mdd_mean": -0.004276,
+     "total_return_pct": 1.4082
+    },
+    {
+     "rule": "LOWFEE_TOP50",
+     "n": 50,
+     "days": 137,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.007142,
+     "member_mdd_mean": -0.008089,
+     "total_return_pct": 1.6381
+    },
+    {
+     "rule": "RANDOM_11",
+     "n": 50,
+     "days": 122,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.005038,
+     "member_mdd_mean": -0.008352,
+     "total_return_pct": 1.7639
+    },
+    {
+     "rule": "RANDOM_23",
+     "n": 50,
+     "days": 122,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.007657,
+     "member_mdd_mean": -0.014322,
+     "total_return_pct": 1.9191
+    },
+    {
+     "rule": "RANDOM_37",
+     "n": 50,
+     "days": 122,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.006735,
+     "member_mdd_mean": -0.014181,
+     "total_return_pct": 1.8885
+    },
+    {
+     "rule": "RANDOM_53",
+     "n": 50,
+     "days": 122,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.005256,
+     "member_mdd_mean": -0.008526,
+     "total_return_pct": 1.6329
+    },
+    {
+     "rule": "RANDOM_71",
+     "n": 50,
+     "days": 122,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.005085,
+     "member_mdd_mean": -0.011695,
+     "total_return_pct": 2.1495
+    }
+   ]
+  },
+  {
+   "cohort": "2024-12-31",
+   "pool_n": 5572,
+   "window": [
+    "2024-12-31",
+    "2025-07-04"
+   ],
+   "rules": [
+    {
+     "rule": "EW_ALL",
+     "n": 5572,
+     "days": 135,
+     "coverage_mean": 0.9995,
+     "mdd_daily": -0.00476,
+     "member_mdd_mean": -0.011361,
+     "total_return_pct": 1.2117
+    },
+    {
+     "rule": "SIMPLE_SHARPE_TOP50",
+     "n": 50,
+     "days": 122,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.002005,
+     "member_mdd_mean": -0.002905,
+     "total_return_pct": 1.117
+    },
+    {
+     "rule": "LOWFEE_TOP50",
+     "n": 50,
+     "days": 135,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.007072,
+     "member_mdd_mean": -0.008091,
+     "total_return_pct": 0.613
+    },
+    {
+     "rule": "RANDOM_11",
+     "n": 50,
+     "days": 122,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.005219,
+     "member_mdd_mean": -0.010335,
+     "total_return_pct": 1.0369
+    },
+    {
+     "rule": "RANDOM_23",
+     "n": 50,
+     "days": 122,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.004267,
+     "member_mdd_mean": -0.01109,
+     "total_return_pct": 1.3949
+    },
+    {
+     "rule": "RANDOM_37",
+     "n": 50,
+     "days": 122,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.006528,
+     "member_mdd_mean": -0.010308,
+     "total_return_pct": 1.059
+    },
+    {
+     "rule": "RANDOM_53",
+     "n": 50,
+     "days": 122,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.005546,
+     "member_mdd_mean": -0.011001,
+     "total_return_pct": 1.1264
+    },
+    {
+     "rule": "RANDOM_71",
+     "n": 50,
+     "days": 122,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.004607,
+     "member_mdd_mean": -0.007533,
+     "total_return_pct": 1.1171
+    }
+   ]
+  },
+  {
+   "cohort": "2025-03-31",
+   "pool_n": 5853,
+   "window": [
+    "2025-03-31",
+    "2025-10-02"
+   ],
+   "rules": [
+    {
+     "rule": "EW_ALL",
+     "n": 5852,
+     "days": 135,
+     "coverage_mean": 0.9986,
+     "mdd_daily": -0.002516,
+     "member_mdd_mean": -0.008462,
+     "total_return_pct": 1.5755
+    },
+    {
+     "rule": "SIMPLE_SHARPE_TOP50",
+     "n": 50,
+     "days": 124,
+     "coverage_mean": 1.0,
+     "mdd_daily": 0.0,
+     "member_mdd_mean": 0.0,
+     "total_return_pct": 1.331
+    },
+    {
+     "rule": "LOWFEE_TOP50",
+     "n": 50,
+     "days": 134,
+     "coverage_mean": 0.9982,
+     "mdd_daily": -0.002936,
+     "member_mdd_mean": -0.004652,
+     "total_return_pct": 0.6818
+    },
+    {
+     "rule": "RANDOM_11",
+     "n": 50,
+     "days": 127,
+     "coverage_mean": 0.9998,
+     "mdd_daily": -0.001378,
+     "member_mdd_mean": -0.006956,
+     "total_return_pct": 1.4414
+    },
+    {
+     "rule": "RANDOM_23",
+     "n": 50,
+     "days": 127,
+     "coverage_mean": 0.9986,
+     "mdd_daily": -0.002303,
+     "member_mdd_mean": -0.008149,
+     "total_return_pct": 1.7622
+    },
+    {
+     "rule": "RANDOM_37",
+     "n": 50,
+     "days": 127,
+     "coverage_mean": 0.9986,
+     "mdd_daily": -0.004013,
+     "member_mdd_mean": -0.012001,
+     "total_return_pct": 1.7803
+    },
+    {
+     "rule": "RANDOM_53",
+     "n": 50,
+     "days": 127,
+     "coverage_mean": 0.9995,
+     "mdd_daily": -0.00378,
+     "member_mdd_mean": -0.009898,
+     "total_return_pct": 2.0282
+    },
+    {
+     "rule": "RANDOM_71",
+     "n": 50,
+     "days": 127,
+     "coverage_mean": 0.9986,
+     "mdd_daily": -0.004349,
+     "member_mdd_mean": -0.010353,
+     "total_return_pct": 1.8197
+    }
+   ]
+  },
+  {
+   "cohort": "2025-06-30",
+   "pool_n": 6109,
+   "window": [
+    "2025-06-30",
+    "2026-01-01"
+   ],
+   "rules": [
+    {
+     "rule": "EW_ALL",
+     "n": 6109,
+     "days": 135,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.003622,
+     "member_mdd_mean": -0.008352,
+     "total_return_pct": 1.042
+    },
+    {
+     "rule": "SIMPLE_SHARPE_TOP50",
+     "n": 50,
+     "days": 127,
+     "coverage_mean": 1.0,
+     "mdd_daily": 0.0,
+     "member_mdd_mean": -1.4e-05,
+     "total_return_pct": 1.2242
+    },
+    {
+     "rule": "LOWFEE_TOP50",
+     "n": 50,
+     "days": 135,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.002922,
+     "member_mdd_mean": -0.004639,
+     "total_return_pct": 0.4001
+    },
+    {
+     "rule": "RANDOM_11",
+     "n": 50,
+     "days": 127,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.003891,
+     "member_mdd_mean": -0.009019,
+     "total_return_pct": 0.8987
+    },
+    {
+     "rule": "RANDOM_23",
+     "n": 50,
+     "days": 127,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.004688,
+     "member_mdd_mean": -0.010838,
+     "total_return_pct": 1.1419
+    },
+    {
+     "rule": "RANDOM_37",
+     "n": 50,
+     "days": 127,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.004144,
+     "member_mdd_mean": -0.008899,
+     "total_return_pct": 0.8103
+    },
+    {
+     "rule": "RANDOM_53",
+     "n": 50,
+     "days": 127,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.002982,
+     "member_mdd_mean": -0.008691,
+     "total_return_pct": 1.022
+    },
+    {
+     "rule": "RANDOM_71",
+     "n": 50,
+     "days": 127,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.004636,
+     "member_mdd_mean": -0.009595,
+     "total_return_pct": 1.8223
+    }
+   ]
+  },
+  {
+   "cohort": "2025-09-30",
+   "pool_n": 6391,
+   "window": [
+    "2025-09-30",
+    "2026-04-03"
+   ],
+   "rules": [
+    {
+     "rule": "EW_ALL",
+     "n": 6391,
+     "days": 139,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.004246,
+     "member_mdd_mean": -0.00816,
+     "total_return_pct": 1.0646
+    },
+    {
+     "rule": "SIMPLE_SHARPE_TOP50",
+     "n": 50,
+     "days": 120,
+     "coverage_mean": 1.0,
+     "mdd_daily": 0.0,
+     "member_mdd_mean": -1.4e-05,
+     "total_return_pct": 1.0908
+    },
+    {
+     "rule": "LOWFEE_TOP50",
+     "n": 50,
+     "days": 138,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.00133,
+     "member_mdd_mean": -0.001994,
+     "total_return_pct": 1.118
+    },
+    {
+     "rule": "RANDOM_11",
+     "n": 50,
+     "days": 120,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.007666,
+     "member_mdd_mean": -0.011726,
+     "total_return_pct": 1.0807
+    },
+    {
+     "rule": "RANDOM_23",
+     "n": 50,
+     "days": 120,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.003699,
+     "member_mdd_mean": -0.007991,
+     "total_return_pct": 0.9541
+    },
+    {
+     "rule": "RANDOM_37",
+     "n": 50,
+     "days": 120,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.005732,
+     "member_mdd_mean": -0.009818,
+     "total_return_pct": 1.08
+    },
+    {
+     "rule": "RANDOM_53",
+     "n": 50,
+     "days": 120,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.008448,
+     "member_mdd_mean": -0.012072,
+     "total_return_pct": 0.9142
+    },
+    {
+     "rule": "RANDOM_71",
+     "n": 50,
+     "days": 120,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.005496,
+     "member_mdd_mean": -0.008607,
+     "total_return_pct": 1.4198
+    }
+   ]
+  },
+  {
+   "cohort": "2025-12-31",
+   "pool_n": 6642,
+   "window": [
+    "2025-12-31",
+    "2026-07-04"
+   ],
+   "rules": [
+    {
+     "rule": "EW_ALL",
+     "n": 6642,
+     "days": 137,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.00426,
+     "member_mdd_mean": -0.008506,
+     "total_return_pct": 1.5248
+    },
+    {
+     "rule": "SIMPLE_SHARPE_TOP50",
+     "n": 50,
+     "days": 120,
+     "coverage_mean": 1.0,
+     "mdd_daily": 0.0,
+     "member_mdd_mean": -1e-05,
+     "total_return_pct": 1.0335
+    },
+    {
+     "rule": "LOWFEE_TOP50",
+     "n": 50,
+     "days": 135,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.001427,
+     "member_mdd_mean": -0.002513,
+     "total_return_pct": 1.1949
+    },
+    {
+     "rule": "RANDOM_11",
+     "n": 50,
+     "days": 120,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.006312,
+     "member_mdd_mean": -0.01005,
+     "total_return_pct": 1.7312
+    },
+    {
+     "rule": "RANDOM_23",
+     "n": 50,
+     "days": 120,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.004323,
+     "member_mdd_mean": -0.008448,
+     "total_return_pct": 1.4643
+    },
+    {
+     "rule": "RANDOM_37",
+     "n": 50,
+     "days": 120,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.006206,
+     "member_mdd_mean": -0.010747,
+     "total_return_pct": 1.6103
+    },
+    {
+     "rule": "RANDOM_53",
+     "n": 50,
+     "days": 120,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.005105,
+     "member_mdd_mean": -0.009118,
+     "total_return_pct": 1.3603
+    },
+    {
+     "rule": "RANDOM_71",
+     "n": 50,
+     "days": 120,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.007557,
+     "member_mdd_mean": -0.010602,
+     "total_return_pct": 2.3783
+    }
+   ]
+  },
+  {
+   "cohort": "2026-03-31",
+   "pool_n": 6847,
+   "window": [
+    "2026-03-31",
+    "2026-10-02"
+   ],
+   "rules": [
+    {
+     "rule": "EW_ALL",
+     "n": 6847,
+     "days": 134,
+     "coverage_mean": 0.9986,
+     "mdd_daily": -0.004259,
+     "member_mdd_mean": -0.010068,
+     "total_return_pct": 1.2649
+    },
+    {
+     "rule": "SIMPLE_SHARPE_TOP50",
+     "n": 50,
+     "days": 123,
+     "coverage_mean": 1.0,
+     "mdd_daily": 0.0,
+     "member_mdd_mean": -5.8e-05,
+     "total_return_pct": 0.9869
+    },
+    {
+     "rule": "LOWFEE_TOP50",
+     "n": 50,
+     "days": 133,
+     "coverage_mean": 0.9986,
+     "mdd_daily": -0.001484,
+     "member_mdd_mean": -0.001876,
+     "total_return_pct": 1.1407
+    },
+    {
+     "rule": "RANDOM_11",
+     "n": 50,
+     "days": 126,
+     "coverage_mean": 0.9995,
+     "mdd_daily": -0.00429,
+     "member_mdd_mean": -0.007886,
+     "total_return_pct": 1.1184
+    },
+    {
+     "rule": "RANDOM_23",
+     "n": 50,
+     "days": 126,
+     "coverage_mean": 0.9981,
+     "mdd_daily": -0.002617,
+     "member_mdd_mean": -0.007104,
+     "total_return_pct": 0.846
+    },
+    {
+     "rule": "RANDOM_37",
+     "n": 50,
+     "days": 126,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.004644,
+     "member_mdd_mean": -0.010689,
+     "total_return_pct": 0.8965
+    },
+    {
+     "rule": "RANDOM_53",
+     "n": 50,
+     "days": 126,
+     "coverage_mean": 0.9995,
+     "mdd_daily": -0.002918,
+     "member_mdd_mean": -0.007797,
+     "total_return_pct": 1.1568
+    },
+    {
+     "rule": "RANDOM_71",
+     "n": 50,
+     "days": 126,
+     "coverage_mean": 0.9995,
+     "mdd_daily": -0.003319,
+     "member_mdd_mean": -0.007899,
+     "total_return_pct": 1.036
+    }
+   ]
+  },
+  {
+   "cohort": "2026-06-30",
+   "pool_n": 7073,
+   "window": [
+    "2026-06-30",
+    "2027-01-01"
+   ],
+   "rules": [
+    {
+     "rule": "EW_ALL",
+     "n": 7073,
+     "days": 119,
+     "coverage_mean": 0.9999,
+     "mdd_daily": -0.008109,
+     "member_mdd_mean": -0.017404,
+     "total_return_pct": -0.1692
+    },
+    {
+     "rule": "SIMPLE_SHARPE_TOP50",
+     "n": 50,
+     "days": 111,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.000103,
+     "member_mdd_mean": -0.000553,
+     "total_return_pct": 0.8419
+    },
+    {
+     "rule": "LOWFEE_TOP50",
+     "n": 50,
+     "days": 119,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.002936,
+     "member_mdd_mean": -0.003818,
+     "total_return_pct": 0.8508
+    },
+    {
+     "rule": "RANDOM_11",
+     "n": 50,
+     "days": 112,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.00616,
+     "member_mdd_mean": -0.01301,
+     "total_return_pct": 0.0301
+    },
+    {
+     "rule": "RANDOM_23",
+     "n": 50,
+     "days": 112,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.004431,
+     "member_mdd_mean": -0.011767,
+     "total_return_pct": 0.187
+    },
+    {
+     "rule": "RANDOM_37",
+     "n": 50,
+     "days": 112,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.004836,
+     "member_mdd_mean": -0.009813,
+     "total_return_pct": 0.745
+    },
+    {
+     "rule": "RANDOM_53",
+     "n": 50,
+     "days": 111,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.007512,
+     "member_mdd_mean": -0.017446,
+     "total_return_pct": -0.0696
+    },
+    {
+     "rule": "RANDOM_71",
+     "n": 50,
+     "days": 112,
+     "coverage_mean": 1.0,
+     "mdd_daily": -0.00548,
+     "member_mdd_mean": -0.010482,
+     "total_return_pct": 0.4176
+    }
+   ]
+  }
+ ],
+ "params": {
+  "hold_days": 180,
+  "top_n": 50,
+  "min_member_share": 0.8,
+  "source": "acc_nav",
+  "note": "日频买入持有等权组合，未扣交易成本"
+ },
+ "rule_summary": {
+  "EW_ALL": {
+   "mdd_daily_mean": -0.004547,
+   "mdd_daily_worst": -0.008109,
+   "member_mdd_mean": -0.010709,
+   "ret_mean_pct": 1.3176,
+   "n_mean": 5960.5,
+   "days_mean": 133.1,
+   "cohorts": 10
+  },
+  "SIMPLE_SHARPE_TOP50": {
+   "mdd_daily_mean": -0.001555,
+   "mdd_daily_worst": -0.006207,
+   "member_mdd_mean": -0.001825,
+   "ret_mean_pct": 1.1644,
+   "n_mean": 50,
+   "days_mean": 121.9,
+   "cohorts": 10
+  },
+  "LOWFEE_TOP50": {
+   "mdd_daily_mean": -0.003445,
+   "mdd_daily_worst": -0.007142,
+   "member_mdd_mean": -0.004507,
+   "ret_mean_pct": 1.1553,
+   "n_mean": 50,
+   "days_mean": 132.3,
+   "cohorts": 10
+  },
+  "RANDOM_11": {
+   "mdd_daily_mean": -0.00492,
+   "mdd_daily_worst": -0.007666,
+   "member_mdd_mean": -0.010026,
+   "ret_mean_pct": 1.2891,
+   "n_mean": 50,
+   "days_mean": 122.6,
+   "cohorts": 10
+  },
+  "RANDOM_23": {
+   "mdd_daily_mean": -0.00465,
+   "mdd_daily_worst": -0.00783,
+   "member_mdd_mean": -0.010501,
+   "ret_mean_pct": 1.2832,
+   "n_mean": 50,
+   "days_mean": 122.6,
+   "cohorts": 10
+  },
+  "RANDOM_37": {
+   "mdd_daily_mean": -0.005036,
+   "mdd_daily_worst": -0.006735,
+   "member_mdd_mean": -0.010595,
+   "ret_mean_pct": 1.3222,
+   "n_mean": 50,
+   "days_mean": 122.6,
+   "cohorts": 10
+  },
+  "RANDOM_53": {
+   "mdd_daily_mean": -0.004912,
+   "mdd_daily_worst": -0.008448,
+   "member_mdd_mean": -0.010484,
+   "ret_mean_pct": 1.2828,
+   "n_mean": 50,
+   "days_mean": 122.5,
+   "cohorts": 10
+  },
+  "RANDOM_71": {
+   "mdd_daily_mean": -0.005207,
+   "mdd_daily_worst": -0.007557,
+   "member_mdd_mean": -0.010173,
+   "ret_mean_pct": 1.5993,
+   "n_mean": 50,
+   "days_mean": 122.6,
+   "cohorts": 10
+  }
+ }
+}
