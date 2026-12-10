@@ -1,0 +1,20 @@
+{
+  "source": "dj_nav",
+  "as_of": "2026-12-09",
+  "codes": 10,
+  "inserted": 2,
+  "skipped_existing": 13124,
+  "skipped_future": 0,
+  "skipped_invalid": 0,
+  "conflicts": 0,
+  "pages": 28,
+  "raw_missing": 0,
+  "revisions": 0,
+  "stop_reasons": {
+    "empty": 10
+  },
+  "conflict_samples": [],
+  "errors": [],
+  "dry_run": true,
+  "ok": true
+}

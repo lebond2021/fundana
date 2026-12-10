@@ -1,0 +1,102 @@
+{
+ "as_of": "2026-12-09",
+ "candidates": [
+  "005410",
+  "008721",
+  "015255",
+  "024945",
+  "024946",
+  "006045",
+  "006754",
+  "007224",
+  "007225",
+  "004630"
+ ],
+ "per_code": [
+  {
+   "fcode": "005410",
+   "rows": 2056,
+   "canonical_last": "2026-12-04",
+   "new_rows": [],
+   "stop": "empty",
+   "errors": []
+  },
+  {
+   "fcode": "008721",
+   "rows": 1579,
+   "canonical_last": "2026-12-04",
+   "new_rows": [],
+   "stop": "empty",
+   "errors": []
+  },
+  {
+   "fcode": "015255",
+   "rows": 940,
+   "canonical_last": "2026-12-04",
+   "new_rows": [],
+   "stop": "empty",
+   "errors": []
+  },
+  {
+   "fcode": "024945",
+   "rows": 218,
+   "canonical_last": "2026-12-03",
+   "new_rows": [
+    "2025-12-30"
+   ],
+   "stop": "empty",
+   "errors": []
+  },
+  {
+   "fcode": "024946",
+   "rows": 218,
+   "canonical_last": "2026-12-03",
+   "new_rows": [
+    "2025-12-30"
+   ],
+   "stop": "empty",
+   "errors": []
+  },
+  {
+   "fcode": "006045",
+   "rows": 1751,
+   "canonical_last": "2026-12-08",
+   "new_rows": [],
+   "stop": "empty",
+   "errors": []
+  },
+  {
+   "fcode": "006754",
+   "rows": 1415,
+   "canonical_last": "2026-12-08",
+   "new_rows": [],
+   "stop": "empty",
+   "errors": []
+  },
+  {
+   "fcode": "007224",
+   "rows": 1635,
+   "canonical_last": "2026-12-04",
+   "new_rows": [],
+   "stop": "empty",
+   "errors": []
+  },
+  {
+   "fcode": "007225",
+   "rows": 1635,
+   "canonical_last": "2026-12-04",
+   "new_rows": [],
+   "stop": "empty",
+   "errors": []
+  },
+  {
+   "fcode": "004630",
+   "rows": 1679,
+   "canonical_last": "2026-12-04",
+   "new_rows": [],
+   "stop": "empty",
+   "errors": []
+  }
+ ],
+ "total_new": 2
+}
