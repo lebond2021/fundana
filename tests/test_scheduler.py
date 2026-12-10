@@ -17,18 +17,40 @@ class TestScheduler(unittest.TestCase):
         self.conn.close()
 
     def test_next_run_at_skips_weekend(self):
-        # 2026-11-06 是周五；07:29 应排到当天 07:30，07:31 排到下周一。
-        self.assertEqual(scheduler.next_run_at(datetime(2026, 11, 6, 7, 29)).isoformat(),
+        # 单窗口语义仍然保留（--at 07:30）：2026-11-06 是周五，07:29 → 当天 07:30，
+        # 07:31 → 下周一。
+        self.assertEqual(scheduler.next_run_at(datetime(2026, 11, 6, 7, 29), "07:30").isoformat(),
                          "2026-11-06T07:30:00")
-        self.assertEqual(scheduler.next_run_at(datetime(2026, 11, 6, 7, 31)).isoformat(),
+        self.assertEqual(scheduler.next_run_at(datetime(2026, 11, 6, 7, 31), "07:30").isoformat(),
                          "2026-11-09T07:30:00")
+        self.assertEqual(scheduler.next_run_at(datetime(2026, 11, 7, 9, 0), "07:30").isoformat(),
+                         "2026-11-09T07:30:00")
+
+    def test_dual_window_schedule(self):
+        # 默认双窗口：07:31 应排到当天 21:30（晚间窗口），21:31 才排到下周一 07:30。
+        self.assertEqual(scheduler.parse_slots(), [(7, 30), (21, 30)])
+        self.assertEqual(scheduler.next_run_at(datetime(2026, 11, 6, 7, 31)).isoformat(),
+                         "2026-11-06T21:30:00")
+        self.assertEqual(scheduler.next_run_at(datetime(2026, 11, 6, 21, 31)).isoformat(),
+                         "2026-11-09T07:30:00")
+        # 周五 21:31 之后要等到下周一，周末不跑。
         self.assertEqual(scheduler.next_run_at(datetime(2026, 11, 7, 9, 0)).isoformat(),
                          "2026-11-09T07:30:00")
 
+    def test_parse_slots_rejects_bad_input(self):
+        for bad in ("0730", "07:30:00", "25:00", "07:70", ""):
+            with self.assertRaises(ValueError):
+                scheduler.parse_slots(bad)
+        # 去重 + 升序，允许写反
+        self.assertEqual(scheduler.parse_slots("21:30, 07:30,21:30"), [(7, 30), (21, 30)])
+
     def test_next_run_at_skips_national_day_holiday(self):
         # 2026-10-01 至 10-07 休市，节前最后一班应排到 10-08（周四）。
-        self.assertEqual(scheduler.next_run_at(datetime(2026, 9, 30, 8, 0)).isoformat(),
+        self.assertEqual(scheduler.next_run_at(datetime(2026, 9, 30, 8, 0), "07:30").isoformat(),
                          "2026-10-08T07:30:00")
+        # 双窗口下节前 09-30 的 21:30 仍然要跑（当天是交易日）。
+        self.assertEqual(scheduler.next_run_at(datetime(2026, 9, 30, 8, 0)).isoformat(),
+                         "2026-09-30T21:30:00")
         self.assertFalse(scheduler.needs_catchup(self.conn, datetime(2026, 10, 1, 9, 0)))
 
     def test_needs_catchup_only_after_time_and_without_success(self):
@@ -36,6 +58,15 @@ class TestScheduler(unittest.TestCase):
         self.assertTrue(scheduler.needs_catchup(self.conn, datetime(2026, 11, 6, 7, 31)))
         self.conn.execute("INSERT INTO run(mode,status,started_at) VALUES('daily','success','2026-11-06T07:30:01+08:00')")
         self.assertFalse(scheduler.needs_catchup(self.conn, datetime(2026, 11, 6, 7, 31)))
+
+    def test_evening_window_still_fires_after_morning_success(self):
+        self.conn.execute("INSERT INTO run(mode,status,started_at) VALUES('daily','success','2026-11-06T07:30:01+08:00')")
+        # 早上成功过，晚间窗口到点后仍然要补跑一次（这才是双窗口的意义）
+        self.assertTrue(scheduler.needs_catchup(self.conn, datetime(2026, 11, 6, 21, 31)))
+        self.conn.execute("INSERT INTO run(mode,status,started_at) VALUES('daily','success','2026-11-06T21:30:04+08:00')")
+        self.assertFalse(scheduler.needs_catchup(self.conn, datetime(2026, 11, 6, 21, 31)))
+        # 晚间跑过之后，第二天早上又要重来
+        self.assertTrue(scheduler.needs_catchup(self.conn, datetime(2026, 11, 9, 7, 31)))
 
     def test_failed_run_is_retried_and_weekend_is_skipped(self):
         self.conn.execute("INSERT INTO run(mode,status,started_at) VALUES('daily','failed','2026-11-06T07:30:01+08:00')")

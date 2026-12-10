@@ -175,3 +175,75 @@ class TestStyleAsof(unittest.TestCase):
         self.assertEqual(m["B"], "bond_rate")   # 无历史 → 回退当前
         self.assertEqual(hits, 1)
 
+class TestIcDomain(unittest.TestCase):
+    """P1-1：IC 分母必须在 gate_pass（可投域）与 fixed_pass（固定线）之间可切。"""
+
+    def test_rejects_unknown_domain_before_touching_db(self) -> None:
+        with self.assertRaises(ValueError):
+            wf.run_cohort(None, None, "2026-06-30", ic_domain="everything")
+
+    def test_ic_for_covers_all_rank_keys(self) -> None:
+        codes = [{"fcode": "%06d" % i, "metrics": {}} for i in range(40)]
+        scores = {c["fcode"]: {"composite": float(i), "rank_score": float(i)}
+                  for i, c in enumerate(codes)}
+        fwd = {c["fcode"]: {"annual": float(i), "sharpe": float(-i)}
+               for i, c in enumerate(codes)}
+        out = wf._ic_for(codes, scores, fwd)
+        self.assertEqual(set(out), set(wf.RANK_KEYS))
+        self.assertAlmostEqual(out["composite"]["annual"], 1.0, places=4)
+        self.assertAlmostEqual(out["composite"]["sharpe"], -1.0, places=4)
+        self.assertIsNone(out["sharpe"]["annual"])   # 该键无分数，不伪造
+
+
+class TestRunPlumbing(unittest.TestCase):
+    """run() 的域/试验次数/队列日期是否真的传下去并进 summary。"""
+
+    def setUp(self) -> None:
+        self.seen: list[tuple[str, str]] = []
+        self._orig = wf.run_cohort
+
+        def stub(conn, cfg, as_of, *, ic_domain="gate_pass", **_kw):
+            self.seen.append((as_of, ic_domain))
+            boards = {k: {"annual_mean_pct": 4.0, "sharpe_mean": 1.2, "hit_rate": 0.7}
+                      for k in wf.RANK_KEYS}
+            ic = {k: {"annual": 0.05, "sharpe": 0.04} for k in wf.RANK_KEYS}
+            ic_fixed = {k: {"annual": 0.03, "sharpe": 0.02} for k in wf.RANK_KEYS}
+            return {"as_of": as_of, "boards": boards, "ic": ic, "ic_fixed": ic_fixed,
+                    "ic_domain": ic_domain, "universe": 200, "gate_pass": 150,
+                    "fixed_pass": 40, "pool": {"n": 38}, "scale_asof_coverage": 0.9}
+
+        wf.run_cohort = stub
+
+    def tearDown(self) -> None:
+        wf.run_cohort = self._orig
+
+    def test_quarterly_dates_and_domain_are_passed(self) -> None:
+        out = wf.run(None, None, [2024], ic_domain="fixed_pass", n_trials=7)
+        self.assertEqual(out["cohort_dates"], wf.quarter_dates([2024]))
+        self.assertTrue(out["quarterly"])
+        self.assertEqual(out["ic_domain"], "fixed_pass")
+        self.assertEqual(out["n_trials"], 7)
+        self.assertEqual(len(self.seen), 4)
+        self.assertTrue(all(d == "fixed_pass" for _, d in self.seen))
+
+    def test_annual_mode_uses_single_point(self) -> None:
+        out = wf.run(None, None, [2024, 2025], quarterly=False, month_day="12-31")
+        self.assertEqual(out["cohort_dates"], ["2024-12-31", "2025-12-31"])
+        self.assertFalse(out["quarterly"])
+        self.assertEqual(out["n_trials"], len(wf.RANK_KEYS))
+
+    def test_summary_carries_stats_and_verdict(self) -> None:
+        out = wf.run(None, None, [2024])
+        row = out["summary"]["rank_score"]
+        for field in ("ic_annual_stats", "ic_fixed_annual_stats", "verdict"):
+            self.assertIn(field, row)
+        self.assertIn("passed", row["verdict"])
+        self.assertEqual(row["ic_annual_stats"]["n"], 4)
+        self.assertEqual(row["ic_fixed_annual_stats"]["n"], 4)
+        self.assertEqual(row["ic_annual"], row["ic_annual_stats"]["mean"])
+
+    def test_render_includes_verdict_and_domain(self) -> None:
+        text = wf.render(wf.run(None, None, [2024], ic_domain="fixed_pass"))
+        self.assertIn("fixed_pass", text)
+        self.assertIn("结论", text)
+

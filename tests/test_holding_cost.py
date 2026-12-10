@@ -10,7 +10,8 @@ from fundana.fees import holding
 from fundana.screen import thresholds as T
 from fundana.screen.engine import fixed_checks
 
-from test_screen import make_cand
+# 用包路径导入，`discover -s tests` 与 `discover -s tests -t .` 两种起法都能解析
+from tests.test_screen import make_cand
 
 
 class TestHoldingCost(unittest.TestCase):

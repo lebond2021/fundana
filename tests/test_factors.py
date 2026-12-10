@@ -79,6 +79,40 @@ class ParseIndexKlineTest(unittest.TestCase):
             parsers.parse_index_kline('{"data": null}')
 
 
+class ParseTxIndexKlineTest(unittest.TestCase):
+    """腾讯指数日线：收盘价取第 3 列，pct_chg 由相邻收盘价还原。"""
+
+    def test_rows_and_pct(self):
+        payload = {"code": 0, "msg": "", "data": {"sh000832": {"day": [
+            ["2026-12-01", "439.49", "436.74", "440.60", "435.91", "5149135"],
+            ["2026-12-02", "437.97", "438.88", "440.07", "435.57", "5314062"],
+            ["2026-12-03", "439.07", "438.14", "441.65", "437.79", "4372480"],
+        ]}}}
+        out = parsers.parse_tx_index_kline(json.dumps(payload))
+        self.assertEqual(out["count"], 3)
+        self.assertAlmostEqual(out["rows"][0]["close"], 436.74, places=6)
+        self.assertIsNone(out["rows"][0]["pct_chg"])
+        self.assertAlmostEqual(out["rows"][1]["pct_chg"], 0.490, places=3)
+
+    def test_qfqday_key_is_accepted(self):
+        payload = {"code": 0, "data": {"sh000012": {"qfqday": [
+            ["2026-12-03", "100", "101.5", "102", "99", "10"]]}}}
+        out = parsers.parse_tx_index_kline(json.dumps(payload))
+        self.assertEqual(out["rows"][0]["close"], 101.5)
+
+    def test_business_error_raises(self):
+        with self.assertRaises(parsers.ParseError):
+            parsers.parse_tx_index_kline('{"code": 1, "msg": "bad"}')
+
+    def test_empty_raises(self):
+        with self.assertRaises(parsers.ParseError):
+            parsers.parse_tx_index_kline('{"code": 0, "data": {}}')
+    def test_param_error_raises(self):
+        # count 超过 2000 时腾讯把 data 降级成 []，只给 msg="param error"。
+        with self.assertRaises(parsers.ParseError):
+            parsers.parse_tx_index_kline('{"code": 0, "msg": "param error", "data": []}')
+
+
 class OlsTest(unittest.TestCase):
     def test_exact_three_factor(self):
         xs = []

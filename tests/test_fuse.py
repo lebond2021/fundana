@@ -140,6 +140,23 @@ class TestFuse(unittest.TestCase):
         self.assertEqual(held["raw_sha256"], "shaz")
         self.assertEqual(held["bond_class"], "convertible")
 
+    def test_style_skips_quarter_not_yet_disclosed(self):
+        """P1-5：10-05 时 2026Q3（期末 9-30，法定 10-21 才披露）不能当证据。"""
+        from fundana.fuse import style
+        BD2 = "2026-10-05"
+        self.conn.execute(
+            "INSERT INTO src_directory(business_date, observed_at, code, name, pinyin_abbr, type_text,"
+            " pinyin_full, raw_sha256) VALUES(?,?,?,?,?,?,?,?)",
+            (BD2, "t", "000001", "测试纯债债券A", "CS", "债券型-长债", "x", "sha21"))
+        self.conn.commit()
+        identity.run_identity(self.conn, "run2", BD2, {"bond"})
+        self._add_holding("000001", "113050", "某转债", 30.0)
+        out = style.run_style(self.conn, BD2, holdings_min_coverage=0.8)
+        self.assertFalse(out["holdings_used"])
+        self.assertEqual(out["with_holdings"], 0)
+        row = self.conn.execute("SELECT style_code FROM fund_style WHERE fcode='000001'").fetchone()
+        self.assertEqual(row["style_code"], "bond_pure")
+
     def test_style_ignores_holdings_below_coverage(self):
         from fundana.fuse import style
         self.conn.execute(

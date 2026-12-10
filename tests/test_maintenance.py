@@ -24,8 +24,10 @@ class _Cfg:
 def _db():
     conn = sqlite3.connect(":memory:")
     conn.row_factory = sqlite3.Row
+    # 列要和 migrations/0041_watchdog_gap.sql 之后的真实 schema 对齐（start_run 会写 heartbeat_at）
     conn.execute("CREATE TABLE run(run_id TEXT PRIMARY KEY, mode TEXT, started_at TEXT,"
-                 " finished_at TEXT, status TEXT, config_hash TEXT, code_version TEXT, notes TEXT)")
+                 " finished_at TEXT, status TEXT, config_hash TEXT, code_version TEXT, notes TEXT,"
+                 " heartbeat_at TEXT, abandon_reason TEXT)")
     conn.execute("CREATE TABLE maintenance_state(task TEXT PRIMARY KEY, last_run_at TEXT,"
                  " last_status TEXT, last_run_id TEXT, detail_json TEXT)")
     conn.execute("CREATE TABLE screen_run(run_id TEXT PRIMARY KEY, status TEXT, created_at TEXT)")

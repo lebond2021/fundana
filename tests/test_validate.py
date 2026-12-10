@@ -102,15 +102,75 @@ class CheckDailyTest(unittest.TestCase):
              "1.2000", "10-30", "开放申购", "开放赎回", "1" * 64))
         self.conn.commit()
         res = cross.check_daily(self.conn, "2026-11-02", self.cfg)
+        # 不是数值冲突：A 自报 10-30 却给出 11-01 的值，属于日期错位。
         self.assertEqual(res["mismatch"], 0)
-        self.assertEqual(res["date_lag"], 1)
+        self.assertEqual(res["date_shift"], 1)
+        self.assertEqual(res["date_lag"], 1)  # 兼容别名
         row = self.conn.execute(
-            "SELECT status, detail_json FROM nav_cross_check"
+            "SELECT status, basis, pair_kind, detail_json FROM nav_cross_check"
             " WHERE fcode=? AND field='unit_nav' AND business_date=?",
             ("000003", "2026-11-02")).fetchone()
-        self.assertEqual(row["status"], "date_lag")
+        self.assertEqual(row["status"], "date_shift")
+        # 但绝不能因为"值像隔壁那天"就当成通过。
+        self.assertNotEqual(row["status"], "pass")
+        self.assertEqual(row["basis"], "same_day_label_conflict")
+        self.assertEqual(row["pair_kind"], "same_source")
         det = json.loads(row["detail_json"])
-        self.assertEqual(det["status_value_matches_nav_date"], "2026-11-01")
+        self.assertEqual(det["value_matches_nav_date"], "2026-11-01")
+        self.assertEqual(det["basis"], "same_day_label_conflict")
+        # 库内日期没有被改写
+        dates = [r["nav_date"] for r in self.conn.execute(
+            "SELECT nav_date FROM fund_nav_daily WHERE fcode=? ORDER BY nav_date", ("000003",))]
+        self.assertEqual(dates, ["2026-10-30", "2026-11-01"])
+
+    def test_shifted_date_without_local_row_is_date_shift(self):
+        # 快照自报 10-31（库里没有这天），值等于库里 11-01 的净值 → 日期错位，不是 pass。
+        self.conn.execute("DELETE FROM fund_nav_daily WHERE fcode=? AND nav_date=?",
+                          ("000003", "2026-10-30"))
+        self.conn.execute(
+            "INSERT INTO fund_nav_daily(fcode, nav_date, unit_nav, acc_nav, growth_pct, nav_source)"
+            " VALUES(?,?,?,?,?,?)", ("000003", "2026-11-01", 1.2000, 1.31, 0.52, "em_b1"))
+        self.conn.execute(
+            "INSERT INTO src_snapshot_status(business_date, observed_at, code, name, type_text,"
+            " unit_nav, nav_date_md, purchase_status, redemption_status, raw_sha256)"
+            " VALUES(?,?,?,?,?,?,?,?,?,?)",
+            ("2026-11-02", "2026-11-02T08:00:00+08:00", "000003", "样本债基", "债券型-混合二级",
+             "1.2000", "10-31", "开放申购", "开放赎回", "2" * 64))
+        self.conn.commit()
+        res = cross.check_daily(self.conn, "2026-11-02", self.cfg)
+        self.assertEqual(res["mismatch"], 0)
+        self.assertEqual(res["date_shift"], 1)
+        row = self.conn.execute(
+            "SELECT status, basis, detail_json FROM nav_cross_check"
+            " WHERE fcode=? AND field='unit_nav' AND business_date=?",
+            ("000003", "2026-11-02")).fetchone()
+        self.assertEqual(row["status"], "date_shift")
+        self.assertEqual(row["basis"], "shifted")
+        self.assertEqual(json.loads(row["detail_json"])["value_matches_nav_date"], "2026-11-01")
+
+    def test_stale_source_keeps_latest_local_row(self):
+        # 上游停在 10-30（本地已无这天的行），本地已走到 11-01 → 记 stale，不是 mismatch。
+        self.conn.execute("DELETE FROM fund_nav_daily WHERE fcode=? AND nav_date=?",
+                          ("000003", "2026-10-30"))
+        self.conn.execute(
+            "INSERT INTO fund_nav_daily(fcode, nav_date, unit_nav, acc_nav, growth_pct, nav_source)"
+            " VALUES(?,?,?,?,?,?)", ("000003", "2026-11-01", 1.2000, 1.31, 0.52, "em_b1"))
+        self.conn.execute(
+            "INSERT INTO src_snapshot_status(business_date, observed_at, code, name, type_text,"
+            " unit_nav, nav_date_md, purchase_status, redemption_status, raw_sha256)"
+            " VALUES(?,?,?,?,?,?,?,?,?,?)",
+            ("2026-11-02", "2026-11-02T08:00:00+08:00", "000003", "样本债基", "债券型-混合二级",
+             "1.1440", "10-30", "开放申购", "开放赎回", "3" * 64))
+        self.conn.commit()
+        res = cross.check_daily(self.conn, "2026-11-02", self.cfg)
+        self.assertEqual(res["mismatch"], 0)
+        self.assertEqual(res["stale"], 1)
+        row = self.conn.execute(
+            "SELECT status, basis FROM nav_cross_check"
+            " WHERE fcode=? AND field='unit_nav' AND business_date=?",
+            ("000003", "2026-11-02")).fetchone()
+        self.assertEqual(row["status"], "stale")
+        self.assertEqual(row["basis"], "stale")
 
     def test_rerun_is_idempotent(self):
         cross.check_daily(self.conn, "2026-11-01", self.cfg)

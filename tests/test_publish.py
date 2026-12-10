@@ -72,6 +72,20 @@ class TestPublication(unittest.TestCase):
         out2 = commit_mod(self.cfg, built2, "run1", self.conn)
         self.assertEqual(out2["generation"], 2)
 
+    def test_commit_records_context_id(self):
+        # F-26 回归：publication 必须带上该轮的不可变上下文 id，否则发布与上下文
+        # 在库里断开，只能靠 run_id 反查（Stage 5.1 隔离 daily 的 gen95 就是这样）。
+        self.conn.execute(
+            "INSERT INTO screen_run(run_id, profile, config_hash, code_version,"
+            " formula_contract, status, context_id) VALUES(?,?,?,?,?,?,?)",
+            ("run1", "bond_v1", "h", "0.1.0", "fc", "done", "ctx-abc"))
+        self.conn.commit()
+        rev, built = make_revision(self.cfg)
+        commit_mod(self.cfg, built, "run1", self.conn)
+        row = self.conn.execute(
+            "SELECT context_id FROM publication WHERE run_id='run1'").fetchone()
+        self.assertEqual(row[0], "ctx-abc")
+
     def test_tamper_detected(self):
         rev, built = make_revision(self.cfg)
         commit_mod(self.cfg, built, "run1", self.conn)

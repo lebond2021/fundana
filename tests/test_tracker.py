@@ -1,4 +1,5 @@
 """Tracker（长期跟踪榜）单测：幂等、进出、频率分母。"""
+import json
 import sqlite3
 import unittest
 
@@ -49,6 +50,22 @@ class TrackerTest(unittest.TestCase):
         self.assertEqual(ev2, "returned")
         row2 = conn.execute("SELECT appearances, status, streak FROM screening_tracker WHERE fcode='000002'").fetchone()
         self.assertEqual((row2["appearances"], row2["status"], row2["streak"]), (2, "active", 1))
+
+    def test_event_records_prev_basis_and_business_date(self):
+        """F-34：prev_publication_id 是"上一不同业务日的快照"，不是上一代 publication。
+
+        事件里必须能看出这个语义，否则 gen96→gen94（跨过同日的 gen95）看着像漏记。
+        """
+        conn = _conn()
+        tracker.update_after_publish(conn, "pub1", "2026-11-01", "r1", [_pick("000001")])
+        tracker.update_after_publish(conn, "pub2", "2026-11-02", "r2", [_pick("000001")])
+        row = conn.execute("SELECT detail_json, prev_publication_id"
+                           " FROM screening_tracker_event WHERE publication_id='pub2'"
+                           " AND fcode='000001'").fetchone()
+        detail = json.loads(row["detail_json"])
+        self.assertEqual(row["prev_publication_id"], "pub1")
+        self.assertEqual(detail["prev_basis"], "prev_business_date_snapshot")
+        self.assertEqual(detail["prev_business_date"], "2026-11-01")
 
     def test_locked_board_not_tracked_and_frequency_denominator(self):
         conn = _conn()

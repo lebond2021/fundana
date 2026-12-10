@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 import unittest
 from pathlib import Path
@@ -22,12 +23,43 @@ def read(name: str) -> str:
     return (SCRIPTS / name).read_text(encoding="utf-8")
 
 
+def usable_bash() -> str | None:
+    """找一个真能执行 `bash -n` 的解释器。
+
+    Windows 上 PATH 里的 bash.exe 往往是 WSL 转发壳：没装发行版时它自己起得来，
+    但 execvpe(/bin/bash) 直接失败（stderr 里是 "WSL ... execvpe(/bin/bash) failed"）。
+    那不能算"语法错误"，所以先自检一次，找不到就跳过而不是报红。
+    """
+    candidates = [
+        os.environ.get("FUNDANA_BASH"),
+        shutil.which("bash"),
+        r"C:\Program Files\Git\bin\bash.exe",
+        r"C:\Program Files\Git\usr\bin\bash.exe",
+        "/bin/bash",
+        "/usr/bin/bash",
+    ]
+    for cand in candidates:
+        if not cand or not Path(cand).exists():
+            continue
+        try:
+            proc = subprocess.run([cand, "-n", "-c", "true"],
+                                  capture_output=True, text=True, timeout=20)
+        except (OSError, subprocess.SubprocessError):
+            continue
+        if proc.returncode == 0:
+            return cand
+    return None
+
+
 class LauncherSyntaxTests(unittest.TestCase):
     def test_shell_syntax(self):
+        bash = usable_bash()
+        if bash is None:
+            self.skipTest("没有可用的 bash（Windows 上的 bash.exe 是 WSL 转发壳）")
         for name in ("serve.sh", "scheduler.sh", "install-autostart.sh", "daemon.sh"):
             with self.subTest(script=name):
                 proc = subprocess.run(
-                    ["bash", "-n", str(SCRIPTS / name)],
+                    [bash, "-n", str(SCRIPTS / name)],
                     capture_output=True,
                     text=True,
                     timeout=20,

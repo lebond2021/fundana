@@ -12,6 +12,7 @@ from fundana.screen.engine import (apply_dynamic, base_gate, coverage_meta, dyna
                                    enhanced_checks, enhanced_peer_stats,
                                    enhanced_relative_checks, enhanced_strict_overlay,
                                    fixed_checks, freeze_thresholds, load_frozen, quality_of,
+                                   usable_thresholds,
                                    scale_pit_check, score_candidate, _rank, _resolve_baseline,
                                    _load_candidates, _select_concentrated)
 
@@ -453,6 +454,29 @@ class TestFrozenThresholds(unittest.TestCase):
                           "('b2','global','composite_min',70.0,65.0,500,0.7,'t')")
         dyn = load_frozen(self.conn, "b2")
         self.assertNotIn("bond_credit", dyn["by_style"])
+
+    def test_load_frozen_all_null_global_is_treated_as_unfrozen(self):
+        """毒化批次：全 NULL 的全局阈值不能被当成"已冻结"。
+
+        2026-12-08 07:30 那轮 base_pass=0，阈值在空母体上估成全 None 后仍被固化到
+        batch=daily-2026-12-07-v11，同日重跑读到全 None → 正式榜 156→17。
+        """
+        for metric in ("composite_min", "annual_min_pct", "sharpe_min"):
+            self.conn.execute("INSERT INTO screen_threshold VALUES"
+                              "('poison','global',?,NULL,NULL,0,0.7,'t')", (metric,))
+        self.assertIsNone(load_frozen(self.conn, "poison"))
+
+    def test_load_frozen_keeps_global_when_enter_present(self):
+        self.conn.execute("INSERT INTO screen_threshold VALUES"
+                          "('ok','global','composite_min',70.0,65.0,500,0.7,'t')")
+        dyn = load_frozen(self.conn, "ok")
+        self.assertEqual(dyn["global"]["composite_min"], 70.0)
+
+    def test_usable_thresholds_rejects_empty_mother(self):
+        empty = dynamic_thresholds([], {})
+        self.assertEqual(empty["global"]["n"], 0)
+        self.assertFalse(usable_thresholds(empty))
+        self.assertTrue(usable_thresholds(self._dyn()))
 
     def test_apply_dynamic_falls_back_when_style_scope_empty(self):
         c = make_cand(style_code="bond_credit")

@@ -1,6 +1,7 @@
 """P0-1：PIT 快照、重放与生命周期测试。"""
 import json
 import sqlite3
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -175,7 +176,7 @@ class TestLifecycleAndScale(unittest.TestCase):
         self.assertEqual({c["fcode"]: c for c in old}["000001"]["scale_asof"], "2025-09-30")
 
     def test_lifecycle_excludes_liquidated_after_effective_date(self):
-        csv_path = Path("/tmp/lifecycle_test.csv")
+        csv_path = Path(tempfile.gettempdir()) / "lifecycle_test.csv"
         csv_path.write_text("fcode,status,effective_date,reason\n"
                             "000002,liquidated,2026-10-01,合同终止\n", encoding="utf-8")
         out = import_csv(self.conn, csv_path)

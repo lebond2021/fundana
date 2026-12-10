@@ -300,6 +300,59 @@ class GateStaleTest(unittest.TestCase):
         self.assertIn("stale_publication", res["blocks"])
 
 
+class GateRunContextTest(unittest.TestCase):
+    """P0-01 最后一公里：门禁必须按 run_id 找回同轮冻结快照。
+
+    run_context 的主键是 nav_date（如 2026-12-07），screen_run.business_date 是任务日
+    （2026-12-08）。旧门禁按任务日查不到快照就静默重算，而重算的分母是 fund 全表，
+    于是同一轮里 screen 记 12-07、gate 算成 12-04，发布被自己的门禁拦住
+    （2026-12-08 07:30 那轮的实际死法）。
+    """
+
+    def _run(self, tmp, with_context=True):
+        cfg = StubCfg(Path(tmp))
+        conn = db.connect(cfg)
+        db.migrate(conn)
+        conn.execute("INSERT INTO fund_nav_daily(fcode, nav_date, unit_nav, nav_source)"
+                     " VALUES('000001','2026-12-04',1.0,'test')")
+        conn.execute("INSERT INTO fund_nav_daily(fcode, nav_date, unit_nav, nav_source)"
+                     " VALUES('000001','2026-12-07',1.0,'test')")
+        if with_context:
+            conn.execute(
+                "INSERT INTO run_context(business_date, run_id, nav_as_of, metric_as_of,"
+                " universe_size, covered_on_as_of, coverage_pct, universe_hash, type_codes,"
+                " source, created_at) VALUES('2026-12-07','r9','2026-12-07','2026-12-07',"
+                " 1,1,100.0,'h','bond','universe_scope_v1','2026-12-08T12:00:00')")
+        conn.execute("INSERT INTO screen_run(run_id, created_at, profile, formula_contract,"
+                     " config_hash, code_version, universe_count, base_pass_count, formal_count,"
+                     " locked_count, business_date, nav_as_of, metric_as_of)"
+                     " VALUES('r9','2026-12-08T12:00:00','bond_v1','f','h','0.1',1,1,1,0,"
+                     " '2026-12-08','2026-12-07','2026-12-07')")
+        conn.commit()
+        rev = cfg.report_root / "runs" / "r9" / "revisions" / "rev9"
+        rev.mkdir(parents=True, exist_ok=True)
+        built = {"revision_id": "rev9", "revision_path": str(rev),
+                 "manifest": {"schema_version": 1, "publication_id": "rev9",
+                              "run_id": "r9", "files": []}}
+        res = gate_mod.evaluate(conn, cfg, "r9", built)
+        conn.close()
+        return [c for c in res["checks"] if c["code"] == "stale_publication"]
+
+    def test_context_found_by_run_id_not_business_date(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            stale = self._run(tmp, with_context=True)
+        self.assertTrue(stale)
+        self.assertEqual(stale[0]["status"], "pass", stale[0]["detail"])
+        self.assertEqual(stale[0]["evidence"]["source"], "run_context")
+
+    def test_without_context_falls_back_to_recompute(self):
+        """没有快照的历史 run 仍走重算，且必须标明来源，不能让两种口径混在一起。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            stale = self._run(tmp, with_context=False)
+        self.assertTrue(stale)
+        self.assertEqual(stale[0]["evidence"]["source"], "recomputed")
+
+
 class QualityTest(unittest.TestCase):
     def test_empty_database_yields_full_shape(self):
         with tempfile.TemporaryDirectory() as tmp:
