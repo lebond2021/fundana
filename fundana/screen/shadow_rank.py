@@ -179,6 +179,40 @@ def run(conn, cfg, run_id: str | None = None) -> dict[str, Any]:
     return {"meta": meta, "rows": out_rows}
 
 
+def latest(report_root, limit: int = 40) -> dict[str, Any] | None:
+    """读最近一轮 shadow_rank 产物（页面入口用）。
+
+    产物是 reports/analysis/shadow_rank/<run_id>.{json,csv} + history.csv。这里按
+    history.csv 的行序取最后一轮，再回读对应 json/csv；缺文件时回退到目录里最新
+    的 json，保证页面不会因为某轮只写了一部分而整块空掉。
+    """
+    out_dir = Path(report_root) / "analysis" / "shadow_rank"
+    if not out_dir.exists():
+        return None
+    run_id = None
+    hist = out_dir / "history.csv"
+    if hist.exists():
+        with hist.open(encoding="utf-8-sig", newline="") as fh:
+            rows = [r for r in csv.DictReader(fh) if r.get("run_id")]
+        if rows:
+            run_id = rows[-1]["run_id"]
+    if run_id is None:
+        jsons = sorted(out_dir.glob("*.json"), key=lambda p: p.stat().st_mtime)
+        if not jsons:
+            return None
+        run_id = jsons[-1].stem
+    meta_path = out_dir / ("%s.json" % run_id)
+    if not meta_path.exists():
+        return None
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    rows: list[dict[str, Any]] = []
+    csv_path = out_dir / ("%s.csv" % run_id)
+    if csv_path.exists():
+        with csv_path.open(encoding="utf-8-sig", newline="") as fh:
+            rows = list(csv.DictReader(fh))
+    return {"meta": meta, "rows": rows[:limit], "total": len(rows)}
+
+
 def _append_history(out_dir: Path, meta: dict[str, Any]) -> None:
     path = out_dir / "history.csv"
     fields = ["run_id", "business_date", "generated_at", "board", "v10_n", "v9_n",

@@ -5,7 +5,10 @@
 页面需要区分这两类，否则用户会把"每年开一次"当成"随时能买"。
 
 数据来源与口径：
-* 锁定天数 = fund_holding_policy.effective_days（结构化与名称推断取大者）
+* 锁定天数 = fund_holding_policy.effective_days（目前等于名称推断值：
+  structured_days 尚无结构化来源，fuse/profile.py 写入时恒为 NULL；
+  所以名称里没有"持有/定开 N 天"线索的基金 effective_days 为 NULL，
+  不会被误判成受限，页面显示"未披露"而不是编一个天数）
 * 下次开放日 = 当日申赎快照里的 next_open_date（**可能是过去的日期**，
   上游给的是"本次开放期起始日"，所以这里显式区分 upcoming / observed_past，
   绝不把过去的日期说成"未来解锁日"）

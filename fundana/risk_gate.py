@@ -15,13 +15,17 @@ screen_decision.risk_json，并在 L8R 层留下原因码。
 """
 from __future__ import annotations
 
-import calendar
 import json
 import re
 from datetime import date, timedelta
 from typing import Any
 
+# period_end 现在放在 disclosure.py（与披露时点判定同一处），这里保留同名导入，
+# 老调用点（测试、报表）继续用 risk_gate.period_end。
+from .disclosure import disclosure_lag_days, period_end
 from .screen import thresholds as T
+
+__all__ = ["period_end", "holdings_risk", "assess", "bond_kind", "issuer_key"]
 
 # 阈值集中在这里，方便审计时逐条对照；不要散落在 engine 里。
 PURE_TOP10_BLOCK = 90.0
@@ -91,20 +95,6 @@ _ALIASES = {
 }
 
 
-def period_end(period: str) -> date | None:
-    """把 2026Q3 / 2026-09-30 统一成报告期末日。"""
-    s = str(period or "").strip()
-    m = re.match(r"^(\d{4})Q([1-4])$", s)
-    if m:
-        y, q = int(m.group(1)), int(m.group(2))
-        month = q * 3
-        return date(y, month, calendar.monthrange(y, month)[1])
-    try:
-        return date.fromisoformat(s[:10])
-    except ValueError:
-        return None
-
-
 def issuer_key(name: str | None) -> str:
     """从债券简称提取发行人，做保守归一；未知名称返回清洗后的字符串。"""
     raw = str(name or "").strip()
@@ -144,21 +134,39 @@ def _has_table(conn, name: str) -> bool:
                         (name,)).fetchone() is not None
 
 
+def latest_disclosed_period(conn, fcode: str, as_of: str) -> str | None:
+    """as_of 当天**已披露**的最新报告期；未到披露日的一律不算。"""
+    if not _has_table(conn, "fund_holding_bond"):
+        return None
+    try:
+        day = date.fromisoformat(str(as_of)[:10])
+    except ValueError:
+        return None
+    best: tuple[date, str] | None = None
+    for r in conn.execute("SELECT DISTINCT report_period FROM fund_holding_bond"
+                          " WHERE fcode=?", (fcode,)):
+        period = r["report_period"]
+        end = period_end(period)
+        if end is None:
+            continue
+        # P1-5：期末 <= as_of 不等于已披露。必须等到「期末 + 法定披露上限」，
+        # 否则用未公开的季报打分，回测会系统性偏高（前视偏差）。
+        if end + timedelta(days=disclosure_lag_days(period)) > day:
+            continue
+        if best is None or end > best[0]:
+            best = (end, period)
+    return best[1] if best else None
+
+
 def _latest_holdings(conn, fcode: str, as_of: str) -> tuple[str | None, list[dict[str, Any]]]:
     if not _has_table(conn, "fund_holding_bond"):
         return None, []
-    rows = conn.execute(
-        "SELECT report_period, COUNT(*) AS n FROM fund_holding_bond"
-        " WHERE fcode=? GROUP BY report_period", (fcode,)).fetchall()
-    candidates = []
-    for r in rows:
-        end = period_end(r["report_period"])
-        if end is not None and end <= date.fromisoformat(as_of[:10]):
-            candidates.append((end, r["report_period"]))
-    if not candidates:
+    period = latest_disclosed_period(conn, fcode, as_of)
+    if not period:
         return None, []
-    end, period = max(candidates)
-    if (date.fromisoformat(as_of[:10]) - end).days > MAX_HOLDING_AGE_DAYS:
+    end = period_end(period)
+    day = date.fromisoformat(as_of[:10])
+    if end is None or (day - end).days > MAX_HOLDING_AGE_DAYS:
         return period, []
     detail = conn.execute(
         "SELECT bond_code, bond_name, pct_nav, bond_class FROM fund_holding_bond"

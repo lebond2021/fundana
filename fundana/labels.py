@@ -42,7 +42,10 @@ RUN_MODE_LABELS = {
 }
 
 RUN_STATUS_LABELS = {"success": "成功", "ok": "成功", "partial": "部分成功",
-                    "running": "运行中", "failed": "失败", "aborted": "中断"}
+                    "running": "运行中", "failed": "失败", "aborted": "中断",
+                    # P0-1 看门狗回收：心跳停止后被判死的 run，与 failed 区分开，
+                    # 避免"进程被杀"和"代码报错"混成同一个标签。
+                    "abandoned": "僵尸回收", "skipped": "控制性跳过"}
 
 FETCH_STATUS_LABELS = {
     "ok": "成功",

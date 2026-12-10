@@ -11,7 +11,7 @@ from .. import (benchmarks, capacity, db, factor_buckets as fbm, forward, fundty
 from ..screen import objective, oos, style_shadow
 from . import report_schema
 from ..audit import portfolio as port
-from ..labels import label_layer, label_style
+from ..labels import label_board, label_layer, label_style
 from ..screen import thresholds as T
 
 SCHEMA_VERSION = 3
@@ -397,6 +397,34 @@ def _mdd_contribution(series: dict[str, list[tuple[str, float]]]) -> list[dict[s
     return contrib[:5]
 
 
+def _merged_board_rows(boards: dict[str, list[dict[str, Any]]], limit: int = 20
+                       ) -> tuple[list[dict[str, Any]], int]:
+    """按 fcode 把 5 个正式视图合并成一份卡片清单（P1-6）。
+
+    同一只基金在 stable/core/core10/long 各出现一次时，报告过去是三张表三行；
+    合并后一行写出它上了哪些榜，名次取最好的那个，读者不必自己对代码。
+    """
+    names = ["bond_stable", "bond_enhanced", "bond_core", "bond_core10", "bond_long"]
+    merged: dict[str, dict[str, Any]] = {}
+    for board in names:
+        for row in boards.get(board) or []:
+            code = row.get("fcode")
+            if not code:
+                continue
+            hit = merged.get(code)
+            rank = row.get("rank")
+            if hit is None:
+                merged[code] = {"fcode": code, "name": row.get("name"),
+                                "boards": [board], "best_rank": rank}
+                continue
+            hit["boards"].append(board)
+            if rank is not None and (hit["best_rank"] is None or rank < hit["best_rank"]):
+                hit["best_rank"] = rank
+    rows = sorted(merged.values(),
+                  key=lambda x: (x["best_rank"] is None, x["best_rank"], x["fcode"]))
+    return rows[:limit], len(merged)
+
+
 def _cross_board(boards: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
     names = ["bond_stable", "bond_enhanced", "bond_core", "bond_core10", "bond_long"]
     rows = [r for b in names for r in boards.get(b, [])]
@@ -405,9 +433,11 @@ def _cross_board(boards: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
     for f in fams:
         counts[f] = counts.get(f, 0) + 1
     dup = [{"family_id": k, "count": v} for k, v in counts.items() if v > 1]
+    merged, merged_total = _merged_board_rows(boards)
     return {"rows": len(rows), "unique_codes": len({r["fcode"] for r in rows}),
             "unique_families": len(counts), "duplicate_families": len(dup),
             "max_family_rows": max(counts.values()) if counts else 0,
+            "merged_total": merged_total, "merged": merged,
             "duplicate_examples": sorted(dup, key=lambda x: (-x["count"], x["family_id"]))[:5]}
 
 
@@ -652,6 +682,22 @@ def _shadow_table(sh: dict[str, Any]) -> str:
          "更松分位 + 少一维，新增 27 只，未验证"],
     ]
     return _table(["方案", "实际通过", "影子通过", "新增", "退出", "说明"], rows)
+
+
+def _latest_walkforward(report_root: Path) -> dict[str, Any] | None:
+    """最近一次季度前瞻产物（reports/analysis/walkforward/*.json，按 mtime 最新）。"""
+    base = Path(report_root) / "analysis" / "walkforward"
+    if not base.exists():
+        return None
+    files = sorted(base.glob("walkforward-*.json"), key=lambda p: p.stat().st_mtime)
+    if not files:
+        return None
+    try:
+        data = json.loads(files[-1].read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    data.setdefault("source", files[-1].name)
+    return data
 
 
 def build(conn, cfg, run_id: str, run: dict, boards: dict[str, list[dict[str, Any]]],
@@ -913,6 +959,14 @@ def build(conn, cfg, run_id: str, run: dict, boards: dict[str, list[dict[str, An
                 % (cross.get("rows"), cross.get("unique_codes"),
                    cross.get("unique_families"), cross.get("duplicate_families"),
                    cross.get("max_family_rows")))
+    # P1-6：按 fcode 合并的卡片清单，一只基金一行，boards 列出它出现在哪些视图。
+    if cross.get("merged"):
+        body = [[r["fcode"], r.get("name") or "",
+                 "、".join(label_board(b) for b in r["boards"]),
+                 _fmt(r.get("best_rank"), 0)] for r in cross["merged"]]
+        cross_md += ("\n\n**按代码合并的候选卡片**（共 %s 只，按最好名次取前 %s）：\n\n"
+                     % (cross.get("merged_total"), len(body))
+                     + _table(["代码", "名称", "上榜视图", "最好名次"], body))
     add("portfolio", "8. 组合体检",
         port_md + "\n\n" + cross_md,
         {"portfolio": portfolio, "cross_board": cross})
@@ -1020,7 +1074,52 @@ def build(conn, cfg, run_id: str, run: dict, boards: dict[str, list[dict[str, An
                   "运行 python3 -m fundana oos 后，报告会引用最近一次缓存结果。"
                   "该模型是研究项，不改变筛选与榜单。")
 
-    add("evidence", "13. 证据等级与统计显著性",
+    # P2-1：把"证据 / 暴露 / 稳定性"写成同一节，读者不必在 8、12、13 三处拼。
+    checks_by = {c.get("code"): c for c in (gate_result.get("checks") or [])}
+    turn = checks_by.get("board_turnover") or {}
+    turn_ev = turn.get("evidence") or {}
+    if turn.get("status") == "not_applicable":
+        stability_txt = "榜单换手不可比（%s）。" % (turn.get("detail") or "无上一份发布")
+    elif turn:
+        worst = None
+        for board, v in (turn_ev.get("boards") or {}).items():
+            if v.get("turnover") is None:
+                continue
+            if worst is None or v["turnover"] > worst[1]["turnover"]:
+                worst = (board, v)
+        stability_txt = ("正式榜最大换手 %s（%s 榜；进入 %s / 离开 %s），上限 25%%。"
+                         % ("—" if worst is None else "%.1f%%" % (100 * worst[1]["turnover"]),
+                            "—" if worst is None else label_board(worst[0]),
+                            "—" if worst is None else worst[1].get("entered"),
+                            "—" if worst is None else worst[1].get("left")))
+    else:
+        stability_txt = "本轮没有换手检查记录。"
+    eff = (portfolio or {}).get("effective_bets")
+    rho = (portfolio or {}).get("avg_pairwise_corr")
+    exposure_txt = ("core10 有效 bet %s（目标 %s），平均两两相关 %s；风格分布 %s。"
+                    % (_fmt(eff, 3), _fmt(T.CORE10_TARGET_EFFECTIVE_BETS, 1),
+                       _fmt(rho, 3),
+                       "、".join("%s×%s" % (label_style(k), v)
+                                for k, v in sorted(((portfolio or {}).get("by_style") or {}).items()))
+                       or "—"))
+    wf = _latest_walkforward(Path(cfg.report_root))
+    if wf:
+        rs = (wf.get("summary") or {}).get("rank_score") or {}
+        stats = rs.get("ic_annual_stats") or {}
+        verdict = (rs.get("verdict") or {})
+        evidence_txt = ("季度前瞻 %s 个队列：rank_score IC 均值 %s（t %s，95%% CI [%s, %s]），"
+                        "DSR %s，结论「%s」。"
+                        % (wf.get("cohort_count") or len(wf.get("cohort_dates") or []) or "—",
+                           _fmt(stats.get("mean"), 3), _fmt(stats.get("t"), 2),
+                           _fmt(stats.get("ci95", [None, None])[0], 3)
+                           if isinstance(stats.get("ci95"), list) else "—",
+                           _fmt(stats.get("ci95", [None, None])[1], 3)
+                           if isinstance(stats.get("ci95"), list) else "—",
+                           _fmt(stats.get("dsr"), 3),
+                           "通过" if verdict.get("passed") else "未通过前瞻验证"))
+    else:
+        evidence_txt = "尚未生成季度前瞻产物（python3 -m fundana walkforward），无法宣称策略有效。"
+    add("evidence", "13. 证据、暴露与稳定性",
         "证据等级 **%s**；cohorts %s，成熟正式观测 %s，不同决策月份 %s。"
         "证据口径：%s。"
         "最近到期 %s（还有 %s 天，%s 天观察期）。下表列出全部 cohort×期限，未到期不写收益。\n\n"
@@ -1030,6 +1129,9 @@ def build(conn, cfg, run_id: str, run: dict, boards: dict[str, list[dict[str, An
            fwd.get("next_maturity_horizon_days") or "—")
         + _table(["决策日", "期限(天)", "正式样本", "正式中位数", "超额中位数", "胜率"],
                  fwd_rows)
+        + "\n\n**证据**：" + evidence_txt
+        + "\n\n**暴露**：" + exposure_txt
+        + "\n\n**稳定性**：" + stability_txt
         + "\n\nLEVEL_3 需要≥12 个不同决策月份且≥100 个成熟观测；LEVEL_4 需要费后净收益验证，"
           "本阶段不宣称。" + oos_md, {"forward": fwd, "config": evidence,
                                      "evidence_match": ev_match, "oos": oos_res})

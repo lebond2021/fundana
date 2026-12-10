@@ -1,7 +1,7 @@
 """指标契约：公式版本、周期定义、rf 与封顶。任何改变数值的修改都必须升版。"""
 from __future__ import annotations
 
-FORMULA_CONTRACT = "fundana-risk-2026.11.5"
+FORMULA_CONTRACT = "fundana-risk-2026.11.6"
 STANDARD_METRIC_CLAIM = False
 
 # 周期（自然日）→ 契约键
@@ -26,7 +26,10 @@ CONTRACT_NOTES = {
     "annualization": "annual = wealth**(365.25/D) - 1，D 为窗口边界锚点至末点的自然日",
     "volatility": "sample_std(ddof=1) * sqrt(freq)，freq = max(1, min(252, n/Y))",
     "sharpe": "(annual - rf) / vol；同时存 sharpe_t = (mean/std)*sqrt(n)",
-    "sortino": "(annual - MAR) / downside_dev；零下行 → NULL(zero_downside)，不再回退 vol*0.1",
+    "sortino": "(annual - rf) / downside_dev，下行偏差阈值仍用 MAR；零下行 → NULL(zero_downside)，"
+               "不再回退 vol*0.1（2026.11.6 起分子由 annual-MAR 改为 annual-rf，与 sharpe 同口径）",
+    "max_gap": "窗口内最大观测间隔上限 = min(period//3 且 7~45, config risk.max_gap_days)；"
+               "配置只能收紧不能放宽（放宽会把停牌/长假定为连续序列）",
     "calmar": "annual / mdd；单一版本，不再使用 (ret-rf)/max(mdd, 风格地板)",
     "drawdown": "peak 含初始财富 1.0；max_drawdown_duration 单位=净值观测数",
     "var": "VaR95/VaR99 = 日收益 5%/1% 分位（线性插值）；CVaR5 = 收益 <= VaR95 的均值",

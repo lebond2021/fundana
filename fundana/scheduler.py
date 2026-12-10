@@ -1,4 +1,4 @@
-"""调度器：工作日 07:30 跑一次日更（单进程单例，心跳可观测）。
+"""调度器：工作日按双窗口（默认 07:30 + 21:30）跑日更（单进程单例，心跳可观测）。
 
 为什么不常驻 cron：日更包含采集/指标/筛选/发布四个阶段，需要"一次只跑一个采集任务"
 （SQLite 单写者）。这里用文件锁 + 心跳，避免两个进程同时写库。
@@ -19,6 +19,8 @@ from . import cn_calendar, config, db, notify
 
 CN = db.CN
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+# 盘前窗口用昨日净值发布，晚间窗口补当日净值；两个时刻都由 --at 覆盖。
+DEFAULT_SLOTS = "07:30,21:30"
 
 
 def _state_dir(cfg) -> Path:
@@ -99,20 +101,49 @@ def read_heartbeat(cfg) -> dict:
     return data if isinstance(data, dict) else {}
 
 
-def next_run_at(now: datetime, at: str = "07:30") -> datetime:
-    hour, minute = (int(x) for x in at.split(":"))
-    target = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
-    # 恰好 07:30 时应当今天跑，不能因为 <= 直接跳到明天。
-    if target < now:
-        target += timedelta(days=1)
-    # 周末与法定节假日都不跑：基金不披露净值，空跑只会把当天标记成
-    # controlled_skip，掩盖真正的数据延迟。
-    while not cn_calendar.is_trading_day(target.date()):
-        target += timedelta(days=1)
-    return target
+def parse_slots(at: str | None = None) -> list[tuple[int, int]]:
+    """把 "07:30,21:30" 解析成去重升序的 (hour, minute) 列表。
+
+    P0-4 双窗口：07:30 盘前窗口只能用昨日净值（基金当晚才披露），21:30 晚间
+    窗口能吃到当天已披露的净值，于是"榜单永远滞后一天"不再是结构性的。
+    晚间窗口没有新净值时 daily 自己 controlled_skip，不会白跑也不会多发一版。
+    """
+    text = (DEFAULT_SLOTS if at is None else str(at)).strip()
+    slots: list[tuple[int, int]] = []
+    for part in text.split(","):
+        part = part.strip()
+        if not part:
+            continue
+        bits = part.split(":")
+        if len(bits) != 2:
+            raise ValueError("at 要 HH:MM[,HH:MM]，收到 %r" % (at,))
+        hour, minute = int(bits[0]), int(bits[1])
+        if not (0 <= hour <= 23 and 0 <= minute <= 59):
+            raise ValueError("at 越界：%r" % (part,))
+        slots.append((hour, minute))
+    if not slots:
+        raise ValueError("at 为空：%r" % (at,))
+    return sorted(set(slots))
 
 
-def needs_catchup(conn, now: datetime, at: str = "07:30") -> bool:
+def next_run_at(now: datetime, at: str = DEFAULT_SLOTS) -> datetime:
+    best: datetime | None = None
+    for hour, minute in parse_slots(at):
+        target = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
+        # 恰好 07:30 时应当今天跑，不能因为 <= 直接跳到明天。
+        if target < now:
+            target += timedelta(days=1)
+        # 周末与法定节假日都不跑：基金不披露净值，空跑只会把当天标记成
+        # controlled_skip，掩盖真正的数据延迟。
+        while not cn_calendar.is_trading_day(target.date()):
+            target += timedelta(days=1)
+        if best is None or target < best:
+            best = target
+    assert best is not None
+    return best
+
+
+def needs_catchup(conn, now: datetime, at: str = DEFAULT_SLOTS) -> bool:
     """工作日已过执行时刻、但今天还没有成功/跳过的日更时，补跑一次。
 
     2026-11-02 22:39 主机重启，11-03 07:30 的日更没有执行；旧 loop 启动时
@@ -121,12 +152,17 @@ def needs_catchup(conn, now: datetime, at: str = "07:30") -> bool:
     """
     if not cn_calendar.is_trading_day(now.date()):
         return False
-    hour, minute = (int(x) for x in at.split(":"))
-    if now < now.replace(hour=hour, minute=minute, second=0, microsecond=0):
+    # 双窗口：只看"最近一个已经到点的窗口"之后有没有跑过，而不是整天有没有跑过。
+    # 否则 07:30 跑成功后 21:30 永远不会触发，晚间窗口就形同虚设。
+    due = [now.replace(hour=h, minute=m, second=0, microsecond=0)
+           for h, m in parse_slots(at)
+           if now >= now.replace(hour=h, minute=m, second=0, microsecond=0)]
+    if not due:
         return False
+    since = max(due).isoformat(timespec="seconds")
     row = conn.execute(
-        "SELECT status FROM run WHERE mode='daily' AND substr(started_at,1,10)=?"
-        " ORDER BY started_at DESC LIMIT 1", (now.date().isoformat(),)).fetchone()
+        "SELECT status FROM run WHERE mode='daily' AND started_at >= ?"
+        " ORDER BY started_at DESC LIMIT 1", (since,)).fetchone()
     return not row or (row[0] not in ("success", "skipped"))
 
 
@@ -255,16 +291,28 @@ def _catchup_if_needed(cfg, at: str) -> dict | None:
     return _run_with_retries(cfg)
 
 
-def run_once(at: str = "07:30", force: bool = False) -> dict:
+def resolve_slots(cfg, at: str | None) -> str:
+    """--at 优先；没给就读 config 的 scheduler.at；再没有才用默认双窗口。"""
+    if at:
+        parse_slots(at)          # 写错立刻抛，不等到 07:30 才发现
+        return at
+    raw = str(cfg.get("scheduler", "at", default=DEFAULT_SLOTS) or DEFAULT_SLOTS)
+    parse_slots(raw)
+    return raw
+
+
+def run_once(at: str | None = None, force: bool = False) -> dict:
     cfg = config.load_config()
+    at = resolve_slots(cfg, at)
     out = _run_with_retries(cfg, force=force)
     heartbeat(cfg, {"last_run_at": db.now_iso(), "last_status": out.get("status"),
                     "next_run_at": next_run_at(datetime.now(CN), at).isoformat()})
     return out
 
 
-def loop(at: str = "07:30") -> int:
+def loop(at: str | None = None) -> int:
     cfg = config.load_config()
+    at = resolve_slots(cfg, at)
     lock = _lock(cfg)
     if lock is None:
         print("已有调度器在运行（var/state/scheduler.lock），本次退出")

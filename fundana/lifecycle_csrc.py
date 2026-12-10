@@ -89,7 +89,14 @@ def _fetch_pdf(fetcher, instance_id: str, *, force: bool = False) -> tuple[bytes
     if not force:
         cached = fetcher.is_fresh("csrc_lifecycle_pdf", instance_id)
         if cached:
-            return db.get_raw(fetcher.conn, cached), cached, "ok"
+            try:
+                return db.get_raw(fetcher.conn, cached), cached, "ok"
+            except KeyError:
+                # raw 目录按保留策略清理后，source_state 里的 sha 仍在 ttl 内：
+                # 直接读会 KeyError，让这份公告在 ttl 到期前永远取不到
+                # （2026-12-08 回放撞到 raw_object 不存在: da126e11…）。
+                # 读不到就当未命中，重新下载并覆盖 source_state。
+                pass
     started_at = db.now_iso()
     t0 = time.monotonic()
     try:

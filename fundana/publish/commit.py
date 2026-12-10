@@ -7,6 +7,8 @@ from pathlib import Path
 from typing import Any
 
 from .. import db
+from . import fsio
+from . import pointer as pointer_mod
 from .verify import PublicationError
 
 
@@ -38,12 +40,17 @@ def check_nav_asof_monotonic(conn, run: dict, allow_older: bool = False):
 
 
 def commit(cfg, built: dict[str, Any], run_id: str, conn,
-           allow_older: bool = False) -> dict[str, Any]:
+           allow_older: bool = False, guard=None) -> dict[str, Any]:
     # 门禁阻断时绝不切换 current：旧 publication 继续对外提供服务（失败保旧）
     gate = (built.get("manifest") or {}).get("gate") or {}
     if gate.get("status") == "blocked":
         from .gate import PublicationBlocked
         raise PublicationBlocked(gate)
+    # §七.1：提交前最后一道栅栏。锁已被接管时拒绝写入指针与 publication 行，
+    # 否则旧进程会把新持有者的发布覆盖掉。
+    if guard is not None and not guard():
+        from ..lock import LockLost
+        raise LockLost("daily", None, None, None)
     root = Path(cfg.report_root).resolve()
     rev = Path(built["revision_path"]).resolve()
     if root not in rev.parents:
@@ -55,42 +62,85 @@ def commit(cfg, built: dict[str, Any], run_id: str, conn,
     run = dict(run_row) if run_row else {}
     check_nav_asof_monotonic(conn, run, allow_older=allow_older)
 
-    generation = 0
+    # F-35：generation 原来只读 reports 卷的 publication_state.json。reports 卷为空/
+    # 丢失（只恢复 DB、换新卷、演练卷）时 state 从 0 起算，于是 DB 里已有 94 代的库
+    # 会写出 generation=1，publish_verify 立刻报 generation_mismatch 并让整轮 daily 失败。
+    # DB 的 publication 才是权威历史，取两者最大值再 +1。
+    state_gen = 0
+    state_seen = False
     if state_path.exists():
         try:
-            generation = int(json.loads(state_path.read_text(encoding="utf-8")).get("generation", 0))
+            state_gen = int(json.loads(state_path.read_text(encoding="utf-8")).get("generation", 0) or 0)
+            state_seen = True
         except (json.JSONDecodeError, ValueError):
-            generation = 0
-    generation += 1
+            state_gen = 0
+    row = conn.execute("SELECT COALESCE(MAX(generation), 0) FROM publication").fetchone()
+    db_gen = int(row[0] or 0) if row else 0
+    # Stage 6.3 §七（F-35 补充）：reports 卷为空不能一概当"合法重建"。DB 里已有发布
+    # 历史而 reports 既没有 state 也没有指针，说明卷丢了/错配了——此时继续发布会在
+    # 一个没有历史归档的卷上生成新 generation，历史 revision 永久不可读。默认阻断，
+    # 只有显式 FUNDANA_ALLOW_REPORTS_REBUILD=1（人工确认重建）才放行。
+    pointer_exists = pointer.exists() or pointer.is_symlink()
+    allow_rebuild = str(os.environ.get("FUNDANA_ALLOW_REPORTS_REBUILD", "")).strip().lower()
+    allow_rebuild = allow_rebuild in ("1", "true", "yes")
+    if db_gen > 0 and not state_seen and not pointer_exists and not allow_rebuild:
+        # state 与指针同时缺失 = reports 卷整体为空（丢了/错配/只恢复了 DB）；
+        # 只有指针在时才算"state 可重建"的合法重建路径。
+        raise PublicationError(
+            "reports_state_missing: DB 已有 %d 代发布，但 reports 卷既没有"
+            " publication_state.json 也没有发布指针（卷丢失/错配/只恢复了 DB）。"
+            "先恢复完整状态包；确属人工重建请设 FUNDANA_ALLOW_REPORTS_REBUILD=1"
+            % db_gen)
+    # Stage 6.2 §五：两侧都存在但不一致时，取最大值会把"state 落后/超前（未完成的
+    # 发布、被回滚的 state、错配的 reports 卷）"掩盖成一个正常的 +1。必须先停下，
+    # 让人确认现场；确认后可用 FUNDANA_ALLOW_GENERATION_GAP=1 显式放行。
+    generation_gap = None
+    if state_seen and state_gen and db_gen and state_gen != db_gen:
+        allow_gap = str(os.environ.get("FUNDANA_ALLOW_GENERATION_GAP", "")).strip().lower()
+        if allow_gap not in ("1", "true", "yes"):
+            raise PublicationError(
+                "generation_state_mismatch: db=%d state=%d；先核对 publication 表与"
+                " publication_state.json（可能有未完成发布/被回滚的 state/错配的 reports 卷），"
+                "确认后如需放行请设 FUNDANA_ALLOW_GENERATION_GAP=1"
+                % (db_gen, state_gen))
+        generation_gap = {"db": db_gen, "state": state_gen, "allowed": True}
+    generation = max(state_gen, db_gen) + 1
+    generation_source = "db" if db_gen >= state_gen else "state"
 
     rel = os.path.relpath(rev, root)
-    tmp_link = root / (pointer.name + ".tmp")
-    if tmp_link.exists() or tmp_link.is_symlink():
-        tmp_link.unlink()
-    os.symlink(rel, tmp_link, target_is_directory=True)
-    os.replace(tmp_link, pointer)          # 原子提交点
+    # 原子提交点：POSIX 上是「临时符号链接 -> os.replace」；无符号链接权限的
+    # 原生 Windows 退化为文本指针（同样是 tmp + os.replace），语义不变。
+    pointer_kind = pointer_mod.write(root, pointer.name, rel)
 
     manifest = built["manifest"]
     state = {"generation": generation, "publication_id": built["revision_id"],
              "run_id": run_id, "revision_path": rel, "schema_version": 1,
              "committed_at": db.now_iso(), "file_count": len(manifest["files"])}
-    state_path.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
-    with state_path.open("rb") as fh:
-        os.fsync(fh.fileno())
+    fsio.durable_write_text(
+        state_path, json.dumps(state, ensure_ascii=False, indent=2) + "\n")
 
+    # F-26：publication 必须落 context_id，否则「发布 -> 不可变上下文」这条链在库里断掉，
+    # 事后只能靠 run_id 反查 run_context_v2（Stage 5.1 隔离 daily 实测 gen95 context_id 为空）。
     conn.execute(
         "INSERT INTO publication(publication_id, run_id, generation, created_at, revision_path,"
-        " manifest_sha256, status, screen_contract, formula_contract, nav_as_of, metric_as_of)"
-        " VALUES(?,?,?,?,?,?,?,?,?,?,?)"
+        " manifest_sha256, status, screen_contract, formula_contract, nav_as_of, metric_as_of,"
+        " context_id)"
+        " VALUES(?,?,?,?,?,?,?,?,?,?,?,?)"
         " ON CONFLICT(publication_id) DO UPDATE SET status=excluded.status,"
         " screen_contract=excluded.screen_contract, formula_contract=excluded.formula_contract,"
-        " nav_as_of=excluded.nav_as_of, metric_as_of=excluded.metric_as_of",
+        " nav_as_of=excluded.nav_as_of, metric_as_of=excluded.metric_as_of,"
+        " context_id=excluded.context_id",
         (built["revision_id"], run_id, generation, state["committed_at"], rel,
          _manifest_sha(rev / "validated.json"), "committed",
          run.get("screen_contract"), run.get("formula_contract"),
-         run.get("nav_as_of"), run.get("metric_as_of")))
+         run.get("nav_as_of"), run.get("metric_as_of"),
+         run.get("context_id")))
     conn.commit()
-    return {"pointer": str(pointer), "generation": generation, "state": state}
+    return {"pointer": str(pointer), "pointer_kind": pointer_kind,
+            "generation": generation, "state": state,
+            "generation_source": generation_source,
+            "generation_gap": generation_gap,
+            "state_generation_gap": db_gen > state_gen}
 
 
 def _manifest_sha(path: Path) -> str | None:

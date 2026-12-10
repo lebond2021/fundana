@@ -16,6 +16,15 @@ from .fundtypes import (BOND_INDEX_TYPE, EXTRA_PREFIXES,  # noqa: F401  (兼容�
 
 # 风格因子归因用的指数（ADR-078）：国债=久期，企债-国债=信用，中证转债=转债 beta。
 INDEX_SERIES = {"000012": "国债指数", "000013": "企债指数", "000832": "中证转债"}
+# 指数日线的主源与回落源：东财 push2his 会被网络层整段切断（TLS 重协商后直接断连），
+# 腾讯 ifzq 在同一网络下稳定可用，作为回落。顺序即优先级。
+INDEX_SOURCES = ("em_index_kline", "tx_index_kline")
+INDEX_PARSERS = {
+    "em_index_kline": parsers.parse_index_kline,
+    "tx_index_kline": parsers.parse_tx_index_kline,
+}
+# 传输级失败（超时/连不上/空响应）才让该源在本轮后续指数里靠后试；解析失败只影响当前这只。
+TRANSPORT_FAILURES = frozenset({"timeout", "http_error", "provider_null"})
 # 真实债券总回报基准：中国债券信息网公开 JSON 接口（中债-新综合财富（总值）指数）。
 # 与上面的价格指数分开存，避免把财富指数混进三因子归因。
 CHINABOND_INDEX = {"code": "CBC_CFZS_00", "name": "中债-新综合财富(总值)指数"}
@@ -27,6 +36,35 @@ CHINABOND_FORM = {
     "lx": "1",
     "locale": "",
 }
+
+def row_date_evidence(unit: float, base: float | None,
+                      prev: float | None) -> str:
+    """行级日期证据分级（F-39 §5.1）。只描述"这一行的日期能不能被证明"，不判断值。
+
+    * `change`：值与上一已确认净值不同 → 这份响应确实是新一天的数据；
+    * `flat_unproven`：值与上一已确认净值相同、且上游 prev 字段也等于它 →
+      三连平盘，"已披露但没涨"和"还没披露、上游仍返回旧值"两种状态在响应上**完全同形**，
+      无法区分，只能标未证，不能当 confirmed；
+    * `unproven_no_reference`：缺少参照（新基金/无历史），无法证明日期；
+    * 回补的前一日行走 `prev_pair`，由调用方直接赋值。
+    """
+    if base is None or prev is None:
+        return "unproven_no_reference"
+    if abs(unit - base) > 1e-4:
+        return "change"
+    if abs(prev - base) <= 1e-4:
+        return "flat_unproven"
+    return "unproven_no_reference"
+
+
+def _has_evidence_col(conn) -> bool:
+    """老的测试桩/回放库可能还没跑 0053：有列才写证据，没有就照旧写。"""
+    try:
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(fund_nav_daily)")}
+    except Exception:                                        # noqa: BLE001
+        return False
+    return "date_evidence" in cols
+
 
 # 类型前缀表与归类逻辑已迁到 fundana/fundtypes.py（类型插件注册表的唯一入口，ADR-077）。
 # 这里保留 TYPE_GROUP / type_group / type_prefixes 旧名字做兼容：fuse/identity.py、
@@ -86,9 +124,15 @@ def collect_status(fetcher: Fetcher, business_date: str) -> dict[str, Any]:
         "INSERT INTO src_snapshot_status(business_date, observed_at, code, name, type_text, unit_nav,"
         " nav_date_md, purchase_status, redemption_status, next_open_date, min_purchase, fee_pct,"
         " flag_code, raw_sha256) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+        # F-24：同一天重跑（07:30 与 13:25）时，nav_date_md 曾经不在 UPDATE 列里，
+        # 结果 unit_nav 被刷成新值、日期仍是上一轮的值——库里出现「值新日期旧」的
+        # 自相矛盾行，跨源校验把这批行误判成供应商日期错位。日期字段必须和值一起更新。
         " ON CONFLICT(business_date, code) DO UPDATE SET unit_nav=excluded.unit_nav,"
+        " nav_date_md=excluded.nav_date_md, name=excluded.name, type_text=excluded.type_text,"
         " purchase_status=excluded.purchase_status, redemption_status=excluded.redemption_status,"
-        " next_open_date=excluded.next_open_date, raw_sha256=excluded.raw_sha256", payload)
+        " next_open_date=excluded.next_open_date, min_purchase=excluded.min_purchase,"
+        " fee_pct=excluded.fee_pct, flag_code=excluded.flag_code,"
+        " observed_at=excluded.observed_at, raw_sha256=excluded.raw_sha256", payload)
     fetcher.conn.commit()
     return {"ok": True, "status": "ok", "rows": len(payload),
             "declared_total": parsed["declared_total"], "showday": parsed["showday"],
@@ -96,26 +140,53 @@ def collect_status(fetcher: Fetcher, business_date: str) -> dict[str, Any]:
 
 
 # ── 指数日线（风格因子归因）──────────────────────────────────
+def _index_from_source(fetcher: Fetcher, source_id: str, code: str):
+    """单源取一只指数；返回 (res, parsed, error)。取不到/解析失败都算这一源不可用。"""
+    res = fetcher.get(source_id, key=code)
+    if not res.business_ok:
+        return res, None, res.status
+    try:
+        return res, INDEX_PARSERS[source_id](res.text), None
+    except parsers.ParseError as exc:
+        fetcher.mark_business_failure(res, "parse_failed", str(exc))
+        return res, None, "parse_failed"
+
+
 def collect_index(fetcher: Fetcher) -> dict[str, Any]:
-    """拉三只指数日线并 upsert。数据量很小（约 2,900 行/只），每天整段覆盖即可。"""
+    """拉三只指数日线并 upsert。数据量很小（约 2,900 行/只），每天整段覆盖即可。
+
+    主源东财 push2his 在部分网络下被直接切断（TLS 重协商后 RemoteDisconnected，
+    2026-12-03 起本机就是这种状态），所以每只指数按 INDEX_SOURCES 顺序回落；
+    某一源本轮出现传输级失败就记进 dead，后续指数先试另一源，避免每只都白等三轮重试。
+    落库写实际生效的 source_id，回溯时能看出这一行是东财还是腾讯来的。
+    """
     series: dict[str, Any] = {}
     total = 0
     ok = True
+    dead: set[str] = set()
     for code, label in INDEX_SERIES.items():
-        res = fetcher.get("em_index_kline", key=code)
-        if not res.business_ok:
-            series[code] = {"label": label, "ok": False, "status": res.status}
-            ok = False
-            continue
-        try:
-            parsed = parsers.parse_index_kline(res.text)
-        except parsers.ParseError as exc:
-            fetcher.mark_business_failure(res, "parse_failed", str(exc))
-            series[code] = {"label": label, "ok": False, "status": "parse_failed"}
+        attempts: list[dict[str, Any]] = []
+        parsed = None
+        used = None
+        res = None
+        for source_id in sorted(INDEX_SOURCES, key=lambda sid: sid in dead):
+            res, parsed, err = _index_from_source(fetcher, source_id, code)
+            attempts.append({"source": source_id, "status": res.status,
+                             "ok": parsed is not None})
+            if parsed is None:
+                if res.status in TRANSPORT_FAILURES:
+                    dead.add(source_id)
+                continue
+            used = source_id
+            break
+        if parsed is None or used is None or res is None:
+            series[code] = {"label": label, "ok": False,
+                            "status": attempts[-1]["status"] if attempts else "no_source",
+                            "attempts": attempts}
             ok = False
             continue
         observed = _now()
-        payload = [(code, r["trade_date"], r["close"], r["pct_chg"], "em_index_kline",
+        payload = [(code, r["trade_date"], r["close"], r["pct_chg"], used,
                     res.raw_sha256, observed) for r in parsed["rows"]]
         fetcher.conn.executemany(
             "INSERT INTO market_index_daily(index_code, trade_date, close, pct_chg, source_id,"
@@ -124,10 +195,10 @@ def collect_index(fetcher: Fetcher) -> dict[str, Any]:
             " pct_chg=excluded.pct_chg, raw_sha256=excluded.raw_sha256,"
             " observed_at=excluded.observed_at", payload)
         total += len(payload)
-        series[code] = {"label": label, "ok": True, "rows": len(payload),
+        series[code] = {"label": label, "ok": True, "source": used, "rows": len(payload),
                         "first": payload[0][1] if payload else None,
                         "last": payload[-1][1] if payload else None,
-                        "from_cache": res.from_cache}
+                        "from_cache": res.from_cache, "attempts": attempts}
     fetcher.conn.commit()
     try:
         cb = collect_chinabond_index(fetcher)
@@ -538,6 +609,118 @@ def _snapshot_universe(conn, types: str = "bond") -> set[str]:
         ")", tuple(p + "%" for p in type_prefixes(types)))}
 
 
+# ── B1 快照写入判定（F-39）────────────────────────────────
+# 上游 showday 是**批次级**标签：收盘后它会先翻成"今天"，而净值字段仍是上一个
+# 已披露交易日。单看标签落库，会给今天写一行"昨天的净值"（F-39）。
+#
+# 批次级数值比对只能回答"这批标签可不可疑"，不能逐只证明某只基金今天真的披露
+# 了。所以结论分三档，只有 normal 才允许写 canonical：
+#   normal  标签不是今天，或值与上一交易日明显不同 → 按标签写
+#   suspect 绝大多数值等于上一交易日的正式净值 → 标签超前，整批不写
+#   unknown 样本不足 / 混合披露（10%~60% 相等）/ 缺参照日 → 不拿"没证据"当"可以写"
+# suspect 与 unknown 一律延后到下一轮（次日 07:30 标签正常时自然补齐），原始响应
+# 仍由 fetcher 保存，判定结果写进 run 的 stage detail，可回溯。
+SNAPSHOT_MIN_SAMPLE = 50
+SNAPSHOT_PREV_MATCH_RATIO = 0.90   # prev 字段命中 showday[1] 的比例
+SNAPSHOT_CUR_MATCH_RATIO = 0.60    # cur 字段命中 showday[1] 的比例（平盘噪声上界）
+
+
+def _snapshot_write_verdict(conn, showday, rows, business_date, *,
+                            min_sample: int = SNAPSHOT_MIN_SAMPLE,
+                            prev_match_ratio: float = SNAPSHOT_PREV_MATCH_RATIO,
+                            cur_match_ratio: float = SNAPSHOT_CUR_MATCH_RATIO) -> dict[str, Any]:
+    """判定这一批 B1 快照能否按 showday[0] 落库（F-39）。
+
+    只用库内**已有正式净值**做参照（同一主键、同一来源等级），不引用其他商业渠道
+    的数值——不同供应商返回相同数值不构成独立日期证据。
+
+    判据是 cur / prev 两个字段的**交叉命中**，而不是"cur 与上一日相等的比例"：
+      · 标签正确：cur 是今天的新值，prev 恰是 showday[1] 的正式净值 → prev 命中≈1
+      · 标签超前：cur 就是 showday[1] 的净值，prev 更早一天 → cur 命中≈1、prev 命中≈平盘率
+    这样两档的差距来自字段语义互换，不受"债基经常连续多日同值"（实测平盘率
+    9.7%~47.1%）干扰。两边都高或都低 ⇒ 混合披露/参照被污染，一律不写。
+    """
+    out = {"verdict": "unknown", "cur_ratio": None, "prev_ratio": None, "sample": 0,
+           "reason": "", "cur_hits": 0, "prev_hits": 0, "missing_ref": 0,
+           "deferred_rows": 0}
+    out["deferred_rows"] = sum(1 for r in rows if r.get("unit_nav") is not None)
+    if not showday:
+        out["reason"] = "no_label"
+        return out
+    if showday[0] != business_date:
+        # §5.3：标签不等于业务日有两种完全不同的含义，不能一律放行。
+        #   标签更晚（未来日期）→ 任何情况下都不许写：那等于给还没发生的交易日造净值；
+        #   标签更早（早间运行时是上一交易日）→ 它写的是**已经过去**的日期，不会伪造
+        #   未来，但仍要做同一套交叉命中，命中不了 suspect 就照样不写。
+        if str(showday[0]) > str(business_date):
+            out["verdict"] = "future_label"
+            out["reason"] = "label_ahead_of_business_date"
+            out["label"] = showday[0]
+            return out
+        out["label_previous_day"] = True
+        if len(showday) < 2 or not showday[1]:
+            out["verdict"] = "normal"
+            out["reason"] = "label_previous_day_unverified"
+            out["label"] = showday[0]
+            return out
+    if len(showday) < 2 or not showday[1] or showday[1] >= showday[0]:
+        out["reason"] = "no_reference_date"
+        return out
+    ref_date = showday[1]
+    canon = {r["fcode"]: r["unit_nav"] for r in conn.execute(
+        "SELECT fcode, unit_nav FROM fund_nav_daily WHERE nav_date=?", (ref_date,))}
+    if not canon:
+        out["ref_date"] = ref_date
+        out["canon"] = canon
+        if out.get("label_previous_day"):
+            # showday[0] 是业务日之前的日期：不可能"伪造未来"，但库内没有 showday[1]
+            # 的正式净值可对照，值到底属于哪一天无法逐只证明。照写（否则周末/节后的
+            # 上一交易日净值永远补不回来），但日期证据只到"未验证"级，逐行标
+            # unproven_no_reference，交给 date_evidence 门禁与缺口队列继续核。
+            out["verdict"] = "normal"
+            out["reason"] = "label_previous_day_unverified"
+            out["label"] = showday[0]
+            return out
+        out["reason"] = "no_reference_rows"
+        return out
+    cur_n = prev_n = 0
+    for r in rows:
+        base = canon.get(r["code"])
+        if base is None:
+            out["missing_ref"] += 1
+            continue
+        cur = r.get("unit_nav")
+        if cur is not None:
+            cur_n += 1
+            if abs(cur - base) <= 1e-4:
+                out["cur_hits"] += 1
+        prev = r.get("prev_unit_nav")
+        if prev is not None:
+            prev_n += 1
+            if abs(prev - base) <= 1e-4:
+                out["prev_hits"] += 1
+    out["sample"] = max(cur_n, prev_n)
+    if cur_n:
+        out["cur_ratio"] = out["cur_hits"] / cur_n
+    if prev_n:
+        out["prev_ratio"] = out["prev_hits"] / prev_n
+    if min(cur_n, prev_n) < min_sample:
+        out["reason"] = "insufficient_sample"
+        return out
+    out["ref_date"] = ref_date
+    out["canon"] = canon
+    if out["prev_ratio"] >= prev_match_ratio and out["cur_ratio"] <= cur_match_ratio:
+        out["verdict"] = "normal"
+        out["reason"] = ("labels_match_values_previous_day"
+                         if out.get("label_previous_day") else "labels_match_values")
+    elif out["cur_ratio"] >= prev_match_ratio and out["prev_ratio"] <= cur_match_ratio:
+        out["verdict"] = "suspect"
+        out["reason"] = "labels_ahead_of_values"
+    else:
+        out["reason"] = "ambiguous_mixed_disclosure"
+    return out
+
+
 def collect_nav_snapshot(fetcher: Fetcher, business_date: str,
                          types: str = "bond", include_previous: bool = True) -> dict[str, Any]:
     """一次请求拿全市场当日净值：只保留本类型基金，写 fund_nav_daily + 当日可购状态。
@@ -563,14 +746,45 @@ def collect_nav_snapshot(fetcher: Fetcher, business_date: str,
     universe = _snapshot_universe(conn, types)
     rows = [r for r in parsed["rows"] if r["code"] in universe
             and (r["unit_nav"] is not None or r.get("prev_unit_nav") is not None)]
+    verdict = _snapshot_write_verdict(conn, showday, rows, business_date)
+    write_nav = verdict["verdict"] == "normal"
+    if write_nav:
+        nav_date = showday[0]
+    else:
+        # 不落库：本轮只把「最新可核对日期」报给上层做覆盖率/有效日判定。
+        nav_date = (showday[1] if len(showday) > 1 and showday[1]
+                    and showday[1] < showday[0] else showday[0])
+        include_previous = False
+
     existing = {r["fcode"]: (r["unit_nav"], r["growth_pct"], r["revision_no"])
                 for r in conn.execute(
                     "SELECT fcode, unit_nav, growth_pct, revision_no FROM fund_nav_daily"
                     " WHERE nav_date=?", (nav_date,))}
+    # 批次判定 normal 之后仍逐只过滤：值等于 showday[1] 且 prev 不等于它 ⇒ 这只
+    # 基金明显还没披露当日净值（cur 还是上一交易日的值），不能按今天写。平盘基金
+    # 两个字段都命中时无法区分"已披露但没涨"和"没披露且前两天同值"，交由批次证据背书。
+    ref_canon = verdict.get("canon") or {}
+    laggard_skipped = 0
+    laggard_codes: set[str] = set()
     payload, revisions = [], []
-    for r in rows:
+    evidence_counts: dict[str, int] = {}
+    has_evidence = _has_evidence_col(conn)
+    for r in rows if write_nav else []:
         if r["unit_nav"] is None:
             continue
+        base = ref_canon.get(r["code"])
+        prev_v = r.get("prev_unit_nav")
+        if base is not None and abs(r["unit_nav"] - base) <= 1e-4:
+            if prev_v is None or abs(prev_v - base) > 1e-4:
+                laggard_skipped += 1
+                laggard_codes.add(r["code"])
+                continue
+        # §5.1 三连平盘：cur == prev == 上一已确认净值时，同一份响应无法区分
+        # "已披露但没涨"和"还没披露、上游仍返回旧值"。这类行照写（值本身可信），
+        # 但日期证据只标 flat_unproven，不计入"日期已证"的覆盖，交给后续有日期
+        # 证据的历史接口核验；绝不把它标成 confirmed。
+        evidence = row_date_evidence(r["unit_nav"], base, prev_v)
+        evidence_counts[evidence] = evidence_counts.get(evidence, 0) + 1
         prev = existing.get(r["code"])
         revision_no = 0
         if prev is not None:
@@ -585,18 +799,22 @@ def collect_nav_snapshot(fetcher: Fetcher, business_date: str,
                 revisions.append((r["code"], nav_date, _now(), prev[0], r["unit_nav"],
                                   prev[1], r["growth_pct"], "em_b1"))
                 revision_no += 1
-        payload.append((r["code"], nav_date, r["unit_nav"], r["acc_nav"], r["growth_pct"],
-                        "em_b1", res.raw_sha256, revision_no))
+        row_t = (r["code"], nav_date, r["unit_nav"], r["acc_nav"], r["growth_pct"],
+                 "em_b1", res.raw_sha256, revision_no)
+        payload.append(row_t + (evidence,) if has_evidence else row_t)
+    ev_col = ", date_evidence" if has_evidence else ""
+    ev_ph = ",?" if has_evidence else ""
+    ev_update = ", date_evidence=excluded.date_evidence" if has_evidence else ""
     conn.executemany(
         "INSERT INTO fund_nav_daily(fcode, nav_date, unit_nav, acc_nav, growth_pct, nav_source,"
-        " raw_sha256, revision_no) VALUES(?,?,?,?,?,?,?,?)"
+        " raw_sha256, revision_no" + ev_col + ") VALUES(?,?,?,?,?,?,?,?" + ev_ph + ")"
         " ON CONFLICT(fcode, nav_date) DO UPDATE SET unit_nav=excluded.unit_nav,"
         # B1 对定开/封闭基金不给日涨幅（None），不能把 pzd 已经算好的涨幅抹成 NULL；
         # 同理累计净值缺失时保留旧值。缺失 ≠ 0，也 ≠ 覆盖。
         " acc_nav=COALESCE(excluded.acc_nav, fund_nav_daily.acc_nav),"
         " growth_pct=COALESCE(excluded.growth_pct, fund_nav_daily.growth_pct),"
         " nav_source=excluded.nav_source, raw_sha256=excluded.raw_sha256,"
-        " revision_no=excluded.revision_no", payload)
+        " revision_no=excluded.revision_no" + ev_update, payload)
     if revisions:
         conn.executemany(
             "INSERT OR IGNORE INTO fund_nav_revision(fcode, nav_date, detected_at, old_unit,"
@@ -605,17 +823,21 @@ def collect_nav_snapshot(fetcher: Fetcher, business_date: str,
     # B1 的 showday[1] 是前一交易日净值。只写 showday[0] 会让「最新日」停在
     # 上一交易日：2026-11-03 只披露 185 只 11-02 净值时，全市场 11-02 永远缺失。
     # 前一日行只用于回补；已有 pzd 值时保留 pzd（更精确），不覆盖。
-    prev_date = showday[1] if len(showday) > 1 else None
+    # 前一日行的日期由 showday[1] 这个显式标签给定，标 prev_pair（不是推断）。
+    prev_date = (showday[1] if (write_nav and len(showday) > 1) else None)
     prev_payload = []
     if include_previous and prev_date:
         for r in rows:
-            if r.get("prev_unit_nav") is None:
+            if r.get("prev_unit_nav") is None or r["code"] in laggard_codes:
                 continue
             prev_payload.append((r["code"], prev_date, r["prev_unit_nav"],
                                  r.get("prev_acc_nav"), "em_b1_prev", res.raw_sha256))
+        prev_col = ", date_evidence" if _has_evidence_col(conn) else ""
+        prev_ph = ",'prev_pair'" if prev_col else ""
         conn.executemany(
             "INSERT INTO fund_nav_daily(fcode, nav_date, unit_nav, acc_nav, growth_pct,"
-            " nav_source, raw_sha256, revision_no) VALUES(?,?,?,?,NULL,?,?,0)"
+            " nav_source, raw_sha256, revision_no" + prev_col + ")"
+            " VALUES(?,?,?,?,NULL,?,?,0" + prev_ph + ")"
             " ON CONFLICT(fcode, nav_date) DO UPDATE SET"
             " unit_nav=COALESCE(fund_nav_daily.unit_nav, excluded.unit_nav),"
             " acc_nav=COALESCE(fund_nav_daily.acc_nav, excluded.acc_nav),"
@@ -638,9 +860,31 @@ def collect_nav_snapshot(fetcher: Fetcher, business_date: str,
         " raw_sha256=excluded.raw_sha256", buy_rows)
     conn.commit()
     return {"ok": True, "status": "ok", "nav_date": nav_date, "showday": showday,
+            # F-39：只有 normal 才写 canonical；suspect/unknown 延后到下一轮。
+            "write_policy": "label_verified" if write_nav else "deferred_unverified_label",
+            "verdict": verdict["verdict"], "verdict_reason": verdict["reason"],
+            "labels_shifted": verdict["verdict"] == "suspect",
+            "label_shift_ratio": verdict["cur_ratio"],
+            "label_shift_sample": verdict["sample"],
+            "label_shift_reason": verdict["reason"],
+            "verdict_sample": verdict["sample"],
+            "verdict_cur_ratio": verdict["cur_ratio"],
+            "verdict_prev_ratio": verdict["prev_ratio"],
+            "verdict_cur_hits": verdict["cur_hits"],
+            "verdict_prev_hits": verdict["prev_hits"],
+            "verdict_missing_ref": verdict["missing_ref"],
+            "laggard_skipped": laggard_skipped,
+            "deferred_rows": verdict["deferred_rows"] if not write_nav else 0,
             "previous_date": prev_date, "previous_written": len(prev_payload),
             "snapshot_rows": len(parsed["rows"]), "universe": len(universe),
             "written": len(payload), "revisions": len(revisions),
+            # F-39 行级证据：日期由数值证明的行 vs 三连平盘无法证明的行。
+            "by_date_evidence": dict(sorted(evidence_counts.items())),
+            "unproven_rows": (evidence_counts.get("flat_unproven", 0)
+                              + evidence_counts.get("unproven_no_reference", 0)),
+            "unproven_ratio": (round((evidence_counts.get("flat_unproven", 0)
+                                      + evidence_counts.get("unproven_no_reference", 0))
+                                     / len(payload), 4) if payload else 0.0),
             "buyable_written": len(buy_rows), "raw_sha256": res.raw_sha256,
             "declared_total": parsed["declared_total"]}
 

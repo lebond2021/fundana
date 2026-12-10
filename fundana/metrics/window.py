@@ -49,12 +49,22 @@ def min_points(period_days: int) -> int:
     return max(floor, -(-int(expected * contract.MIN_POINTS_RATIO * 100) // 100))
 
 
-def max_gap(period_days: int) -> int:
-    return min(45, max(period_days // 3, 7))
+def max_gap(period_days: int, cap: int | None = None) -> int:
+    """窗口内允许的最大观测间隔。
+
+    P1-7：自动值（period//3，7~45 天）对 1 年窗口给到 45 天，等于把"停牌两个月"
+    也当成连续序列；config risk.max_gap_days 写的是 14 却从未生效。现在配置是上限，
+    只能收紧不能放宽（与 min_points 的"只放宽不收紧"相反，因为放宽会制造伪连续）。
+    实测全库 8281 只债基一年内最大间隔 p50=11（春节）、p99=14，收紧到 14 只影响 16 只。
+    """
+    auto = min(45, max(period_days // 3, 7))
+    if cap is None or int(cap) <= 0:
+        return auto
+    return min(auto, int(cap))
 
 
 def build_window(series: Sequence[NavRow], period_days: int, as_of: str,
-                 coverage_grace_days: int = 7) -> Window:
+                 coverage_grace_days: int = 7, max_gap_days: int | None = None) -> Window:
     """series 必须按 nav_date 升序，且只含 <= as_of 的观测。"""
     rows_in = [r for r in series if r.nav_date <= as_of]
     if not rows_in:
@@ -78,7 +88,8 @@ def build_window(series: Sequence[NavRow], period_days: int, as_of: str,
     # 有边界锚点时由下面的 max_gap 检查负责，避免把交易所长假误判为数据缺口。
     first_date = date.fromisoformat(window_rows[0].nav_date)
     lag = (first_date - date.fromisoformat(start)).days
-    if anchor is None and lag > max_gap(period_days):
+    gap_limit = max_gap(period_days, max_gap_days)
+    if anchor is None and lag > gap_limit:
         w.reasons.append(f"coverage_gap:{lag}d")
 
     # 最大间隔与采样节奏
@@ -91,8 +102,8 @@ def build_window(series: Sequence[NavRow], period_days: int, as_of: str,
         worst = max(worst, (cur - prev).days)
         prev = cur
     w.max_gap_days = worst
-    if worst > max_gap(period_days):
-        w.reasons.append(f"gap_exceeded:{worst}d>{max_gap(period_days)}d")
+    if worst > gap_limit:
+        w.reasons.append(f"gap_exceeded:{worst}d>{gap_limit}d")
 
     if gaps:
         ordered = sorted(gaps)

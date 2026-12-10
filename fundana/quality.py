@@ -272,8 +272,8 @@ def profile(conn, cfg, fcode: str, *, as_of: str | None = None) -> dict[str, Any
                        " WHERE code=? ORDER BY business_date DESC LIMIT 1", (fcode,)).fetchone()
     inst = _last_series_value(pzd["holder_json"] if pzd else None, "机构持有比例")
     stock = _last_series_value(pzd["asset_alloc_json"] if pzd else None, "股票占净比")
-    hold_period = conn.execute(
-        "SELECT MAX(report_period) FROM fund_holding_bond WHERE fcode=?", (fcode,)).fetchone()[0]
+    # P1-5：取 as_of 当天已披露的最新一期，未到披露日的季度不能拿来算 top10。
+    hold_period = risk_gate.latest_disclosed_period(conn, fcode, as_of)
     top10 = None
     if hold_period:
         top10 = conn.execute(

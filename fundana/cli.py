@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -735,9 +736,26 @@ def tracker_business_date(conn, run_id: str) -> str:
 
 
 def cmd_publish(args: argparse.Namespace) -> int:
+    from . import lock as lock_mod
     from . import publish
     cfg = load_config()
     conn = db.connect(cfg)
+    # §七.1：手工发布与日更共用一把锁。日更在跑时手工插一次发布，会把
+    # generation 与 tracking 搅在一起，所以这里直接拒绝。
+    lease = lock_mod.Lease(conn, lock_mod.DAILY_LOCK)
+    try:
+        lease.__enter__()
+    except lock_mod.LockHeld as exc:
+        print(f"[FAIL] 日更正在运行，拒绝手工发布：{exc}")
+        return 1
+    try:
+        return _cmd_publish(args, cfg, conn, lease)
+    finally:
+        lease.__exit__(None, None, None)
+
+
+def _cmd_publish(args: argparse.Namespace, cfg, conn, lease=None) -> int:
+    from . import publish
     run_id = args.run_id
     if not run_id:
         row = conn.execute("SELECT run_id FROM screen_run ORDER BY created_at DESC LIMIT 1").fetchone()
@@ -757,7 +775,10 @@ def cmd_publish(args: argparse.Namespace) -> int:
             return 1
     built = publish.build(conn, cfg, run_id)
     try:
-        out = publish.commit(cfg, built, run_id, conn, allow_older=args.allow_older)
+        if lease is not None:
+            lease.require()
+        out = publish.commit(cfg, built, run_id, conn, allow_older=args.allow_older,
+                             guard=(lease.check if lease is not None else None))
     except publish.PublicationError as exc:
         print(f"[FAIL] {exc}")
         return 1
@@ -780,11 +801,88 @@ def cmd_verify(args: argparse.Namespace) -> int:
     cfg = load_config()
     try:
         res = publish.verify(cfg, full=not args.fast)
+        if getattr(args, "db", False):
+            conn = db.connect(cfg)
+            joint = publish.verify_db(cfg, conn)
+            res = {"files": res, "db": joint,
+                   "ok": bool(res.get("ok")) and bool(joint.get("ok"))}
     except publish.PublicationError as exc:
         print(f"[FAIL] {exc}")
         return 1
     print(json.dumps(res, ensure_ascii=False, indent=2))
     return 0 if res["ok"] else 1
+
+
+def cmd_backup(args: argparse.Namespace) -> int:
+    """备份/校验/恢复三合一入口（F-09）。"""
+    from . import backup as backup_mod
+    cfg = load_config()
+    if args.latest:
+        p = backup_mod.latest(args.out or os.environ.get("FUNDANA_BACKUP_DIR") or "")
+        print(json.dumps({"latest": str(p) if p else None}, ensure_ascii=False))
+        return 0 if p else 1
+    if args.verify:
+        res = backup_mod.verify(args.verify)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0 if res["ok"] else 1
+    if args.protect:
+        p = backup_mod.protect(args.protect)
+        print(json.dumps({"protected": str(p)}, ensure_ascii=False))
+        return 0
+    if args.restore:
+        if not args.target:
+            print("[FAIL] --restore 需要 --target")
+            return 2
+        res = backup_mod.restore(args.restore, args.target)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0 if res["ok"] else 1
+    out = args.out or os.environ.get("FUNDANA_BACKUP_DIR")
+    if not out:
+        print("[FAIL] 需要 --out 或 FUNDANA_BACKUP_DIR（备份不允许落在生产卷内）")
+        return 2
+    # 不一致自动重试一次（F-40）：备份期间刚好发生发布，是时序问题不是数据问题，
+    # 重打一次通常就干净了。重试仍不一致则保留失败现场并返回非零，绝不"标记成成功"。
+    res = None
+    for attempt in (1, 2):
+        res = backup_mod.create(cfg, out, keep_daily=args.keep_daily,
+                                keep_weekly=args.keep_weekly,
+                                include_raw=args.include_raw,
+                                include_reports=not args.no_reports,
+                                include_state=not args.no_state,
+                                label=args.label, prune=not args.no_prune)
+        if res.get("valid", True):
+            break
+        print("[WARN] 备份不一致（attempt %d）：%s"
+              % (attempt, json.dumps(res.get("consistency") or {}, ensure_ascii=False)))
+        if attempt == 1:
+            time.sleep(2)
+    print(json.dumps({k: res[k] for k in ("created_at", "total_bytes", "db", "paths",
+                                          "valid", "consistency")},
+                     ensure_ascii=False, indent=2))
+    if not res.get("valid", True):
+        print("[FAIL] 已保留失败现场但标记为无效恢复点：%s" % res["paths"]["out"])
+        return 1
+    print("[OK] %s" % res["paths"]["out"])
+    return 0
+
+
+def cmd_republish(args: argparse.Namespace) -> int:
+    """向前重发：新 generation 覆盖，旧 publication 行一条不动（F-14）。"""
+    from .publish import recovery as recovery_mod
+    cfg = load_config()
+    conn = db.connect(cfg)
+    expect = None
+    if args.expect_backup:
+        try:
+            expect = recovery_mod.expected_from_backup(args.expect_backup)
+        except recovery_mod.RecoveryError as exc:
+            print(f"[FAIL] {exc}")
+            return 2
+    res = recovery_mod.forward_republish(
+        cfg, conn, run_id=args.run_id, expect=expect,
+        allow_older=not args.no_allow_older, dry_run=args.dry_run, note=args.note)
+    print(json.dumps(res, ensure_ascii=False, indent=2, default=str))
+    return 0 if res.get("ok") else 1
 
 
 def cmd_replay(args: argparse.Namespace) -> int:
@@ -836,9 +934,12 @@ def cmd_daily(args: argparse.Namespace) -> int:
     conn = db.connect(cfg)
     db.migrate(conn)
     out = daily_mod.run(cfg, conn, types=args.types, force=args.force,
-                        skip_publish=args.skip_publish, verbose=not args.quiet)
+                        skip_publish=args.skip_publish, verbose=not args.quiet,
+                        source=getattr(args, "source", "manual"),
+                        business_date=getattr(args, "business_date", None))
     print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
-    return 0 if out.get("status") in ("ok", "controlled_skip") else 1
+    return 0 if out.get("status") in ("ok", "controlled_skip", "skipped",
+                                      "deferred_pending_disclosure") else 1
 
 
 def cmd_notify(args: argparse.Namespace) -> int:
@@ -959,13 +1060,21 @@ def cmd_walkforward(args: argparse.Namespace) -> int:
                     style_asof=args.style_asof, include_enhanced=args.enhanced,
                     include_portfolio=args.portfolio,
                     portfolio_weighting=args.portfolio_weighting,
-                    include_liquidated=args.include_liquidated)
+                    include_liquidated=args.include_liquidated,
+                    quarterly=args.quarterly, month_day=args.month_day,
+                    ic_domain=args.ic_domain, n_trials=args.n_trials)
     print(wf.render(result))
     if args.out:
         path = Path(args.out)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+        path.write_text(json.dumps(result, ensure_ascii=False, indent=2, default=str),
+                        encoding="utf-8")
         print(f"\n明细写入 {path}")
+    # P1-1：产物强制落盘（reports/analysis/walkforward/），发布物与 phase2 都读这份。
+    if not args.no_write:
+        json_path, md_path = wf.write_outputs(result, cfg.report_root)
+        print(f"明细写入 {json_path}")
+        print(f"报告写入 {md_path}")
     return 0
 
 
@@ -1566,7 +1675,37 @@ def build_parser() -> argparse.ArgumentParser:
 
     vf = sub.add_parser("verify", help="校验当前发布")
     vf.add_argument("--fast", action="store_true", help="跳过逐文件 SHA256")
+    vf.add_argument("--db", action="store_true",
+                    help="同时做 DB/publication/指针/state 四方联合校验")
     vf.set_defaults(func=cmd_verify)
+
+    bk = sub.add_parser("backup", help="卷外一致性备份 / 校验 / 恢复（F-09）")
+    bk.add_argument("--out", default=None, help="备份根目录（宿主路径，默认取 FUNDANA_BACKUP_DIR）")
+    bk.add_argument("--keep-daily", type=int, default=7)
+    bk.add_argument("--keep-weekly", type=int, default=4)
+    bk.add_argument("--include-raw", action="store_true", help="连 raw 缓存一起备份")
+    bk.add_argument("--no-reports", action="store_true", help="跳过 reports 产物")
+    bk.add_argument("--no-state", action="store_true",
+                    help="跳过 freeze/ 与 var/state（默认一起打）")
+    bk.add_argument("--label", default=None, help="后缀标记，如 predeploy / premigrate")
+    bk.add_argument("--no-prune", action="store_true")
+    bk.add_argument("--verify", default=None, metavar="DIR", help="只校验已有备份")
+    bk.add_argument("--restore", default=None, metavar="DIR", help="恢复到隔离目录")
+    bk.add_argument("--target", default=None, help="--restore 的目标目录")
+    bk.add_argument("--latest", action="store_true", help="打印最近一份备份路径")
+    bk.add_argument("--protect", default=None, metavar="DIR",
+                    help="给已有备份加 PROTECTED 标记（日常 prune 永不删除）")
+    bk.set_defaults(func=cmd_backup)
+
+    rpb = sub.add_parser("republish", help="向前重发（唯一被承认的发布恢复动作，F-14）")
+    rpb.add_argument("--run-id", required=True)
+    rpb.add_argument("--expect-backup", default=None,
+                     help="以某份备份的数据点为期望，差异记为 drift")
+    rpb.add_argument("--no-allow-older", action="store_true",
+                     help="默认允许用更旧 nav_as_of 的 run 向前重发（回滚语义）")
+    rpb.add_argument("--dry-run", action="store_true", help="只构建并比对，不提交")
+    rpb.add_argument("--note", default=None)
+    rpb.set_defaults(func=cmd_republish)
 
     rp = sub.add_parser("replay", help="离线复算并与已存指标比对")
     rp.add_argument("--run-id", default=None)
@@ -1582,6 +1721,11 @@ def build_parser() -> argparse.ArgumentParser:
     dl.add_argument("--force", action="store_true", help="即使没有新业务日也重算并发布")
     dl.add_argument("--skip-publish", action="store_true")
     dl.add_argument("--quiet", action="store_true", help="不打印进度，只输出最终 JSON")
+    dl.add_argument("--source", default="manual", choices=["manual", "auto", "api"],
+                    help="调度来源标记：容器调度器用 auto，人工补跑默认 manual")
+    dl.add_argument("--business-date", default=None,
+                    help="回放用：指定业务日（YYYY-MM-DD），默认取今天（Asia/Shanghai）。"
+                         "只影响本轮业务日，不改变已发布历史")
     dl.set_defaults(func=cmd_daily)
 
     nt = sub.add_parser("notify", help="P1-10 写运维告警（可选 webhook）")
@@ -1605,9 +1749,10 @@ def build_parser() -> argparse.ArgumentParser:
                     choices=["PASSIVE", "FULL", "RESTART", "TRUNCATE"])
     dm.set_defaults(func=cmd_db_maintain)
 
-    sch = sub.add_parser("scheduler", help="工作日定时日更（默认 07:30）")
+    sch = sub.add_parser("scheduler", help="工作日定时日更（默认 07:30,21:30 双窗口）")
     sch.add_argument("--once", action="store_true", help="只跑一次就退出")
-    sch.add_argument("--at", default="07:30")
+    sch.add_argument("--at", default=None,
+                     help="触发时刻，可给多个：HH:MM[,HH:MM]；默认取 config scheduler.at")
     sch.add_argument("--force", action="store_true")
     sch.set_defaults(func=cmd_scheduler)
 
@@ -1643,8 +1788,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     wf_p = sub.add_parser("walkforward", help="历史 as-of 回测：评分与排序键的前瞻表现")
     wf_p.add_argument("--years", default="2020,2021,2022,2023,2024,2025",
-                      help="逗号分隔的建仓年份（6-30）；2019 及更早固定线通过者不足 top，"
-                           "六键会退化为同一组，不建议用于排序键比较")
+                      help="逗号分隔的建仓年份；2019 及更早固定线通过者不足 top，"
+                           "排序键会退化为同一组，不建议用于排序键比较")
     wf_p.add_argument("--top", type=int, default=118)
     wf_p.add_argument("--horizon", type=int, default=365)
     wf_p.add_argument("--style-asof", action=argparse.BooleanOptionalAction, default=True,
@@ -1658,7 +1803,17 @@ def build_parser() -> argparse.ArgumentParser:
                       help="组合层权重：equal 等权（默认）/ inverse_vol 逆波动率（风险预算实验）")
     wf_p.add_argument("--include-liquidated", action=argparse.BooleanOptionalAction, default=True,
                       help="纳入已确认清盘/合并基金（默认开；关闭可复现回填前基线，量化幸存者偏差）")
-    wf_p.add_argument("--out", help="把逐队列明细写成 JSON")
+    wf_p.add_argument("--quarterly", action=argparse.BooleanOptionalAction, default=True,
+                      help="季度队列 3/6/9/12 月末（默认开，6 年=24 队列）；--no-quarterly 回到年度单点")
+    wf_p.add_argument("--month-day", default="06-30",
+                      help="--no-quarterly 时的年度单点（默认 06-30）")
+    wf_p.add_argument("--ic-domain", choices=("gate_pass", "fixed_pass"), default="gate_pass",
+                      help="IC 分母：gate_pass=可投域（默认，样本大）/ fixed_pass=固定线通过者（对照）")
+    wf_p.add_argument("--n-trials", type=int, default=None,
+                      help="多重检验次数（默认=排序键数；如实填写试过的配置数，用于 DSR 扣减）")
+    wf_p.add_argument("--no-write", action="store_true",
+                      help="只打印，不写 reports/analysis/walkforward")
+    wf_p.add_argument("--out", help="额外把逐队列明细写到指定 JSON")
     wf_p.set_defaults(func=cmd_walkforward)
 
     al = sub.add_parser("alerts", help="产品告警：已入选基金的净值/经理/规模/回撤/风格漂移")

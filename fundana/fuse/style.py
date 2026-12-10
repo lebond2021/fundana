@@ -12,9 +12,17 @@ import json
 import re
 from typing import Any
 
-from .. import db
+from .. import db, disclosure
 
-CLASSIFIER_VERSION = "style-2026.11.2"
+CLASSIFIER_VERSION = "style-2026.11.3"
+
+# P1-4：久期校验阈值（beta_duration 来自 factors 的利率因子回归，1.0 ≈ 与中债
+# 总财富指数同久期）。名称说“短债”但 beta>0.80 视为名实不符；名称含“短”而
+# beta<0.25 视为名称没写全，按证据升级。
+SHORT_MAX_BETA = 0.80
+SHORT_MIN_BETA = 0.25
+DURATION_BUCKET_EDGES = ((0.30, "0-0.3"), (0.60, "0.3-0.6"), (1.00, "0.6-1.0"))
+DURATION_BUCKET_OVER = ">1.0"
 
 CONVERTIBLE_CODE_PREFIXES = ("110", "111", "113", "118", "123", "127", "128", "132")
 CONVERTIBLE_RATIO_THRESHOLD = 0.20
@@ -194,20 +202,85 @@ def classify(name: str, type_text: str | None, holdings: list[dict[str, Any]],
     return {"style_code": "bond_pure", "confidence": conf, "evidence": evidence}
 
 
+def duration_bucket(beta: float | None) -> str | None:
+    """利率敏感度分档，供报告按久期分层看暴露（P1-4）。"""
+    if beta is None:
+        return None
+    b = float(beta)
+    for edge, label in DURATION_BUCKET_EDGES:
+        if b < edge:
+            return label
+    return DURATION_BUCKET_OVER
+
+
+def _duration_betas(conn, as_of: str) -> dict[str, float]:
+    """fcode→beta_duration 的 as-of 视图（只用 <= as_of 的最新一期因子）。"""
+    try:
+        rows = conn.execute(
+            "SELECT f.fcode, f.beta_duration FROM fund_factor_exposure f"
+            " JOIN (SELECT fcode, MAX(as_of) AS m FROM fund_factor_exposure"
+            "       WHERE as_of<=? GROUP BY fcode) t"
+            " ON t.fcode=f.fcode AND t.m=f.as_of", (as_of,)).fetchall()
+    except Exception:  # 因子表可能尚未建（旧库/裁剪过的测试库）
+        return {}
+    return {r["fcode"]: float(r["beta_duration"]) for r in rows
+            if r["beta_duration"] is not None}
+
+
+def apply_duration_check(res: dict[str, Any], beta: float | None,
+                         name: str | None) -> dict[str, Any]:
+    """用久期证据校正名称/持仓给出的风格（P1-4）。
+
+    只在两个方向动，且都必须有硬证据：
+    * 标成短债但 beta_duration > SHORT_MAX_BETA → 降为 bond_pure，记 style_conflict；
+    * 标成纯债但 beta_duration < SHORT_MIN_BETA 且名称含“短” → 升为 bond_short。
+    其余风格（增强/转债/利率/信用）不动：久期只区分“长短”，不区分信用与品种。
+    """
+    evidence = res.setdefault("evidence", {})
+    if beta is None:
+        evidence["duration_bucket"] = None
+        return res
+    beta = float(beta)
+    evidence["beta_duration"] = round(beta, 4)
+    evidence["duration_bucket"] = duration_bucket(beta)
+    style = res.get("style_code")
+    nm = name or ""
+    if style == "bond_short" and beta > SHORT_MAX_BETA:
+        res["style_code"] = "bond_pure"
+        res["confidence"] = "style_conflict"
+        evidence["rule"] = "duration_conflict_short"
+        evidence["duration_conflict"] = "bond_short->bond_pure(beta=%.3f)" % beta
+    elif style == "bond_pure" and beta < SHORT_MIN_BETA and "短" in nm:
+        res["style_code"] = "bond_short"
+        res["confidence"] = "duration_confirmed"
+        evidence["rule"] = "duration_promote_short"
+        evidence["duration_conflict"] = "bond_pure->bond_short(beta=%.3f)" % beta
+    return res
+
+
 def run_style(conn, business_date: str, holdings_min_coverage: float = 0.80) -> dict[str, Any]:
     funds = conn.execute("SELECT fcode, name, type_text FROM fund WHERE last_seen_date=? AND"
                          " identity_status='ok'", (business_date,)).fetchall()
     benchmarks = {r["fcode"]: r["benchmark_text"] for r in conn.execute(
         "SELECT fcode, benchmark_text FROM fund_profile")}
-    periods = {r["code"]: r["report_period"] for r in conn.execute(
-        "SELECT code, MAX(report_period) AS report_period FROM src_zqcc_holding GROUP BY code")}
+    # P1-5：只认 business_date 当天已披露的报告期。直接取 MAX(report_period) 会把
+    # 期末在当天之前、但还没到法定披露日的季报当成可用证据（前视偏差）。
+    by_code: dict[str, list[str]] = {}
+    for r in conn.execute("SELECT DISTINCT code, report_period FROM src_zqcc_holding"):
+        by_code.setdefault(r["code"], []).append(r["report_period"])
+    periods: dict[str, str] = {}
+    for code, plist in by_code.items():
+        usable = disclosure.usable_periods(plist, business_date)
+        if usable:
+            periods[code] = usable[-1]
     # 覆盖率闸门：半覆盖时“同一类基金一半按持仓、一半按名称”判定，标签不可比。
     # 低于阈值就整体不用持仓证据，让所有基金处在同一证据层级（宁可不升级，也不混用）。
     # 分子/分母必须是同一期同一域：分子只算最新报告期且有持仓的当日可申购基金，
     # 分母是当轮采集范围。旧实现用全历史持仓数除以当日可申购数，覆盖率可以 >100%，
     # 80% 闸门等于永远打开（实测 7928/6065=131%）。
-    latest_period = conn.execute(
-        "SELECT MAX(report_period) AS p FROM src_zqcc_holding").fetchone()["p"]
+    _all_periods = {p for plist in by_code.values() for p in plist}
+    _usable_all = disclosure.usable_periods(_all_periods, business_date)
+    latest_period = _usable_all[-1] if _usable_all else None
     scope_codes = {r["fcode"] for r in conn.execute(
         "SELECT fcode FROM fund_buyable_daily WHERE buyable_state='confirmed_yes'"
         " AND business_date=(SELECT MAX(business_date) FROM fund_buyable_daily)")}
@@ -244,9 +317,18 @@ def run_style(conn, business_date: str, holdings_min_coverage: float = 0.80) -> 
     out = []
     dist: dict[str, int] = {}
     conf_dist: dict[str, int] = {}
+    dur_dist: dict[str, int] = {}
+    dur_betas = _duration_betas(conn, business_date)
+    dur_conflicts = 0
     for f in funds:
         res = classify(f["name"], f["type_text"], holdings.get(f["fcode"], []),
                        benchmarks.get(f["fcode"]))
+        res = apply_duration_check(res, dur_betas.get(f["fcode"]), f["name"])
+        if res["evidence"].get("duration_conflict"):
+            dur_conflicts += 1
+        bucket = res["evidence"].get("duration_bucket")
+        if bucket:
+            dur_dist[bucket] = dur_dist.get(bucket, 0) + 1
         dist[res["style_code"]] = dist.get(res["style_code"], 0) + 1
         conf_dist[res["confidence"]] = conf_dist.get(res["confidence"], 0) + 1
         out.append((f["fcode"], res["style_code"], res["confidence"],
@@ -269,7 +351,9 @@ def run_style(conn, business_date: str, holdings_min_coverage: float = 0.80) -> 
     return {"styled": len(out), "style_dist": dist, "confidence_dist": conf_dist,
             "with_holdings": len(holdings), "holdings_coverage": round(coverage, 4),
             "holdings_used": use_holdings,
-            "holdings_min_coverage": holdings_min_coverage}
+            "holdings_min_coverage": holdings_min_coverage,
+            "duration_dist": dur_dist, "duration_conflicts": dur_conflicts,
+            "duration_covered": len(dur_betas)}
 
 
 def style_asof_map(conn, as_of_date: str) -> tuple[dict[str, str], int]:

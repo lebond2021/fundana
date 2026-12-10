@@ -8,15 +8,17 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import time
 from datetime import date, timedelta
 from typing import Any
 
-from . import (collect, db, factors as factors_mod, freshness, fundtypes, maintenance,
-               publish, quality as quality_mod, tracker)
+from . import (collect, db, factors as factors_mod, freshness, fundtypes, lock as lock_mod,
+               maintenance, ops_health, publish, quality as quality_mod, runcontext, tracker)
 from .fetch.http import Fetcher
 from .fuse import run_fuse
+from .metrics import consistency as metrics_consistency
 from .metrics import engine as metrics_engine
 from .screen import engine as screen_engine
 
@@ -48,6 +50,20 @@ def _maybe_collect_lifecycle(conn, fetcher, *, today: str, stages: list[dict[str
         stages.append({"stage": "lifecycle", "ok": False, "error": str(exc)[:200]})
 
 
+def _rotating_sample(codes, business_date: str, n: int) -> list[str]:
+    """按业务日确定性地轮换抽样：同一天重跑取到同一批，跨天自动换一批。
+
+    固定取前 N 只会让跨源证据永远停在同样的几只基金上，轮换才能逐步覆盖全池。
+    """
+    ordered = sorted(set(codes))
+    if not ordered or n <= 0:
+        return []
+    if n >= len(ordered):
+        return ordered
+    start = int(hashlib.sha1(str(business_date).encode("utf-8")).hexdigest()[:8], 16) % len(ordered)
+    return [ordered[(start + i) % len(ordered)] for i in range(n)]
+
+
 def _codes(conn, types=None) -> list[str]:
     clause, params = fundtypes.where(types, column="type_group")
     # 已清盘/合并基金只服务历史回测，不参与当日指标计算（其净值停在清盘日）。
@@ -56,23 +72,257 @@ def _codes(conn, types=None) -> list[str]:
         f"SELECT f.fcode FROM fund f WHERE {clause}{active} ORDER BY f.fcode", params)]
 
 
+def snapshot_skip_decision(snap, *, nav_date=None):
+    """F-39：快照标签未通过日期证据校验时，本轮必须整体延后。
+
+    返回 None 表示可以继续；否则返回要写进 run notes 的 detail。
+    判定只看 collect 给出的 write_policy（verdict==normal 才是 label_verified），
+    这里不重复实现日期语义，避免两处判据漂移。
+    """
+    if snap.get("write_policy") == "label_verified":
+        return None
+    return {"status": "controlled_skip",
+            "reason": "unverified_snapshot_label",
+            "verdict": snap.get("verdict"),
+            "verdict_reason": snap.get("verdict_reason"),
+            "cur_ratio": snap.get("verdict_cur_ratio"),
+            "prev_ratio": snap.get("verdict_prev_ratio"),
+            "sample": snap.get("verdict_sample"),
+            "deferred_rows": snap.get("deferred_rows"),
+            "showday": snap.get("showday"),
+            "nav_date": nav_date if nav_date is not None else snap.get("nav_date"),
+            "raw_sha256": snap.get("raw_sha256")}
+
+
+def skip_decision(*, as_of, prev_max, prev_effective, metric_current_pct,
+                  force: bool = False, min_metric_pct: float = 90.0,
+                  scope_coverage_pct=None, min_scope_pct: float = 90.0,
+                  same_day_revisions: int = 0):
+    """判定本轮能否控制性跳过（没有新有效净值日）。
+
+    返回 (skip, reason)。reason 会原样写进 run.notes 与返回值，便于事后追责：
+      force / no_prev_max / new_effective_date / no_metric / metric_below_threshold
+      / no_new_effective_date
+    跳过只允许发生在"有效净值日没有前进 **且** 指标已经跟上"时；指标没跟上
+    说明上一轮没算完，必须继续跑，不能被 skip 掩盖。
+    """
+    if force:
+        return False, "force"
+    if not prev_max:
+        return False, "no_prev_max"
+    if not as_of or as_of > (prev_effective or ""):
+        return False, "new_effective_date"
+    # F-30 第一层不得吞掉同日真实修订（Stage 6.4 §九）：净值日没前进，但上一次发布
+    # 之后同一 nav_date 上有行被改写（fund_nav_revision.detected_at 晚于发布时刻），
+    # 说明正式数据本身变了，必须继续跑到第二层签名判定，不能在这里跳过。
+    if same_day_revisions:
+        return False, "same_day_revision"
+    # F-30 第一层（Stage 6.3）：跳过判定必须与发布同口径。旧实现只看指标覆盖率，
+    # 采集阶段 written/universe 与发布池不同源（12-09 07:30 快照 7,771/8,754=88.77%
+    # vs 发布口径 7,502/8,228=91.18%），同一决策在两套分母间摇摆。这里统一取
+    # run_context 的 screening 覆盖率；覆盖不足必须继续采集。
+    if scope_coverage_pct is not None and float(scope_coverage_pct) < float(min_scope_pct):
+        return False, "scope_coverage_below_threshold"
+    if metric_current_pct is None:
+        return False, "no_metric"
+    if metric_current_pct < min_metric_pct:
+        return False, "metric_below_threshold"
+    return True, "no_new_effective_date"
+
+
 def run(cfg, conn, *, types: str | None = None, force: bool = False, skip_publish: bool = False,
-        verbose: bool = True) -> dict[str, Any]:
-    started = time.monotonic()
-    type_codes = fundtypes.resolve(types, cfg)
-    types = ",".join(type_codes)              # 采集层按逗号分隔的前缀族工作
-    business_date = db.today_cn()
-    formula = cfg.get("risk", "formula_contract", default="fundana-risk-2026.11.3")
-    prev_max = conn.execute("SELECT MAX(nav_date) FROM fund_nav_daily").fetchone()[0]
-    prev_effective = (freshness.effective_nav_date(conn, types=type_codes, as_of=prev_max)
-                      if prev_max else None)
+        verbose: bool = True, source: str = "manual",
+        business_date: str | None = None) -> dict[str, Any]:
+    """日更入口：先拿跨进程互斥锁，再进真正的实现。
+
+    A5 / F-11：容器内 scheduler、docker compose run 一次性任务、CLI 手动 daily、
+    人工补跑都会走到这里。锁在 DB 里，所以容器内外、不同进程看到的是同一把；
+    抢不到锁的那一轮直接返回 locked_out，不建 run、不动数据。
+    """
     def say(msg: str) -> None:
         if verbose:
             print(msg, flush=True)
 
+    ttl = 1800
+    try:
+        ttl = int((cfg.get("daily", default={}) or {}).get("lock_ttl_seconds", 1800))
+    except Exception:                                        # noqa: BLE001
+        ttl = 1800
+    lease = lock_mod.Lease(conn, lock_mod.DAILY_LOCK, ttl=ttl)
+    try:
+        lease.__enter__()
+    except lock_mod.LockHeld as exc:
+        say(f"已有日更在运行，本轮不启动：{exc}")
+        return {"status": "locked_out", "reason": "lock_held",
+                "holder": exc.holder, "stages": []}
+    try:
+        return _run_inner(cfg, conn, types=types, force=force, business_date=business_date,
+                          skip_publish=skip_publish, verbose=verbose, source=source,
+                          lease=lease)
+    finally:
+        lease.__exit__(None, None, None)
+
+
+def previous_effective_date(conn, type_codes, prev_max):
+    """上一轮"有效净值日"必须与发布/门禁同口径（F-30 第一层 / F-04）。
+
+    旧实现用 freshness.effective_nav_date 在**全活跃宇宙**上按 90% 阈值算：
+    2026-12-08 只有 88.70%（分母含按周披露与从未披露的基金），于是有效日被
+    算成 2026-12-04，`as_of <= prev_effective` 永远不成立，skip 分支不可达，
+    同一个净值日被反复发布（gen95/gen96 即此）。发布与 gate 用的是
+    run_context_v2 的 nav_as_of，这里优先取同一口径；没有上下文时才退回
+    freshness 估算。返回 (date, source)，source ∈ run_context / freshness / no_data。
+    """
+    try:
+        ctx = runcontext.latest_published(conn)
+    except Exception:                                    # noqa: BLE001
+        ctx = None
+    if ctx and ctx.get("nav_as_of"):
+        return ctx["nav_as_of"], "run_context"
+    if not prev_max:
+        return None, "no_data"
+    return freshness.effective_nav_date(conn, types=type_codes, as_of=prev_max), "freshness"
+
+
+def _same_day_revision_count(conn, as_of) -> int:
+    """上一次 committed 发布之后，同一 nav_date 上有多少行被修订过（F-30 第一层）。
+
+    只看"日期有没有前进"会把同日真实修订当成无变化。修订事件有 detected_at，
+    发布有 created_at，两者直接可比；表缺失（老库/测试桩）时按 0 处理，
+    宁可多跑一轮，也不能把真实修订跳过去。
+    """
+    if not as_of:
+        return 0
+    try:
+        last = conn.execute(
+            "SELECT MAX(created_at) FROM publication WHERE status='committed'").fetchone()
+        last_at = last[0] if last else None
+        if not last_at:
+            return 0
+        row = conn.execute(
+            "SELECT COUNT(*) FROM fund_nav_revision WHERE nav_date=? AND detected_at > ?",
+            (str(as_of)[:10], last_at)).fetchone()
+        return int(row[0] or 0) if row else 0
+    except Exception:                                        # noqa: BLE001
+        return 0
+
+
+PENDING_DISCLOSURE_FLOOR = 0.50
+
+
+def pending_disclosure_decision(ctx: dict[str, Any], snap: dict[str, Any],
+                               published_nav: str | None,
+                               *, floor: float | None = None) -> dict[str, Any]:
+    """F-42 方案 D：把"采集"与"发布资格"分开判定。
+
+    背景：2026-12-09 21:30 那一轮真实披露还没完成（当日 88.19%），旧实现把
+    "当日不够 90%" 解释成"该退到更旧的日期"，于是回退 12-04 重算指标并生成
+    错误的正式筛选。方案 D 的判据是：候选日不够门槛 ≠ 可以往更旧的日子退。
+
+    返回 {"defer": bool, ...}；defer=True 表示本轮安全结束采集、保留当前正式发布、
+    明确记录"等待披露"，由下一个自然窗口重检。
+    """
+    need = float(ctx.get("min_coverage_pct") or 0) / 100.0
+    not_before = ctx.get("not_before")
+    rep = (ctx.get("coverage_report") or {}).get("should_disclose") or {}
+    # 覆盖率必须与"有效日怎么选出来"同口径：选日用的是"有净值历史成员"分母
+    # （eligible），所以这里也优先读 coverage_pct_eligible。用应披露全量分母
+    # 会把 514 只从无净值的新基金算成缺口，把正常的晚间披露判成"数据故障"。
+    rows = [r for r in (rep.get("by_date") or [])
+            if not not_before or str(r["date"]) >= str(not_before)]
+    cand = rows[0] if rows else None
+
+    floor = PENDING_DISCLOSURE_FLOOR if floor is None else float(floor)
+    if rep.get("effective_date"):
+        # 选日已经成功（同日 eligible 口径达标），不存在"等待披露"这回事。
+        return {"defer": False, "blocked_by": "no_deferral_needed",
+                "effective_date": rep.get("effective_date"),
+                "effective_coverage_pct": rep.get("effective_coverage_pct")}
+    detail = {
+        "reason": "deferred_pending_disclosure",
+        "published_nav_as_of": published_nav,
+        "not_before": not_before,
+        "min_coverage_pct": round(need * 100.0, 2),
+        "pending_floor_pct": round(floor * 100.0, 2),
+        "candidate_date": cand["date"] if cand else None,
+        "candidate_covered": cand["funds"] if cand else None,
+        "candidate_coverage_pct": cand.get("coverage_pct") if cand else None,
+        "candidate_coverage_pct_eligible": cand.get("coverage_pct_eligible") if cand else None,
+        "universe": ctx.get("universe"),
+        "snapshot_written": snap.get("written"),
+        "snapshot_verdict": snap.get("verdict"),
+        "by_date": rows[:5],
+    }
+    healthy = (snap.get("verdict") == "normal" and int(snap.get("written") or 0) > 0)
+    if not healthy:
+        detail["blocked_by"] = "snapshot_unhealthy"
+        return {"defer": False, **detail}
+    if cand is None:
+        # 没有任何 ≥ 已发布日期的新数据：不是"退到更旧日期"的理由，是等数据。
+        detail["blocked_by"] = "no_candidate_at_or_after_published"
+        return {"defer": True, **detail}
+    cov_pct = cand.get("coverage_pct_eligible")
+    if cov_pct is None:
+        cov_pct = cand.get("coverage_pct")
+    cov = float(cov_pct or 0) / 100.0
+    if cov < floor:
+        # 连一半都不到：这是真实的数据故障，不是"披露还没完成"。
+        detail["blocked_by"] = "coverage_below_pending_floor"
+        return {"defer": False, **detail}
+    detail["blocked_by"] = "coverage_below_publish_threshold"
+    return {"defer": True, **detail}
+
+
+def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
+               skip_publish: bool = False, verbose: bool = True,
+               source: str = "manual", lease=None,
+               business_date: str | None = None) -> dict[str, Any]:
+    started = time.monotonic()
+    type_codes = fundtypes.resolve(types, cfg)
+    types = ",".join(type_codes)              # 采集层按逗号分隔的前缀族工作
+    # 回放/补跑：显式业务日只影响本轮，不改变已发布历史（--business-date）。
+    # F-37：显式业务日 = 已授权的历史回放/修复入口，与生产自动 daily 路径隔离，
+    # 只有它可以选比已发布 nav_as_of 更旧的有效净值日。
+    explicit_business_date = business_date is not None
+    business_date = business_date or db.today_cn()
+    formula = cfg.get("risk", "formula_contract", default="fundana-risk-2026.11.3")
+    prev_max = conn.execute("SELECT MAX(nav_date) FROM fund_nav_daily").fetchone()[0]
+    prev_effective, prev_effective_source = previous_effective_date(conn, type_codes, prev_max)
+    def say(msg: str) -> None:
+        if verbose:
+            print(msg, flush=True)
+
+    def beat() -> None:
+        """§七.1 阶段边界续期。必须走主连接：另开连接做心跳会让 WAL 读快照失效，
+        主连接下一次写立刻 SQLITE_BUSY（详见 lock.Lease 类注释，2026-12-08 实测）。"""
+        if lease is None:
+            return
+        try:
+            if not lease.beat():
+                say(f"锁续期被拒（{lease.lost_reason}）：本轮已失去 daily 锁，发布会被拦下")
+        except Exception as exc:                             # noqa: BLE001
+            say(f"锁续期失败（不阻断，发布提交前仍会校验）：{exc}")
+
+    # §七.6 调度来源标记：容器调度器传 source=auto，人工/一次性任务默认 manual。
     run_id = db.start_run(conn, "daily", cfg.config_hash, cfg.code_version,
-                          notes=f"types={types} force={force}")
+                          notes=f"types={types} force={force} trigger={source}")
+    try:
+        lock_mod.set_run_id(conn, lock_mod.DAILY_LOCK, run_id,
+                            owner=(lease.owner if lease is not None else None))
+    except Exception:                                        # noqa: BLE001
+        pass
     stages = db.RunStages(conn, run_id)
+    # P0-1 看门狗：先把上一轮被 OOM/重启打断、心跳早已停止的 run 收成
+    # abandoned。必须在本次 run 之后做也无所谓（新 run 心跳是新鲜的），
+    # 但要在任何"最近一次 run 状态"判断之前，否则僵尸会冒充运行中。
+    try:
+        reaped = ops_health.reap(conn, ops_health.stale_minutes(cfg))
+        if reaped:
+            stages.append({"stage": "watchdog", "ok": True,
+                           "reaped": [r["run_id"] for r in reaped]})
+            say(f"看门狗回收僵尸 run：{[r['run_id'] for r in reaped]}")
+    except Exception as exc:                                 # noqa: BLE001
+        stages.append({"stage": "watchdog", "ok": False, "error": str(exc)[:200]})
     fetcher = Fetcher(cfg, conn, run_id)
     # 名录与申赎状态都是"当日观测"，必须每天刷新：名录用于类型命名空间与新增基金，
     # 状态用于 L2 可投性门禁（否则 fuse 找不到当天的 business_date，universe 会变 0）。
@@ -96,6 +346,8 @@ def run(cfg, conn, *, types: str | None = None, force: bool = False, skip_publis
         idx_res = collect.collect_index(fetcher)
         stages.append({"stage": "index", "ok": idx_res.get("ok"),
                        "rows": idx_res.get("rows"),
+                       "factor_ok": idx_res.get("factor_ok"),
+                       "series": idx_res.get("series"),
                        "chinabond": idx_res.get("chinabond")})
     except Exception as exc:                                 # noqa: BLE001
         stages.append({"stage": "index", "ok": False, "error": str(exc)[:200]})
@@ -107,6 +359,18 @@ def run(cfg, conn, *, types: str | None = None, force: bool = False, skip_publis
         return {"status": "failed", "stage": "snapshot", "run_id": run_id,
                 "detail": snap, "stages": stages}
     nav_date = snap["nav_date"]
+    # F-39：标签与数值语义不一致（suspect）或无法判定（unknown）时，本轮**一行都不写**，
+    # 直接按 controlled_skip 收尾。不能退化成"用 showday[1] 继续跑"：那会把上一轮
+    # 已经发布过的日期再发布一次，也会让 run_context 在缺当日证据的情况下前进。
+    guard_detail = snapshot_skip_decision(snap, nav_date=nav_date)
+    if guard_detail:
+        detail = guard_detail
+        stages.append({"stage": "snapshot_guard", "ok": True, **detail})
+        db.finish_run(conn, run_id, "skipped", notes=json.dumps(detail, ensure_ascii=False)[:900])
+        say(f"快照标签未通过日期证据校验（{snap.get('verdict')}/"
+            f"{snap.get('verdict_reason')}），本轮延后不写：{snap.get('deferred_rows')} 行")
+        return {"status": "controlled_skip", "run_id": run_id, "nav_date": nav_date,
+                "reason": "unverified_snapshot_label", "stages": stages}
     # B1 的 showday 只有两日：短停机由 showday[1] 补前一交易日，跨多日停机时
     # 中间日仍缺失。这里只对候选池逐只回补，不阻断主流程；缺口本身会继续
     # 通过 data_quality/门禁暴露，不会被当成完整历史。
@@ -127,21 +391,150 @@ def run(cfg, conn, *, types: str | None = None, force: bool = False, skip_publis
             stages.append({"stage": "nav_backfill", "ok": False,
                            "error": str(exc)[:200]})
             say(f"净值回补失败（不阻断）：{exc}")
-    # 有效净值日：不是 MAX(nav_date)。11-03 只有 185 只披露 11-02 时，
-    # 有效日仍是 10-30；等 11-02 覆盖到 90% 才把 as_of 推到 11-02。
-    as_of = freshness.effective_nav_date(conn, types=type_codes, as_of=nav_date) or nav_date
+    # P0-1 缺口队列：回补只覆盖候选池，剩下的单日缺口过去只活在日志里。
+    # 这里把"前后都有净值、只缺那一天"的 (基金, 交易日) 显式排队，先消费上一轮
+    # 的队列，再把本轮新发现的缺口入队；失败只记 stage，绝不阻断日更。
+    try:
+        gap_max = int(cfg.get("collect", "gap_queue_max", default=500))
+        gap_tries = int(cfg.get("collect", "gap_max_attempts", default=5))
+        # 先按真实披露日历给队列打状态（due/not_due/not_expected），再消费：
+        # 过去 63% 的重试发给了"本来就不该有净值"的日期（周更基金的非披露日）。
+        cal = ops_health.refresh_gap_states(conn, as_of=nav_date)
+        stages.append({"stage": "gap_calendar", "ok": True,
+                       "checked": cal["checked"], "by_state": cal["by_state"],
+                       "by_class": cal["by_class"]})
+        say(f"缺口日历：{cal['checked']} 条 → {cal['by_state']}")
+        consumed = ops_health.consume_gaps(
+            conn, lambda code: collect.collect_pzd_one(fetcher, code, business_date,
+                                                       force=True),
+            limit=gap_max, max_attempts=gap_tries)
+        # 新缺口在 run_context 建好之后再发现（要按应披露池 + 有效净值日算），
+        # 旧实现只在"整日覆盖 < 50%"时才发现缺口，缺 30 只但覆盖 96% 就永远不入队。
+        enqueued = 0
+        stats = ops_health.gap_stats(conn)
+        stages.append({"stage": "nav_gap_queue", "ok": True,
+                       "consumed": consumed, "enqueued": enqueued, "open": stats["open"],
+                       "oldest": stats["oldest_gap_date"],
+                       "by_state": stats.get("by_state")})
+        if consumed["attempted"]:
+            say(f"缺口队列：重试 {consumed['attempted']} 条，补上 {consumed['resolved']}，"
+                f"未解决 {stats['open']}（其中放弃重试 {stats['gave_up']}）")
+    except Exception as exc:                                 # noqa: BLE001
+        stages.append({"stage": "nav_gap_queue", "ok": False, "error": str(exc)[:200]})
+        say(f"缺口队列处理失败（不阻断）：{exc}")
+    # P0-01/P0-02（第三阶段）：在 metrics 之前**一次性**冻结本轮基金池与有效净值日。
+    # 旧实现在这里算一次 effective_nav_date，screen 内部又算一次；fuse 阶段新入库的
+    # 基金改变 universe 后，两次结果不同（12-07 → 12-04），同轮 as_of 漂移。
+    # F-37（Stage 6.5）：候选有效净值日的下界 = 当前已发布 nav_as_of。
+    # 只有显式业务日（历史回放/修复）才允许越过这个下界。
+    published_ctx = None
+    try:
+        published_ctx = runcontext.latest_published(conn)
+    except Exception as exc:                                 # noqa: BLE001
+        say(f"读取已发布上下文失败（不阻断，按无下界处理）：{exc}")
+    published_nav = (published_ctx or {}).get("nav_as_of")
+    not_before = None if explicit_business_date else published_nav
+    ctx = runcontext.build(conn, cfg, run_id, nav_date, type_codes, not_before=not_before)
+    # A4：有效净值日只能来自本轮快照。旧代码写 "or nav_date"，覆盖不足时会拿
+    # 快照日顶替，凭空造出一个"达到 90% 的有效净值日"，门禁据此放行。
+    as_of = ctx.get("nav_as_of")
+    if as_of and published_nav and str(as_of) < str(published_nav):
+        # 兜底断言：not_before 已经拦过一层，这里再挡一次，绝不允许拿旧日期
+        # 重算指标/冻结阈值/正式筛选（2026-12-09 21:30 事故的根因）。
+        detail = {"reason": "candidate_before_published", "nav_date": nav_date,
+                  "candidate_nav_as_of": as_of, "published_nav_as_of": published_nav,
+                  "context_id": ctx.get("context_id")}
+        stages.append({"stage": "run_context", "ok": False, **detail})
+        db.finish_run(conn, run_id, "skipped",
+                      notes=json.dumps(detail, ensure_ascii=False)[:900])
+        say(f"候选有效净值日 {as_of} 早于已发布 {published_nav}，本轮不推进：{detail['reason']}")
+        return {"status": "controlled_skip", "run_id": run_id, "nav_date": nav_date,
+                "reason": "candidate_before_published", "stages": stages}
+    if not as_of:
+        # F-42 方案 D：当日披露还没完成时安全等待，而不是退回更旧的日期。
+        floor = cfg.get("collect", "pending_disclosure_floor", default=PENDING_DISCLOSURE_FLOOR)
+        decision = pending_disclosure_decision(ctx, snap, published_nav, floor=floor)
+        detail = {"nav_date": nav_date, "context_id": ctx.get("context_id"),
+                  "min_coverage_pct": ctx.get("min_coverage_pct"),
+                  "coverage_pct": ctx.get("coverage_pct"),
+                  "by_date": (ctx.get("by_date") or [])[:5],
+                  "universe": ctx.get("universe"), **decision}
+        detail.pop("defer", None)
+        if decision["defer"]:
+            stages.append({"stage": "deferred_pending_disclosure", "ok": True, **detail})
+            db.finish_run(conn, run_id, "skipped",
+                          notes=json.dumps(detail, ensure_ascii=False)[:900])
+            say(f"快照 {nav_date} 当日披露未完成（候选 {detail.get('candidate_date')} "
+                f"覆盖 {detail.get('candidate_coverage_pct')}% < "
+                f"{detail.get('min_coverage_pct')}%），本轮安全等待下一窗口，"
+                f"保留已发布 {published_nav}")
+            return {"status": "deferred_pending_disclosure", "run_id": run_id,
+                    "nav_date": nav_date, "published_nav_as_of": published_nav,
+                    "reason": detail.get("blocked_by"), "stages": stages}
+        detail["reason"] = "no_effective_nav_date"
+        stages.append({"stage": "run_context", "ok": False, **detail})
+        db.finish_run(conn, run_id, "failed",
+                      notes=json.dumps(detail, ensure_ascii=False)[:900])
+        say(f"快照 {nav_date} 未达到覆盖率门槛且不属等待披露，本轮不发布：{detail}")
+        return {"status": "failed", "stage": "run_context", "run_id": run_id,
+                "detail": "no_effective_nav_date", "stages": stages}
+    stages.append({"stage": "run_context", "ok": bool(ctx.get("nav_as_of")),
+                   "nav_as_of": ctx.get("nav_as_of"), "universe": ctx.get("universe"),
+                   "coverage_pct": ctx.get("coverage_pct"),
+                   "universe_hash": (ctx.get("universe_hash") or "")[:12],
+                   "by_reason": ctx.get("by_reason")})
+    beat()
     say(f"快照 {nav_date}：本类型写入 {snap['written']} 行（全市场 {snap['snapshot_rows']} 行），"
-        f"有效净值日 {as_of}")
-    if prev_max and as_of <= (prev_effective or "") and not force:
+        f"基金池 {ctx.get('universe')} 只，有效净值日 {as_of}"
+        f"（覆盖 {ctx.get('coverage_pct')}%）")
+    # C 批 F-06：按基金逐个发现缺口。旧实现只在"整交易日覆盖 < 50%"时才发现，
+    # 且要求基金前后都有净值——缺 30 只但整日覆盖 96%、或新基金还没净值，都不入队。
+    try:
+        gap_max = int(cfg.get("collect", "gap_queue_max", default=500))
+        disc = ops_health.discover_gaps(
+            conn, cfg, nav_date, as_of=as_of, types=type_codes, limit=gap_max,
+            context_id=ctx.get("context_id"),
+            lookback_days=int(cfg.get("collect", "gap_lookback_days", default=5)))
+        stages.append({"stage": "nav_gap_discover", "ok": True, **disc})
+        if disc.get("enqueued"):
+            say(f"缺口发现：当天缺 {disc['missing_on_as_of']} 只，历史单日 "
+                f"{disc['historical_gap']} 条，从未净值 {disc['never_nav']} 只，"
+                f"新入队 {disc['enqueued']}")
+    except Exception as exc:                                 # noqa: BLE001
+        stages.append({"stage": "nav_gap_discover", "ok": False, "error": str(exc)[:200]})
+    if prev_max and as_of and as_of <= (prev_effective or ""):
         # 有效日没前进时，只有指标还没跟上才需要继续跑；否则控制性跳过。
         cov = freshness.metric_coverage(conn, as_of, formula_contract=formula, types=type_codes)
         current = cov.get("current_pct")
-        if current is not None and current >= 90.0:
-            db.finish_run(conn, run_id, "skipped")
+        scope_cov = ctx.get("coverage_pct")
+        min_scope = float(cfg.get("screen", "metric_coverage_min", default=0.90)) * 100.0
+        rev_n = _same_day_revision_count(conn, as_of)
+        skip, skip_reason = skip_decision(
+            as_of=as_of, prev_max=prev_max, prev_effective=prev_effective,
+            metric_current_pct=current, force=force,
+            scope_coverage_pct=scope_cov, min_scope_pct=min_scope,
+            same_day_revisions=rev_n)
+        if skip:
+            # U-04：跳过原因必须可追溯。旧实现只写 status=skipped，notes 里只有
+            # "types=bond force=False"，晚间任务为什么跳过完全看不出来。
+            detail = {"nav_date": nav_date, "as_of": as_of,
+                      "prev_max_nav_date": prev_max, "prev_effective_date": prev_effective,
+                      "prev_effective_source": prev_effective_source,
+                      "metric_current_pct": current, "universe": ctx.get("universe"),
+                      "coverage_pct": ctx.get("coverage_pct"),
+                      "scope_coverage_pct": scope_cov, "min_scope_pct": min_scope,
+                      "snapshot_written": snap.get("written"),
+                      "snapshot_universe": snap.get("universe"),
+                      "universe_hash": (ctx.get("universe_hash") or "")[:12],
+                      "by_reason": ctx.get("by_reason"),
+                      "same_day_revisions": rev_n,
+                      "reason": skip_reason}
+            stages.append({"stage": "controlled_skip", "ok": True, **detail})
+            db.finish_run(conn, run_id, "skipped", notes=json.dumps(detail, ensure_ascii=False))
             return {"status": "controlled_skip", "run_id": run_id, "nav_date": nav_date,
                     "as_of": as_of, "prev_max_nav_date": prev_max,
                     "prev_effective_date": prev_effective,
-                    "reason": "no_new_effective_date", "stages": stages}
+                    "reason": skip_reason, "stages": stages}
     # 注意：这里不能提前把 run 标 success。2026-11-03 的日更在 screen 阶段
     # 因批次契约冲突失败，但 run 仍显示 success，掩盖了真实故障。
 
@@ -149,30 +542,88 @@ def run(cfg, conn, *, types: str | None = None, force: bool = False, skip_publis
     # 失败不阻断（第二来源不可用属可降级），但门禁会据此记 warning 甚至 block。
     try:
         from .validate import cross as cross_mod
-        cc = cross_mod.check_daily(conn, business_date, cfg)
-        stages.append({"stage": "cross_check", "ok": True, "written": cc.get("written"),
-                       "mismatch": cc.get("mismatch"), "missing": cc.get("missing")})
+        cc = cross_mod.check_daily(conn, business_date, cfg, run_id=run_id,
+                                   nav_as_of=as_of)
+        stages.append({"stage": "cross_check", "ok": True, "batch_id": cc.get("batch_id"),
+                       "written": cc.get("written"),
+                       "mismatch": cc.get("mismatch"), "missing": cc.get("missing"),
+                       "date_shift_confirmed": cc.get("date_shift_confirmed"),
+                       "date_shift_suspected": cc.get("date_shift_suspected")})
         say(f"跨源核对：{cc.get('written')} 行，不一致 {cc.get('mismatch')}，"
             f"缺一侧 {cc.get('missing')}")
     except Exception as exc:                                 # noqa: BLE001
         stages.append({"stage": "cross_check", "ok": False, "error": str(exc)[:200]})
         say(f"跨源核对失败（不阻断，门禁会记录）：{exc}")
 
-    codes = _codes(conn, type_codes)
+    # 跨源抽样（P0-03）：上面那一步只比东财自家的两份快照，属于同源内部一致性。
+    # 真正的外部证据必须来自第二家供应商，所以每天轮换抽 N 只做抽样深检。
+    # 抽样失败只降级（degraded），不阻断日更；门禁会据此记 warn/block。
+    try:
+        sample_n = int((cfg.get("validation", default={}) or {}).get(
+            "daily_cross_sample", 12))
+    except Exception:                                        # noqa: BLE001
+        sample_n = 12
+    pool = ctx.get("included") or []
+    if sample_n > 0 and pool:
+        sample = _rotating_sample(pool, business_date, sample_n)
+        try:
+            from .validate import cross as cross_mod
+            cs = cross_mod.check_sample(conn, cfg, sample, run_id, days=60,
+                                        business_date=business_date)
+            stages.append({"stage": "cross_sample", "ok": True, "codes": len(sample),
+                           "batch_id": cs.get("batch_id"),
+                           "written": cs.get("written"), "degraded": cs.get("degraded"),
+                           "missing": cs.get("missing"),
+                           "vendors": cs.get("vendors"),
+                           "mismatch": cs.get("mismatch"), "sources": cs.get("sources")})
+            say(f"跨源抽样：{len(sample)} 只，{cs.get('written')} 行，"
+                f"不一致 {cs.get('mismatch')}，降级 {cs.get('degraded')}")
+        except Exception as exc:                             # noqa: BLE001
+            stages.append({"stage": "cross_sample", "ok": False, "error": str(exc)[:200]})
+            say(f"跨源抽样失败（不阻断，门禁会记录）：{exc}")
+
+    beat()
+    # 指标只算本轮冻结池内的基金：与 screen 的候选母体、覆盖率分母完全同一份名单。
+    codes = ctx.get("included") or _codes(conn, type_codes)
     t0 = time.monotonic()
-    ok = fail = 0
+    ok = fail = stale = 0
     for code in codes:
         try:
             res = metrics_engine.compute_fund(conn, cfg, code, as_of)
-            ok += 1 if res.get("ok") else 0
-            fail += 0 if res.get("ok") else 1
         except Exception:                                   # noqa: BLE001
             fail += 1
+            continue
+        if res.get("ok"):
+            ok += 1
+        elif res.get("reason") == "no_nav":
+            # 停更/清盘/长期无净值的基金：窗口内没有净值是正常事实，不是计算错误。
+            # 旧口径把它们算成 failed，导致 metrics 阶段每天都 ok=False，
+            # 真正需要告警的错误被这 100+ 条噪声埋掉。
+            stale += 1
+        else:
+            fail += 1
     conn.commit()
+    # F-44（§八）：指标与输入的一致性。净值被撤销/修订/回滚之后，旧指标必须归档
+    # 重算——"有指标行"不等于"输入仍然有效"。廉价 SQL 查 input_row_missing 全库跑，
+    # nav_sig 指纹校验只抽样本轮池的前 200 只（逐只重算是 O(序列长度)）。
+    try:
+        cons = metrics_consistency.sweep(conn, cfg, as_of=as_of,
+                                        codes=list(codes)[:200], sig_limit=200)
+        stages.append({"stage": "metric_consistency", "ok": True, **cons})
+        if cons.get("stale"):
+            say(f"指标失效：{cons['stale']} 行 → 归档 {cons['archived']}、"
+                f"重算 {cons['recomputed']}（{cons.get('by_reason')}）")
+    except Exception as exc:                                 # noqa: BLE001
+        stages.append({"stage": "metric_consistency", "ok": False, "error": str(exc)[:200]})
+        say(f"指标一致性巡检失败（不阻断，门禁会复核）：{exc}")
+    runcontext.record_metric_as_of(conn, nav_date, as_of)
     stages.append({"stage": "metrics", "ok": fail == 0, "funds": len(codes), "computed": ok,
-                   "failed": fail, "elapsed_s": round(time.monotonic() - t0, 1)})
-    say(f"指标：{ok} 只完成 / {fail} 只失败，{time.monotonic() - t0:.1f}s")
-    if codes and ok == 0:
+                   "skipped_no_nav": stale, "failed": fail,
+                   "elapsed_s": round(time.monotonic() - t0, 1)})
+    say(f"指标：{ok} 只完成 / {stale} 只无净值跳过 / {fail} 只失败，"
+        f"{time.monotonic() - t0:.1f}s")
+    beat()
+    if codes and ok == 0 and stale == 0:
         db.finish_run(conn, run_id, "failed", notes="metrics_all_failed")
         return {"status": "failed", "stage": "metrics", "run_id": run_id,
                 "detail": {"funds": len(codes), "failed": fail}, "stages": stages}
@@ -239,14 +690,17 @@ def run(cfg, conn, *, types: str | None = None, force: bool = False, skip_publis
     say(f"融合：基金 {fused.get('funds')} 只，画像 {prof.get('written')} 条，"
         f"冲突 {prof.get('conflicts')}，覆盖 {cov.get('funds')} 只")
 
+    beat()
     screen_run = db.start_run(conn, "screen", cfg.config_hash, cfg.code_version,
                               notes="daily")
     # 批次号必须带契约版本：2026-11-02 已有一个冻结在 v8 的同名批次，
     # 直接复用会触发 batch_screen_contract_mismatch；带口径后换口径自然生成新批次。
-    batch_id = batch_id_for(as_of)
+    # 同日换过配置就不能复用旧批次的分位线：resolve_batch_id 在配置不一致时
+    # 派生 <base>-c<hash8>，两套配置各留一份阈值（B1 / F-15）。
+    batch_id = screen_engine.resolve_batch_id(conn, batch_id_for(as_of), cfg.config_hash)
     try:
         result = screen_engine.run_screen(conn, cfg, screen_run, business_date, formula,
-                                          batch_id=batch_id)
+                                          batch_id=batch_id, ctx=ctx)
     except Exception as exc:                                 # noqa: BLE001
         db.finish_run(conn, screen_run, "failed", notes="screen_exception")
         db.finish_run(conn, run_id, "failed", notes="screen_exception")
@@ -263,6 +717,21 @@ def run(cfg, conn, *, types: str | None = None, force: bool = False, skip_publis
         return {"status": "failed", "stage": "freeze", "run_id": run_id,
                 "detail": str(exc)[:200], "stages": stages}
     db.finish_run(conn, screen_run, "success")
+    # 把当轮 screen_run 挂到 run_context 上：发布门禁只有 screen 的 run_id，
+    # 而 run_context 的 run_id 是 daily 的，两者必须显式关联（迁移 0045）。
+    # 精确绑定：把本轮 screen_run 挂到本轮快照上，并把三个校验批次一起绑过去。
+    # 门禁只有 screen 的 run_id，靠这三条关联才拿得到"这一轮"的证据。
+    try:
+        runcontext.link_context(conn, ctx.get("context_id"), screen_run)
+    except runcontext.ContextError as exc:
+        stages.append({"stage": "context_link", "ok": False, "error": str(exc)[:200]})
+        say(f"快照绑定失败（不阻断，门禁会拦）：{exc}")
+    from .validate import cross as cross_mod_link
+    for _kind in ("daily", "cross_sample", "period_return"):
+        try:
+            cross_mod_link.attach_batch_screen_run(conn, run_id, screen_run, kind=_kind)
+        except Exception:                                    # noqa: BLE001
+            pass
     stages.append({"stage": "screen", "ok": True, "run_id": screen_run,
                    "universe": result.get("universe"), "formal": result.get("formal"),
                    "locked": result.get("locked_qualified"),
@@ -275,9 +744,79 @@ def run(cfg, conn, *, types: str | None = None, force: bool = False, skip_publis
         db.finish_run(conn, run_id, "success")
         return out
 
+    beat()
+    # F-30 第二层判定（m07700 §十一）：采集与筛选都已完成，按"发布内容签名"判断
+    # 这一轮是否真的改变了发布内容。签名只含净值日/指标日/配置/代码版本/各榜成员，
+    # 覆盖率数字不进签名——覆盖率上升但榜单不变时不该再发一个 generation。
+    sig = None
     try:
+        sig = publish.signature.compute(
+            conn, as_of=as_of, nav_as_of=as_of, metric_as_of=as_of,
+            screen_run=screen_run, config_hash=cfg.config_hash,
+            code_version=cfg.code_version, business_date=nav_date)
+        skip_material, sig_info = publish.signature.should_skip(cfg, sig, force=force)
+    except Exception as exc:                                 # noqa: BLE001 - 判定失败不阻断发布
+        skip_material, sig_info, sig = False, {"reason": "signature_error",
+                                               "error": str(exc)[:200]}, None
+    if skip_material:
+        detail = {"stage": "publish_skip", "ok": True,
+                  "reason": sig_info.get("reason"),
+                  "signature": sig_info.get("signature"),
+                  "previous_generation": sig_info.get("previous_generation"),
+                  "nav_as_of": as_of, "board_sizes": (sig or {}).get("board_sizes")}
+        stages.append(detail)
+        db.finish_run(conn, run_id, "skipped", notes=json.dumps(detail, ensure_ascii=False))
+        say("本轮无实质变化，跳过发布（%s）" % sig_info.get("reason"))
+        return {"status": "controlled_skip", "run_id": run_id, "nav_date": nav_date,
+                "as_of": as_of, "reason": "no_material_change",
+                "previous_generation": sig_info.get("previous_generation"),
+                "stages": stages}
+    stages.append({"stage": "publish_signature", "ok": True,
+                   "reason": sig_info.get("reason"),
+                   "changed": sig_info.get("changed"),
+                   "signature": (sig or {}).get("signature")})
+
+    # P0-3 发布守卫（前）：拿旧批次冒充新发布、screen 未成功、榜单全空都在这里拦下。
+    # 门禁（gate）判的是"能不能发"，这里判的是"要发的这份是不是这一轮算出来的"。
+    try:
+        guard_pre = publish.guard.precheck(conn, cfg, screen_run, as_of=as_of)
+    except Exception as exc:                                 # noqa: BLE001
+        guard_pre = {"ok": True, "problems": [], "warnings": ["precheck_error: %s" % exc]}
+    if not guard_pre["ok"]:
+        empty = guard_pre.get("empty") or {}
+        notes = "publish_guard_precheck"
+        if empty:
+            # P1-02：把空榜归因写进 notes 与 stage，看门狗据此区分该修数据还是修代码。
+            notes = "publish_guard_precheck:" + str(empty.get("class") or "unknown")
+        db.finish_run(conn, run_id, "failed", notes=notes)
+        stage_detail: dict[str, Any] = {"stage": "publish_precheck", "ok": False,
+                                        "problems": guard_pre["problems"]}
+        if empty:
+            stage_detail["empty"] = {
+                k: empty.get(k) for k in ("class", "detail", "legitimate_empty",
+                                          "universe", "base_pass", "formal", "nav_as_of",
+                                          "dominant_reasons", "lookahead_rows")
+            }
+        stages.append(stage_detail)
+        return {"status": "failed", "stage": "publish_precheck", "run_id": run_id,
+                "detail": "; ".join(guard_pre["problems"])[:200],
+                "empty": empty or None, "stages": stages}
+    stages.append({"stage": "publish_precheck", "ok": True,
+                   "counts": guard_pre.get("counts"),
+                   "warnings": guard_pre.get("warnings")})
+    for warn in guard_pre.get("warnings") or []:
+        say("发布前自检告警：" + warn)
+
+    # P2-5：发布尝试流水。先记 started，成功后补 generation/revision；
+    # 失败时把阶段与原因写进去，避免"发布挂了"只剩一句 run.notes。
+    attempt_id = publish.attempt.start(conn, run_id, stage="publish")
+    try:
+        # §七.1 fencing：锁被接管后旧进程不得继续提交发布。
+        if lease is not None:
+            lease.require()
         built = publish.build(conn, cfg, screen_run)
-        committed = publish.commit(cfg, built, screen_run, conn)
+        committed = publish.commit(cfg, built, screen_run, conn,
+                                   guard=(lease.check if lease is not None else None))
         picks = [dict(r) for r in conn.execute(
             "SELECT p.fcode, p.board, p.rank, p.formal_score, p.confidence, d.style_code"
             " FROM screen_pick p LEFT JOIN screen_decision d ON d.run_id=p.run_id AND d.fcode=p.fcode"
@@ -288,12 +827,42 @@ def run(cfg, conn, *, types: str | None = None, force: bool = False, skip_publis
         trk = tracker.update_after_publish(conn, built["revision_id"], as_of, screen_run,
                                            picks, generation=committed["generation"])
     except Exception as exc:                                 # noqa: BLE001
+        publish.attempt.finish(conn, attempt_id, "failed", stage="publish",
+                               detail=str(exc))
         db.finish_run(conn, run_id, "failed", notes="publish_exception")
         stages.append({"stage": "publish", "ok": False, "error": str(exc)[:200]})
         return {"status": "failed", "stage": "publish", "run_id": run_id,
                 "detail": str(exc)[:200], "stages": stages}
+    publish.attempt.finish(conn, attempt_id, "committed",
+                           generation=committed["generation"],
+                           revision_id=built["revision_id"])
+    if sig is not None:
+        # 发布成功才更新基线：失败轮不得让下一轮误判"无变化"。
+        try:
+            publish.signature.save(cfg, generation=committed["generation"],
+                                   signature=sig, run_id=run_id)
+        except Exception as exc:                             # noqa: BLE001
+            stages.append({"stage": "publish_signature_save", "ok": False,
+                           "error": str(exc)[:200]})
     stages.append({"stage": "publish", "ok": True, "generation": committed["generation"],
                    "publication_id": built["revision_id"], "tracker": trk})
+    # P0-3 发布守卫（后）：回读指针与 validated.json，核对"发出去的 == 库里的"。
+    # 不一致时报告已经切过去了，回滚比重建更危险，所以只把 run 标 failed 让看门狗与
+    # /health/daily 立刻报警，不做自动回滚。
+    try:
+        guard_post = publish.guard.verify_committed(
+            conn, cfg, screen_run, revision_id=built["revision_id"])
+    except Exception as exc:                                 # noqa: BLE001
+        guard_post = {"ok": False, "problems": ["verify_error: %s" % exc]}
+    stages.append({"stage": "publish_verify", "ok": bool(guard_post.get("ok")),
+                   "pointer_kind": guard_post.get("pointer_kind"),
+                   "generation": guard_post.get("generation"),
+                   "problems": guard_post.get("problems")})
+    if not guard_post.get("ok"):
+        db.finish_run(conn, run_id, "failed", notes="publish_guard_verify")
+        return {"status": "failed", "stage": "publish_verify", "run_id": run_id,
+                "detail": "; ".join(guard_post.get("problems") or [])[:200],
+                "stages": stages}
     db.finish_run(conn, run_id, "success")
     out.update({"generation": committed["generation"],
                 "publication_id": built["revision_id"], "tracker": trk,
@@ -316,6 +885,27 @@ def run(cfg, conn, *, types: str | None = None, force: bool = False, skip_publis
     except Exception as exc:                                 # noqa: BLE001
         stages.append({"stage": "maintenance", "ok": False, "error": str(exc)[:200]})
         say(f"维护采集失败（不阻断）：{exc}")
+
+    # F-10：raw 证据巡检 + 有限重取。只在缺失时才动，且新响应走新身份，
+    # 不改写旧 sha；失败只记 stage。
+    try:
+        from .audit import raw_evidence
+        scanned = raw_evidence.scan(conn, cfg, limit=int(cfg.get("collect", "raw_gap_limit", default=500)))
+        refetched = {"attempted": 0, "ok": 0, "failed": 0}
+        if scanned.get("missing"):
+            refetched = raw_evidence.refetch_missing(
+                conn, cfg, run_id, limit=int(cfg.get("collect", "raw_refetch_limit", default=20)))
+        stages.append({"stage": "raw_evidence", "ok": True,
+                       "scanned": scanned.get("scanned"),
+                       "missing": (scanned.get("counts") or {}).get("missing", 0),
+                       "external": (scanned.get("counts") or {}).get("external_file", 0),
+                       "refetched": refetched})
+        if refetched.get("attempted"):
+            say(f"raw 证据补取：尝试 {refetched['attempted']}，成功 {refetched['ok']}，"
+                f"失败 {refetched['failed']}")
+    except Exception as exc:                                 # noqa: BLE001
+        stages.append({"stage": "raw_evidence", "ok": False, "error": str(exc)[:200]})
+        say(f"raw 证据巡检失败（不阻断）：{exc}")
 
     # 生命周期公告按月增量：清盘/合并是“是否可投资”的事实，必须定期刷新；
     # 失败只记 stage，不影响已发布报告。

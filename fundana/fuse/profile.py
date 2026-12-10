@@ -187,7 +187,9 @@ def run_profiles(conn, business_date: str, max_short_lock_days: int = 90,
             json.dumps(field_src, ensure_ascii=False) if field_src else None,
             json.dumps(conflict, ensure_ascii=False) if conflict else None, now))
 
-        # 持有期
+        # 持有期：structured_days 目前没有可靠的结构化来源（申赎快照只给
+        # next_open_date，不给最短持有期），恒为 NULL；effective 实际取名称推断值。
+        # 保留这一列是为了以后接入合同条款时不改表结构与下游读取逻辑。
         structured_days = None
         name_days, lockup = infer_holding_days(f["name"], jb["full_name"] if jb else None)
         effective = max([d for d in (structured_days, name_days) if d is not None], default=None)

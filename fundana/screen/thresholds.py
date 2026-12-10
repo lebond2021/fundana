@@ -268,6 +268,50 @@ FORMAL_COMBO = {"short": 0.45, "long": 0.55}
 # 只影响排序，不参与准入（固定线/动态线仍看综合分与各项绝对指标）。
 RANK_WEIGHTS = {"composite": 0.85, "return_6m": 0.15}
 
+# P1-3：风险维度降级为上限（config rank.risk_as_cap_only=true 时生效）。
+# 2026-11-20 季度前瞻实测（24 队列）：mdd_5y IC 0.030（t 0.37）、sharpe IC 0.019
+# （t 0.33）、annual_3y IC 0.006 —— 风险类分位对前瞻收益几乎无区分度，因此允许
+# 把风险权重压到 <=0.05，改由固定线（mdd_1y_max_dec/vol_1y_max_dec）与动态线做
+# 硬上限。默认关闭：权重变更必须先在 shadow 里跑通再切生产。
+RISK_KEYS = ("mdd", "vol", "calmar", "mdd_3y", "vol_3y", "calmar_3y", "mdd_5y")
+RISK_CAP_WEIGHT_CAP = 0.05
+
+# P1-2：动量权重可配（A/B 用）。config/app.yaml 的 rank.momentum_weight 覆盖上式，
+# 0 表示纯质量排序。上限 0.5，避免“只看 6 个月涨幅”退化成追涨。
+RANK_MOMENTUM_DEFAULT = 0.15
+RANK_MOMENTUM_MAX = 0.50
+# P1-2：换手抑制（温和滞回）。上批正式名单在本次可投域里的留存率低于
+# min_overlap 时，对不在任者扣 -lambda*(min_overlap-overlap)*100 分（分位分是
+# 0–100 量纲），单次最多扣 cap 分——只压噪声换手，不把质量分整段抹平。
+TURNOVER_MIN_OVERLAP = 0.75
+TURNOVER_LAMBDA = 2.0
+TURNOVER_PENALTY_CAP = 5.0
+
+def risk_capped(weights: dict[str, float]) -> dict[str, float]:
+    """把风险类维度权重压到 <=RISK_CAP_WEIGHT_CAP，余额按比例分给其余维度。
+
+    保持权重和不变（评分仍是 0–100 量纲），不改变缺失值处理规则。
+    """
+    risk = {k: v for k, v in weights.items() if k in RISK_KEYS}
+    if not risk:
+        return dict(weights)
+    keep = {k: v for k, v in weights.items() if k not in RISK_KEYS}
+    if not keep:
+        return dict(weights)
+    freed = 0.0
+    for k, v in risk.items():
+        capped = min(float(v), RISK_CAP_WEIGHT_CAP)
+        freed += float(v) - capped
+        keep[k] = capped
+    base = sum(float(v) for k, v in keep.items() if k not in RISK_KEYS)
+    if freed > 0 and base > 0:
+        for k in list(keep):
+            if k in RISK_KEYS:
+                continue
+            keep[k] = float(keep[k]) + freed * float(keep[k]) / base
+    return {k: round(float(v), 6) for k, v in keep.items()}
+
+
 # ── L9 名额 ────────────────────────────────────────────────
 # v2：两个值仍留作兜底常量，但引擎改读 config/app.yaml 的 screen.formal_target_max /
 # screen.group_min_ratio（v1 里这两个配置键是死键，改了不生效）。
@@ -295,6 +339,10 @@ ROOKIE_WEIGHTS = {"annual_1y": 0.35, "sharpe": 0.25, "sortino": 0.15,
 ROOKIE_MIN_SCORE = 60.0          # 新锐分（0–100，同风格分位加权）
 ROOKIE_DATA_QUALITY_MIN = 70.0   # 历史短，数据必须干净
 ROOKIE_QUOTA = 30
+# P1-6：观察/受限榜过去没有配额，行数随宇宙与买不到比例漂移，同一份"变多"既可能
+# 是好基金变多，也可能只是渠道批量暂停申购。固定上限后，行数变化才可解释。
+WATCH_QUOTA = 150
+LOCKED_QUOTA = 60
 
 # ── 核心精选榜（v5 / ADR-071）：不新增 alpha 信号，只把正式候选按排序分集中 ──
 # 十队列回测（含家族/公司折叠）：核心 50 只前瞻年化 3.60% / 夏普 2.75，

@@ -761,6 +761,50 @@ def parse_index_kline(text: str) -> dict[str, Any]:
     return {"name": (data or {}).get("name"), "rows": rows, "count": len(rows)}
 
 
+def parse_tx_index_kline(text: str) -> dict[str, Any]:
+    """解析腾讯指数日线（ifzq.gtimg.cn/appstock/app/fqkline/get）。
+
+    data.<symbol>.day 每行是 [日期, 开, 收, 高, 低, 量]，收盘价取第 3 列；
+    指数没有复权概念，腾讯有时把同样的数组放在 qfqday 下，两处都接受。
+    pct_chg 由相邻收盘价还原，第一条记 None（不填 0）。
+    """
+    try:
+        payload = json.loads(text)
+    except (TypeError, ValueError) as exc:
+        raise ParseError(f"tx_index_kline 不是 JSON：{exc}") from exc
+    if not isinstance(payload, dict):
+        raise ParseError("tx_index_kline 顶层不是对象")
+    if payload.get("code") not in (0, "0", None):
+        raise ParseError(f"tx_index_kline 业务失败：code={payload.get('code')} "
+                         f"msg={payload.get('msg')}")
+    data = payload.get("data")
+    if not isinstance(data, dict) or not data:
+        # count 超过 2000 时腾讯不报错码，只把 data 降级成 [] 并给 msg="param error"。
+        raise ParseError(f"tx_index_kline 无 data：msg={payload.get('msg')!r}")
+    symbol = next(iter(data))
+    node = data.get(symbol)
+    if not isinstance(node, dict):
+        raise ParseError("tx_index_kline data 结构异常")
+    bars = node.get("day") or node.get("qfqday") or []
+    rows: list[dict[str, Any]] = []
+    prev: float | None = None
+    for bar in bars:
+        if not isinstance(bar, (list, tuple)) or len(bar) < 3:
+            continue
+        day = str(bar[0]).strip()
+        try:
+            close = float(bar[2])
+        except (TypeError, ValueError):
+            continue
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day) or close <= 0:
+            continue
+        pct = None if prev is None else round((close / prev - 1.0) * 100.0, 6)
+        rows.append({"trade_date": day, "close": close, "pct_chg": pct})
+        prev = close
+    if not rows:
+        raise ParseError("tx_index_kline 无有效行")
+    return {"name": symbol, "rows": rows, "count": len(rows)}
+
 
 def parse_csrc_lifecycle(text: str) -> dict[str, Any]:
     """解析证监会 EID 基金公告检索 JSON（advanced_search_report.do）。
@@ -800,3 +844,47 @@ def parse_csrc_lifecycle(text: str) -> dict[str, Any]:
         })
     return {"total": int(payload.get("iTotalRecords") or len(rows)),
             "rows": rows, "count": len(rows)}
+
+def parse_tx_nav(text: str) -> dict[str, Any]:
+    """解析腾讯单只最新净值（qt.gtimg.cn/?q=jj<code>，GBK）。
+
+    body 形如：
+        v_jj000003="000003~中海可转债债券A~0.0000~0.0000~~0.9160~1.1260~0.8811~2026-12-08~";
+    字段位：0 代码 1 名称 5 单位净值 6 累计净值 7 日增长率(%) 8 净值日期。
+    日期为空 / 净值<=0 的行跳过（实测 021834 这类无披露基金就是空日期），
+    个别坏行不拖垮整批；全批都坏时抛 ParseError，避免 HTTP 200 的空载荷被当成成功。
+    """
+    rows: dict[str, Any] = {}
+    skipped = 0
+    for line in str(text or "").split(";"):
+        line = line.strip()
+        if not line.startswith("v_jj"):
+            continue
+        head, _, body = line.partition("=")
+        code = head[4:].strip().strip('"')
+        parts = body.strip().strip('"').split("~")
+        if len(parts) < 9:
+            skipped += 1
+            continue
+        day = str(parts[8]).strip().replace("/", "-").replace(".", "-")
+        if re.fullmatch(r"\d{8}", day):
+            day = "%s-%s-%s" % (day[:4], day[4:6], day[6:])
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
+            skipped += 1
+            continue
+        try:
+            unit = float(parts[5])
+            acc = float(parts[6]) if parts[6].strip() else None
+            growth = float(parts[7]) if parts[7].strip() else None
+        except ValueError:
+            skipped += 1
+            continue
+        if unit <= 0:
+            skipped += 1
+            continue
+        rows[code] = {"code": code, "name": parts[1].strip(), "nav_date": day,
+                      "unit_nav": unit, "acc_nav": acc, "growth_pct": growth}
+    if not rows:
+        raise ParseError("tx_nav 无有效行（skipped=%d）" % skipped)
+    return {"rows": rows, "count": len(rows), "skipped": skipped}
+

@@ -52,6 +52,51 @@ def connect(cfg) -> sqlite3.Connection:
     return conn
 
 
+def ensure_schema(cfg) -> list[str]:
+    """打开库、跑完所有未应用的迁移、关库；返回本次新应用的版本列表。
+
+    存在的理由：镜像/代码更新了、数据卷还是老的 schema，是常驻服务最典型的
+    "新代码 + 旧库"错位。启动时补一次迁移，幂等且便宜，比每个新列各自 500 强。
+    """
+    conn = connect(cfg)
+    try:
+        return migrate(conn)
+    finally:
+        conn.close()
+
+
+def split_statements(sql: str) -> list[str]:
+    """把迁移脚本切成单条语句。
+
+    不能用 `executescript`：它在执行前会隐式 COMMIT 已有事务，脚本里的每条语句
+    各自自动提交 —— 迁移中途失败会留下半套 schema 且 `schema_migration` 里没有记录，
+    重跑直接撞 "duplicate column name"。用 `sqlite3.complete_statement` 切分后
+    在**一个事务**里逐条执行，失败整份回滚（m08764 §三.9 要求的失败恢复）。
+    """
+    stmts: list[str] = []
+    buf = ""
+    for line in sql.splitlines(keepends=True):
+        buf += line
+        if sqlite3.complete_statement(buf):
+            body = buf.strip()
+            if body and not _only_comments(body):
+                stmts.append(body)
+            buf = ""
+    tail = buf.strip()
+    if tail and not _only_comments(tail):
+        stmts.append(tail)
+    return stmts
+
+
+def _only_comments(stmt: str) -> bool:
+    for line in stmt.splitlines():
+        line = line.strip()
+        if not line or line.startswith("--"):
+            continue
+        return False
+    return True
+
+
 def migrate(conn: sqlite3.Connection) -> list[str]:
     conn.execute(
         "CREATE TABLE IF NOT EXISTS schema_migration(version TEXT PRIMARY KEY, applied_at TEXT NOT NULL, sha256 TEXT NOT NULL)"
@@ -62,12 +107,26 @@ def migrate(conn: sqlite3.Connection) -> list[str]:
         if path.name in applied:
             continue
         sql = path.read_text(encoding="utf-8")
-        conn.executescript(sql)
-        conn.execute(
-            "INSERT INTO schema_migration(version, applied_at, sha256) VALUES(?,?,?)",
-            (path.name, now_iso(), hashlib.sha256(sql.encode()).hexdigest()),
-        )
-        conn.commit()
+        sha = hashlib.sha256(sql.encode()).hexdigest()
+        # 调用方可能已经把连接放在事务里（例如传入 conn 的测试/批处理）；
+        # 这时不要再 BEGIN（会抛 "cannot start a transaction within a transaction"），
+        # 迁移语句加入外层事务，提交/回滚由调用方负责 —— 语义仍是全有或全无。
+        own_tx = not conn.in_transaction
+        if own_tx:
+            conn.execute("BEGIN")
+        try:
+            for stmt in split_statements(sql):
+                conn.execute(stmt)
+            conn.execute(
+                "INSERT INTO schema_migration(version, applied_at, sha256) VALUES(?,?,?)",
+                (path.name, now_iso(), sha),
+            )
+        except Exception:
+            if own_tx:
+                conn.rollback()
+            raise
+        if own_tx:
+            conn.commit()
         done.append(path.name)
     return done
 
@@ -75,9 +134,11 @@ def migrate(conn: sqlite3.Connection) -> list[str]:
 # ── run 生命周期 ──────────────────────────────────────────────
 def start_run(conn: sqlite3.Connection, mode: str, config_hash: str, code_version: str, notes: str | None = None) -> str:
     run_id = f"{datetime.now(CN).strftime('%Y%m%dT%H%M%S')}-{mode}-{uuid.uuid4().hex[:6]}"
+    stamp = now_iso()
     conn.execute(
-        "INSERT INTO run(run_id, mode, started_at, status, config_hash, code_version, notes) VALUES(?,?,?,?,?,?,?)",
-        (run_id, mode, now_iso(), "running", config_hash, code_version, notes),
+        "INSERT INTO run(run_id, mode, started_at, status, config_hash, code_version, notes, heartbeat_at)"
+        " VALUES(?,?,?,?,?,?,?,?)",
+        (run_id, mode, stamp, "running", config_hash, code_version, notes, stamp),
     )
     conn.commit()
     return run_id
@@ -85,10 +146,24 @@ def start_run(conn: sqlite3.Connection, mode: str, config_hash: str, code_versio
 
 def finish_run(conn: sqlite3.Connection, run_id: str, status: str, notes: str | None = None) -> None:
     conn.execute(
-        "UPDATE run SET finished_at=?, status=?, notes=COALESCE(?, notes) WHERE run_id=?",
-        (now_iso(), status, notes, run_id),
+        "UPDATE run SET finished_at=?, status=?, notes=COALESCE(?, notes), heartbeat_at=? WHERE run_id=?",
+        (now_iso(), status, notes, now_iso(), run_id),
     )
     conn.commit()
+
+
+def touch_run(conn: sqlite3.Connection, run_id: str) -> None:
+    """刷新 run 心跳。看门狗据此区分"还在跑"和"进程已经没了"。
+
+    只有 status 仍是 running 时才写：并发场景下（例如看门狗刚回收、日更
+    线程才落最后一条阶段）不能把 abandoned 又改回有心跳的活口。
+    """
+    try:
+        conn.execute("UPDATE run SET heartbeat_at=? WHERE run_id=? AND status='running'",
+                     (now_iso(), run_id))
+        conn.commit()
+    except sqlite3.Error:
+        pass
 
 
 class RunStages(list):
@@ -118,6 +193,7 @@ class RunStages(list):
                  now_iso(), json.dumps(item, ensure_ascii=False, default=str, separators=(",", ":"))),
             )
             self._conn.commit()
+            touch_run(self._conn, self._run_id)
         except sqlite3.Error:
             # 观测信息不能反过来把日更弄挂；内存里的 stages 仍然返回给调用方。
             pass
@@ -125,20 +201,33 @@ class RunStages(list):
 
 # ── L0 原始对象 ───────────────────────────────────────────────
 def put_raw(conn: sqlite3.Connection, cfg, body: bytes, url: str, http_status: int | None,
-            content_type: str | None, encoding: str) -> str:
+            content_type: str | None, encoding: str, origin: str = "original",
+            replaces_sha: str | None = None) -> str:
+    """内容寻址落库。
+
+    §七.4：内容寻址意味着"同样字节=同一个对象"，所以事后重新抓到的替代响应
+    只有两种可能——字节相同（同一对象，天然同身份）或字节不同（新 sha）。
+    为了不让替代品冒充原件，重新抓取必须显式传 origin='refetch' 与 replaces_sha，
+    这里会把身份记进 raw_object，且只允许 original→refetch 单向升级。
+    """
     sha = hashlib.sha256(body).hexdigest()
-    exists = conn.execute("SELECT 1 FROM raw_object WHERE sha256=?", (sha,)).fetchone()
+    exists = conn.execute("SELECT origin FROM raw_object WHERE sha256=?", (sha,)).fetchone()
     if not exists:
         blob = gzip.compress(body, compresslevel=6)
         conn.execute(
-            "INSERT INTO raw_object(sha256, bytes_gz, raw_size, content_type, encoding, url, http_status, fetched_at)"
-            " VALUES(?,?,?,?,?,?,?,?)",
-            (sha, blob, len(body), content_type, encoding, url, http_status, now_iso()),
+            "INSERT INTO raw_object(sha256, bytes_gz, raw_size, content_type, encoding, url,"
+            " http_status, fetched_at, origin, replaces_sha)"
+            " VALUES(?,?,?,?,?,?,?,?,?,?)",
+            (sha, blob, len(body), content_type, encoding, url, http_status, now_iso(),
+             origin, replaces_sha),
         )
         target = cfg.raw_dir / sha[:2] / f"{sha}.gz"
         target.parent.mkdir(parents=True, exist_ok=True)
         if not target.exists():
             target.write_bytes(blob)
+    elif origin == "refetch" and (exists[0] or "original") == "original":
+        conn.execute("UPDATE raw_object SET origin='refetch', replaces_sha=COALESCE(?, replaces_sha)"
+                     " WHERE sha256=?", (replaces_sha, sha))
     return sha
 
 
@@ -184,6 +273,13 @@ def update_source_state(conn: sqlite3.Connection, source_id: str, key: str, stat
         (source_id, key, now_iso(), now_iso() if success else None, status, fails,
          cooldown_until, raw_sha, error),
     )
+
+
+def invalidate_source_state(conn: sqlite3.Connection, source_id: str, key: str) -> None:
+    """撤销「新鲜」标记：解析失败时调用，避免坏响应在 ttl 内被当成缓存命中。"""
+    conn.execute(
+        "UPDATE source_state SET last_success_at=NULL, last_raw_sha256=NULL"
+        " WHERE source_id=? AND key=?", (source_id, key or "-"))
 
 
 def stats(conn: sqlite3.Connection) -> dict[str, int]:

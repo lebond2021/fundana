@@ -39,7 +39,8 @@ CSV_COLUMNS = ["fcode", "name", "company_name", "style_code", "style_label", "gr
                "scale_change_1y_pct", "quality_status", "quality_watch_n",
                "quality_unknown_n", "quality_flags", "risk_status", "risk_flags",
                "why_selected", "caveat", "recommended_share_class",
-               "share_class_advantage_3y_pct", "share_class_break_even_years"]
+               "share_class_advantage_3y_pct", "share_class_break_even_years",
+               "gates_skipped"]
 
 
 def _sha256(path: Path) -> str:
@@ -212,6 +213,10 @@ def _collect_rows(conn, run_id: str, cfg=None) -> dict[str, list[dict[str, Any]]
                                       for f in flags if f.get("status") != "ok"),
             "risk_status": risk_summary.get("status"),
             "risk_flags": risk_flags,
+            # P1-6：新锐榜只过了固定线的一部分——经理门、风险门、动态分位门都没走，
+            # 必须显式写出来，避免"上榜"被读成"通过全部闸门"。
+            "gates_skipped": ("manager_career;risk_gate;dynamic_percentile"
+                              if r["board"] == T.BOARD_ROOKIE else ""),
         }
         exp = explain.build(item)
         item["why_selected"] = explain.as_text(exp["why"])
@@ -256,6 +261,28 @@ def _grade(score: float) -> str:
     return "D"
 
 
+# P1-6：集中榜（core/core10/long）过去只出现在自己的 CSV 里，all_formal_candidates.csv
+# 只有 stable+enhanced，于是"同一只基金在几张榜上"要靠人工对表。合并成一份，
+# 用 boards 列写出它出现在哪些榜，视图重复一眼可见。
+CANDIDATE_BOARDS = (T.BOARD_STABLE, T.BOARD_ENHANCED, T.BOARD_CORE,
+                    T.BOARD_CORE10, T.BOARD_LONG)
+
+
+def _merged_candidates(boards: dict[str, list[dict[str, Any]]]) -> list[dict[str, Any]]:
+    merged: dict[str, dict[str, Any]] = {}
+    for board in CANDIDATE_BOARDS:
+        for row in boards.get(board) or []:
+            code = row["fcode"]
+            hit = merged.get(code)
+            if hit is None:
+                hit = dict(row)
+                hit["boards"] = board
+                merged[code] = hit
+            else:
+                hit["boards"] = "%s;%s" % (hit["boards"], board)
+    return list(merged.values())
+
+
 def build(conn, cfg, run_id: str) -> dict[str, Any]:
     root = Path(cfg.report_root)
     revision_id = uuid.uuid4().hex
@@ -266,8 +293,8 @@ def build(conn, cfg, run_id: str) -> dict[str, Any]:
     boards = collect_rows(conn, run_id, cfg)
     for board, rows in boards.items():
         _write_csv(rev / f"{board}.csv", rows, CSV_COLUMNS)
-    _write_csv(rev / "all_formal_candidates.csv",
-               boards["bond_stable"] + boards["bond_enhanced"], CSV_COLUMNS)
+    _write_csv(rev / "all_formal_candidates.csv", _merged_candidates(boards),
+               CSV_COLUMNS + ["boards"])
 
     run = conn.execute("SELECT * FROM screen_run WHERE run_id=?", (run_id,)).fetchone()
 

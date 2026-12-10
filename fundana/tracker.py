@@ -45,7 +45,13 @@ def _snapshot_picks(conn, publication_id: str) -> list[dict[str, Any]]:
 
 def _apply_snapshot(conn, snap, picks, prev, prev_picks, snapshots_total: int,
                     now: str) -> dict[str, int]:
-    """把一份快照记进跟踪表：新增 / 在榜 / 回流 / 退出。prev 是上一个交易日的快照。"""
+    """把一份快照记进跟踪表：新增 / 在榜 / 回流 / 退出。
+
+    prev 是**上一个不同业务日（净值日）**的快照，不是"上一代 publication"：
+    同一交易日重发（gen95/gen96 都是 nav 12-08）只保留最后一份快照，
+    所以 prev_publication_id 可能跨过若干代（gen96 → gen94）——这是业务语义，
+    不是漏写。事件里同时记 prev_basis / prev_business_date 供事后核对。
+    """
     prev_id = prev["publication_id"] if prev else None
     business_date = snap["business_date"]
     run_id = snap["run_id"]
@@ -104,7 +110,10 @@ def _apply_snapshot(conn, snap, picks, prev, prev_picks, snapshots_total: int,
             " detail_json, created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (snap["publication_id"], business_date, run_id, fcode, change, p.get("board"),
              p.get("rank"), p.get("formal_score"), p.get("confidence"), prev_id, delta,
-             json.dumps({"style_code": p.get("style_code")}, ensure_ascii=False), now))
+             json.dumps({"style_code": p.get("style_code"),
+                         "prev_basis": "prev_business_date_snapshot" if prev_id else "none",
+                         "prev_business_date": (prev or {}).get("business_date")},
+                        ensure_ascii=False), now))
 
     if prev_id:
         for fcode in prev_picks:
@@ -119,7 +128,11 @@ def _apply_snapshot(conn, snap, picks, prev, prev_picks, snapshots_total: int,
                 " fcode, change, board, rank, formal_score, confidence, prev_publication_id,"
                 " score_delta, detail_json, created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (snap["publication_id"], business_date, run_id, fcode, "exited", None, None, None,
-                 None, prev_id, None, json.dumps({"reason": "absent_in_this_snapshot"}), now))
+                 None, prev_id, None,
+                 json.dumps({"reason": "absent_in_this_snapshot",
+                             "prev_basis": "prev_business_date_snapshot",
+                             "prev_business_date": (prev or {}).get("business_date")},
+                            ensure_ascii=False), now))
         # 未在上一快照但仍在跟踪表里的（此前已退出）本次仍未入选 → 保持 exited，不加次数
     return {"entered": entered, "held": held, "returned": returned, "exited": exited}
 

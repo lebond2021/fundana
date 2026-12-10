@@ -86,6 +86,10 @@ class Fetcher:
         state = db.get_source_state(self.conn, source_id, key or "-")
         if not state or not state["last_success_at"]:
             return None
+        if state["last_status"] != "ok":
+            # HTTP 200 但解析失败的响应也会写 sha：内容不可用时不能当缓存命中，
+            # 否则坏响应在 ttl 内反复顶掉新请求（腾讯 count 超限的 param error 踩过）。
+            return None
         last = db.parse_ts(state["last_success_at"])
         if last is None:
             return None
@@ -93,16 +97,49 @@ class Fetcher:
             return state["last_raw_sha256"]
         return None
 
+    def _cached_body(self, sha: str | None) -> bytes | None:
+        """缓存命中也必须真能读到 raw 对象。
+
+        raw 目录会按保留策略清理，source_state 却还在 ttl 内；命中已清理的
+        sha 会直接 KeyError，让该源在 ttl 到期前每次抓取都失败
+        （2026-12-08 回放里 lifecycle 采集就是撞上这个：raw_object 不存在:
+        da126e11…，而该 sha 在生产 raw 目录里早已不存在）。
+        读不到就当作未命中，走网络重新取。
+        """
+        if not sha:
+            return None
+        try:
+            return db.get_raw(self.conn, sha)
+        except KeyError:
+            return None
+
+    @staticmethod
+    def _state_key(key: str | None, variables: dict[str, Any] | None,
+                   params: dict[str, Any] | None) -> str | None:
+        """缓存键 = 资源键 + 全部请求变量/查询参数（顺序无关）。"""
+        parts = []
+        for name, val in sorted((variables or {}).items()):
+            parts.append("%s=%s" % (name, val))
+        for name, val in sorted((params or {}).items()):
+            parts.append("%s=%s" % (name, val))
+        if not parts:
+            return key
+        return "%s|%s" % (key or "-", "&".join(parts))
+
     def get(self, source_id: str, key: str | None = None, *,
             force: bool = False, params: dict[str, Any] | None = None,
             allow_cache: bool = True, timeout: int | None = None,
-            variables: dict[str, Any] | None = None) -> FetchResult:
+            variables: dict[str, Any] | None = None,
+            raw_origin: str = "original", raw_replaces: str | None = None) -> FetchResult:
         spec = self.cfg.sources[source_id]
         url = self.build_url(source_id, key, variables)
+        # 缓存/状态键必须带变量：分页与参数化资源共用同一个 key 时，
+        # 第二次请求会命中第一次的缓存（DJ-03 实测 page=2 拿到 page=1 的 5 条）。
+        skey = self._state_key(key, variables, params)
         if allow_cache and not force:
-            cached_sha = self.is_fresh(source_id, key)
-            if cached_sha:
-                body = db.get_raw(self.conn, cached_sha)
+            cached_sha = self.is_fresh(source_id, skey)
+            body = self._cached_body(cached_sha)
+            if body is not None:
                 text = self._decode(body, spec.encoding)
                 return FetchResult(source_id, key, url, 200, text, cached_sha, True, "ok",
                                    None, from_cache=True)
@@ -124,22 +161,23 @@ class Fetcher:
                 last_status = resp.status_code
                 if resp.status_code >= 500:
                     last_err = f"HTTP {resp.status_code}"
-                    db.log_fetch(self.conn, self.run_id, source_id, key, url, started_at, duration,
+                    db.log_fetch(self.conn, self.run_id, source_id, skey, url, started_at, duration,
                                  resp.status_code, False, "http_error", last_err, None, attempt)
                     if attempt < attempts:
                         time.sleep(float(backoff[min(attempt - 1, len(backoff) - 1)]))
                         continue
-                    db.update_source_state(self.conn, source_id, key or "-", "http_error", None, last_err, False)
+                    db.update_source_state(self.conn, source_id, skey or "-", "http_error", None, last_err, False)
                     self.conn.commit()
                     return FetchResult(source_id, key, url, resp.status_code, "", None, False,
                                        "http_error", last_err)
                 if resp.status_code >= 400:
                     last_err = f"HTTP {resp.status_code}"
                     sha = db.put_raw(self.conn, self.cfg, resp.content, url, resp.status_code,
-                                     resp.headers.get("Content-Type"), spec.encoding)
-                    db.log_fetch(self.conn, self.run_id, source_id, key, url, started_at, duration,
+                                     resp.headers.get("Content-Type"), spec.encoding,
+                                     origin=raw_origin, replaces_sha=raw_replaces)
+                    db.log_fetch(self.conn, self.run_id, source_id, skey, url, started_at, duration,
                                  resp.status_code, False, "http_error", last_err, sha, attempt)
-                    db.update_source_state(self.conn, source_id, key or "-", "http_error", sha, last_err, False)
+                    db.update_source_state(self.conn, source_id, skey or "-", "http_error", sha, last_err, False)
                     self.conn.commit()
                     return FetchResult(source_id, key, url, resp.status_code, "", sha, False,
                                        "http_error", last_err)
@@ -147,47 +185,50 @@ class Fetcher:
                 body = resp.content
                 text = self._decode(body, spec.encoding, resp.encoding)
                 sha = db.put_raw(self.conn, self.cfg, body, url, resp.status_code,
-                                 resp.headers.get("Content-Type"), spec.encoding)
+                                 resp.headers.get("Content-Type"), spec.encoding,
+                                     origin=raw_origin, replaces_sha=raw_replaces)
                 if not text.strip():
-                    db.log_fetch(self.conn, self.run_id, source_id, key, url, started_at, duration,
+                    db.log_fetch(self.conn, self.run_id, source_id, skey, url, started_at, duration,
                                  resp.status_code, False, "provider_null", "空响应体", sha, attempt)
-                    db.update_source_state(self.conn, source_id, key or "-", "provider_null", sha,
+                    db.update_source_state(self.conn, source_id, skey or "-", "provider_null", sha,
                                            "空响应体", False)
                     self.conn.commit()
                     return FetchResult(source_id, key, url, resp.status_code, "", sha, False,
                                        "provider_null", "空响应体")
-                db.log_fetch(self.conn, self.run_id, source_id, key, url, started_at, duration,
+                db.log_fetch(self.conn, self.run_id, source_id, skey, url, started_at, duration,
                              resp.status_code, True, "ok", None, sha, attempt)
-                db.update_source_state(self.conn, source_id, key or "-", "ok", sha, None, True)
+                db.update_source_state(self.conn, source_id, skey or "-", "ok", sha, None, True)
                 self.conn.commit()
                 return FetchResult(source_id, key, url, resp.status_code, text, sha, True, "ok")
 
             except (requests.Timeout, requests.ConnectionError) as exc:
                 duration = int((time.monotonic() - t0) * 1000)
                 last_err = f"{type(exc).__name__}: {exc}"
-                db.log_fetch(self.conn, self.run_id, source_id, key, url, started_at, duration,
+                db.log_fetch(self.conn, self.run_id, source_id, skey, url, started_at, duration,
                              None, False, "timeout", last_err, None, attempt)
                 if attempt < attempts:
                     time.sleep(float(backoff[min(attempt - 1, len(backoff) - 1)]))
                     continue
-                db.update_source_state(self.conn, source_id, key or "-", "timeout", None, last_err, False)
+                db.update_source_state(self.conn, source_id, skey or "-", "timeout", None, last_err, False)
                 self.conn.commit()
                 return FetchResult(source_id, key, url, None, "", None, False, "timeout", last_err)
 
-        db.update_source_state(self.conn, source_id, key or "-", "http_error", None, last_err, False)
+        db.update_source_state(self.conn, source_id, skey or "-", "http_error", None, last_err, False)
         self.conn.commit()
         return FetchResult(source_id, key, url, last_status, "", None, False, "http_error", last_err)
 
     def post_form(self, source_id: str, key: str | None = None, *,
                   data: dict[str, Any] | None = None, force: bool = False,
-                  allow_cache: bool = True, timeout: int | None = None) -> FetchResult:
+                  allow_cache: bool = True, timeout: int | None = None,
+                  raw_origin: str = "original",
+                  raw_replaces: str | None = None) -> FetchResult:
         """POST application/x-www-form-urlencoded；与 get() 同样落 raw_object/fetch_log。"""
         spec = self.cfg.sources[source_id]
         url = self.build_url(source_id, key)
         if allow_cache and not force:
             cached_sha = self.is_fresh(source_id, key)
-            if cached_sha:
-                body = db.get_raw(self.conn, cached_sha)
+            body = self._cached_body(cached_sha)
+            if body is not None:
                 text = self._decode(body, spec.encoding)
                 return FetchResult(source_id, key, url, 200, text, cached_sha, True, "ok",
                                    None, from_cache=True)
@@ -220,7 +261,8 @@ class Fetcher:
                 if resp.status_code >= 400:
                     last_err = f"HTTP {resp.status_code}"
                     sha = db.put_raw(self.conn, self.cfg, resp.content, url, resp.status_code,
-                                     resp.headers.get("Content-Type"), spec.encoding)
+                                     resp.headers.get("Content-Type"), spec.encoding,
+                                     origin=raw_origin, replaces_sha=raw_replaces)
                     db.log_fetch(self.conn, self.run_id, source_id, key, url, started_at, duration,
                                  resp.status_code, False, "http_error", last_err, sha, attempt)
                     db.update_source_state(self.conn, source_id, key or "-", "http_error", sha, last_err, False)
@@ -231,7 +273,8 @@ class Fetcher:
                 body = resp.content
                 text = self._decode(body, spec.encoding, resp.encoding)
                 sha = db.put_raw(self.conn, self.cfg, body, url, resp.status_code,
-                                 resp.headers.get("Content-Type"), spec.encoding)
+                                 resp.headers.get("Content-Type"), spec.encoding,
+                                     origin=raw_origin, replaces_sha=raw_replaces)
                 if not text.strip():
                     db.log_fetch(self.conn, self.run_id, source_id, key, url, started_at, duration,
                                  resp.status_code, False, "provider_null", "空响应体", sha, attempt)
@@ -270,6 +313,7 @@ class Fetcher:
             (status, message, self.run_id, result.source_id, result.key))
         db.update_source_state(self.conn, result.source_id, result.key or "-", status,
                                result.raw_sha256, message, False)
+        db.invalidate_source_state(self.conn, result.source_id, result.key or "-")
         self.conn.commit()
         return FetchResult(result.source_id, result.key, result.url, result.http_status, result.text,
                            result.raw_sha256, False, status, message, result.from_cache)

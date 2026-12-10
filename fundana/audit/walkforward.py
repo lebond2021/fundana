@@ -37,7 +37,10 @@
 from __future__ import annotations
 
 import json
+import math
+import random
 from datetime import date
+from pathlib import Path
 from typing import Any, Sequence
 
 from .. import db, fundtypes
@@ -49,10 +52,16 @@ from ..metrics import risk as risk_mod
 from ..metrics import window as window_mod
 from ..screen import engine as screen_engine
 from ..screen import thresholds as T
+from . import dsr as dsr_mod
 
 DEFAULT_YEARS = (2020, 2021, 2022, 2023, 2024, 2025)
 MIN_FORWARD_OBS = 200
 FORWARD_TOLERANCE_DAYS = 20
+# P1-1：IC 的分母从"固定线通过者"改为"可投域"（base_gate 通过）。固定线只留 ~150 只，
+# 每年一个队列只有 6 个点，IC 的抽样误差比信号本身还大；可投域有上千只，才有统计意义。
+# 固定线域继续并行输出，作为"换域是否改变结论"的对照。
+IC_DOMAINS = ("gate_pass", "fixed_pass")
+QUARTER_ENDS = ("03-31", "06-30", "09-30", "12-31")
 # Phase 2 研究键：long_score 是生产 long_core/long_formal 的 40/60 合成，
 # annual_5y/mdd_5y 是纯 5 年证据，用来检验“长期权重是否真的改善前瞻表现”。
 RANK_KEYS = ("rank_score", "composite", "formal_score", "sharpe", "return_6m", "return_1y",
@@ -61,6 +70,11 @@ RANK_KEYS = ("rank_score", "composite", "formal_score", "sharpe", "return_6m", "
 
 def cohort_dates(years: Sequence[int], month_day: str = "06-30") -> list[str]:
     return [f"{int(y)}-{month_day}" for y in years]
+
+
+def quarter_dates(years: Sequence[int]) -> list[str]:
+    """季度队列：每年 3/6/9/12 月末。6 年 = 24 个队列，IC 才有分布可谈。"""
+    return [f"{int(y)}-{md}" for y in years for md in QUARTER_ENDS]
 
 
 def _coverage(conn, as_of: str) -> dict[str, dict[str, Any]]:
@@ -76,16 +90,12 @@ def _coverage(conn, as_of: str) -> dict[str, dict[str, Any]]:
     return out
 
 
-def _forward(conn, cfg, fcode: str, start: str, end: str) -> dict[str, Any] | None:
-    """前瞻窗口（start, end] 的收益与风险指标；观测不足返回 None。"""
-    raw = conn.execute(
-        "SELECT nav_date, unit_nav, acc_nav, growth_pct FROM fund_nav_daily"
-        " WHERE fcode=? AND nav_date>? AND nav_date<=? ORDER BY nav_date",
-        (fcode, start, end)).fetchall()
-    rows = [window_mod.NavRow(r["nav_date"], r["unit_nav"], r["acc_nav"], r["growth_pct"])
-            for r in raw]
+def _forward_from_rows(cfg, rows: Sequence[Any], start: str) -> dict[str, Any] | None:
+    """已取好的前瞻窗口（start, end] 观测 → 收益与风险指标；观测不足返回 None。"""
+    if not rows:
+        return None
     # 复用生产的有效收益序列（含 growth_pct 伪零还原），避免回测与上线口径分叉。
-    rets, _recon = window_mod.effective_returns(rows)
+    rets, _recon = window_mod.effective_returns(list(rows))
     if len(rets) < MIN_FORWARD_OBS:
         return None
     span = (date.fromisoformat(rows[-1].nav_date) - date.fromisoformat(start)).days
@@ -96,6 +106,36 @@ def _forward(conn, cfg, fcode: str, start: str, end: str) -> dict[str, Any] | No
                          trading_days=td, caps=caps)
     return {"total_pct": m.get("total_return_pct"), "annual": m.get("annual_dec"),
             "sharpe": m.get("sharpe")}
+
+
+def _forward(conn, cfg, fcode: str, start: str, end: str) -> dict[str, Any] | None:
+    """前瞻窗口（start, end] 的收益与风险指标；观测不足返回 None。"""
+    raw = conn.execute(
+        "SELECT nav_date, unit_nav, acc_nav, growth_pct FROM fund_nav_daily"
+        " WHERE fcode=? AND nav_date>? AND nav_date<=? ORDER BY nav_date",
+        (fcode, start, end)).fetchall()
+    rows = [window_mod.NavRow(r["nav_date"], r["unit_nav"], r["acc_nav"], r["growth_pct"])
+            for r in raw]
+    return _forward_from_rows(cfg, rows, start)
+
+
+def _forward_many(conn, cfg, codes: Sequence[str], start: str, end: str) -> dict[str, Any]:
+    """批量前瞻收益：一次扫 (start, end] 的全部净值，按 fcode 分组后逐只算指标。
+
+    可投域上千只时逐只查询会把 IO 放大到无法接受（24 队列 x 2000 只 = 4.8 万次）。
+    """
+    wanted = set(codes)
+    if not wanted:
+        return {}
+    rows_by: dict[str, list[Any]] = {}
+    for r in conn.execute(
+            "SELECT fcode, nav_date, unit_nav, acc_nav, growth_pct FROM fund_nav_daily"
+            " WHERE nav_date>? AND nav_date<=? ORDER BY fcode, nav_date", (start, end)):
+        code = r["fcode"]
+        if code in wanted:
+            rows_by.setdefault(code, []).append(
+                window_mod.NavRow(r["nav_date"], r["unit_nav"], r["acc_nav"], r["growth_pct"]))
+    return {code: _forward_from_rows(cfg, rows, start) for code, rows in rows_by.items()}
 
 
 def _metric_end_date(metrics: dict[int, dict[str, Any]]) -> str | None:
@@ -383,12 +423,37 @@ def _enhanced_block(conn, cfg, as_of: str, cands: list[Any], gate_pass: list[Any
     }
 
 
+def _ic_for(codes: Sequence[Any], scores: dict[str, dict[str, Any]],
+            fwd: dict[str, dict[str, Any]]) -> dict[str, dict[str, float | None]]:
+    """逐排序键的 Spearman IC（对前瞻年化与前瞻夏普各一列）。"""
+    out: dict[str, dict[str, float | None]] = {}
+    for key in RANK_KEYS:
+        xs: dict[str, float] = {}
+        ys_annual: dict[str, float] = {}
+        ys_sharpe: dict[str, float] = {}
+        for c in codes:
+            f = fwd.get(c["fcode"])
+            v = _key_value(c, scores[c["fcode"]], key)
+            if f is None or v is None:
+                continue
+            xs[c["fcode"]] = float(v)
+            if f["annual"] is not None:
+                ys_annual[c["fcode"]] = f["annual"]
+            if f["sharpe"] is not None:
+                ys_sharpe[c["fcode"]] = f["sharpe"]
+        out[key] = {"annual": spearman(xs, ys_annual), "sharpe": spearman(xs, ys_sharpe)}
+    return out
+
+
 def run_cohort(conn, cfg, as_of: str, *, top: int = 118, horizon_days: int = 365,
                contract_id: str | None = None, style_asof: bool = True,
                include_enhanced: bool = False,
                include_portfolio: bool = False,
                portfolio_weighting: str = "equal",
-               include_liquidated: bool = True) -> dict[str, Any]:
+               include_liquidated: bool = True,
+               ic_domain: str = "gate_pass") -> dict[str, Any]:
+    if ic_domain not in IC_DOMAINS:
+        raise ValueError("ic_domain 必须是 %s 之一: %r" % (",".join(IC_DOMAINS), ic_domain))
     contract_id = contract_id or str(cfg.get("risk", "formula_contract",
                                              default=metrics_contract.FORMULA_CONTRACT))
     style_map, style_hits = style_asof_map(conn, as_of) if style_asof else ({}, 0)
@@ -405,8 +470,14 @@ def run_cohort(conn, cfg, as_of: str, *, top: int = 118, horizon_days: int = 365
     end = date.fromordinal(date.fromisoformat(as_of).toordinal() + horizon_days).isoformat()
     enhanced = (_enhanced_block(conn, cfg, as_of, cands, gate_pass, end)
                 if include_enhanced else None)
-    fwd = {c["fcode"]: _forward(conn, cfg, c["fcode"], as_of, end) for c in fixed_pass}
+    fwd = _forward_many(conn, cfg, [c["fcode"] for c in fixed_pass], as_of, end)
     pool = {k: v for k, v in fwd.items() if v}
+    ic_pool = gate_pass if ic_domain == "gate_pass" else fixed_pass
+    if ic_domain == "gate_pass":
+        fwd_ic = _forward_many(conn, cfg, [c["fcode"] for c in ic_pool], as_of, end)
+        fwd_ic = {k: v for k, v in fwd_ic.items() if v}
+    else:
+        fwd_ic = pool
     if not pool:
         out = {"as_of": as_of, "universe": len(cands), "gate_pass": len(gate_pass),
                "fixed_pass": len(fixed_pass), "note": "no_forward_window", "boards": {},
@@ -440,21 +511,8 @@ def run_cohort(conn, cfg, as_of: str, *, top: int = 118, horizon_days: int = 365
             "hit_rate": round(hits / len(picked), 4) if picked else None,
         }
 
-    ic = {}
-    for key in RANK_KEYS:
-        xs = {}
-        ys_annual, ys_sharpe = {}, {}
-        for c in fixed_pass:
-            f = pool.get(c["fcode"])
-            v = _key_value(c, scores[c["fcode"]], key)
-            if f is None or v is None:
-                continue
-            xs[c["fcode"]] = float(v)
-            if f["annual"] is not None:
-                ys_annual[c["fcode"]] = f["annual"]
-            if f["sharpe"] is not None:
-                ys_sharpe[c["fcode"]] = f["sharpe"]
-        ic[key] = {"annual": spearman(xs, ys_annual), "sharpe": spearman(xs, ys_sharpe)}
+    ic = _ic_for(ic_pool, scores, fwd_ic)
+    ic_fixed = ic if ic_domain == "fixed_pass" else _ic_for(fixed_pass, scores, pool)
 
     out = {
         "as_of": as_of,
@@ -466,6 +524,8 @@ def run_cohort(conn, cfg, as_of: str, *, top: int = 118, horizon_days: int = 365
         "universe": len(cands),
         "gate_pass": len(gate_pass),
         "fixed_pass": len(fixed_pass),
+        "ic_domain": ic_domain,
+        "ic_pool_n": len(fwd_ic),
         "pool": {
             "n": len(pool),
             "annual_median_pct": None if pool_med_annual is None else round(100 * pool_med_annual, 2),
@@ -473,6 +533,7 @@ def run_cohort(conn, cfg, as_of: str, *, top: int = 118, horizon_days: int = 365
         },
         "boards": boards,
         "ic": ic,
+        "ic_fixed": ic_fixed,
     }
     if enhanced is not None:
         out["enhanced"] = enhanced
@@ -484,35 +545,109 @@ def run_cohort(conn, cfg, as_of: str, *, top: int = 118, horizon_days: int = 365
     return out
 
 
+def bootstrap_ci(xs: Sequence[float], *, resamples: int = 2000,
+                 alpha: float = 0.05, seed: int = 20261120) -> list[float] | None:
+    """均值的 percentile bootstrap 置信区间（固定 seed，可复现）。"""
+    if len(xs) < 3:
+        return None
+    rng = random.Random(seed)
+    n = len(xs)
+    means = []
+    for _ in range(resamples):
+        means.append(sum(xs[rng.randrange(n)] for _ in range(n)) / n)
+    means.sort()
+    lo = means[int(math.floor(resamples * alpha / 2))]
+    hi = means[min(resamples - 1, int(math.ceil(resamples * (1 - alpha / 2))) - 1)]
+    return [round(lo, 4), round(hi, 4)]
+
+
+def series_stats(values: Sequence[float | None], n_trials: int) -> dict[str, Any]:
+    """一条逐队列序列的分布统计：均值/t/自助 CI/正号比例/DSR。"""
+    xs = [float(v) for v in values if v is not None]
+    if not xs:
+        return {"n": 0, "mean": None, "t": None, "ci95": None,
+                "positive_ratio": None, "dsr": None}
+    n = len(xs)
+    mean = sum(xs) / n
+    sd = math.sqrt(sum((x - mean) ** 2 for x in xs) / (n - 1)) if n > 1 else 0.0
+    t = (mean / (sd / math.sqrt(n))) if sd > 0 and n > 1 else None
+    return {
+        "n": n,
+        "mean": round(mean, 4),
+        "sd": round(sd, 4),
+        "t": None if t is None else round(t, 3),
+        "ci95": bootstrap_ci(xs),
+        "positive_ratio": round(sum(1 for x in xs if x > 0) / n, 4),
+        "min": round(min(xs), 4),
+        "max": round(max(xs), 4),
+        "dsr": dsr_mod.deflated_sharpe(xs, n_trials),
+    }
+
+
+def _verdict(annual_stats: dict[str, Any] | None) -> dict[str, Any]:
+    """验收线（计划 P1-1）：IC 自助 CI 下界 > 0 且 DSR >= 0.95 才算策略有效。"""
+    stats = annual_stats or {}
+    ci = stats.get("ci95") or [None, None]
+    dsr = (stats.get("dsr") or {}).get("dsr")
+    lower = ci[0]
+    passed = bool(lower is not None and lower > 0 and dsr is not None and dsr >= 0.95)
+    reasons = []
+    if lower is None:
+        reasons.append("ic_ci_missing")
+    elif lower <= 0:
+        reasons.append("ic_ci_lower_not_positive")
+    if dsr is None:
+        reasons.append("dsr_missing")
+    elif dsr < 0.95:
+        reasons.append("dsr_below_0.95")
+    return {"passed": passed, "reason": ",".join(reasons) if reasons else None,
+            "rule": "IC 自助 95% CI 下界>0 且 DSR>=0.95"}
+
+
 def run(conn, cfg, years: Sequence[int] = DEFAULT_YEARS, *, top: int = 118,
         horizon_days: int = 365, style_asof: bool = True,
         include_enhanced: bool = False,
         include_portfolio: bool = False,
         portfolio_weighting: str = "equal",
-        include_liquidated: bool = True) -> dict[str, Any]:
+        include_liquidated: bool = True,
+        quarterly: bool = True, month_day: str = "06-30",
+        ic_domain: str = "gate_pass", n_trials: int | None = None) -> dict[str, Any]:
+    dates = quarter_dates(years) if quarterly else cohort_dates(years, month_day)
+    trials = int(n_trials) if n_trials else len(RANK_KEYS)
     cohorts = [run_cohort(conn, cfg, d, top=top, horizon_days=horizon_days,
                           style_asof=style_asof, include_enhanced=include_enhanced,
                           include_portfolio=include_portfolio,
                           portfolio_weighting=portfolio_weighting,
-                          include_liquidated=include_liquidated)
-               for d in cohort_dates(years)]
+                          include_liquidated=include_liquidated, ic_domain=ic_domain)
+               for d in dates]
     summary: dict[str, dict[str, Any]] = {}
     for key in RANK_KEYS:
         rows = [c["boards"][key] for c in cohorts if c.get("boards", {}).get(key)]
         if not rows:
             continue
+        annual_ic = [(c.get("ic") or {}).get(key, {}).get("annual") for c in cohorts
+                     if c.get("boards", {}).get(key)]
+        sharpe_ic = [(c.get("ic") or {}).get(key, {}).get("sharpe") for c in cohorts
+                     if c.get("boards", {}).get(key)]
+        fixed_ic = [(c.get("ic_fixed") or {}).get(key, {}).get("annual") for c in cohorts
+                    if c.get("boards", {}).get(key)]
+        annual_stats = series_stats(annual_ic, trials)
         summary[key] = {
             "annual_mean_pct": round(sum(r["annual_mean_pct"] or 0.0 for r in rows) / len(rows), 2),
             "sharpe_mean": round(sum(r["sharpe_mean"] or 0.0 for r in rows) / len(rows), 3),
             "hit_rate": round(sum(r["hit_rate"] or 0.0 for r in rows) / len(rows), 4),
-            "ic_annual": round(sum((c["ic"][key]["annual"] or 0.0) for c in cohorts
-                                   if c.get("boards", {}).get(key)) / len(rows), 4),
-            "ic_sharpe": round(sum((c["ic"][key]["sharpe"] or 0.0) for c in cohorts
-                                   if c.get("boards", {}).get(key)) / len(rows), 4),
+            "ic_annual": annual_stats["mean"],
+            "ic_sharpe": series_stats(sharpe_ic, trials)["mean"],
+            "ic_annual_stats": annual_stats,
+            "ic_fixed_annual_stats": series_stats(fixed_ic, trials),
+            "verdict": _verdict(annual_stats),
         }
     out = {"top": top, "horizon_days": horizon_days,
            "portfolio_weighting": portfolio_weighting,
-           "cohorts": cohorts, "summary": summary}
+           "cohorts": cohorts, "summary": summary,
+           "cohort_dates": dates, "quarterly": bool(quarterly),
+           "ic_domain": ic_domain, "n_trials": trials,
+           "generated_at": db.now_iso()}
     if include_portfolio:
         from . import portfolio as portfolio_mod
         out["portfolio_summary"] = portfolio_mod.summarize(cohorts)
@@ -525,6 +660,25 @@ def _num(value: float | None, digits: int = 2) -> str:
 
 def _rate(value: float | None) -> str:
     return "-" if value is None else f"{value:.1%}"
+
+
+def write_outputs(result: dict[str, Any], report_root: str | Path) -> tuple[Path, Path]:
+    """把明细与可读摘要落到 reports/analysis/walkforward/（P1-1 要求强制落盘）。
+
+    同时写一份固定的 summary.md（最新覆盖），发布物与 phase2 都按这个路径读，
+    避免再出现“写死某天日期”的取数方式。
+    """
+    out_dir = Path(report_root) / "analysis" / "walkforward"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    day = str(result.get("generated_at") or db.now_iso())[:10]
+    text = render(result)
+    json_path = out_dir / ("walkforward-%s.json" % day)
+    md_path = out_dir / ("walkforward-%s.md" % day)
+    json_path.write_text(json.dumps(result, ensure_ascii=False, indent=2, default=str),
+                         encoding="utf-8")
+    md_path.write_text(text, encoding="utf-8")
+    (out_dir / "summary.md").write_text(text, encoding="utf-8")
+    return json_path, md_path
 
 
 def render(result: dict[str, Any]) -> str:
@@ -549,11 +703,27 @@ def render(result: dict[str, Any]) -> str:
         if cov:
             lines.append(f"\nscale_asof 覆盖：均值 {sum(cov)/len(cov):.1%}，最低 {min(cov):.1%}（缺失时回退当前规模）")
     lines.append("")
-    lines.append(f"{'key':<14}{'年化%':>8}{'夏普':>7}{'命中率':>8}{'IC年化':>8}{'IC夏普':>8}")
+    lines.append(f"{'key':<14}{'年化%':>8}{'夏普':>7}{'命中率':>8}{'IC均值':>8}"
+                 f"{'t':>7}{'CI下界':>8}{'正号':>7}{'DSR':>7}{'结论':>8}")
     for k in keys:
         s = result["summary"][k]
+        st = s.get("ic_annual_stats") or {}
+        ci = (st.get("ci95") or [None, None])[0]
+        dsr = (st.get("dsr") or {}).get("dsr")
+        verdict = "有效" if (s.get("verdict") or {}).get("passed") else "未通过"
         lines.append(f"{k:<14}{s['annual_mean_pct']:>8.2f}{s['sharpe_mean']:>7.2f}"
-                     f"{s['hit_rate']:>8.2%}{s['ic_annual']:>8.3f}{s['ic_sharpe']:>8.3f}")
+                     f"{s['hit_rate']:>8.2%}{_num(s.get('ic_annual'), 3):>8}"
+                     f"{_num(st.get('t'), 2):>7}{_num(ci, 3):>8}"
+                     f"{_rate(st.get('positive_ratio')):>7}{_num(dsr, 3):>7}{verdict:>8}")
+    lines.append("")
+    lines.append(f"IC 域={result.get('ic_domain', 'gate_pass')}；队列={len(result.get('cohort_dates') or result['cohorts'])}"
+                 f"（季度={result.get('quarterly', False)}）；n_trials={result.get('n_trials', len(keys))}")
+    lines.append("验收线：IC 自助 95% CI 下界 > 0 且 DSR >= 0.95 才算排序键有效；"
+                 "未通过时报告只能写“未通过验证”，不能写“已验证有效”。")
+    if result.get("summary"):
+        worst = [k for k in keys if not (result["summary"][k].get("verdict") or {}).get("passed")]
+        lines.append("结论：%s" % ("全部排序键均未通过前瞻验证" if len(worst) == len(keys)
+                                  else "通过：" + "、".join(k for k in keys if k not in worst)))
     pf = [c for c in result["cohorts"] if c.get("portfolio")]
     if pf:
         lines.append("")

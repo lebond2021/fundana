@@ -24,6 +24,7 @@ from ..fees import holding as holding_mod
 from ..fuse.scale import scale_asof_map, share_scale_asof_map
 from ..metrics import comparability
 from ..metrics import engine as metrics_engine
+from ..metrics import pit as metric_pit
 from ..labels import CHECK_UNITS
 from . import pool as pool_mod
 from . import relief as relief_mod
@@ -40,7 +41,10 @@ class Candidate(dict):
 
 def _load_candidates(conn, business_date: str, formula_contract: str,
                       types=None, buyable_fallback: bool = False,
-                      as_of: str | None = None) -> list[Candidate]:
+                      as_of: str | None = None,
+                      universe: set[str] | None = None,
+                      pit_mode: str = "auto",
+                      pit_out: dict[str, Any] | None = None) -> list[Candidate]:
     """载入候选。
 
     buyable_fallback 只给历史回测用：库里最早的申赎快照晚于回测日时，严格按
@@ -49,6 +53,9 @@ def _load_candidates(conn, business_date: str, formula_contract: str,
 
     as_of 是 PIT 截止日（默认 business_date）：规模/份额/经理任职按该日回看历史，
     找不到历史时才回退到 profile 当前值，并在 scale_source/tenure_source 标记。
+
+    universe（第三阶段 P0-01）：本轮已冻结的基金池。给定时候选母体与覆盖率分母
+    完全一致；不传时退回旧口径（fund 全表活跃代码），只服务历史回测与旧测试。
     """
     as_of = (as_of or business_date)[:10]
     clause, params = fundtypes.where(types, column="f.type_group")
@@ -102,10 +109,15 @@ def _load_candidates(conn, business_date: str, formula_contract: str,
         f" WHERE {clause}{lifecycle_clause}"
         " ORDER BY f.fcode", [*tenure_params, business_date,
                               *params, *([as_of] if has_lifecycle else [])]).fetchall()
-    metrics: dict[str, dict[int, dict[str, Any]]] = {}
-    for m in conn.execute("SELECT * FROM fund_metric WHERE formula_contract=?"
-                          " ORDER BY fcode, period_days", (formula_contract,)):
-        metrics.setdefault(m["fcode"], {})[m["period_days"]] = dict(m)
+    if universe is not None:
+        rows = [r for r in rows if r["fcode"] in universe]
+    # F-08：指标必须按 as_of 取 PIT 快照。旧实现直接读 fund_metric（最新一期），
+    # 回放历史日期时等于拿今天重算的数去筛过去，仅靠 end_date<=as_of 也拦不住
+    # 事后重算。这里把取数来源记进 pit_out，交给门禁判断是否允许降级。
+    metrics, pit_meta = metric_pit.resolve(conn, as_of, formula_contract, mode=pit_mode)
+    if pit_out is not None:
+        pit_out.clear()
+        pit_out.update(pit_meta)
     scale_map: dict[str, dict] = {}
     share_scale_map: dict[str, dict] = {}
     if has_scale_table:
@@ -119,6 +131,7 @@ def _load_candidates(conn, business_date: str, formula_contract: str,
     for r in rows:
         cand = Candidate(dict(r))
         cand["metrics"] = metrics.get(r["fcode"], {})
+        cand["pit_source"] = pit_meta.get("source")
         m365 = cand["metrics"].get(365) or {}
         cand["metric_end_date"] = (str(m365.get("end_date"))[:10]
                                    if m365.get("end_date") else None)
@@ -422,29 +435,37 @@ def coverage_meta(cand: Candidate) -> dict[str, Any]:
             "has_5y_annual": bool(has_5y_annual)}
 
 
-def score_candidate(cand: Candidate, pcts: dict[str, float | None]) -> dict[str, Any]:
+def score_candidate(cand: Candidate, pcts: dict[str, float | None],
+                    rank_weights: dict[str, float] | None = None,
+                    risk_cap: bool = False) -> dict[str, Any]:
+    # P1-3：risk_cap=True 时把风险维度（mdd/vol/calmar）权重压到 <=0.05，
+    # 余额按比例分给收益/夏普类维度；固定线仍是硬上限，不会因为降权而放行高风险基金。
+    w_short_core = T.risk_capped(T.SHORT_CORE_WEIGHTS) if risk_cap else T.SHORT_CORE_WEIGHTS
+    w_long_core = T.risk_capped(T.LONG_CORE_WEIGHTS) if risk_cap else T.LONG_CORE_WEIGHTS
+    w_short_formal = T.risk_capped(T.SHORT_FORMAL_WEIGHTS) if risk_cap else T.SHORT_FORMAL_WEIGHTS
+    w_long_formal = T.risk_capped(T.LONG_FORMAL_WEIGHTS) if risk_cap else T.LONG_FORMAL_WEIGHTS
     cov = coverage_meta(cand)
     short_core = scoring.weighted(
         {"return_1m": pcts.get("return_1m"), "return_3m": pcts.get("return_3m"),
          "sharpe": pcts.get("sharpe"), "sortino": pcts.get("sortino"),
-         "vol": pcts.get("vol")}, T.SHORT_CORE_WEIGHTS)
-    long_pcts = {k: pcts.get(k) for k in T.LONG_CORE_WEIGHTS}
+         "vol": pcts.get("vol")}, w_short_core)
+    long_pcts = {k: pcts.get(k) for k in w_long_core}
     # 5 年 MDD 只有覆盖 >=90% 时才按“5 年风险”计权；3.1 年的 MDD 不能冒充 5 年。
     # 不足时置 None，由 weighted(renormalize=True) 在剩余维度上归一，并反映到 coverage。
     if not cov["is_full_5y"]:
         long_pcts["mdd_5y"] = None
-    long_cov = scoring.coverage(long_pcts, T.LONG_CORE_WEIGHTS)
-    long_core = scoring.weighted(long_pcts, T.LONG_CORE_WEIGHTS, renormalize=True)
+    long_cov = scoring.coverage(long_pcts, w_long_core)
+    long_core = scoring.weighted(long_pcts, w_long_core, renormalize=True)
     # P0-2：3 年覆盖不足 90% 的基金不得进入 long_core；它们走新锐榜，
     # 而不是靠“缺失按 0”被静默判死，也不是靠 1y 风险冒充 3y 风险。
     if (not cov["is_full_3y"]) or long_cov < T.MIN_LONG_COVERAGE:
         long_core = 0.0
     composite = round(T.CORE_COMBO["short"] * short_core + T.CORE_COMBO["long"] * long_core, 4)
     short_formal = scoring.weighted(
-        {k: pcts.get(k) for k in T.SHORT_FORMAL_WEIGHTS}, T.SHORT_FORMAL_WEIGHTS)
-    long_formal_pcts = {k: pcts.get(k) for k in T.LONG_FORMAL_WEIGHTS}
-    long_formal_cov = scoring.coverage(long_formal_pcts, T.LONG_FORMAL_WEIGHTS)
-    long_formal = scoring.weighted(long_formal_pcts, T.LONG_FORMAL_WEIGHTS, renormalize=True)
+        {k: pcts.get(k) for k in w_short_formal}, w_short_formal)
+    long_formal_pcts = {k: pcts.get(k) for k in w_long_formal}
+    long_formal_cov = scoring.coverage(long_formal_pcts, w_long_formal)
+    long_formal = scoring.weighted(long_formal_pcts, w_long_formal, renormalize=True)
     if (not cov["is_full_3y"]) or long_formal_cov < T.MIN_LONG_COVERAGE:
         long_formal = 0.0
     formal = round(T.FORMAL_COMBO["short"] * short_formal + T.FORMAL_COMBO["long"] * long_formal, 4)
@@ -453,8 +474,9 @@ def score_candidate(cand: Candidate, pcts: dict[str, float | None]) -> dict[str,
     long_score = round(sum(T.LONG_SCORE_WEIGHTS[k] * (long_formal if k == "long_formal" else long_core)
                            for k in T.LONG_SCORE_WEIGHTS), 4)
     # 排序分（ADR-062）：质量（综合分）+ 动量（6 个月收益分位），只用于排序，不参与准入。
-    rank_score = round(sum(T.RANK_WEIGHTS[k] * (composite if k == "composite" else (pcts.get(k) or 0.0))
-                           for k in T.RANK_WEIGHTS), 4)
+    weights = rank_weights or T.RANK_WEIGHTS
+    rank_score = round(sum(weights[k] * (composite if k == "composite" else (pcts.get(k) or 0.0))
+                           for k in weights), 4)
     return {"short_core": short_core, "long_core": long_core, "composite": composite,
             "short_formal": short_formal, "long_formal": long_formal, "formal_score": formal,
             "long_score": long_score, "rank_score": rank_score,
@@ -881,8 +903,11 @@ def apply_dynamic(cand: Candidate, scores: dict[str, Any], dyn: dict[str, Any],
         elif bound is None:
             # P0-3：缺失阈值不能当"免检"。阈值不可得时按失败处理，并留下
             # threshold_unavailable，供 binding 统计与发布检查发现。
+            # B1：额外标 threshold_missing，让 dynamic_gate 能把它与"数值没达标"
+            # 分开——k=5 只允许放过"没达标"，不允许放过"这条根本没判"。
             c["pass"] = False
             c["reason"] = "threshold_unavailable"
+            c["threshold_missing"] = True
         elif kind == "min":
             c["pass"] = c["value"] >= bound - DYNAMIC_EPSILON
             c["reason"] = None if c["pass"] else "below_dynamic"
@@ -891,20 +916,36 @@ def apply_dynamic(cand: Candidate, scores: dict[str, Any], dyn: dict[str, Any],
             c["reason"] = None if c["pass"] else "above_dynamic"
         checks[name] = c
     checks["_meta"] = {"threshold_source": used, "style_n": style_dyn.get("n"),
-                       "band": "exit" if incumbent else "enter"}
+                       "band": "exit" if incumbent else "enter",
+                       "missing_dims": [name for name, _k, _d in DYNAMIC_FIELDS
+                                        if (th or {}).get(_k + suffix) is None
+                                        and (th or {}).get(_k) is None]}
     return checks
 
 
-def dynamic_gate(checks: dict[str, Any], rule: str, k: int) -> tuple[bool, list[str], int]:
+def dynamic_gate(checks: dict[str, Any], rule: str, k: int,
+                 allow_missing: tuple[str, ...] | list[str] = ()) -> tuple[bool, list[str], int]:
     """按规则判定动态门槛是否通过。
 
     返回 (gate_pass, fail_items, dimensions_passed)。
     rule="all"：全部维度通过（架构书字面口径）。
     rule="composite_and_k_of_n"：综合分必须通过，其余 6 维至少 k 项通过。
     v2 起其余维度为 annual/sharpe/sortino/calmar/non_negative/fee，默认 k=5。
+
+    B1 / F-07：k-of-n 只允许放过"算了但没达标"，不允许放过"根本没判"。
+    阈值缺失的维度会以 threshold_unavailable:<dim> 出现在 fail_items 里并直接
+    判失败；确实业务上允许缺的维度必须由调用方用 allow_missing 显式点名，
+    这样"缺 fee 被 k=5 吞掉"这类事不可能再静默发生。
     """
     items = [name for name in checks if name != "_meta"]
     fails = [name for name in items if not checks[name]["pass"]]
+    allowed = {str(x) for x in (allow_missing or ())}
+    missing = [name for name in items
+               if checks[name].get("threshold_missing")
+               or checks[name].get("reason") == "threshold_unavailable"]
+    blocked = [name for name in missing if name not in allowed]
+    if blocked:
+        return False, ["threshold_unavailable:%s" % n for n in blocked], len(items) - len(fails)
     if rule == "all":
         return (not fails), fails, len(items) - len(fails)
     others = [name for name in items if name != "composite"]
@@ -985,11 +1026,17 @@ def freeze_thresholds(conn, batch_id: str, dyn: dict[str, Any], anchor_date: str
         " VALUES(?,?,?,?,?,?,?,?,?,?)"
         " ON CONFLICT(batch_id) DO UPDATE SET frozen_at=excluded.frozen_at,"
         " status=excluded.status,"
+        " config_hash=COALESCE(screen_batch.config_hash, excluded.config_hash),"
+        " formula_contract=COALESCE(screen_batch.formula_contract, excluded.formula_contract),"
         " screen_contract=COALESCE(screen_batch.screen_contract, excluded.screen_contract),"
         " note=COALESCE(excluded.note, screen_batch.note),"
         " baseline_run_id=COALESCE(screen_batch.baseline_run_id, excluded.baseline_run_id)",
         (batch_id, T.SCREEN_PROFILE, anchor_date, config_hash, formula_contract,
          T.SCREEN_CONTRACT, now, "frozen", note, baseline_run_id))
+    # freeze_status 只有 0047 之后才有列；旧库（未迁移）跳过，不阻断冻结本身。
+    if _has_column(conn, "screen_batch", "freeze_status"):
+        conn.execute("UPDATE screen_batch SET freeze_status='frozen', freeze_detail_json=NULL"
+                     " WHERE batch_id=?", (batch_id,))
     rows = []
     # 小样本风格只有 {"n":…, "fallback":"global"} 标记，没有阈值：不能写进 screen_threshold。
     # 写了会让 load_frozen 把它们读成"风格阈值存在但全为 NULL"，apply_dynamic 里
@@ -1008,10 +1055,133 @@ def freeze_thresholds(conn, batch_id: str, dyn: dict[str, Any], anchor_date: str
     return len(rows)
 
 
-def load_frozen(conn, batch_id: str | None) -> dict[str, Any] | None:
-    """读回冻结阈值；没有则返回 None（调用方回退到实时估计）。"""
+# 阈值字段分三类，判"能不能用"时不能混在一起看（B1 / F-07）：
+#   * 元数据：n / composite_q70_raw / composite_floor / dynamic_inactive / style_floor，
+#     它们只是估计过程的说明，非空不代表任何门槛可用；
+#   * 必要阈值：7 个动态维度各自的下限/上限，缺一条就意味着该维度判不了；
+#   * 可选阈值：目前没有——历史上 fee 曾被当成"可缺"，结果 k=5 把缺失的 fee
+#     当成"免检"，5.0% 持有成本的基金照样过门。
+REQUIRED_THRESHOLD_KEYS = (
+    "composite_min", "annual_min_pct", "sharpe_min", "sortino_min",
+    "calmar_min", "non_negative_min_pct", "fee_max_pct",
+)
+METADATA_THRESHOLD_KEYS = ("n", "composite_q70_raw", "composite_floor",
+                           "dynamic_inactive", "style_floor")
+OPTIONAL_THRESHOLD_KEYS: tuple[str, ...] = ()
+
+
+def threshold_availability(dyn: dict[str, Any] | None) -> dict[str, Any]:
+    """逐项说明这份全局阈值缺了什么。只读、可重复调用。"""
+    g = (dyn or {}).get("global") or {}
+    n = int(g.get("n") or 0)
+    missing = [k for k in REQUIRED_THRESHOLD_KEYS if g.get(k) is None]
+    present = [k for k in REQUIRED_THRESHOLD_KEYS if g.get(k) is not None]
+    if n <= 0:
+        reason = "empty_mother"
+    elif missing:
+        reason = "missing_required_threshold"
+    else:
+        reason = "ok"
+    return {"usable": reason == "ok", "reason": reason, "n": n,
+            "missing": missing, "present": present,
+            "metadata_present": [k for k in METADATA_THRESHOLD_KEYS if g.get(k) is not None],
+            "required": list(REQUIRED_THRESHOLD_KEYS)}
+
+
+def usable_thresholds(dyn: dict[str, Any] | None) -> bool:
+    """这份阈值估计能不能固化：母体非空且 7 条必要阈值全部算出来了。
+
+    旧实现只要求"任意一个非空 enter"，于是 n=100 但 6 条为 None 也被判可用，
+    固化后 apply_dynamic 对这些维度一律 threshold_unavailable，等于免检。
+    空母体（base_pass=0）估出来的全是 None，固化即毒化批次，见 load_frozen。
+    """
+    return bool(threshold_availability(dyn)["usable"])
+
+
+def _has_column(conn, table: str, column: str) -> bool:
+    try:
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(%s)" % table).fetchall()}
+    except Exception:                                        # noqa: BLE001
+        return False
+    return column in cols
+
+
+def resolve_batch_id(conn, base_id: str | None, config_hash: str | None = None) -> str | None:
+    """同一业务日换了配置，就不能继续用上一套配置算出的冻结阈值。
+
+    batch_id 里只带契约版本，不带配置指纹，所以同日改过 config 再跑会命中旧批次，
+    load_frozen 读回的是旧配置下的分位线。这里做一次解析：
+    * 批次不存在，或批次里的 config_hash 与当前一致 → 用原名（同配置重跑仍幂等）；
+    * 配置不一致 → 派生 <base>-c<config_hash 前 8 位>，让两套配置各自留档，
+      互不覆盖，历史批次也不改名。
+    """
+    if not base_id:
+        return base_id
+    row = conn.execute("SELECT config_hash FROM screen_batch WHERE batch_id=?",
+                       (base_id,)).fetchone()
+    if row is None:
+        return base_id
+    stored = (row["config_hash"] if hasattr(row, "keys") else row[0]) or ""
+    if not config_hash or stored == config_hash:
+        return base_id
+    alt = "%s-c%s" % (base_id, str(config_hash)[:8])
+    for i in range(2, 100):
+        row = conn.execute("SELECT config_hash FROM screen_batch WHERE batch_id=?",
+                           (alt,)).fetchone()
+        if row is None:
+            return alt
+        stored = (row["config_hash"] if hasattr(row, "keys") else row[0]) or ""
+        if stored == config_hash:
+            return alt
+        alt = "%s-c%s-%d" % (base_id, str(config_hash)[:8], i)
+    return alt
+
+
+def record_freeze_skipped(conn, batch_id: str | None, avail: dict[str, Any],
+                          anchor_date: str, config_hash: str | None = None,
+                          formula_contract: str | None = None) -> None:
+    """把"这一轮没有冻结阈值"落库（F-15）。
+
+    只写 screen_batch 的元数据，不写 screen_threshold —— 后者正是毒化批次的来源。
+    批次行不存在时按 status='skipped' 建行，保证事后能查到"跑过、跳过了、为什么"。
+    """
+    if not batch_id:
+        return
+    now = db.now_iso()
+    detail = json.dumps(avail, ensure_ascii=False, sort_keys=True)
+    note = "freeze_skipped:%s" % (avail.get("reason") or "unknown")
+    conn.execute(
+        "INSERT INTO screen_batch(batch_id, profile, anchor_business_date, config_hash,"
+        " formula_contract, screen_contract, frozen_at, status, note)"
+        " VALUES(?,?,?,?,?,?,?,?,?)"
+        " ON CONFLICT(batch_id) DO NOTHING",
+        (batch_id, T.SCREEN_PROFILE, anchor_date, config_hash or "",
+         formula_contract or "", T.SCREEN_CONTRACT, now, "skipped", note))
+    if _has_column(conn, "screen_batch", "freeze_status"):
+        conn.execute("UPDATE screen_batch SET freeze_status='skipped', freeze_detail_json=?,"
+                     " note=COALESCE(note, ?),"
+                     " status=CASE WHEN EXISTS(SELECT 1 FROM screen_threshold t"
+                     "                        WHERE t.batch_id=?) THEN status ELSE 'skipped' END"
+                     " WHERE batch_id=?", (detail, note, batch_id, batch_id))
+    conn.commit()
+
+
+def load_frozen(conn, batch_id: str | None,
+                config_hash: str | None = None) -> dict[str, Any] | None:
+    """读回冻结阈值；没有则返回 None（调用方回退到实时估计）。
+
+    config_hash 给定时会与批次里记录的指纹比对：不一致说明是"同一批次号、不同配置"，
+    直接当没有冻结处理，绝不把旧配置的分位线套到新配置上（F-15）。
+    """
     if not batch_id:
         return None
+    if config_hash and _has_column(conn, "screen_batch", "config_hash"):
+        row = conn.execute("SELECT config_hash FROM screen_batch WHERE batch_id=?",
+                           (batch_id,)).fetchone()
+        if row is not None:
+            stored = (row["config_hash"] if hasattr(row, "keys") else row[0]) or ""
+            if stored and stored != config_hash:
+                return None
     rows = conn.execute(
         "SELECT scope, metric, enter_value, exit_value, n FROM screen_threshold"
         " WHERE batch_id=?", (batch_id,)).fetchall()
@@ -1033,6 +1203,15 @@ def load_frozen(conn, batch_id: str | None) -> dict[str, Any] | None:
         if r["n"] is not None:
             target["n"] = r["n"]
     by_style = {k: v for k, v in by_style.items() if not v.get("fallback")}
+    # 防"毒化批次"：2026-12-08 07:30 那轮 base_pass=0（metric_lookahead 误杀），
+    # dynamic_thresholds 在空母体上估出全 None，却仍被 freeze_thresholds 写成
+    # batch=daily-2026-12-07-v11（n=0、enter/exit 全 NULL）。此后任何同日重跑
+    # load_frozen 都读回全 NULL → apply_dynamic 每只基金 composite 都是
+    # threshold_unavailable → 正式榜从 156 只塌到 17 只。
+    # 全局 enter 全为空视同"没有冻结"：让调用方回退实时估计，并重新固化。
+    if not any(v is not None for k, v in glob.items()
+               if k != "n" and not k.endswith("_exit")):
+        return None
     return {"global": glob, "by_style": by_style, "frozen": True}
 
 
@@ -1112,7 +1291,8 @@ def board_diff(conn, run_id: str, picks: dict[str, list[dict[str, Any]]],
 
 def quality_of(cand: Candidate, sc: dict[str, Any], dyn: dict[str, Any],
                enh_peers: dict[str, Any], gate_rule: str, gate_k: int,
-               incumbent: bool = False, strict_min: int = 0) -> tuple[bool, dict[str, Any]]:
+               incumbent: bool = False, strict_min: int = 0,
+               allow_missing: tuple[str, ...] | list[str] = ()) -> tuple[bool, dict[str, Any]]:
     """判定一只"进不了母体"的基金质量是否达标（L2 观察榜 / L3 受限榜用）。
 
     只做质量判定，不给正式名额；不套用单一原因缓释（保守口径）。
@@ -1128,29 +1308,53 @@ def quality_of(cand: Candidate, sc: dict[str, Any], dyn: dict[str, Any],
     checks = fixed_checks(cand, sc)
     fails = [k for k, v in checks.items() if not v["pass"]]
     dyn_checks = apply_dynamic(cand, sc, dyn, incumbent=incumbent)
-    ok, dyn_fails, ok_n = dynamic_gate(dyn_checks, gate_rule, gate_k)
+    ok, dyn_fails, ok_n = dynamic_gate(dyn_checks, gate_rule, gate_k,
+                                      allow_missing=allow_missing)
     dyn_checks["_meta"].update({"rule": gate_rule, "min_dimensions": gate_k,
                                 "dimensions_passed": ok_n, "gate_pass": ok})
     return (not fails and ok), {"fixed_or_admission": checks, "dynamic": dyn_checks}
 
 
 def run_screen(conn, cfg, run_id: str, business_date: str, formula_contract: str,
-               batch_id: str | None = None) -> dict[str, Any]:
+               batch_id: str | None = None,
+               ctx: dict[str, Any] | None = None) -> dict[str, Any]:
     """跑一轮完整筛选。
 
     batch_id 给定时：分位阈值优先取该批次冻结值（同日重跑必须一致），
     并对上一批已上榜者套用 exit 档滞回（ADR-050）。
+
+    ctx（第三阶段 P0-01）：daily 冻结的运行上下文。给定时候选母体、覆盖率分母、
+    as_of 全部取上下文里的同一份值，**不再自行重算有效净值日**；重算结果只作诊断
+    （freshness.warnings 里的 as_of_frozen_drift）。
     """
     types = fundtypes.resolve(cfg=cfg)
     # 有效净值日：回看窗口内覆盖率 >=90% 的最新日期。11-03 只有 185 只
     # 披露 11-02 净值时，as_of 必须是 10-30，而不是 MAX(nav_date)=11-02。
+    universe = set(ctx["included"]) if ctx and ctx.get("included") else None
+    freeze_as_of = ctx.get("nav_as_of") if ctx else None
     fresh = freshness.assess(conn, business_date=business_date, types=types,
-                             formula_contract=formula_contract)
+                             formula_contract=formula_contract,
+                             universe=universe, freeze_as_of=freeze_as_of)
     as_of = fresh.get("as_of") or business_date
+    fresh["universe_source"] = "run_context" if ctx else "fund_table"
+    fresh["frozen_as_of"] = freeze_as_of
     nav_age = int((cfg.get("quality", default={}) or {}).get("nav_age_limit_days", 10))
     screen_cfg = cfg.get("screen", default={}) or {}
     strict_min = int(screen_cfg.get("enhanced_strict_min", 0) or 0)
     batch_id = batch_id or screen_cfg.get("batch_id")
+    # P1-2：排序分的动量权重与换手抑制都走 config，A/B 不用改代码。
+    rank_cfg = cfg.get("rank", default={}) or {}
+    _mom = float(rank_cfg.get("momentum_weight", T.RANK_MOMENTUM_DEFAULT))
+    _mom = max(0.0, min(T.RANK_MOMENTUM_MAX, _mom))
+    rank_weights = {"composite": round(1.0 - _mom, 4), "return_6m": round(_mom, 4)}
+    turnover_cfg = {
+        "enabled": bool(rank_cfg.get("turnover_penalty", True)),
+        "min_overlap": float(rank_cfg.get("turnover_min_overlap", T.TURNOVER_MIN_OVERLAP)),
+        "lambda": float(rank_cfg.get("turnover_lambda", T.TURNOVER_LAMBDA)),
+        "cap": float(rank_cfg.get("turnover_penalty_cap", T.TURNOVER_PENALTY_CAP)),
+    }
+    # P1-3：风险维度降级为上限。默认关闭——权重变更必须先在 shadow 里跑通。
+    risk_cap = bool(rank_cfg.get("risk_as_cap_only", False))
     # P0-1：一个 batch 只允许一个契约。旧 batch 若已冻结在 v9，禁止用 v10 重跑，
     # 否则 run 标 v10、batch 仍是 v9，发布门禁会把换口径误读成换基金。
     if batch_id:
@@ -1164,7 +1368,10 @@ def run_screen(conn, cfg, run_id: str, business_date: str, formula_contract: str
         if row and row["formula_contract"] and row["formula_contract"] != formula_contract:
             raise ValueError("batch_formula_contract_mismatch: batch=%s frozen=%s current=%s"
                              % (batch_id, row["formula_contract"], formula_contract))
-    cands = _load_candidates(conn, business_date, formula_contract, types, as_of=as_of)
+    pit_meta: dict[str, Any] = {}
+    pit_mode = str(cfg.get("screen", "pit_mode", default="auto") or "auto")
+    cands = _load_candidates(conn, business_date, formula_contract, types, as_of=as_of,
+                             universe=universe, pit_mode=pit_mode, pit_out=pit_meta)
 
     decisions: dict[str, dict[str, Any]] = {}
     mother: list[Candidate] = []
@@ -1189,10 +1396,12 @@ def run_screen(conn, cfg, run_id: str, business_date: str, formula_contract: str
     # L1 通过者分布评分，避免 87/88 个月摊余成本定开债把 q70/q85 抬高。
     clean_mother = {c["fcode"] for c in mother if c.get("metric_comparable", True)}
     pcts = compute_percentiles(mother, use_style=True, dist_codes=clean_mother)
-    scores = {c["fcode"]: score_candidate(c, pcts[c["fcode"]]) for c in mother}
+    scores = {c["fcode"]: score_candidate(c, pcts[c["fcode"]], rank_weights, risk_cap)
+              for c in mother}
     clean_l1 = {c["fcode"] for c in l1_pass if c.get("metric_comparable", True)}
     pcts_all = compute_percentiles(l1_pass, use_style=True, dist_codes=clean_l1)
-    scores_all = {c["fcode"]: score_candidate(c, pcts_all[c["fcode"]]) for c in l1_pass}
+    scores_all = {c["fcode"]: score_candidate(c, pcts_all[c["fcode"]], rank_weights, risk_cap)
+                  for c in l1_pass}
     for c in cands:
         sc = scores.get(c["fcode"]) or scores_all.get(c["fcode"])
         if sc is not None:
@@ -1253,17 +1462,36 @@ def run_screen(conn, cfg, run_id: str, business_date: str, formula_contract: str
     # 滞回基线必须先于阈值冻结解析：同一 batch 的第一次 run 把“上一批”写进
     # screen_batch.baseline_run_id，后续重跑无论 created_at 如何都复用它（ADR-081）。
     prev_run = _resolve_baseline(conn, run_id, business_date, batch_id)
-    dyn = load_frozen(conn, batch_id)
+    dyn = load_frozen(conn, batch_id, config_hash=cfg.config_hash)
     frozen = dyn is not None
+    freeze_skipped: str | None = None
+    freeze_avail: dict[str, Any] | None = None
     if not frozen:
         dyn = dynamic_thresholds(dyn_mother, scores)
+        freeze_avail = threshold_availability(dyn)
         if batch_id:
-            # 首次跑该批次：把阈值与基线一起固化，同日重跑直接复用（ADR-050/081）
-            freeze_thresholds(conn, batch_id, dyn, as_of, cfg.config_hash, formula_contract,
-                              baseline_run_id=prev_run)
-            frozen = True
+            # 母体为空、或 7 条必要阈值有一条没算出来，都不能固化：写进去就是
+            # "阈值存在但为 NULL"，apply_dynamic 对这些维度一律判 threshold_unavailable，
+            # 等于让整批基金在某一维上免检（2026-12-08 正式榜 156→17 就是这条路径）。
+            if not freeze_avail["usable"]:
+                freeze_skipped = freeze_avail["reason"]
+                # F-15：跳过也要落库，事后能查到"跑过、跳过了、缺哪条"。
+                try:
+                    record_freeze_skipped(conn, batch_id, freeze_avail, as_of,
+                                          cfg.config_hash, formula_contract)
+                except Exception:                            # noqa: BLE001
+                    pass
+            else:
+                # 首次跑该批次：把阈值与基线一起固化，同日重跑直接复用（ADR-050/081）
+                freeze_thresholds(conn, batch_id, dyn, as_of, cfg.config_hash,
+                                  formula_contract, baseline_run_id=prev_run)
+                frozen = True
+    avail = freeze_avail or threshold_availability(dyn)
     gate_rule = str(screen_cfg.get("dynamic_gate_rule", T.DYNAMIC_GATE_RULE))
     gate_k = int(screen_cfg.get("dynamic_min_dimensions_passed", T.DYNAMIC_MIN_DIMENSIONS_PASSED))
+    # 默认不允许任何维度缺阈值。确实要容忍某维（例如上游长期不提供 fee）必须
+    # 在这里显式列出维度名，写进配置留痕，而不是被 k-of-n 悄悄放过。
+    allow_missing = tuple(screen_cfg.get("dynamic_allow_missing_thresholds", ()) or ())
     # 只有正式榜（稳健/增强）成员享 exit 档；观察榜/受限榜不算"已上榜"，
     # 否则 L2/L3 的边缘基金每轮都会被自己的 exit 档反复续命（实测 watch 148→151）。
     _prev = board_picks(conn, prev_run)
@@ -1310,7 +1538,8 @@ def run_screen(conn, cfg, run_id: str, business_date: str, formula_contract: str
             dyn_ok = True
         else:
             dyn_checks = apply_dynamic(c, sc, dyn, incumbent=code in incumbents)
-            dyn_ok, dyn_fails, ok_n = dynamic_gate(dyn_checks, gate_rule, gate_k)
+            dyn_ok, dyn_fails, ok_n = dynamic_gate(dyn_checks, gate_rule, gate_k,
+                                                   allow_missing=allow_missing)
             dyn_checks["_meta"].update({"rule": gate_rule, "min_dimensions": gate_k,
                                         "dimensions_passed": ok_n, "gate_pass": dyn_ok})
             # 只统计“真的被动态门挡住”的失败；k=5 下软失败不构成 binding。
@@ -1391,6 +1620,10 @@ def run_screen(conn, cfg, run_id: str, business_date: str, formula_contract: str
         "fixed_pass_blocked_by_dynamic": dyn_blocked_fixed_pass,
         "fixed_pass_blocked_composite_only": dyn_blocked_composite_only,
         "threshold_unavailable": dyn_threshold_unavailable,
+        "threshold_availability": avail,
+        "allow_missing_thresholds": list(allow_missing),
+        "frozen": frozen,
+        "freeze_skipped": freeze_skipped,
         "styles_with_own": sorted(k for k, v in dyn.get("by_style", {}).items()
                                   if not v.get("fallback")),
         "styles_dynamic_inactive": sorted(
@@ -1436,7 +1669,8 @@ def run_screen(conn, cfg, run_id: str, business_date: str, formula_contract: str
             if s:
                 series_by_code[code] = s
     picks = _rank(decisions, scores, cands, target_max=target_max, group_min_ratio=group_min,
-                  series_by_code=series_by_code)
+                  series_by_code=series_by_code,
+                  prev_picks=board_picks(conn, prev_run), turnover=turnover_cfg)
     diff = board_diff(conn, run_id, picks, prev_run)
     diff_path = None
     binding_path = None
@@ -1479,6 +1713,7 @@ def run_screen(conn, cfg, run_id: str, business_date: str, formula_contract: str
         "boards": {b: len(v) for b, v in picks.items() if not b.startswith("_")},
         "batch_id": batch_id, "batch_frozen": frozen, "board_diff": diff_path,
         "dynamic_binding": dynamic_binding, "dynamic_binding_path": binding_path,
+        "pit": pit_meta,
         "nav_as_of": fresh.get("as_of"), "metric_as_of": (fresh.get("metric") or {}).get("metric_as_of"),
         "freshness_status": fresh.get("status"), "freshness_warnings": fresh.get("warnings"),
         "board_diff_summary": {b: {"added": len(v["added"]), "removed": len(v["removed"])}
@@ -1803,21 +2038,36 @@ def _select_concentrated(passed: list[tuple[str, dict[str, Any]]],
 
     if board == T.BOARD_CORE10 and series_by_code:
         remaining = eligible[:]
+        # 贪心每轮都会重扫 remaining，同一条落选原因只能记一次，否则 dropped 会
+        # 按轮数翻倍，报告里的"为什么没进 core10"就变成噪声。
+        dropped_seen: set[tuple[str, str]] = set()
+
+        def _drop_core10(code: str, reason: str, **extra: Any) -> None:
+            key = (code, reason)
+            if key in dropped_seen:
+                return
+            dropped_seen.add(key)
+            dropped.append({"board": board, "fcode": code, "reason": reason, **extra})
         while len(kept) < quota and remaining:
             best = None
             for idx, (code, d, c, style) in enumerate(remaining):
                 cap = style_caps.get(style)
                 if cap is not None and style_seen.get(style, 0) >= cap:
+                    _drop_core10(code, "core10_style_cap", style=style)
                     continue
                 if style == "bond_convertible" and n_conv >= conv_cap:
+                    _drop_core10(code, "core10_convertible_cap", style=style)
                     continue
                 if style in T.ENHANCED_STYLES and n_enh >= enh_cap:
+                    _drop_core10(code, "core10_enhanced_cap", style=style)
                     continue
                 fam = c.get("family_id") or code
                 comp = c.get("company_name") or ""
                 if fam in fam_seen:
+                    _drop_core10(code, "family_cap", family_id=fam)
                     continue
                 if comp and comp_seen.get(comp, 0) >= comp_cap:
+                    _drop_core10(code, "company_cap", company=comp)
                     continue
                 mx = 0.0
                 for prev in kept:
@@ -1826,6 +2076,9 @@ def _select_concentrated(passed: list[tuple[str, dict[str, Any]]],
                     if rho is not None and rho > mx:
                         mx = float(rho)
                 if mx > T.CORE10_MAX_PAIR_CORR:
+                    # P1-6：相关性拒绝必须留痕，否则"10 只"看起来像候选不足，
+                    # 实际是相关性上限把可分散性不足的基金挡在门外。
+                    _drop_core10(code, "high_corr", max_corr=round(mx, 4))
                     continue
                 score = (d.get("scores") or {}).get(score_key) or 0.0
                 value = float(score) - T.CORE10_CORR_PENALTY * mx
@@ -1886,7 +2139,9 @@ def _select_concentrated(passed: list[tuple[str, dict[str, Any]]],
 def _rank(decisions: dict[str, dict[str, Any]], scores: dict[str, dict[str, Any]],
           cands: list[Candidate], target_max: int | None = None,
           group_min_ratio: float | None = None,
-          series_by_code: dict[str, list[tuple[str, float]]] | None = None
+          series_by_code: dict[str, list[tuple[str, float]]] | None = None,
+          prev_picks: dict[str, list[str]] | None = None,
+          turnover: dict[str, Any] | None = None,
           ) -> dict[str, list[dict[str, Any]]]:
     """榜单排序与折叠。
 
@@ -1904,6 +2159,33 @@ def _rank(decisions: dict[str, dict[str, Any]], scores: dict[str, dict[str, Any]
 
     passed = [(code, d) for code, d in decisions.items() if d.get("passed")]
     dropped: list[dict[str, Any]] = []
+    # P1-2：换手抑制。上批正式名单在本次可投域里的留存率 < min_overlap 时，给不在任者
+    # 统一扣分（等价于给在任者一个固定在位溢价）。扣分上限 5 分，只压噪声换手。
+    turn_meta: dict[str, Any] = {}
+    prev_formal: set[str] = set()
+    for _b in T.FORMAL_BOARDS:
+        prev_formal |= set((prev_picks or {}).get(_b) or [])
+    turnover = turnover or {}
+    if prev_formal and turnover.get("enabled", True):
+        passed_codes = {code for code, _ in passed}
+        kept = passed_codes & prev_formal
+        overlap = len(kept) / float(len(prev_formal))
+        min_overlap = float(turnover.get("min_overlap", T.TURNOVER_MIN_OVERLAP))
+        penalty = 0.0
+        if overlap < min_overlap:
+            lam = float(turnover.get("lambda", T.TURNOVER_LAMBDA))
+            cap = float(turnover.get("cap", T.TURNOVER_PENALTY_CAP))
+            penalty = min(cap, lam * (min_overlap - overlap) * 100.0)
+            for code, d in passed:
+                if code in prev_formal:
+                    continue
+                sc = d.setdefault("scores", {})
+                sc["rank_score_raw"] = sc.get("rank_score")
+                sc["rank_score"] = round((sc.get("rank_score") or 0.0) - penalty, 4)
+                sc["turnover_penalty"] = round(penalty, 4)
+        turn_meta = {"prev_formal": len(prev_formal), "kept": len(kept),
+                     "overlap": round(overlap, 4), "min_overlap": min_overlap,
+                     "penalty": round(penalty, 4)}
     # P0：家族折叠必须发生在任何榜单配额之前。否则同基金的低成本份额可能
     # 先被高成本份额挤出，报告再把这种损失误记成公司/规模上限。
     pool = _fold_family_pool(passed, by_code, dropped)
@@ -1967,6 +2249,14 @@ def _rank(decisions: dict[str, dict[str, Any]], scores: dict[str, dict[str, Any]
         # fcode 兜底：rank_score 完全并列时不能依赖 dict/查询返回顺序。
         boards[board].sort(key=lambda it: (-(it["scores"].get("rank_score") or 0.0),
                                            it["fcode"]))
+    # P1-6：观察/受限榜固定上限，超出部分显式记入 dropped，而不是静默变长。
+    for board, quota in ((T.BOARD_WATCH, T.WATCH_QUOTA), (T.BOARD_LOCKED, T.LOCKED_QUOTA)):
+        items = boards[board]
+        for item in items[quota:]:
+            dropped.append({"board": board, "fcode": item["fcode"],
+                            "reason": "watch_quota" if board == T.BOARD_WATCH
+                            else "locked_quota"})
+        boards[board] = items[:quota]
     # 新锐榜（P1-1）：历史 1–3 年、只差综合分这一条者，按新锐分取前 N。
     # 先按家族/公司去重再截配额——榜单只有 30 个位置，先截后折会白丢名额
     # （实测 30→24，六只被同公司/同基金的其他份额挤掉）。
@@ -2008,6 +2298,7 @@ def _rank(decisions: dict[str, dict[str, Any]], scores: dict[str, dict[str, Any]
         for idx, item in enumerate(items, start=1):
             item["rank"] = idx
     boards["_dropped"] = dropped
+    boards["_turnover"] = turn_meta
     return boards
 
 

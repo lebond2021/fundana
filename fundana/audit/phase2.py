@@ -591,10 +591,20 @@ def diagnose(conn, cfg, run_id: str | None = None) -> dict[str, Any]:
 
 
 def _walkforward_summary(cfg: dict[str, Any]) -> dict[str, Any] | None:
+    """读最新一份 walkforward 明细。
+
+    原实现写死 analysis/walkforward-2026-11-10.json，新产物落到
+    analysis/walkforward/ 后就会永久读旧文件（且日期一过就静默失效）。
+    现在两处都扫，按 mtime 取最新。
+    """
     root = Path((cfg.get("paths") or {}).get("report_root") or "reports")
-    path = root / "analysis" / "walkforward-2026-11-10.json"
-    if not path.exists():
+    analysis = root / "analysis"
+    found = list((analysis / "walkforward").glob("walkforward-*.json"))
+    found += list(analysis.glob("walkforward-*.json"))
+    found = [p for p in found if p.is_file()]
+    if not found:
         return None
+    path = max(found, key=lambda p: p.stat().st_mtime)
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):

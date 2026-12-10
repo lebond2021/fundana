@@ -114,6 +114,9 @@ def load_config(root: Path | None = None) -> Config:
         "quality": app.get("quality"),
         "quality_profile": app.get("quality_profile"),
         "screen": app.get("screen"),
+        # 排序键与换手抑制会改变 screen_pick 的顺序与成员，必须进 hash，
+        # 否则「改了权重但 config_hash 不变」会让两次结果看起来同源。
+        "rank": app.get("rank"),
         "publish": app.get("publish"),
         "field_policy": pol,
         "sources": {k: {"url": v.url, "ttl": v.ttl_days, "parser": v.parser} for k, v in sources.items()},

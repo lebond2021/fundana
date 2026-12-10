@@ -92,7 +92,9 @@ def cache_get(key: str, ttl: float = 60.0):
         if item is None:
             return None
         created, value = item
-        if now - created > ttl:
+        # ttl <= 0 一律视为已过期：Windows 的 monotonic 只有 ~15.6ms 粒度，
+        # 刚写入的条目 `now - created` 会是 0.0，用 `>` 比较永远判不出过期。
+        if ttl <= 0 or now - created > ttl:
             _CACHE.pop(key, None)
             return None
         return _copy.deepcopy(value)
@@ -233,6 +235,8 @@ class Handler(BaseHTTPRequestHandler):
     def _api(self, path: str, qs) -> None:
         if path == "/api/v1/healthz":
             self._healthz()
+        elif path == "/api/v1/health/daily":
+            self._health_daily(qs)
         elif path == "/api/v1/publications/current":
             self._publication()
         elif path == "/api/v1/publications/summary":
@@ -257,6 +261,8 @@ class Handler(BaseHTTPRequestHandler):
             self._enhanced_watch(qs)
         elif path == "/api/v1/research/enhanced_shadow":
             self._enhanced_shadow(qs)
+        elif path == "/api/v1/research/shadow_rank":
+            self._shadow_rank(qs)
         elif path == "/api/v1/validation/summary":
             self._validation()
         elif path == "/api/v1/forward/summary":
@@ -350,6 +356,22 @@ class Handler(BaseHTTPRequestHandler):
         ).fetchone()["c"]
         self._json(200, True, {"status": "ok", "tables": tables, "db": str(self.cfg.db_path),
                                "code_version": self.cfg.code_version})
+
+    def _health_daily(self, qs) -> None:
+        """日更健康（P0-1）：最近一次日更 / 僵尸 run / 净值滞后 / 发布门禁 / 调度器心跳。
+
+        默认只读；?reap=1 时顺手把心跳超时的 running run 回收成 abandoned
+        （与日更开跑时的看门狗同一套判据），供运维一键清理僵尸。
+        """
+        from .. import ops_health
+        conn = db.connect(self.cfg)
+        reap_first = (qs.get("reap") or ["0"])[0] in ("1", "true", "yes")
+        data = ops_health.snapshot(conn, self.cfg, reap_first=reap_first)
+        healthy = data.get("status") != "fail"
+        self._json(200 if healthy else 503, healthy, data,
+                   error=None if healthy else
+                   {"code": "daily_unhealthy",
+                    "message": data.get("checks", {}).get("run", {}).get("detail", "")})
 
     def _publication(self) -> None:
         try:
@@ -560,6 +582,22 @@ class Handler(BaseHTTPRequestHandler):
                      "note": "同一套增强准入阈值换窗口复算；不写库、不进 screen_pick、不影响正式发布"})
         self._json(200, True, rows[:limit], meta=meta)
 
+    def _shadow_rank(self, qs) -> None:
+        """v9/v10 排序影子（research_only）：读 reports/analysis/shadow_rank 最新一轮。"""
+        from ..screen import shadow_rank as shadow_mod
+        try:
+            limit = max(1, min(int((qs.get("limit") or ["40"])[0]), 200))
+        except ValueError:
+            limit = 40
+        data = shadow_mod.latest(self.cfg.report_root, limit=limit)
+        if not data:
+            self._json(404, False, error={
+                "code": "shadow_rank_unavailable",
+                "message": "尚无 shadow_rank 产物；daily 成功发布后会自动生成"})
+            return
+        self._json(200, True, data["rows"],
+                   meta={**data["meta"], "total": data["total"], "research_only": True})
+
     def _contract(self) -> str:
         """当前指标契约。fund_metric 按 (fcode, period_days, formula_contract) 存多版本，
         任何 JOIN 都必须锁定契约，否则同一只基金会出两行（gen12 实测的重复行 bug）。"""
@@ -662,6 +700,16 @@ class Handler(BaseHTTPRequestHandler):
         styles = [{"code": r["style_code"], "label": labels_mod.label_style(r["style_code"]),
                    "count": r["c"]} for r in conn.execute(
             "SELECT style_code, COUNT(*) AS c FROM fund_style GROUP BY 1 ORDER BY c DESC")]
+        # Stage 6.2 §六：四口径覆盖率 + 披露节奏分布（只读影子口径，不改生产覆盖率）
+        disclosure = None
+        try:
+            from .. import navcadence as nc_mod
+            bd = effective or nav["max_date"]
+            ev = nc_mod.evaluate(conn, self.cfg, bd, as_of=bd)
+            disclosure = {"as_of": ev.get("as_of"), "pool": ev.get("pool"),
+                          "classes": ev.get("classes"), "coverage": ev.get("coverage")}
+        except Exception as exc:                         # noqa: BLE001
+            disclosure = {"error": str(exc)[:200]}
         self._json(200, True, {"bond_funds": row["funds"],
                                "uncovered_types": fundtypes.uncovered(conn),
                                "nav_rows": nav["rows"],
@@ -671,6 +719,7 @@ class Handler(BaseHTTPRequestHandler):
                                "nav_coverage_pct": nav_cov.get("effective_coverage_pct"),
                                "nav_partial_latest": bool(nav["max_date"] and effective
                                                           and str(nav["max_date"]) > str(effective)),
+                               "disclosure": disclosure,
                                "styles": styles})
 
     def _locked(self, qs) -> None:
@@ -1401,6 +1450,11 @@ class Handler(BaseHTTPRequestHandler):
                                "provenance": self._provenance_summary(conn)})
 
 
+def _in_container() -> bool:
+    """容器里 getaddrinfo 只会拿到网桥地址（如 172.18.0.2），对局域网不可达。"""
+    return Path("/.dockerenv").exists()
+
+
 def lan_urls(port: int) -> list[str]:
     """列出本机所有可用的 IPv4 访问地址（跳过回环）。"""
     import socket
@@ -1444,6 +1498,11 @@ def _prewarm(port: int, token: str = "") -> None:
 
 def serve(cfg, host: str | None = None, port: int | None = None) -> None:
     Handler.cfg = cfg
+    # 新代码 + 旧数据卷是常态（镜像更新了，卷里的库还是上一版 schema）。启动时先补迁移，
+    # 否则每个新增列都会变成 500；迁移失败直接退出，别带着错位的 schema 对外服务。
+    applied = db.ensure_schema(cfg)
+    if applied:
+        print("已应用数据库迁移：%s" % ", ".join(applied), flush=True)
     host = host or cfg.get("api", "host", default="127.0.0.1")
     port = int(port or cfg.get("api", "port", default=8091))
     web_root = (Path(cfg.root) / cfg.get("api", "web_dir", default="web")).resolve()
@@ -1467,7 +1526,11 @@ def serve(cfg, host: str | None = None, port: int | None = None) -> None:
     token = str(cfg.get("api", "auth_token", default="") or "")
     _threading.Thread(target=_prewarm, args=(port, token), daemon=True).start()
     if host in ("0.0.0.0", "::"):
-        print("局域网访问地址（同一网段的设备可用）：", flush=True)
+        if _in_container():
+            print(f"容器内网地址（宿主/局域网请用「宿主 IP:{port}」访问，端口映射由 compose 决定）：",
+                  flush=True)
+        else:
+            print("局域网访问地址（同一网段的设备可用）：", flush=True)
         for url in lan_urls(port) or ["<本机 IP>"]:
             print(f"  {url}", flush=True)
         token_on = bool(str(cfg.get("api", "auth_token", default="") or ""))

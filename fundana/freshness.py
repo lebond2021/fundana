@@ -10,7 +10,7 @@
 from __future__ import annotations
 
 from datetime import date, timedelta
-from typing import Any
+from typing import Any, Iterable
 
 from . import fundtypes
 
@@ -82,24 +82,48 @@ def _nav_rows(conn, start: str, end: str, types=None):
         " GROUP BY nav_date ORDER BY nav_date DESC", (start, end)).fetchall()
 
 
+def _nav_rows_for(conn, start: str, end: str, codes: list[str]):
+    """给定代码集合的逐日覆盖只数（临时表 JOIN，避免把全市场算进分母）。"""
+    conn.execute("CREATE TEMP TABLE IF NOT EXISTS _fresh_pool(fcode TEXT PRIMARY KEY)")
+    conn.execute("DELETE FROM _fresh_pool")
+    conn.executemany("INSERT OR REPLACE INTO _fresh_pool(fcode) VALUES(?)", [(c,) for c in codes])
+    has_unit = _has_column(conn, "fund_nav_daily", "unit_nav")
+    unit = " AND n.unit_nav IS NOT NULL" if has_unit else ""
+    return conn.execute(
+        "SELECT n.nav_date, COUNT(DISTINCT n.fcode) AS n FROM fund_nav_daily n"
+        " JOIN _fresh_pool p ON p.fcode=n.fcode"
+        " WHERE n.nav_date BETWEEN ? AND ?" + unit +
+        " GROUP BY n.nav_date ORDER BY n.nav_date DESC", (start, end)).fetchall()
+
+
 def nav_coverage(conn, types=None, as_of: str | None = None,
                  min_coverage: float = DEFAULT_MIN_NAV_COVERAGE,
-                 lookback_days: int = DEFAULT_LOOKBACK_DAYS) -> dict[str, Any]:
-    """按日期统计本类型 universe 的净值覆盖率，返回有效净值日。
+                 lookback_days: int = DEFAULT_LOOKBACK_DAYS,
+                 universe: Iterable[str] | None = None) -> dict[str, Any]:
+    """按日期统计 universe 的净值覆盖率，返回有效净值日。
 
     effective_date = 回看窗口内、覆盖率 >= min_coverage 的最新日期。
     max_date       = 窗口内出现过的最大净值日（可能只有少数基金）。
+
+    universe 参数（第三阶段 P0-02）：传入已冻结的基金池时，分母与分子都只在该
+    池内统计。不传时退回旧口径（fund 全表活跃代码），仅用于兼容旧调用与测试。
     """
-    codes = _universe_codes(conn, types)
-    universe = len(codes)
+    if universe is not None:
+        pool = sorted(set(universe))
+    else:
+        pool = _universe_codes(conn, types)
+    universe_n = len(pool)
     end = (as_of or conn.execute("SELECT MAX(nav_date) FROM fund_nav_daily").fetchone()[0])
     end_d = _d(end)
-    if not end_d or not universe:
+    if not end_d or not universe_n:
         return {"status": "missing", "as_of": end, "effective_date": None, "max_date": None,
-                "universe": universe, "min_coverage_pct": round(100.0 * min_coverage, 2),
-                "lookback_days": lookback_days, "by_date": []}
+                "universe": universe_n, "min_coverage_pct": round(100.0 * min_coverage, 2),
+                "lookback_days": lookback_days, "by_date": [],
+                "universe_source": "explicit" if universe is not None else "fund_table"}
     start = (end_d - timedelta(days=max(1, int(lookback_days)))).isoformat()
-    rows = _nav_rows(conn, start, end_d.isoformat(), types)
+    rows = (_nav_rows_for(conn, start, end_d.isoformat(), pool) if universe is not None
+            else _nav_rows(conn, start, end_d.isoformat(), types))
+    universe = universe_n
     by_date = [{"date": r[0], "funds": int(r[1]),
                 "coverage_pct": round(100.0 * int(r[1]) / universe, 2)} for r in rows]
     if not by_date:
@@ -130,10 +154,12 @@ def nav_coverage(conn, types=None, as_of: str | None = None,
 
 def effective_nav_date(conn, types=None, as_of: str | None = None,
                        min_coverage: float = DEFAULT_MIN_NAV_COVERAGE,
-                       lookback_days: int = DEFAULT_LOOKBACK_DAYS) -> str | None:
+                       lookback_days: int = DEFAULT_LOOKBACK_DAYS,
+                       universe: Iterable[str] | None = None) -> str | None:
     """简版：只要有效净值日。"""
     return nav_coverage(conn, types=types, as_of=as_of, min_coverage=min_coverage,
-                        lookback_days=lookback_days).get("effective_date")
+                        lookback_days=lookback_days,
+                        universe=universe).get("effective_date")
 
 
 def _codes_with_nav(conn, as_of: str, types=None) -> list[str]:
@@ -170,14 +196,22 @@ def metric_coverage(conn, as_of: str, formula_contract: str | None = None, types
                 "metric_as_of": None, "current_pct": None, "fresh_pct": None,
                 "older_pct": None, "missing_pct": None, "denominator": denominator,
                 "tolerance_days": tolerance_days}
-    params: list[Any] = [365]
-    sql = ("SELECT m.fcode, MAX(m.end_date) AS ed FROM fund_metric m"
-           " WHERE m.period_days=? AND m.end_date IS NOT NULL")
+    # P1-01：end_date 必须 <= as_of，否则历史日期筛选会读到未来指标（lookahead）。
+    # 旧实现只取 MAX(end_date)，12-08 那轮因此把 12-07 的指标当成 12-04 的可用指标。
+    sql = ("SELECT m.fcode, MAX(CASE WHEN m.end_date<=? THEN m.end_date END) AS ed,"
+           " SUM(CASE WHEN m.end_date>? THEN 1 ELSE 0 END) AS ahead"
+           " FROM fund_metric m WHERE m.period_days=? AND m.end_date IS NOT NULL")
     if formula_contract:
         sql += " AND m.formula_contract=?"
-        params.append(formula_contract)
     sql += " GROUP BY m.fcode"
-    latest = {r[0]: (r[1] or "")[:10] for r in conn.execute(sql, params)}
+    params = [as_of_d.isoformat(), as_of_d.isoformat(), 365] + (
+        [formula_contract] if formula_contract else [])
+    latest: dict[str, str] = {}
+    lookahead = 0
+    for r in conn.execute(sql, params):
+        if r[1]:
+            latest[r[0]] = (r[1] or "")[:10]
+        lookahead += int(r[2] or 0)
     fresh_cut = (as_of_d - timedelta(days=max(0, int(tolerance_days)))).isoformat()
     current = fresh = older = missing = 0
     dates: dict[str, int] = {}
@@ -219,6 +253,7 @@ def metric_coverage(conn, as_of: str, formula_contract: str | None = None, types
         "missing": missing,
         "denominator": denominator,
         "tolerance_days": tolerance_days,
+        "lookahead_rows": lookahead,
         "by_end_date": sorted(dates.items(), key=lambda kv: kv[0], reverse=True)[:30],
     }
 
@@ -227,11 +262,22 @@ def assess(conn, business_date: str | None = None, types=None,
            formula_contract: str | None = None,
            min_nav_coverage: float = DEFAULT_MIN_NAV_COVERAGE,
            lookback_days: int = DEFAULT_LOOKBACK_DAYS,
-           metric_tolerance_days: int = DEFAULT_METRIC_TOLERANCE_DAYS) -> dict[str, Any]:
-    """组合净值覆盖 + 指标覆盖，给筛选/发布/健康页一个统一结论。"""
+           metric_tolerance_days: int = DEFAULT_METRIC_TOLERANCE_DAYS,
+           universe: Iterable[str] | None = None,
+           freeze_as_of: str | None = None) -> dict[str, Any]:
+    """组合净值覆盖 + 指标覆盖，给筛选/发布/健康页一个统一结论。
+
+    universe / freeze_as_of（第三阶段 P0-01）：传入本轮已冻结的基金池与有效净值日时，
+    本函数只做**诊断**，不再用重算结果改写 as_of。重算与冻结值不一致会写
+    `as_of_frozen_drift` warning 并保留两侧数值，供 guard 与回归测试比对。
+    """
     nav = nav_coverage(conn, types=types, as_of=business_date,
-                       min_coverage=min_nav_coverage, lookback_days=lookback_days)
-    as_of = nav.get("effective_date") or business_date
+                       min_coverage=min_nav_coverage, lookback_days=lookback_days,
+                       universe=universe)
+    recomputed = nav.get("effective_date")
+    as_of = freeze_as_of or recomputed or business_date
+    nav["recomputed_effective_date"] = recomputed
+    nav["as_of_frozen"] = freeze_as_of is not None
     metric = metric_coverage(conn, as_of, formula_contract=formula_contract, types=types,
                              tolerance_days=metric_tolerance_days) if as_of else {
         "status": "missing", "as_of": None, "metric_as_of": None, "current_pct": None,
@@ -244,7 +290,9 @@ def assess(conn, business_date: str | None = None, types=None,
         if bd and ed:
             business_lag = (bd - ed).days
             nav["business_lag_days"] = business_lag
-    if nav.get("effective_date") is None:
+    if freeze_as_of and recomputed and recomputed != freeze_as_of:
+        warnings.append("as_of_frozen_drift")
+    if nav.get("effective_date") is None and not freeze_as_of:
         warnings.append("nav_no_effective_date")
     if nav.get("max_date") and nav.get("effective_date") and nav["max_date"] > nav["effective_date"]:
         warnings.append("nav_partial_latest")
@@ -261,7 +309,7 @@ def assess(conn, business_date: str | None = None, types=None,
     if metric.get("metric_max_date") and as_of and metric["metric_max_date"] > as_of:
         warnings.append("metric_lookahead")
     # blocked：没有有效净值日，或指标基本没跟上有效日。warning：指标部分跟上。
-    if nav.get("effective_date") is None or metric.get("status") == "missing":
+    if as_of is None or metric.get("status") == "missing":
         status = "blocked"
     elif metric.get("current_pct") is None:
         status = "warning"

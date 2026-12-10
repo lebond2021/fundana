@@ -8,6 +8,16 @@ from typing import Any, Iterable
 from .. import db
 from . import contract, risk, window as window_mod
 
+# P1-7：日快照只落打分/门禁真正用到的三个周期（1y/3y 是评分主干，3m 看短期拐点）。
+# 全周期落盘会把体积放大到 3 倍而边际信息很低。
+DAILY_PERIODS = (90, 365, 1095)
+
+
+def _has_table(conn, name: str) -> bool:
+    row = conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (name,)).fetchone()
+    return row is not None
+
 
 def load_series(conn, fcode: str, as_of: str) -> list[window_mod.NavRow]:
     rows = conn.execute(
@@ -36,6 +46,16 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
     caps = cfg.get("risk", "caps", default=contract.CAPS) or contract.CAPS
     grace = int(cfg.get("risk", "coverage_grace_days", default=7))
     contract_id = cfg.get("risk", "formula_contract", default=contract.FORMULA_CONTRACT)
+    gap_cap = int(cfg.get("risk", "max_gap_days", default=0) or 0)
+    daily_ok = (not dry_run) and _has_table(conn, "fund_metric_daily")
+    fee_pct = None
+    if daily_ok:
+        try:
+            row = conn.execute(
+                "SELECT recurring_fee_pct FROM fund_profile WHERE fcode=?", (fcode,)).fetchone()
+            fee_pct = row["recurring_fee_pct"] if row else None
+        except Exception:  # noqa: BLE001 - 画像表缺失不应阻断指标计算
+            fee_pct = None
 
     written = 0
     skipped = 0
@@ -49,7 +69,8 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
             if hit:
                 skipped += 1
                 continue
-        win = window_mod.build_window(series, period_days, as_of, grace)
+        win = window_mod.build_window(series, period_days, as_of, grace,
+                                      gap_cap or None)
         returns, basis, proxy_rows = window_mod.resolve_returns(win, win.anchor_row)
         # 无效窗口（空窗/点数不足/缺口/覆盖不足）不允许出数：短历史不得冒称长周期指标。
         fatal = [r for r in win.reasons
@@ -124,6 +145,9 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
              json.dumps(reasons, ensure_ascii=False), db.now_iso(),
              metrics.get("median_gap_days"), metrics.get("min_points_used"),
              metrics.get("p75_gap_days")))
+        if daily_ok and period_days in DAILY_PERIODS:
+            _write_daily(conn, fcode, as_of, period_days, contract_id, metrics, fee_pct,
+                         undefined=bool(fatal or not returns))
         written += 1
     if dry_run:
         return {"fcode": fcode, "ok": True, "periods": len(dry), "dry": dry,
@@ -133,6 +157,27 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
     return {"fcode": fcode, "ok": True, "periods": written, "skipped": skipped,
             "undefined": sorted(set(undefined)),
             "first": series[0].nav_date, "last": series[-1].nav_date, "nav_sig": sig}
+
+
+def _write_daily(conn, fcode: str, as_of: str, period_days: int, contract_id: str,
+                 metrics: dict[str, Any], fee_pct: float | None, *, undefined: bool) -> None:
+    """写一行指标日快照（P1-7）。undefined=1 表示该窗口无效（不得当 0 参与统计）。"""
+    conn.execute(
+        "INSERT INTO fund_metric_daily(fcode, as_of, period_days, formula_contract, n_obs, years,"
+        " total_return_pct, annual_dec, vol_dec, sharpe, sortino, calmar_dec, mdd_dec,"
+        " non_negative_ratio_pct, fee_pct, undefined, computed_at)"
+        " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+        " ON CONFLICT(fcode, as_of, period_days, formula_contract) DO UPDATE SET"
+        " n_obs=excluded.n_obs, years=excluded.years, total_return_pct=excluded.total_return_pct,"
+        " annual_dec=excluded.annual_dec, vol_dec=excluded.vol_dec, sharpe=excluded.sharpe,"
+        " sortino=excluded.sortino, calmar_dec=excluded.calmar_dec, mdd_dec=excluded.mdd_dec,"
+        " non_negative_ratio_pct=excluded.non_negative_ratio_pct, fee_pct=excluded.fee_pct,"
+        " undefined=excluded.undefined, computed_at=excluded.computed_at",
+        (fcode, as_of, period_days, contract_id, metrics.get("n_obs"), metrics.get("years"),
+         metrics.get("total_return_pct"), metrics.get("annual_dec"), metrics.get("vol_dec"),
+         metrics.get("sharpe"), metrics.get("sortino"), metrics.get("calmar_dec"),
+         metrics.get("mdd_dec"), metrics.get("non_negative_ratio_pct"), fee_pct,
+         1 if undefined else 0, db.now_iso()))
 
 
 def market_as_of(conn, types=None) -> str | None:

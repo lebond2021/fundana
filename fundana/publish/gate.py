@@ -14,7 +14,8 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from .. import db, freshness, fundtypes
+from .. import db, freshness, fundtypes, runcontext
+from ..metrics import pit as metric_pit
 from ..data_health import provenance_audit
 
 FORMAL_BOARDS = ("bond_stable", "bond_enhanced")
@@ -29,6 +30,15 @@ class PublicationBlocked(RuntimeError):
         self.result = result
         blocks = [c["code"] for c in result.get("checks", []) if c["status"] == "block"]
         super().__init__("publication_blocked: " + ", ".join(blocks))
+
+
+def date_evidence_block(conn, day: str | None) -> dict[str, Any]:
+    """某净值日的行级日期证据（F-39）。没有列/没有库都如实返回不可用。"""
+    try:
+        from ..universe import _evidence_block
+        return _evidence_block(conn, day)
+    except Exception:                                        # noqa: BLE001
+        return {"available": False, "date": day}
 
 
 def _sha256(path: Path) -> str:
@@ -309,6 +319,28 @@ def cross_board_family_stats(conn, run_id: str) -> dict[str, Any]:
             "duplicate_examples": sorted(dup.items(), key=lambda kv: (-kv[1], kv[0]))[:5]}
 
 
+def tolerance_soft_check(summary: dict, gcfg: dict | None = None) -> dict:
+    """三档容差的中间带（soft）预算：只 warn，不 block。
+
+    soft = 在旧容差内但不够严的行（见 validate/cross.py 顶部）。它既不冒充 pass，
+    也不冒充 mismatch；但中间带持续变大意味着上游口径在漂，必须让人看见。
+    """
+    gcfg = gcfg or {}
+    soft_max = float(gcfg.get("soft_ratio_warn", 0.05))
+    ratio = summary.get("soft_ratio")
+    detail = {"soft": summary.get("soft"), "soft_ratio": ratio,
+              "comparable": summary.get("comparable"),
+              "by_pair_kind": summary.get("by_pair_kind")}
+    if ratio is not None and ratio > soft_max:
+        return _check("validation_tolerance_soft", "warn", "warn",
+                      "容差中间带 soft 占同日可比 %.2f%% > %.2f%%（%s 行）"
+                      % (100.0 * ratio, 100.0 * soft_max, summary.get("soft")), detail)
+    return _check("validation_tolerance_soft", "warn", "pass",
+                  "容差中间带 soft %s 行（%.2f%%，预算 %.2f%%）"
+                  % (summary.get("soft") or 0, 100.0 * (ratio or 0), 100.0 * soft_max),
+                  detail)
+
+
 def lifecycle_stats(conn) -> dict[str, Any]:
     """P2-4：清盘/合并样本覆盖。没有样本时只警告，不能假装已校正幸存者偏差。"""
     rows = conn.execute(
@@ -455,29 +487,247 @@ def evaluate(conn, cfg, run_id: str, built: dict[str, Any]) -> dict[str, Any]:
                          "增强榜为空（逐只差项见 diagnostics/enhanced_near_miss.csv）"
                          if enhanced == 0 else "增强榜 %d 只" % enhanced, {"enhanced": enhanced}))
 
-    # 5 跨源校验
+    # 5 校验（A1/A2/A3）：只认本轮自己的校验批次。
+    #    F-01 的教训：旧代码用 screen_run.nav_as_of 去 summarize，而 check_daily 写的是任务日，
+    #    结果当日 17,062 行校验一条没进门禁，"绿"只是看了 24 行的绿。
+    #    现在五个字段必须同时对得上：任务运行日、实际净值日、校验批次、校验执行时间、对应发布运行。
     from ..validate import cross as cross_mod
-    summary = cross_mod.summarize(conn)
+    run = conn.execute(
+        "SELECT run_id, business_date, nav_as_of, metric_as_of, status,"
+        " COALESCE(context_id,'') AS context_id FROM screen_run WHERE run_id=?",
+        (run_id,)).fetchone()
+    run_bd = (run["business_date"] if run else None) or None
+    run_nav_as_of = (run["nav_as_of"] if run else None) or None
+    ctx = runcontext.load_by_run(conn, run_id) or {}
+    ctx_id = ctx.get("context_id") or ""
+    ctx_nav = ctx.get("nav_as_of") or None
+    if not ctx_id:
+        checks.append(_check("validation_context", "block", "block",
+                             "该运行没有不可变上下文快照（run_context_v2 缺失），"
+                             "无法证明校验证据属于本轮",
+                             {"run_id": run_id, "business_date": run_bd,
+                              "legacy_only": bool(ctx)}))
+    elif ctx_nav != run_nav_as_of:
+        checks.append(_check("validation_context", "block", "block",
+                             "上下文净值日 %s 与 screen_run.nav_as_of %s 不一致"
+                             % (ctx_nav, run_nav_as_of),
+                             {"context_id": ctx_id, "context_nav_as_of": ctx_nav,
+                              "run_nav_as_of": run_nav_as_of}))
+    else:
+        checks.append(_check("validation_context", "block", "pass",
+                             "上下文 %s：业务日 %s / 净值日 %s / 池 %s"
+                             % (ctx_id, ctx.get("business_date"), ctx_nav,
+                                ctx.get("universe")),
+                             {"context_id": ctx_id,
+                              "business_date": ctx.get("business_date"),
+                              "nav_as_of": ctx_nav, "universe": ctx.get("universe")}))
+
+    batch = cross_mod.batch_for_run(conn, run_id, screen_run_id=run_id, kind="daily")
+    batch_problems: list[str] = []
+    if batch is None:
+        batch_problems.append("缺少本轮 daily 校验批次")
+    else:
+        if batch["business_date"] != run_bd:
+            batch_problems.append("批次任务日 %s != screen_run.business_date %s"
+                                  % (batch["business_date"], run_bd))
+        if (batch["nav_as_of"] or None) != run_nav_as_of:
+            batch_problems.append("批次净值日 %s != screen_run.nav_as_of %s"
+                                  % (batch["nav_as_of"], run_nav_as_of))
+        if batch["status"] != "completed":
+            batch_problems.append("批次状态 %s（未完成）" % batch["status"])
+        if int(batch["rows"] or 0) <= 0:
+            batch_problems.append("批次行数 0")
+    batch_id = batch["batch_id"] if batch is not None else None
+    if batch_problems:
+        checks.append(_check("validation_batch", "block", "block",
+                             "本轮校验批次不可用：" + "；".join(batch_problems),
+                             {"batch_id": batch_id, "run_id": run_id,
+                              "business_date": run_bd, "nav_as_of": run_nav_as_of,
+                              "batch": batch}))
+    else:
+        checks.append(_check("validation_batch", "block", "pass",
+                             "批次 %s：任务日 %s / 净值日 %s / %s 行 / %s 完成"
+                             % (batch_id, batch["business_date"], batch["nav_as_of"],
+                                batch["rows"], batch["finished_at"]),
+                             {"batch_id": batch_id, "run_id": run_id,
+                              "business_date": run_bd, "nav_as_of": run_nav_as_of,
+                              "started_at": batch["started_at"],
+                              "finished_at": batch["finished_at"],
+                              "rows": batch["rows"]}))
+
+    summary = (cross_mod.summarize(conn, batch_id=batch_id)
+               if batch_id and not batch_problems
+               else {"total": 0, "degraded": True, "by_status": {},
+                     "date_buckets": {}, "by_date_class": {}, "comparable": 0,
+                     "nav_rows": 0, "same_day": 0, "legacy_rows": 0})
     ratio = summary.get("mismatch_ratio")
+    cross_batch = cross_mod.batch_for_run(conn, run_id, screen_run_id=run_id,
+                                          kind="cross_sample")
+    if cross_batch is not None:
+        cross = cross_mod.cross_source_summary(conn, batch_id=cross_batch["batch_id"])
+    else:
+        cross = {"comparable": 0, "mismatch": 0, "soft": 0, "ratio": None,
+                 "soft_ratio": None, "dates": 0, "sources": [], "batch_id": None}
+    require_cross_source = bool(gcfg.get("require_cross_source", False))
+    cross_ratio = cross.get("ratio")
     if summary.get("total", 0) == 0:
         checks.append(_check("validation_hard_block", "block",
                              "block" if require_cross else "warn",
-                             "缺少跨源校验记录（当日未执行 validate --cross）",
-                             {"degraded": True}))
+                             "本轮批次 %s 无校验记录（nav_as_of=%s）"
+                             % (batch_id or "?", run_nav_as_of),
+                             {"degraded": True, "batch_id": batch_id}))
     elif ratio is not None and ratio > mismatch_max:
         checks.append(_check("validation_hard_block", "block", "block",
-                             "跨源不一致比例 %.2f%% > %.2f%%"
-                             % (100.0 * ratio, 100.0 * mismatch_max),
-                             {"total": summary["total"], "by_status": summary["by_status"]}))
+                             "同日可比行不一致比例 %.2f%% > %.2f%%（分母 %s 行，"
+                             "不再用 date_shift/stale/missing 稀释）"
+                             % (100.0 * ratio, 100.0 * mismatch_max,
+                                summary.get("comparable")),
+                             {"batch_id": batch_id, "total": summary["total"],
+                              "by_status": summary["by_status"],
+                              "comparable": summary.get("comparable"),
+                              "date_buckets": summary.get("date_buckets")}))
     else:
         checks.append(_check("validation_hard_block", "block", "pass",
-                             "跨源校验 %s 条，不一致 %.2f%%，同日可比 %s 只（%.1f%%）"
-                             % (summary["total"], 100.0 * (ratio or 0),
+                             "同日可比 %s 行，不一致 %.2f%%；同日对齐 %s 只（%.1f%%）；"
+                             "旧语义行 %s 不计入分母"
+                             % (summary.get("comparable"), 100.0 * (ratio or 0),
                                 summary.get("same_day", 0),
-                                100.0 * (summary.get("same_day_ratio") or 0)),
-                             {"total": summary["total"], "by_status": summary["by_status"],
+                                100.0 * (summary.get("same_day_ratio") or 0),
+                                summary.get("legacy_rows", 0)),
+                             {"batch_id": batch_id, "total": summary["total"],
+                              "by_status": summary["by_status"],
+                              "comparable": summary.get("comparable"),
                               "same_day": summary.get("same_day"),
-                              "same_day_ratio": summary.get("same_day_ratio")}))
+                              "same_day_ratio": summary.get("same_day_ratio"),
+                              "by_date_class": summary.get("by_date_class"),
+                              "legacy_rows": summary.get("legacy_rows"),
+                              "date_buckets": summary.get("date_buckets")}))
+    # 5a-0 三档容差的中间带：soft = 在旧容差内、但不够严（见 validate/cross.py 顶部）。
+    # 它既不冒充 pass，也不冒充 mismatch，所以单独一条 check：超预算只 warn，
+    # 不 block——中间带本来就是四舍五入差异，阻断它等于把噪声升级成发布事故。
+    checks.append(tolerance_soft_check(summary, gcfg))
+
+    # 5a 日期对齐预算：date_shift/stale/undetermined 不冒充数值冲突，但也不能被忽略。
+    #    A2 之后这三类来自 date_class，不再靠 basis 推断。
+    date_max = float(gcfg.get("date_shift_ratio_max", 0.05))
+    date_ratio = summary.get("date_ratio")
+    classes = summary.get("by_date_class") or {}
+    if summary.get("nav_rows") and date_ratio is not None and date_ratio > date_max:
+        checks.append(_check("validation_date_alignment", "block", "block",
+                             "日期错位/滞后/无法定位占 %.2f%% > %.2f%%（%s/%s；"
+                             "已证实 %s / 疑似 %s；库内日期陈旧 %s）"
+                             % (100.0 * date_ratio, 100.0 * date_max,
+                                summary.get("date_issue"), summary.get("nav_rows"),
+                                classes.get("date_shift_confirmed", 0),
+                                classes.get("date_shift_suspected", 0),
+                                summary.get("stale_snapshot_date", 0)),
+                             {"batch_id": batch_id,
+                              "by_date_class": classes,
+                              "date_issue": summary.get("date_issue"),
+                              "nav_rows": summary.get("nav_rows"),
+                              "stale_snapshot_date": summary.get("stale_snapshot_date"),
+                              "ambiguous_equal_dates": summary.get("ambiguous_equal_dates")}))
+    else:
+        checks.append(_check("validation_date_alignment", "block", "pass",
+                             "已证实错位 %s / 疑似 %s / 滞后 %s / 无法定位 %s"
+                             "（占 %s 行 %.2f%%；库内日期陈旧 %s，数值同时命中两日 %s）"
+                             % (classes.get("date_shift_confirmed", 0),
+                                classes.get("date_shift_suspected", 0),
+                                classes.get("stale", 0),
+                                classes.get("undetermined", 0),
+                                summary.get("nav_rows") or 0,
+                                100.0 * (date_ratio or 0),
+                                summary.get("stale_snapshot_date", 0),
+                                summary.get("ambiguous_equal_dates", 0)),
+                             {"batch_id": batch_id,
+                              "by_date_class": classes,
+                              "date_issue": summary.get("date_issue"),
+                              "nav_rows": summary.get("nav_rows"),
+                              "stale_snapshot_date": summary.get("stale_snapshot_date"),
+                              "ambiguous_equal_dates": summary.get("ambiguous_equal_dates")}))
+
+    # 5b 跨源证据：抽样深检没跑过就只有同源证据，必须显式说清楚。
+    #    A3：只看本轮 cross_sample 批次，且 pair_kind 按真实供应商判——蛋卷降级到东财
+    #    lsjz 属于同源，不再计入跨源分子分母。
+    if cross.get("comparable", 0) == 0:
+        checks.append(_check("validation_cross_source", "block",
+                             "block" if require_cross_source else "warn",
+                             "缺少跨供应商校验证据（本轮 cross_sample 批次=%s，"
+                             "最近 %s 起无可比样本）"
+                             % (cross.get("batch_id") or "无", run_nav_as_of or "?"),
+                             {"cross": cross}))
+    elif cross_ratio is not None and cross_ratio > mismatch_max:
+        checks.append(_check("validation_cross_source", "block", "block",
+                             "跨供应商不一致 %.2f%% > %.2f%%（%s 行 / %s 个交易日）"
+                             % (100.0 * cross_ratio, 100.0 * mismatch_max,
+                                cross["comparable"], cross["dates"]),
+                             {"cross": cross}))
+    else:
+        checks.append(_check("validation_cross_source", "block", "pass",
+                             "跨供应商可比 %s 行 / %s 个交易日，不一致 %.2f%%、"
+                             "中间带 %.2f%%（%s）"
+                             % (cross["comparable"], cross["dates"],
+                                100.0 * (cross_ratio or 0),
+                                100.0 * (cross.get("soft_ratio") or 0),
+                                ",".join(cross.get("sources") or []) or "?"),
+                             {"cross": cross}))
+
+    # 5c 行级日期证据（F-39 / §5）：三连平盘行无法用数值证明它属于哪一天。
+    #    这不等于净值错，但也不能冒充"已确认日期"。按比例设上限：超过上限说明
+    #    本轮"写进去的是哪一天"这件事整体不可信，必须阻断；中间带只告警。
+    # 行级日期证据（F-39）：unproven = 平盘无法区分"已披露没涨"与"未披露旧值"的行。
+    # 标定依据是 2026-12-09 21:30 真实事故响应的重放结果：7,708 行里
+    # change 5,371 / flat_unproven 2,328 / unproven_no_reference 9 = 30.32%。
+    # 债基中大量份额净值本来就多日不动，30% 量级属正常形态，硬阻断会变成
+    # "每个晚间窗口都发不出去"——那不是更安全，是把发布能力本身按死。
+    # 所以默认只把异常高（>85%，等于几乎没有一行能证明日期）当阻断，
+    # 25% 以上记 warn 并留证据，由批次判定 + 日期异常率门禁承担实质把关。
+    ev_block = date_evidence_block(conn, run_nav_as_of)
+    ev_max = float(gcfg.get("unproven_ratio_max", 0.85))
+    ev_warn = float(gcfg.get("unproven_ratio_warn", 0.25))
+    if not ev_block.get("available"):
+        checks.append(_check("date_evidence", "warn", "not_applicable",
+                             "库内没有 date_evidence 列（0053 未迁移），本行级日期证据不可用",
+                             {"date_evidence": ev_block}))
+    elif ev_block.get("unproven_ratio") is None:
+        checks.append(_check("date_evidence", "warn", "not_applicable",
+                             "净值日 %s 没有可判定证据的行" % (run_nav_as_of or "?"),
+                             {"date_evidence": ev_block}))
+    elif ev_block["unproven_ratio"] > ev_max:
+        checks.append(_check("date_evidence", "block", "block",
+                             "日期未证的净值行 %s/%s = %.2f%% > %.2f%%（三连平盘/无参照）："
+                             "不能把无法区分日期的行当成已确认正式净值发布"
+                             % (ev_block["unproven"], ev_block["proven"] + ev_block["unproven"],
+                                100.0 * ev_block["unproven_ratio"], 100.0 * ev_max),
+                             {"date_evidence": ev_block}))
+    elif ev_block["unproven_ratio"] > ev_warn:
+        checks.append(_check("date_evidence", "warn", "warn",
+                             "日期未证的净值行 %.2f%%（%s 行；告警线 %.2f%%，阻断线 %.2f%%，已记录待核验）"
+                             % (100.0 * ev_block["unproven_ratio"], ev_block["unproven"],
+                                100.0 * ev_warn, 100.0 * ev_max),
+                             {"date_evidence": ev_block}))
+    else:
+        checks.append(_check("date_evidence", "warn", "pass",
+                             "日期已证 %s 行 / 未证 %s 行（%.2f%%）"
+                             % (ev_block["proven"], ev_block["unproven"],
+                                100.0 * (ev_block.get("unproven_ratio") or 0)),
+                             {"date_evidence": ev_block}))
+
+    # 5d 指标输入一致性兜底（F-44）：daily 会归档并重算失效指标，若仍有"输入已不存在"
+    #    的指标行，说明归档没跑成——这种指标绝不能进入正式筛选和发布。
+    try:
+        from ..metrics import consistency as metric_consistency
+        stale_metrics = metric_consistency.missing_input_rows(conn, limit=200)
+    except Exception:                                        # noqa: BLE001
+        stale_metrics = []
+    if stale_metrics:
+        checks.append(_check("metric_input_integrity", "block", "block",
+                             "%d 条指标的输入净值已不存在（end_date 行缺失），"
+                             "必须先归档/重算" % len(stale_metrics),
+                             {"rows": stale_metrics[:20], "count": len(stale_metrics)}))
+    else:
+        checks.append(_check("metric_input_integrity", "block", "pass",
+                             "没有输入已失效的指标行", {}))
 
     # 6 产物与 manifest 不一致
     rev = Path(built["revision_path"])
@@ -540,40 +790,164 @@ def evaluate(conn, cfg, run_id: str, built: dict[str, Any]) -> dict[str, Any]:
     run = dict(run_row) if run_row else {}
     biz = run.get("business_date") or conn.execute(
         "SELECT MAX(business_date) AS d FROM fund_buyable_daily").fetchone()["d"]
-    nav_as_of = run.get("nav_as_of") or biz
-    fresh = freshness.assess(conn, business_date=nav_as_of,
-                             types=fundtypes.resolve(cfg=cfg),
-                             formula_contract=run.get("formula_contract"))
-    nav = fresh.get("nav") or {}
-    metric = fresh.get("metric") or {}
-    metric_as_of = metric.get("metric_as_of")
-    current_pct = metric.get("current_pct")
-    evidence = {"business_date": biz, "nav_as_of": nav_as_of,
-                "effective_nav_date": nav.get("effective_date"),
-                "max_nav_date": nav.get("max_date"),
-                "nav_coverage_pct": nav.get("effective_coverage_pct"),
-                "metric_as_of": metric_as_of, "metric_current_pct": current_pct,
-                "freshness_status": fresh.get("status"),
-                "warnings": fresh.get("warnings")}
-    block_reasons = []
-    if nav.get("effective_date") is None:
-        block_reasons.append("无有效净值日")
-    if fresh.get("status") == "blocked":
-        block_reasons.append("指标未跟上有效日")
-    if metric_as_of and nav_as_of and metric_as_of < nav_as_of:
-        block_reasons.append("指标截止 %s 早于净值日 %s" % (metric_as_of, nav_as_of))
-    if block_reasons:
-        checks.append(_check("stale_publication", "block", "block",
-                             "；".join(block_reasons), evidence))
-    elif fresh.get("status") == "warning" or (current_pct is not None and current_pct < 100.0 * cov_min):
-        checks.append(_check("stale_publication", "block", "warn",
-                             "有效净值日 %s / 指标 %s（覆盖 %.2f%%）"
-                             % (nav.get("effective_date"), metric_as_of, current_pct or 0.0), evidence))
+    # A4：有效净值日只能来自本轮 screen_run.nav_as_of。
+    # 过去这里写 "or biz"，净值日缺失时会拿任务日顶替，凭空造出一个"有效净值日"。
+    nav_as_of = run.get("nav_as_of") or None
+    # P0-01 最后一公里：这里过去会独立重算一遍 freshness，分母取 fund 全表，
+    # 于是同一轮里 screen 记 12-07、gate 算成 12-04，发布被自己的门禁拦住。
+    # 有 run_context 就直接用同轮冻结快照（并顺带校验它与 screen_run 是否一致），
+    # 只有没有快照的历史 run 才回退到重算。
+    # 只按 run_id 精确取；不再回退"该业务日最新一份"——那会把别的运行的快照
+    # 当成这一轮的证据（A4 明令禁止）。
+    ctx = runcontext.load_by_run(conn, run_id)
+    if ctx:
+        nav_eff = ctx.get("nav_as_of")
+        metric_as_of = run.get("metric_as_of") or ctx.get("metric_as_of")
+        # D1：90% 门槛的作用对象是"特定日期应披露净值的基金池"，
+        # 不是"筛选池"也不是"采集监控池"。三个池子各自报数，别混用一个百分比。
+        cov = ctx.get("coverage_pct")
+        should = ctx.get("universe_size")
+        screen_pool = ctx.get("screening_size")
+        monitor_pool = ctx.get("monitor_size")
+        unknown_n = ctx.get("unknown_lifecycle")
+        backfill = ctx.get("new_fund_backfill_pct")
+        conflicts = []
+        cur_pct = None
+        try:
+            pools = json.loads(ctx.get("pools_json") or "{}")
+            conflicts = list(pools.get("conflicts") or [])
+            cur_pct = ((pools.get("should_disclose") or {}).get("current_coverage_pct"))
+        except (TypeError, ValueError):
+            conflicts = []
+        # 发布点达标不等于今天的数据齐了：当天覆盖跌破门槛要单独告警，
+        # 否则"有效日 12-04 覆盖 100%"会把 12-07 只到 80% 这件事盖掉。
+        if cur_pct is not None and cur_pct < 100.0 * cov_min:
+            conflicts.append("current_coverage_gap: 业务日当天应披露池覆盖 %.2f%% < %.0f%%"
+                             % (cur_pct, 100.0 * cov_min))
+        evidence = {"business_date": biz, "nav_as_of": nav_as_of,
+                    "run_context_nav_as_of": nav_eff,
+                    "run_context_universe": should,
+                    "run_context_screening": screen_pool,
+                    "run_context_monitor": monitor_pool,
+                    "run_context_unknown_lifecycle": unknown_n,
+                    "run_context_new_fund_backfill_pct": backfill,
+                    "run_context_coverage_pct": cov,
+                    "run_context_current_coverage_pct": cur_pct,
+                    "coverage_min_pct": 100.0 * cov_min,
+                    "pool_conflicts": conflicts,
+                    "run_context_hash": (ctx.get("universe_hash") or "")[:12],
+                    "metric_as_of": metric_as_of, "source": "run_context"}
+        block_reasons = []
+        if not nav_eff:
+            block_reasons.append("run_context 无有效净值日")
+        elif run.get("nav_as_of") and run["nav_as_of"] != nav_eff:
+            block_reasons.append("run_context 净值日 %s 与 screen_run %s 不一致"
+                                 % (nav_eff, run["nav_as_of"]))
+        if metric_as_of and nav_eff and metric_as_of < nav_eff:
+            block_reasons.append("指标截止 %s 早于净值日 %s" % (metric_as_of, nav_eff))
+        # 门槛只对"应披露池"生效：达标口径之外的池子单独展示，不拿来互相顶替。
+        short = None
+        if cov is not None and cov < 100.0 * cov_min:
+            short = ("应披露池覆盖 %.2f%% < 门槛 %.0f%%（应披露 %s 只 / 已覆盖 / 筛选池 %s 只"
+                     " / 监控池 %s 只 / 生命周期未知 %s 只）"
+                     % (cov, 100.0 * cov_min, should, screen_pool, monitor_pool, unknown_n))
+        if block_reasons:
+            checks.append(_check("stale_publication", "block", "block",
+                                 "；".join(block_reasons), evidence))
+        elif short:
+            checks.append(_check("stale_publication", "block", "warn",
+                                 "有效净值日 %s / 指标 %s；%s"
+                                 % (nav_eff, metric_as_of, short), evidence))
+        elif conflicts:
+            checks.append(_check("stale_publication", "block", "warn",
+                                 "有效净值日 %s（应披露池覆盖 %.2f%%，%s 只；筛选池 %s 只"
+                                 "；监控池 %s 只；生命周期未知 %s 只；新基金补全 %.1f%%）"
+                                 " / 指标 %s；口径告警：%s"
+                                 % (nav_eff, cov or 0.0, should, screen_pool, monitor_pool,
+                                    unknown_n, backfill or 0.0, metric_as_of,
+                                    "；".join(conflicts)), evidence))
+        else:
+            checks.append(_check("stale_publication", "block", "pass",
+                                 "有效净值日 %s（应披露池覆盖 %.2f%%，%s 只；筛选池 %s 只"
+                                 "；监控池 %s 只；生命周期未知 %s 只；新基金补全 %.1f%%）"
+                                 " / 指标 %s"
+                                 % (nav_eff, cov or 0.0, should, screen_pool, monitor_pool,
+                                    unknown_n, backfill or 0.0, metric_as_of),
+                                 evidence))
     else:
-        checks.append(_check("stale_publication", "block", "pass",
-                             "有效净值日 %s（覆盖 %.2f%%）/ 指标 %s（当前 %.2f%%）"
-                             % (nav.get("effective_date"), nav.get("effective_coverage_pct") or 0.0,
-                                metric_as_of, current_pct or 0.0), evidence))
+        fresh = freshness.assess(conn, business_date=nav_as_of,
+                                 types=fundtypes.resolve(cfg=cfg),
+                                 formula_contract=run.get("formula_contract"))
+        nav = fresh.get("nav") or {}
+        metric = fresh.get("metric") or {}
+        metric_as_of = metric.get("metric_as_of")
+        current_pct = metric.get("current_pct")
+        evidence = {"business_date": biz, "nav_as_of": nav_as_of,
+                    "effective_nav_date": nav.get("effective_date"),
+                    "max_nav_date": nav.get("max_date"),
+                    "nav_coverage_pct": nav.get("effective_coverage_pct"),
+                    "metric_as_of": metric_as_of, "metric_current_pct": current_pct,
+                    "freshness_status": fresh.get("status"),
+                    "warnings": fresh.get("warnings"), "source": "recomputed",
+                    "missing_context": True}
+        block_reasons = []
+        if nav_as_of is None:
+            block_reasons.append("screen_run 无 nav_as_of，拒绝用任务日 %s 顶替" % biz)
+        if nav.get("effective_date") is None:
+            block_reasons.append("无有效净值日")
+        if fresh.get("status") == "blocked":
+            block_reasons.append("指标未跟上有效日")
+        if metric_as_of and nav_as_of and metric_as_of < nav_as_of:
+            block_reasons.append("指标截止 %s 早于净值日 %s" % (metric_as_of, nav_as_of))
+        if block_reasons:
+            checks.append(_check("stale_publication", "block", "block",
+                                 "；".join(block_reasons), evidence))
+        elif fresh.get("status") == "warning" or (current_pct is not None and current_pct < 100.0 * cov_min):
+            checks.append(_check("stale_publication", "block", "warn",
+                                 "有效净值日 %s / 指标 %s（覆盖 %.2f%%）"
+                                 % (nav.get("effective_date"), metric_as_of, current_pct or 0.0), evidence))
+        else:
+            # 没有本轮快照 = 无法证明这轮自己的口径，只能降级为 warn：
+            # 通过与否不该由"重算了一遍看着还行"来证明。
+            checks.append(_check("stale_publication", "block", "warn",
+                                 "无本轮运行快照（历史 run），按当前数据重算：有效净值日 %s"
+                                 "（覆盖 %.2f%%）/ 指标 %s（当前 %.2f%%）"
+                                 % (nav.get("effective_date"), nav.get("effective_coverage_pct") or 0.0,
+                                    metric_as_of, current_pct or 0.0), evidence))
+
+    # 12a 指标 PIT 来源：只承认 as_of 当天的快照。历史日拿"今天重算"的数去筛，
+    # 就是典型的未来函数，必须拦下；当前交易日没有快照才允许降级（此时重算
+    # 与快照等价，且 lookahead 行已被剔除）。
+    try:
+        _pit_metrics, pit_meta = metric_pit.resolve(
+            conn, nav_as_of or biz, run.get("formula_contract"), mode="auto")
+        latest_nav = conn.execute("SELECT MAX(nav_date) AS d FROM fund_nav_daily").fetchone()["d"]
+        pit_ev = dict(pit_meta, latest_nav_date=latest_nav, formula_contract=run.get("formula_contract"))
+        if pit_meta.get("source") in (metric_pit.SOURCE_SNAPSHOT, metric_pit.SOURCE_DAILY):
+            status_pit = "warn" if pit_meta.get("lookahead_rows") else "pass"
+            checks.append(_check("pit_provenance", "block", status_pit,
+                                 "指标来自 %s 快照（as_of=%s，%d 只/%d 行）%s"
+                                 % (pit_meta["source"], pit_meta.get("as_of"),
+                                    pit_meta.get("codes") or 0, pit_meta.get("rows") or 0,
+                                    "；另有 %d 行 end_date>as_of 已剔除" % pit_meta["lookahead_rows"]
+                                    if pit_meta.get("lookahead_rows") else ""), pit_ev))
+        elif pit_meta.get("source") == metric_pit.SOURCE_RECOMPUTED:
+            historical = bool(latest_nav and nav_as_of and nav_as_of < latest_nav)
+            checks.append(_check(
+                "pit_provenance", "block", "block" if historical else "warn",
+                "无 %s 的指标快照，只能用 fund_metric 最新一期重算（%d 只；剔除 %d 行越界）%s"
+                % (nav_as_of or biz, pit_meta.get("codes") or 0,
+                   pit_meta.get("lookahead_rows") or 0,
+                   "；as_of 早于最新净值日 %s，历史日不得用事后重算结果" % latest_nav
+                   if historical else "；当日无快照，重算结果与快照等价"), pit_ev))
+        else:
+            checks.append(_check("pit_provenance", "block", "block",
+                                 "as_of=%s 没有任何指标行，无法证明本轮指标口径"
+                                 % (nav_as_of or biz), pit_ev))
+    except Exception as exc:                            # noqa: BLE001 - 缺表/旧库
+        checks.append(_check("pit_provenance", "block", "warn",
+                             "指标 PIT 检查无法执行：%s" % exc,
+                             {"error": str(exc), "as_of": nav_as_of or biz}))
 
     # 12b 季度/事件数据陈旧度：持仓、费率、规模不是每日更新，必须显式披露
     def _latest_date(sql: str):
@@ -891,16 +1265,17 @@ def evaluate(conn, cfg, run_id: str, built: dict[str, Any]) -> dict[str, Any]:
     # 批次分位与配额主导。契约变更时明确 not_applicable —— 口径升级不是"榜单不稳"。
     checks.append(board_turnover(conn, run_id, float(gcfg.get("turnover_max", 0.25))))
 
-    # 20 跨榜 family 重叠（P1-6）：只警告，不阻断。core/core10 是 stable 的集中视图，
-    # 硬去重会让 core 空掉；但必须把重复家族数写出来，防止把视图重复当独立标的。
+    # 20 跨榜 family 重叠（P1-6）：降级为 info。core/core10/long 是 stable 的集中视图，
+    # 同一 family 在多榜出现是设计结果，不是缺陷；长期保持 warn 会让门禁永远是
+    # "warning"（45 条重复家族），把真正的警告淹没。统计照旧写进 evidence。
     cross_fam = cross_board_family_stats(conn, run_id)
     if cross_fam["duplicate_families"]:
-        checks.append(_check("cross_board_family", "warn", "warn",
-                             "跨榜视图有 %d 个家族出现多次（最多 %d 行）；core/core10 与 stable 重叠是视图重复，不是独立标的"
+        checks.append(_check("cross_board_family", "info", "pass",
+                             "跨榜视图有 %d 个家族出现多次（最多 %d 行）；core/core10 与 stable 重叠属视图重复，不是独立标的"
                              % (cross_fam["duplicate_families"], cross_fam["max_family_rows"]),
                              cross_fam))
     else:
-        checks.append(_check("cross_board_family", "warn", "pass",
+        checks.append(_check("cross_board_family", "info", "pass",
                              "跨榜没有重复家族", cross_fam))
 
     # 21 长期核心榜的 5 年证据（P1-7）：入榜者必须 coverage_ratio_5y>=0.60，

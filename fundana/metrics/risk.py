@@ -131,7 +131,11 @@ def compute(returns: Sequence[float], span_days: int, *, risk_free_rate: float, 
     downs = [min(r - mar_per, 0.0) for r in returns]
     downside_dev = math.sqrt(sum(d * d for d in downs) / n) * math.sqrt(freq)
     if downside_dev > 0 and annual is not None:
-        raw_sortino = (annual - mar) / downside_dev
+        # P1-7：分子改回 (annual - rf)，与 sharpe 同口径。原先用 MAR(=0) 当分子，
+        # 等于要求"年化绝对收益"补偿下行波动，与 sharpe 的分母/分子口径不一致，
+        # 低波动债基的 sortino 会被系统性放大（rf 1.64% 直接加在分子上）。
+        # MAR 仍只用于下行偏差的阈值定义（下行=跌破目标收益）。
+        raw_sortino = (annual - risk_free_rate) / downside_dev
         out["raw_sortino"] = raw_sortino
         capped, hit = _cap(raw_sortino, caps["sortino"])
         out["sortino"] = capped

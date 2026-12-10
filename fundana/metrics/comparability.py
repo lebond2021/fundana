@@ -26,7 +26,10 @@ AMORTIZED_NAME_RE = re.compile(r"(?:87|88)\s*个月|摊余")
 COMPARABILITY_FLAGS = ("amortized_cost", "zero_risk", "sparse_nav", "stale_nav")
 MAX_NAV_AGE_DAYS = 10
 SPARSE_GAP_DAYS = 3.0
-AMORTIZED_VOL_PCT = 0.01  # vol_dec 单位是百分数；<0.01% 视为摊余成本式的近乎零波动
+# vol_dec 是小数口径（0.02 = 2%），不是百分数：这里 0.01 表示 1% 年化波动，
+# 低于它的债基基本只剩摊余成本法/零风险组合的残余波动。旧注释写成"<0.01%"
+# 把阈值说小了 100 倍，会让读者以为 1% 波动也该被标成摊余成本。
+AMORTIZED_VOL_PCT = 0.01
 
 
 def _is_zero(value: Any) -> bool:
