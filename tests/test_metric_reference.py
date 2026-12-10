@@ -189,13 +189,73 @@ class ReturnSeriesReconstructionTest(unittest.TestCase):
         self.assertEqual(win.dropped_obs, 1)
 
     def test_dividend_reconstruction_beats_price_change(self):
-        """分红前 1.000、分红后 0.980、每份 0.030 → 单期总收益 +1%，不是 -2%。"""
+        """acc = unit + 累计现金分红时，Δacc 隐含的分红是 0.050，总收益 +3%。
+
+        口径必须写清楚（Stage 6.9 §5.2）：本用例 prev unit=1.000/acc=1.000，
+        cur unit=0.980/acc=1.030。
+          Δnav = -0.020，Δacc = +0.030
+          若 acc 是"单位净值 + 累计现金分红"，则每份分红 D = Δacc - Δnav = 0.050
+          总收益 = (0.980 + 0.050)/1.000 - 1 = +3%
+        reconstruct_return 走的是 Δacc/prev.unit_nav = 0.030，恰好等于上式，
+        因此 +3% 是对的；旧 docstring 写"每份 0.030 → +1%"是错的（那要求 acc=1.010）。
+        """
         prev = self._row("2026-06-01", 1.000, 1.000, None)
         cur = self._row("2026-06-02", 0.980, 1.030, None)
         self.assertAlmostEqual(window.reconstruct_return(cur, prev), 0.03, places=12)
-        # 累计净值差 0.030 / 前收 1.000 = 3%（acc 视为含分红再投资时的口径）
+        d = (cur.acc_nav - prev.acc_nav) - (cur.unit_nav - prev.unit_nav)
+        self.assertAlmostEqual(d, 0.05, places=12)
+        self.assertAlmostEqual((cur.unit_nav + d) / prev.unit_nav - 1.0, 0.03, places=12)
         price_only = cur.unit_nav / prev.unit_nav - 1.0
         self.assertAlmostEqual(price_only, -0.02, places=12)
+
+    def test_dividend_of_0030_yields_one_percent(self):
+        """同样的 -0.020 价格跌幅，若 acc 只到 1.010（分红 0.030），总收益是 +1%。
+
+        这条用例存在的意义：累计净值的变化量不是分红本身，Δacc 与 Δnav 的差才是。
+        把"两个 acc 点相减"直接当分红再投资收益，会在分红与净值下跌同时发生时
+        系统性高估收益。
+        """
+        prev = self._row("2026-06-01", 1.000, 1.000, None)
+        cur = self._row("2026-06-02", 0.980, 1.010, None)
+        self.assertAlmostEqual(window.reconstruct_return(cur, prev), 0.01, places=12)
+        d = (cur.acc_nav - prev.acc_nav) - (cur.unit_nav - prev.unit_nav)
+        self.assertAlmostEqual(d, 0.03, places=12)
+
+    def test_multiple_dividends_compound(self):
+        """连续两次分红：单步收益是"分红按除息净值再投资"口径，链式必须自洽。
+
+        数据：1.000/1.000 → 0.980/1.030（D=0.050）→ 0.970/1.040（D=0.020）。
+        单步收益 = Δacc / prev.unit_nav：
+          step1 = 0.030/1.000 = +3.0000%
+          step2 = 0.010/0.980 = +1.0204%
+        链式 = 1.03 × 1.010204 − 1 = +4.051%，等于"1 份 → 除息日按 0.980 再投资
+        0.05102 份 → 第二步按 (0.970+0.020)/0.980 计价"的真实结果。
+
+        注意这不是 Δacc/acc_0 = 0.040/1.000 = +4.000%：后者假设分红以现金持有、
+        不参与再投资。两种口径都合法，差别只在分红处理；本系统采用再投资口径
+        （与复权净值一致），因此不能把"两个累计净值点相减"当收益。
+        """
+        r1 = self._row("2026-06-01", 1.000, 1.000, None)
+        r2 = self._row("2026-06-02", 0.980, 1.030, None)
+        r3 = self._row("2026-06-03", 0.970, 1.040, None)
+        a = window.reconstruct_return(r2, r1)
+        b = window.reconstruct_return(r3, r2)
+        self.assertAlmostEqual(a, 0.03, places=12)
+        self.assertAlmostEqual(b, 0.010 / 0.980, places=12)
+        chained = (1.0 + a) * (1.0 + b) - 1.0
+        # 与"1 份 + 再投资"的份额路径一致
+        shares = 1.0 + (0.050 / 0.980)
+        self.assertAlmostEqual(chained, shares * (0.970 + 0.020) / 1.0 - 1.0, places=12)
+        # 与简单累计（现金不再投资）不同，差异必须能被解释
+        self.assertAlmostEqual(r3.acc_nav / r1.acc_nav - 1.0, 0.04, places=12)
+        self.assertGreater(chained, 0.04)
+
+    def test_split_kind_separates_clean_and_unproven(self):
+        """拆分因子必须可判定：标准因子 clean，奇怪比例 unproven（不静默记 0）。"""
+        self.assertEqual(window.split_kind(0.5), "clean")
+        self.assertEqual(window.split_kind(1.0 / 3.0), "clean")
+        self.assertEqual(window.split_kind(0.7), "unproven")
+        self.assertIsNone(window.split_kind(1.0))
 
     def test_split_is_not_a_loss(self):
         prev = self._row("2026-06-01", 2.0000, 2.5000, None)

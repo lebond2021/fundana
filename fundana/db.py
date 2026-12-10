@@ -65,6 +65,28 @@ def ensure_schema(cfg) -> list[str]:
         conn.close()
 
 
+def pending_migrations(cfg) -> list[str]:
+    """还没应用到库里的迁移文件名（只读，不建表、不改 schema）。
+
+    serve 启动时用它判断"新代码 + 旧库"。Stage 6.9 起服务默认**拒绝**自动迁移：
+    2026-12-10 16:19 的事故就是一次性备份容器漏了 --entrypoint，入口起了 serve，
+    serve 顺手把 0056–0058 迁到了没有事前备份的生产库上。迁移必须走显式维护流程，
+    由人确认恢复点之后再执行。
+    """
+    path = Path(cfg.db_path)
+    if not path.is_file():
+        return [p.name for p in sorted(MIGRATIONS.glob("*.sql"))]
+    conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=5)
+    try:
+        try:
+            applied = {r[0] for r in conn.execute("SELECT version FROM schema_migration")}
+        except sqlite3.Error:
+            applied = set()
+        return [p.name for p in sorted(MIGRATIONS.glob("*.sql")) if p.name not in applied]
+    finally:
+        conn.close()
+
+
 def split_statements(sql: str) -> list[str]:
     """把迁移脚本切成单条语句。
 

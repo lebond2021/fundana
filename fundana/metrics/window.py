@@ -41,6 +41,12 @@ class Window:
     # F-46：收益序列每一行对应的观测日（与 returns 等长）。丢弃观测后 returns 会比
     # rows 短，任何"按下标对齐 rows"的代码都必须改用这份日期清单。
     return_dates: list[str] = field(default_factory=list)
+    # F-46 §6.3（Stage 6.9）：拆分证据分两档。clean = 比例落在整数折算因子上
+    # （1 拆 2、1 拆 1.5、份额折算 1:1.0x 等），可以按 0 收益处理；
+    # unproven = 单位与累计同比例跳变，但比例不像任何标准因子（可能是修订、
+    # 份额转换或数据错误），这时"记 0"只是保守选择，必须让调用方看得见。
+    split_events: int = 0
+    split_unproven: int = 0
 
     @property
     def n(self) -> int:
@@ -167,6 +173,49 @@ def split_ratio(cur: NavRow, prev: NavRow | None) -> float | None:
     return None
 
 
+# 常见的份额折算/拆分因子。真实公告的比例几乎总是这些数（或它们的倒数），
+# 落在集合外就说明"同比例跳变"更可能是数据修订而不是拆分。
+CLEAN_SPLIT_FACTORS = (0.1, 0.2, 0.25, 0.4, 0.5, 1.5, 2.0, 3.0, 4.0, 5.0, 10.0)
+
+
+def split_kind(ratio: float | None) -> str | None:
+    """拆分比例 -> 'clean' / 'unproven' / None（不是拆分）。
+
+    判定顺序：先看比例本身是否接近标准因子，再看其倒数是否接近 1..10 的整数
+    （1 拆 3 会给出 0.3333，标准因子表里没有，但倒数 3 是整数）。
+    """
+    if ratio is None or ratio <= 0:
+        return None
+    if abs(ratio - 1.0) <= 0.005:
+        return None
+    for factor in CLEAN_SPLIT_FACTORS:
+        if abs(ratio - factor) <= 0.005 * max(1.0, factor):
+            return "clean"
+    inv = 1.0 / ratio
+    for k in range(1, 11):
+        if abs(inv - k) <= 0.01 * k:
+            return "clean"
+    return "unproven"
+
+
+def split_stats(rows: Sequence[NavRow], anchor: NavRow | None = None
+                ) -> tuple[int, int]:
+    """窗口内的拆分事件计数 -> (clean, unproven)。只统计相邻观测。"""
+    clean = 0
+    unproven = 0
+    prev = anchor
+    for r in rows:
+        if prev is not None:
+            sp = split_ratio(r, prev)
+            if sp is not None and abs(sp - 1.0) > 0.05:
+                if split_kind(sp) == "clean":
+                    clean += 1
+                else:
+                    unproven += 1
+        prev = r
+    return clean, unproven
+
+
 def reconstruct_return(cur: NavRow, prev: NavRow | None) -> float | None:
     """用净值环比还原一步收益（用于伪零/缺失的 growth_pct）。
 
@@ -181,7 +230,10 @@ def reconstruct_return(cur: NavRow, prev: NavRow | None) -> float | None:
         return None
     sp = split_ratio(cur, prev)
     if sp is not None and abs(sp - 1.0) > 0.05:
-        return 0.0          # 份额拆分/折算：不构成收益，也没有真实亏损
+        # 份额拆分/折算：不构成收益，也没有真实亏损。比例不像标准因子时仍然记 0
+        # （保守），但 split_stats 会把它记成 unproven 并进入 undefined_reasons，
+        # 不让"看起来平滑"掩盖一次可疑跳变。
+        return 0.0
     d_nav = cur.unit_nav - prev.unit_nav
     # 分红判定必须看"差额"而不是"比率"：acc = nav + 累计分红，所以正常日的 Δacc == Δnav，
     # 只有除息日 Δacc - Δnav == 每份分红 D。用比率比较会把所有下跌日都误判为分红（首版 bug）。
@@ -291,6 +343,10 @@ def resolve_returns(window: Window, anchor: NavRow | None = None) -> tuple[list[
     """
     if not window.rows:
         return [], "none", 0
+    # 拆分证据与口径无关（daily_growth_pct / acc / unit 三条路径都要报），
+    # 在这里统一记一次，engine 会把它写进 undefined_reasons。
+    window.split_events, window.split_unproven = split_stats(
+        window.rows, anchor or window.anchor_row)
     growth_ok = sum(1 for r in window.rows if r.growth_pct is not None)
     if growth_ok >= max(1, int(len(window.rows) * 0.9)):
         returns, dates, base, recon, dropped = _return_series(

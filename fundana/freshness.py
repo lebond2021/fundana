@@ -322,3 +322,49 @@ def assess(conn, business_date: str | None = None, types=None,
     return {"status": status, "as_of": as_of, "business_date": business_date,
             "nav": nav, "metric": metric, "warnings": warnings,
             "publication_ok": status == "ok"}
+
+
+def publication_view(conn, business_date: str | None,
+                     published_nav_as_of: str | None,
+                     published_metric_as_of: str | None, *,
+                     types=None, formula_contract: str | None = None,
+                     universe: Iterable[str] | None = None,
+                     min_nav_coverage: float = DEFAULT_MIN_NAV_COVERAGE,
+                     lookback_days: int = DEFAULT_LOOKBACK_DAYS,
+                     metric_tolerance_days: int = DEFAULT_METRIC_TOLERANCE_DAYS,
+                     current_business_date: str | None = None) -> dict[str, Any]:
+    """已发布 run 的两套时效：发布时点 vs 当前（F-59）。
+
+    问题：榜单页曾经拿"今天的业务日"去评估一条上周发布的 run，于是
+    `nav_behind_business_date` / `metric_not_current` 挂在已发布产物上——
+    发布当时是及时的，现在当然会旧。两个问题被混成了一个告警。
+
+    拆法：
+      at_publication  以该 publication 自己的 nav_as_of 为业务日、并把它当作
+                      冻结的有效日（freeze_as_of），回答"发布当时是否及时"。
+      current         以当前业务日评估，回答"现在这份数据有多旧"。
+    两者都从当前库重算，因此都是 derived（不是当时落盘的快照），这里明确标注，
+    避免把重算结果冒充历史记录。
+    """
+    pub_nav = str(published_nav_as_of)[:10] if published_nav_as_of else None
+    pub_metric = str(published_metric_as_of)[:10] if published_metric_as_of else None
+    at_pub = assess(conn, business_date=pub_nav or business_date, types=types,
+                    formula_contract=formula_contract,
+                    min_nav_coverage=min_nav_coverage, lookback_days=lookback_days,
+                    metric_tolerance_days=metric_tolerance_days,
+                    universe=universe, freeze_as_of=pub_nav)
+    current = assess(conn, business_date=current_business_date or business_date,
+                     types=types, formula_contract=formula_contract,
+                     min_nav_coverage=min_nav_coverage, lookback_days=lookback_days,
+                     metric_tolerance_days=metric_tolerance_days,
+                     universe=universe)
+    return {
+        "at_publication": at_pub,
+        "current": current,
+        "published_nav_as_of": pub_nav,
+        "published_metric_as_of": pub_metric,
+        "derived": True,
+        "note": ("at_publication 以发布时的 nav_as_of 为冻结有效日重算；"
+                 "current 以当前业务日重算。两者都不改写已发布事实。"),
+    }
+

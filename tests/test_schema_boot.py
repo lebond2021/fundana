@@ -45,11 +45,22 @@ class TestEnsureSchema(unittest.TestCase):
         finally:
             conn.close()
 
-    def test_serve_calls_ensure_schema_before_serving(self):
-        # 回归护栏：serve() 里删掉这行，旧库 + 新代码又会变回 500
+    def test_serve_prepares_schema_before_serving(self):
+        """回归护栏：serve() 必须先走 prepare_schema。
+
+        2026-11-20 的 500 要求启动即迁移；2026-12-10 16:19 事故（备份命令漏了
+        --entrypoint，入口直接起 serve，0056–0058 在无备份、维护窗外被应用）
+        要求迁移必须显式。两件事的平衡点是 prepare_schema：迁移清单为空就
+        放行，非空且没有 FUNDANA_AUTO_MIGRATE 就以退出码 3 拒绝启动。
+        """
         src = Path(server_mod.__file__).read_text(encoding="utf-8")
-        head = src.split("def serve(", 1)[1]
-        self.assertIn("db.ensure_schema(cfg)", head.split("def ", 1)[0])
+        head = src.split("def serve(", 1)[1].split("def ", 1)[0]
+        self.assertIn("prepare_schema(cfg)", head)
+        self.assertNotIn("db.ensure_schema(cfg)", head)
+        prep = src.split("def prepare_schema(", 1)[1].split("\ndef ", 1)[0]
+        self.assertIn("pending_migrations", prep)
+        self.assertIn("FUNDANA_AUTO_MIGRATE", prep)
+        self.assertIn("SystemExit(3)", prep)
 
 
 if __name__ == "__main__":

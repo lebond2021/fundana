@@ -152,19 +152,55 @@ def _cadence_strength(cls: str, row: dict[str, Any]) -> str:
     return "weak"
 
 
-def _is_due(cls: str, expected: bool) -> bool:
+# 到期判定口径（F-60 修复，2026-12-10）
+#   calendar          今天按日历就是应披露日（daily 工作日 / weekly 命中星期几）
+#   carryover_missed  今天不是日历日，但上一次应披露日没有净值 → 携带到期
+#   weekly_no_cadence weekly 没有可用的星期几证据 → 无法证明"今天不该披露"，保守计入
+#   conservative_class irregular / unknown_schedule 一律计入
+#   lifecycle_pending 宽限期/新发现/已清盘 → 不计入，单独报数
+# 携带到期是关键：只按"今天是不是周五"判定，会让一只连续三周没披露的周频基金
+# 永远显示 not_due —— 分母因此永远看不到它，覆盖率也就永远虚高。
+DUE_BASIS_CALENDAR = "calendar"
+DUE_BASIS_CARRYOVER = "carryover_missed"
+DUE_BASIS_WEEKLY_NO_CADENCE = "weekly_no_cadence"
+DUE_BASIS_CONSERVATIVE = "conservative_class"
+DUE_BASIS_LIFECYCLE = "lifecycle_pending"
+DUE_BASIS_NOT_DUE = "not_due_calendar"
+WEEKLY_STALE_TD = 30             # 周频基金超过这么多交易日没净值就单独计数
+
+
+def _due_basis(cls: str, expected: bool, *, cadence_missing: bool,
+               missed_expected: bool) -> str:
+    """给出"为什么算/不算到期"的唯一口径标签（纯函数）。"""
     if cls in (DAILY, WEEKLY):
-        return bool(expected)
+        if expected:
+            return DUE_BASIS_CALENDAR
+        if cadence_missing:
+            return DUE_BASIS_WEEKLY_NO_CADENCE
+        if missed_expected:
+            return DUE_BASIS_CARRYOVER
+        return DUE_BASIS_NOT_DUE
     if cls in DUE_ALWAYS:
+        return DUE_BASIS_CONSERVATIVE
+    if cls in NOT_DUE_CLASSES:
+        return DUE_BASIS_LIFECYCLE
+    return DUE_BASIS_NOT_DUE
+
+
+def _is_due(cls: str, basis: str) -> bool:
+    if basis in (DUE_BASIS_CALENDAR, DUE_BASIS_CARRYOVER,
+                 DUE_BASIS_WEEKLY_NO_CADENCE, DUE_BASIS_CONSERVATIVE):
         return True
     return False
 
 
-def _not_due_reason(cls: str, expected: bool, reason: str) -> str | None:
+def _not_due_reason(cls: str, expected: bool, reason: str,
+                    basis: str = DUE_BASIS_NOT_DUE) -> str | None:
     if cls in (DAILY, WEEKLY) and not expected:
-        if cls == WEEKLY:
-            return "not_disclosure_day_weekly_offcadence"
-        return "not_disclosure_day_weekend"
+        if basis == DUE_BASIS_NOT_DUE:
+            if cls == WEEKLY:
+                return "not_disclosure_day_weekly_offcadence"
+            return "not_disclosure_day_weekend"
     if cls in NOT_DUE_CLASSES:
         if reason == "not_active":
             return "lifecycle_not_active"
@@ -225,13 +261,23 @@ def build_row(member: dict[str, Any], meta: dict[str, Any], dates: Iterable[Any]
     strength = _cadence_strength(cls, info)
     last_nav = str(member.get("last_nav_date") or "")[:10] or None
 
-    due = in_pool and _is_due(cls, expected)
+    # 携带到期：窗口内最后一个应披露日已经过去，而最后一条净值早于它。
+    # 先算 latest_exp（下面还要用来判 overdue），让 due 与 overdue 用同一把尺子。
+    latest_exp = _latest_expected_within(cls, cadence_wd, asof_d,
+                                         overdue_window_days) if asof_d else None
+    last_nav_d = _d(last_nav)
+    missed_expected = bool(latest_exp is not None and last_nav_d is not None
+                           and last_nav_d < latest_exp)
+    cadence_missing = bool(cls == WEEKLY and cadence_wd is None)
+    basis = _due_basis(cls, expected, cadence_missing=cadence_missing,
+                       missed_expected=missed_expected)
+    due = in_pool and _is_due(cls, basis)
     if not in_pool:
         excluded = "pool_excluded:%s" % (member.get("reason") or "unknown")
     elif due:
         excluded = None
     else:
-        excluded = _not_due_reason(cls, expected, reason)
+        excluded = _not_due_reason(cls, expected, reason, basis)
 
     if not in_pool:
         level = "excluded_from_pool"
@@ -250,10 +296,10 @@ def build_row(member: dict[str, Any], meta: dict[str, Any], dates: Iterable[Any]
 
     td_since = _nav_td_since(last_nav, asof_d) if asof_d else None
     usable = td_since is not None and td_since <= navcadence.tolerance_td(cls)
-    latest_exp = _latest_expected_within(cls, cadence_wd, asof_d,
-                                         overdue_window_days) if asof_d else None
     overdue_candidate = bool(in_pool and latest_exp is not None and last_nav)
-    overdue = bool(overdue_candidate and _d(last_nav) < latest_exp)
+    overdue = bool(overdue_candidate and last_nav_d < latest_exp)
+    weekly_stale = bool(cls == WEEKLY and td_since is not None
+                        and td_since > WEEKLY_STALE_TD)
 
     return {
         "fcode": code,
@@ -264,6 +310,9 @@ def build_row(member: dict[str, Any], meta: dict[str, Any], dates: Iterable[Any]
         "schedule_reason": reason,
         "expected_on_date": bool(expected),
         "due": due,
+        "due_basis": basis,
+        "missed_expected": missed_expected,
+        "latest_expected": latest_exp.isoformat() if latest_exp else None,
         "nav_on_date": nav_on,
         "verified": level == "verified_disclosed",
         "excluded_reason": excluded,
@@ -282,6 +331,7 @@ def build_row(member: dict[str, Any], meta: dict[str, Any], dates: Iterable[Any]
         "estab_date": meta.get("estab_date"),
         "fund_status": mstatus,
         "nav_td_since": td_since,
+        "weekly_stale": weekly_stale,
         "usable": bool(usable),
         "overdue_candidate": overdue_candidate,
         "overdue": overdue,
@@ -351,20 +401,35 @@ def summarize(rows: list[dict[str, Any]], business_date: str, as_of: str, *,
     # "窗口内一条净值都没有"的叠加计数：它和 unknown_schedule 不是互斥关系，
     # 硬把 no_series 当第四个类会把 lifecycle_pending 的真实归属抹掉。
     by_class: dict[str, dict[str, Any]] = {}
+    basis_mix: dict[str, int] = {}
+    weekly_stale = 0
     for r in pool_rows:
         key = r["schedule_class"]
         b = by_class.setdefault(key, {"n": 0, "due": 0, "due_covered": 0,
                                       "expected_on_date": 0, "nav_on_date": 0,
                                       "not_due": 0, "verified": 0,
-                                      "unknown_or_unverified": 0, "no_series": 0})
+                                      "unknown_or_unverified": 0, "no_series": 0,
+                                      "due_calendar": 0, "due_carryover": 0,
+                                      "due_no_cadence": 0, "weekly_stale": 0})
         b["n"] += 1
         b["nav_on_date"] += 1 if r["nav_on_date"] else 0
         b["verified"] += 1 if r["verified"] else 0
         b["expected_on_date"] += 1 if r["expected_on_date"] else 0
         if r["obs"] == 0 and not r["last_nav_date"]:
             b["no_series"] += 1
+        basis = str(r.get("due_basis") or "")
+        basis_mix[basis] = basis_mix.get(basis, 0) + 1
+        if r.get("weekly_stale"):
+            b["weekly_stale"] += 1
+            weekly_stale += 1
         if r["due"]:
             b["due"] += 1
+            if basis == DUE_BASIS_CALENDAR:
+                b["due_calendar"] += 1
+            elif basis == DUE_BASIS_CARRYOVER:
+                b["due_carryover"] += 1
+            elif basis == DUE_BASIS_WEEKLY_NO_CADENCE:
+                b["due_no_cadence"] += 1
             if r["nav_on_date"] and r["evidence_kind"] != "unproven":
                 b["due_covered"] += 1
             else:
@@ -407,6 +472,8 @@ def summarize(rows: list[dict[str, Any]], business_date: str, as_of: str, *,
         "grace_excused": excused,
         "evidence_mix": ev_kinds,
         "strict_due_covered": strict_due_cov,
+        "due_basis_mix": basis_mix,
+        "weekly_stale_over_30td": weekly_stale,
         "date_anomaly": _ratio(date_anomaly_num or 0, date_anomaly_den or 0)
         if date_anomaly_num is not None else None,
         "notes": ("到期分母含 unknown 与 inferred（保守计入），单独计数但不清零；"
@@ -436,6 +503,8 @@ def summarize(rows: list[dict[str, Any]], business_date: str, as_of: str, *,
         "qualified": not blocked,
         "blocked_by": blocked,
         "by_class": by_class,
+        "due_basis_mix": basis_mix,
+        "weekly_stale_over_30td": weekly_stale,
         "params": {**p,
                    "no_series_count": no_series_count,
                    "pool_size": pool_n,

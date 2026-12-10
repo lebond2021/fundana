@@ -155,6 +155,12 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
             reasons.append(f"dropped_obs:{win.dropped_obs}")
         if basis == "price_return_proxy":
             reasons.append("return_basis_price_proxy")
+        # F-46 §6.3（Stage 6.9）：拆分日按 0 收益处理，但"比例不像标准折算因子"的
+        # 跳变必须留痕——否则一次可疑修订会被当成正常拆分，序列看起来更平滑。
+        if win.split_events:
+            reasons.append(f"split_events:{win.split_events}")
+        if win.split_unproven:
+            reasons.append(f"split_unproven:{win.split_unproven}")
         undefined.extend(reasons)
         if dry_run:
             dry[period_days] = {**metrics, "undefined_reasons": reasons, "basis": basis,

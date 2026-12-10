@@ -887,8 +887,14 @@ class Handler(BaseHTTPRequestHandler):
             self._json(404, False, error={"code": "no_publication"})
             return
         types = fundtypes.resolve(cfg=self.cfg)
-        fresh = freshness.assess(conn, business_date=run["business_date"], types=types,
-                                 formula_contract=self._contract())
+        # F-59：已发布 run 的时效必须分两套。旧实现拿"今天的业务日"评估一条
+        # 上周发布的 run，于是 nav_behind_business_date / metric_not_current
+        # 挂在已发布产物上——发布当时是及时的，现在当然会旧。这里 at_publication
+        # 钉住该 publication 的 nav_as_of，current 才用当前业务日，两者分开报。
+        views = freshness.publication_view(
+            conn, run["business_date"], run["nav_as_of"], run["metric_as_of"],
+            types=types, formula_contract=self._contract())
+        fresh = views["at_publication"]
         nav_as_of = run["nav_as_of"] or fresh.get("as_of")
         metric_as_of = run["metric_as_of"] or (fresh.get("metric") or {}).get("metric_as_of")
         where = ["p.run_id=?", "p.board=?"]
@@ -982,8 +988,20 @@ class Handler(BaseHTTPRequestHandler):
                          "board_label": labels_mod.label_board(board), "total": total,
                          "limit": limit, "offset": offset, "dedupe": dedupe or None,
                          "nav_as_of": nav_as_of, "metric_as_of": metric_as_of,
+                         # freshness_status 仍指"发布时点是否及时"，保留旧键名兼容；
+                         # 当前时效另给 freshness_current，不再混为一谈。
                          "freshness_status": fresh.get("status"),
                          "freshness_warnings": fresh.get("warnings"),
+                         "freshness_scope": "at_publication",
+                         "freshness_current": {
+                             "status": (views["current"] or {}).get("status"),
+                             "warnings": (views["current"] or {}).get("warnings"),
+                             "business_date": (views["current"] or {}).get("business_date"),
+                             "nav_as_of": (views["current"] or {}).get("as_of"),
+                             "metric_as_of": ((views["current"] or {}).get("metric") or {}
+                                              ).get("metric_as_of"),
+                         },
+                         "freshness_derived": views["derived"],
                          "sort": sort_key, "order": order,
                          "sort_spec": [{"key": k, "order": o} for k, o in spec],
                          "strategy": strategy_evidence.snapshot(
@@ -1537,13 +1555,43 @@ def _prewarm(port: int, token: str = "") -> None:
             pass
 
 
-def serve(cfg, host: str | None = None, port: int | None = None) -> None:
-    Handler.cfg = cfg
-    # 新代码 + 旧数据卷是常态（镜像更新了，卷里的库还是上一版 schema）。启动时先补迁移，
-    # 否则每个新增列都会变成 500；迁移失败直接退出，别带着错位的 schema 对外服务。
+def prepare_schema(cfg) -> list[str]:
+    """服务启动前的 schema 处理：默认拒绝隐式迁移（Stage 6.9）。
+
+    2026-12-10 16:19 的事故链：一次性容器漏了 --entrypoint → 入口起 serve →
+    serve 无条件 ensure_schema → 0056–0058 在没有事前备份、维护窗外的生产库上
+    被应用。入口已改成显式命令透传，但"serve 自己会迁移"这条仍然危险：任何
+    误起服务的路径都会改 schema。
+
+    现在的规则：
+      - 没有待应用迁移 → 什么都不做；
+      - 有待应用迁移且 FUNDANA_AUTO_MIGRATE=1 → 迁移（仅限显式授权的开发/空库启动）；
+      - 否则 → 打印待应用清单并以 exit 3 退出，等人走维护流程。
+    迁移本身仍然是幂等的，拒绝的是"无人值守地改生产 schema"。
+    """
+    pending = db.pending_migrations(cfg)
+    if not pending:
+        return []
+    allow = str(os.environ.get("FUNDANA_AUTO_MIGRATE", "")).strip().lower()
+    if allow not in ("1", "true", "yes", "on"):
+        print("数据库有待应用的迁移，服务拒绝启动：", flush=True)
+        for name in pending:
+            print("  - %s" % name, flush=True)
+        print("  维护流程：停写 → 建立并验证恢复点 → python -m fundana migrate"
+              " → 启动 API → 启动 scheduler", flush=True)
+        print("  仅开发/空库可临时放行：FUNDANA_AUTO_MIGRATE=1", flush=True)
+        raise SystemExit(3)
     applied = db.ensure_schema(cfg)
     if applied:
-        print("已应用数据库迁移：%s" % ", ".join(applied), flush=True)
+        print("已应用数据库迁移（FUNDANA_AUTO_MIGRATE=1）：%s" % ", ".join(applied),
+              flush=True)
+    return applied
+
+
+def serve(cfg, host: str | None = None, port: int | None = None) -> None:
+    Handler.cfg = cfg
+    # 新代码 + 旧数据卷是常态，但迁移必须显式（见 prepare_schema 的事故注释）。
+    prepare_schema(cfg)
     host = host or cfg.get("api", "host", default="127.0.0.1")
     port = int(port or cfg.get("api", "port", default=8091))
     web_root = (Path(cfg.root) / cfg.get("api", "web_dir", default="web")).resolve()

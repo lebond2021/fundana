@@ -16,8 +16,10 @@ from fundana import coverage_policy as cp
 BUSINESS_DATE = "2026-12-09"          # 周三
 WEEKDAYS = ["2026-12-02", "2026-12-03", "2026-12-04",
             "2026-12-07", "2026-12-08", "2026-12-09"]
+# 周一披露序列，末项 2026-12-07 是 business_date（12-09 周三）之前最近一个
+# 应披露日：用它可以构造"按期披露、当天只是不到期"的周更基金。
 MONDAYS = ["2026-10-26", "2026-11-02", "2026-11-09",
-           "2026-11-16", "2026-11-23", "2026-11-30"]
+           "2026-11-16", "2026-11-23", "2026-11-30", "2026-12-07"]
 
 SCHEMA = """
 CREATE TABLE fund (
@@ -79,7 +81,12 @@ class Harness:
             self.add("%s%04d" % (prefix, i), days)
 
     def weekly(self, n, prefix="W", navs=None):
-        """n 只周一披露的周更基金（business_date 是周三 → 当天不 due）。"""
+        """n 只周一披露的周更基金，末次净值 2026-12-07（已按期披露）。
+
+        business_date 是周三 → 当天不在应披露日、也没有错过最近应披露日，
+        因此是 not_due_calendar；这与"错过最近周五/周一"的 carryover 情形
+        必须区分开（见 tests/test_stage69.py::WeeklyCarryoverDueTest）。
+        """
         for i in range(n):
             self.add("%s%04d" % (prefix, i), list(navs or MONDAYS))
 
@@ -173,7 +180,11 @@ class TestDualGate(unittest.TestCase):
         self.assertEqual(out["unknown_or_unverified_due"], 1)
 
     def test_6_weekly_off_cadence_not_due(self):
-        """周更基金在非披露日不算 due，且给出可读的 excluded_reason。"""
+        """按期披露的周更基金在非披露日不算 due，且给出可读的 excluded_reason。
+
+        注意边界：只有"最近一个应披露日已经拿到净值"才允许 not_due；
+        错过最近应披露日的周更基金按 carryover_missed 计入到期分母（F-60）。
+        """
         h = Harness()
         h.weekly(3)
         out, rows = h.summary()

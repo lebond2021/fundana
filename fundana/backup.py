@@ -362,7 +362,27 @@ def _db_facts(db_path) -> dict[str, Any]:
             "SELECT publication_id FROM publication ORDER BY generation DESC LIMIT 1")
         facts["publication_status"] = one(
             "SELECT status FROM publication ORDER BY generation DESC LIMIT 1")
-        facts["nav_as_of"] = one("SELECT MAX(nav_date) FROM fund_nav_daily")
+        # F-58（Stage 6.9）：nav_as_of 曾直接取 max(nav_date)，于是"备份里的最新净值日"
+        # 被当成"已发布净值日"读——12-09 有净值、发布还停在 12-08 时，manifest 会
+        # 声称发布了 12-09 的数据。三类日期必须分开写：
+        #   published_*   已提交 publication 声称的净值日 / 指标日（对外承诺的口径）
+        #   db_latest_*   备份副本里实际存在的最新净值日 / 指标日（数据面事实）
+        #   nav_as_of     兼容旧读者：有发布就用 published_nav_as_of，否则退回 db 最新，
+        #                 并用 nav_as_of_source 标明来源，不静默混用。
+        facts["published_nav_as_of"] = one(
+            "SELECT nav_as_of FROM publication WHERE status='committed'"
+            " ORDER BY generation DESC LIMIT 1")
+        facts["published_metric_as_of"] = one(
+            "SELECT metric_as_of FROM publication WHERE status='committed'"
+            " ORDER BY generation DESC LIMIT 1")
+        facts["db_latest_nav_date"] = one("SELECT MAX(nav_date) FROM fund_nav_daily")
+        facts["db_latest_metric_date"] = one("SELECT MAX(as_of) FROM fund_metric_daily")
+        facts["nav_as_of"] = (facts["published_nav_as_of"]
+                              or facts["db_latest_nav_date"])
+        facts["nav_as_of_source"] = ("published" if facts["published_nav_as_of"]
+                                     else "db_latest")
+        facts["backup_created_at"] = datetime.now().astimezone().isoformat(
+            timespec="seconds")
         facts["funds"] = one("SELECT COUNT(*) FROM fund")
         facts["nav_rows"] = one("SELECT COUNT(*) FROM fund_nav_daily")
         facts["latest_run"] = one(
