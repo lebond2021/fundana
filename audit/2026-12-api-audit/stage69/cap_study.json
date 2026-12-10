@@ -1,0 +1,235 @@
+{
+ "n_rows": 8411,
+ "scored_n": 7371,
+ "style_n": {
+  "bond_convertible": 573,
+  "bond_primary_enhanced": 482,
+  "bond_pure": 2945,
+  "bond_credit": 438,
+  "bond_secondary_enhanced": 1091,
+  "bond_short": 927,
+  "bond_rate": 264,
+  "bond_index": 651
+ },
+ "per_metric": {
+  "sortino": {
+   "cap_hit_n": 1579,
+   "cap_hit_rate": 0.2142,
+   "capped_min": -2.63227626317147,
+   "capped_max": 10.0,
+   "raw_min": -2.6323,
+   "raw_max": 586.3354,
+   "raw_q50": 6.136,
+   "raw_q95": 25.2501,
+   "raw_q99": 70.2648,
+   "delta_pct_mean": -0.0,
+   "delta_pct_q05": -8.3258,
+   "delta_pct_q50": 0.0,
+   "delta_pct_q95": 8.3258,
+   "delta_pct_min": -31.6757,
+   "delta_pct_max": 31.6757,
+   "n_delta_nonzero": 1574,
+   "biggest_tie_capped": [
+    [
+     10.0,
+     1579
+    ],
+    [
+     5.935983,
+     2
+    ],
+    [
+     -0.553361,
+     2
+    ]
+   ],
+   "biggest_tie_raw": [
+    [
+     5.935983,
+     2
+    ],
+    [
+     -0.553361,
+     2
+    ],
+    [
+     6.187577,
+     2
+    ]
+   ]
+  },
+  "sharpe": {
+   "cap_hit_n": 162,
+   "cap_hit_rate": 0.022,
+   "capped_min": -5.0,
+   "capped_max": 5.0,
+   "raw_min": -19.4482,
+   "raw_max": 25.9429,
+   "raw_q50": 1.0993,
+   "raw_q95": 3.0383,
+   "raw_q99": 5.2538,
+   "delta_pct_mean": 0.0,
+   "delta_pct_q05": 0.0,
+   "delta_pct_q50": 0.0,
+   "delta_pct_q95": 0.0,
+   "delta_pct_min": -3.7634,
+   "delta_pct_max": 3.7634,
+   "n_delta_nonzero": 154,
+   "biggest_tie_capped": [
+    [
+     5.0,
+     82
+    ],
+    [
+     -5.0,
+     80
+    ],
+    [
+     1.45826,
+     2
+    ]
+   ],
+   "biggest_tie_raw": [
+    [
+     1.45826,
+     2
+    ],
+    [
+     2.201892,
+     2
+    ],
+    [
+     2.06318,
+     2
+    ]
+   ]
+  },
+  "calmar": {
+   "cap_hit_n": 539,
+   "cap_hit_rate": 0.0731,
+   "capped_min": -1.0034235986832696,
+   "capped_max": 20.0,
+   "raw_min": -1.0034,
+   "raw_max": 1014.553,
+   "raw_q50": 5.0374,
+   "raw_q95": 29.6343,
+   "raw_q99": 107.5976,
+   "delta_pct_mean": 0.0,
+   "delta_pct_q05": 0.0,
+   "delta_pct_q50": 0.0,
+   "delta_pct_q95": 0.0,
+   "delta_pct_min": -8.5946,
+   "delta_pct_max": 8.5946,
+   "n_delta_nonzero": 538,
+   "biggest_tie_capped": [
+    [
+     20.0,
+     539
+    ],
+    [
+     -0.658671,
+     2
+    ],
+    [
+     8.293649,
+     2
+    ]
+   ],
+   "biggest_tie_raw": [
+    [
+     -0.658671,
+     2
+    ],
+    [
+     8.293649,
+     2
+    ],
+    [
+     7.073582,
+     2
+    ]
+   ]
+  }
+ },
+ "delta_formal": {
+  "n": 7199,
+  "mean": -0.0,
+  "q05": -0.7258,
+  "q50": 0.0,
+  "q95": 0.7345,
+  "min": -2.7558,
+  "max": 3.1339,
+  "n_gt_0_5": 939,
+  "n_gt_1_0": 499,
+  "n_gt_2_0": 164
+ },
+ "rank_impact": {
+  "n_paired": 6849,
+  "top10_overlap": 1.0,
+  "top50_overlap": 0.96,
+  "top100_overlap": 0.99,
+  "top300_overlap": 0.9767,
+  "spearman": 0.999593,
+  "mean_abs_rank_shift": 22.87,
+  "max_rank_shift": 394,
+  "floor_55": {
+   "base": 1915,
+   "adjusted": 1900,
+   "enter": 7,
+   "exit": 22
+  },
+  "floor_62": {
+   "base": 1140,
+   "adjusted": 1128,
+   "enter": 5,
+   "exit": 17
+  }
+ },
+ "alt_corr": {
+  "nocap": {
+   "n": 7359,
+   "spearman": 0.999175,
+   "top100_overlap": 0.51,
+   "score_mean_abs_delta": 0.055,
+   "score_max_delta": 2.0455,
+   "distinct_scores": 6529
+  },
+  "winsor95": {
+   "n": 7359,
+   "spearman": 0.998547,
+   "top100_overlap": 0.35,
+   "score_mean_abs_delta": 0.1023,
+   "score_max_delta": 2.6051,
+   "distinct_scores": 5899
+  },
+  "bounded": {
+   "n": 7359,
+   "spearman": 0.999175,
+   "top100_overlap": 0.51,
+   "score_mean_abs_delta": 0.055,
+   "score_max_delta": 2.0455,
+   "distinct_scores": 6529
+  },
+  "cap": {
+   "n": 7359,
+   "distinct_scores": 6037
+  }
+ },
+ "zero_dd": {
+  "mdd_zero": 172,
+  "mdd_zero_calmar_null": 172,
+  "vol_lt_0_1pct": 73,
+  "raw_sortino_gt_100": 41,
+  "raw_calmar_gt_100": 86,
+  "sortino_cap_by_style": {
+   "bond_credit": 41,
+   "bond_short": 587,
+   "bond_pure": 617,
+   "bond_primary_enhanced": 66,
+   "bond_index": 242,
+   "bond_convertible": 1,
+   "bond_rate": 20,
+   "bond_secondary_enhanced": 5
+  }
+ }
+}

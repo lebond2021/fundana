@@ -1,0 +1,410 @@
+{
+ "families": 5313,
+ "multi_share_families": 3053,
+ "funds": 9215,
+ "share_size_dist": {
+  "2": 2334,
+  "1": 2260,
+  "3": 604,
+  "4": 101,
+  "5": 13,
+  "6": 1
+ },
+ "cost_spread": {
+  "n": 3018,
+  "families_without_full_fee": 35,
+  "q10": 0.04,
+  "q50": 0.18,
+  "q90": 0.36,
+  "max": 4.92,
+  "n_gt_0_5pct": 141,
+  "n_gt_1_0pct": 4,
+  "cheapest_is_primary": 0,
+  "cheapest_class_letter": {
+   "A": 2344,
+   "C": 412,
+   "E": 106,
+   "Y": 14,
+   "B": 33,
+   "D": 85,
+   "F": 17,
+   "I": 7
+  }
+ },
+ "class_letters": {
+  "A": 3062,
+  "C": 2976,
+  "none": 1154,
+  "T": 555,
+  "E": 405,
+  "D": 402,
+  "B": 138,
+  "8": 53,
+  "6": 49,
+  "0": 49
+ },
+ "board_share_choice": {
+  "bond_core": {
+   "n": 42,
+   "not_cheapest": 9,
+   "no_cost": 4,
+   "examples": [
+    {
+     "fcode": "020083",
+     "chosen_cost": 0.43,
+     "best": "000205",
+     "best_cost": 0.43,
+     "gap": 0.0
+    },
+    {
+     "fcode": "007616",
+     "chosen_cost": 0.43,
+     "best": "021430",
+     "best_cost": 0.36,
+     "gap": 0.07
+    },
+    {
+     "fcode": "020082",
+     "chosen_cost": 0.53,
+     "best": "000032",
+     "best_cost": 0.53,
+     "gap": 0.0
+    },
+    {
+     "fcode": "007227",
+     "chosen_cost": 0.44,
+     "best": "021767",
+     "best_cost": 0.41,
+     "gap": 0.03
+    },
+    {
+     "fcode": "006070",
+     "chosen_cost": 0.48,
+     "best": "022289",
+     "best_cost": 0.41,
+     "gap": 0.07
+    },
+    {
+     "fcode": "003193",
+     "chosen_cost": 0.48,
+     "best": "013946",
+     "best_cost": 0.41,
+     "gap": 0.07
+    }
+   ]
+  },
+  "bond_core10": {
+   "n": 10,
+   "not_cheapest": 0,
+   "no_cost": 0,
+   "examples": []
+  },
+  "bond_enhanced": {
+   "n": 11,
+   "not_cheapest": 5,
+   "no_cost": 1,
+   "examples": [
+    {
+     "fcode": "002632",
+     "chosen_cost": 1.0,
+     "best": "002633",
+     "best_cost": 0.8,
+     "gap": 0.2
+    },
+    {
+     "fcode": "003167",
+     "chosen_cost": 0.48,
+     "best": "023646",
+     "best_cost": 0.41,
+     "gap": 0.07
+    },
+    {
+     "fcode": "206015",
+     "chosen_cost": 0.48,
+     "best": "022280",
+     "best_cost": 0.48,
+     "gap": 0.0
+    },
+    {
+     "fcode": "003192",
+     "chosen_cost": 0.48,
+     "best": "021395",
+     "best_cost": 0.41,
+     "gap": 0.07
+    },
+    {
+     "fcode": "014712",
+     "chosen_cost": 0.41,
+     "best": "025642",
+     "best_cost": 0.36,
+     "gap": 0.05
+    }
+   ]
+  },
+  "bond_locked": {
+   "n": 13,
+   "not_cheapest": 4,
+   "no_cost": 1,
+   "examples": [
+    {
+     "fcode": "018193",
+     "chosen_cost": 0.35,
+     "best": "018192",
+     "best_cost": 0.26,
+     "gap": 0.09
+    },
+    {
+     "fcode": "016302",
+     "chosen_cost": 0.5,
+     "best": "016301",
+     "best_cost": 0.39,
+     "gap": 0.11
+    },
+    {
+     "fcode": "015816",
+     "chosen_cost": 0.45,
+     "best": "015815",
+     "best_cost": 0.29,
+     "gap": 0.16
+    },
+    {
+     "fcode": "014087",
+     "chosen_cost": 0.5,
+     "best": "014086",
+     "best_cost": 0.38,
+     "gap": 0.12
+    }
+   ]
+  },
+  "bond_long": {
+   "n": 20,
+   "not_cheapest": 4,
+   "no_cost": 2,
+   "examples": [
+    {
+     "fcode": "007616",
+     "chosen_cost": 0.43,
+     "best": "021430",
+     "best_cost": 0.36,
+     "gap": 0.07
+    },
+    {
+     "fcode": "261002",
+     "chosen_cost": 0.48,
+     "best": "023818",
+     "best_cost": 0.41,
+     "gap": 0.07
+    },
+    {
+     "fcode": "008206",
+     "chosen_cost": 0.46,
+     "best": "016538",
+     "best_cost": 0.41,
+     "gap": 0.05
+    },
+    {
+     "fcode": "007227",
+     "chosen_cost": 0.44,
+     "best": "021767",
+     "best_cost": 0.41,
+     "gap": 0.03
+    }
+   ]
+  },
+  "bond_rookie": {
+   "n": 30,
+   "not_cheapest": 10,
+   "no_cost": 4,
+   "examples": [
+    {
+     "fcode": "022552",
+     "chosen_cost": 0.275,
+     "best": "014924",
+     "best_cost": 0.27,
+     "gap": 0.005
+    },
+    {
+     "fcode": "020377",
+     "chosen_cost": 0.485,
+     "best": "003223",
+     "best_cost": 0.48,
+     "gap": 0.005
+    },
+    {
+     "fcode": "022111",
+     "chosen_cost": 0.36,
+     "best": "007972",
+     "best_cost": 0.36,
+     "gap": 0.0
+    },
+    {
+     "fcode": "020319",
+     "chosen_cost": 0.46,
+     "best": "006055",
+     "best_cost": 0.44,
+     "gap": 0.02
+    },
+    {
+     "fcode": "023072",
+     "chosen_cost": 0.49,
+     "best": "003156",
+     "best_cost": 0.48,
+     "gap": 0.01
+    },
+    {
+     "fcode": "021220",
+     "chosen_cost": 0.48,
+     "best": "000402",
+     "best_cost": 0.48,
+     "gap": 0.0
+    }
+   ]
+  },
+  "bond_stable": {
+   "n": 33,
+   "not_cheapest": 7,
+   "no_cost": 1,
+   "examples": [
+    {
+     "fcode": "020083",
+     "chosen_cost": 0.43,
+     "best": "000205",
+     "best_cost": 0.43,
+     "gap": 0.0
+    },
+    {
+     "fcode": "007616",
+     "chosen_cost": 0.43,
+     "best": "021430",
+     "best_cost": 0.36,
+     "gap": 0.07
+    },
+    {
+     "fcode": "020082",
+     "chosen_cost": 0.53,
+     "best": "000032",
+     "best_cost": 0.53,
+     "gap": 0.0
+    },
+    {
+     "fcode": "009615",
+     "chosen_cost": 0.26,
+     "best": "022633",
+     "best_cost": 0.21,
+     "gap": 0.05
+    },
+    {
+     "fcode": "009593",
+     "chosen_cost": 0.26,
+     "best": "020643",
+     "best_cost": 0.21,
+     "gap": 0.05
+    },
+    {
+     "fcode": "007227",
+     "chosen_cost": 0.44,
+     "best": "021767",
+     "best_cost": 0.41,
+     "gap": 0.03
+    }
+   ]
+  },
+  "bond_watch": {
+   "n": 107,
+   "not_cheapest": 17,
+   "no_cost": 67,
+   "examples": [
+    {
+     "fcode": "001968",
+     "chosen_cost": 1.0,
+     "best": "001969",
+     "best_cost": 0.8,
+     "gap": 0.2
+    },
+    {
+     "fcode": "006897",
+     "chosen_cost": 0.8,
+     "best": "006896",
+     "best_cost": 0.48,
+     "gap": 0.32
+    },
+    {
+     "fcode": "007598",
+     "chosen_cost": 0.48,
+     "best": "019515",
+     "best_cost": 0.41,
+     "gap": 0.07
+    },
+    {
+     "fcode": "001950",
+     "chosen_cost": 0.75,
+     "best": "000289",
+     "best_cost": 0.48,
+     "gap": 0.27
+    },
+    {
+     "fcode": "007225",
+     "chosen_cost": 0.6,
+     "best": "007224",
+     "best_cost": 0.48,
+     "gap": 0.12
+    },
+    {
+     "fcode": "007618",
+     "chosen_cost": 0.6,
+     "best": "021430",
+     "best_cost": 0.36,
+     "gap": 0.24
+    }
+   ]
+  }
+ },
+ "families_on_multiple_boards": {
+  "n": 31,
+  "top": {
+   "景顺长城基金::景顺长城30天滚动持有短债": [
+    "bond_core",
+    "bond_core10",
+    "bond_stable"
+   ],
+   "博时基金::博时臻选纯债债券": [
+    "bond_core",
+    "bond_core10",
+    "bond_long",
+    "bond_stable"
+   ],
+   "工银瑞信基金::工银瑞福纯债债券": [
+    "bond_core",
+    "bond_core10",
+    "bond_long",
+    "bond_stable"
+   ],
+   "易方达基金::易方达投资级信用债债券": [
+    "bond_core",
+    "bond_stable",
+    "bond_watch"
+   ],
+   "博时基金::博时双月享60天滚动持有债券": [
+    "bond_core",
+    "bond_core10",
+    "bond_long",
+    "bond_stable"
+   ],
+   "招商基金::招商稳恒中短债60天持有债券": [
+    "bond_core",
+    "bond_stable"
+   ],
+   "富国基金::富国投资级信用债债券型": [
+    "bond_core",
+    "bond_long",
+    "bond_rookie",
+    "bond_stable",
+    "bond_watch"
+   ],
+   "景顺长城基金::景顺长城90天持有短债": [
+    "bond_core",
+    "bond_stable"
+   ]
+  }
+ }
+}

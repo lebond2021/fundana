@@ -1,0 +1,113 @@
+{
+ "a_n": 10,
+ "core_n": 42,
+ "a_not_in_core": [
+  "004614"
+ ],
+ "core_not_in_a": [
+  "020083",
+  "014456",
+  "007616",
+  "012563",
+  "015350",
+  "020082",
+  "016951",
+  "000402",
+  "007227",
+  "006870",
+  "002927",
+  "016607",
+  "016799",
+  "017305",
+  "006070",
+  "040040",
+  "006980",
+  "019954",
+  "020060",
+  "000015"
+ ],
+ "A": {
+  "label": "A_current_core10",
+  "n": 10,
+  "codes": [
+   "013492",
+   "003566",
+   "013068",
+   "011658",
+   "006169",
+   "003209",
+   "020135",
+   "003078",
+   "006055",
+   "004614"
+  ],
+  "styles": {
+   "bond_short": 2,
+   "bond_pure": 6,
+   "bond_credit": 2
+  },
+  "max_company": 2,
+  "max_family": 1,
+  "mean_rank_score": 75.211,
+  "mean_formal": 73.641,
+  "avg_pair_corr": 0.6237,
+  "max_pair_corr": 0.8066,
+  "pc1_share": 0.6672,
+  "effective_bets": 1.499,
+  "missing_pairs": 0,
+  "portfolio": {
+   "days": 397,
+   "ann_return": 3.756,
+   "ann_vol": 0.415,
+   "mdd": -0.246,
+   "sharpe_rf0": 9.06
+  }
+ },
+ "B": {
+  "label": "B_core_subset",
+  "n": 10,
+  "codes": [
+   "013492",
+   "003566",
+   "013068",
+   "011658",
+   "006169",
+   "016951",
+   "006055",
+   "020135",
+   "003078",
+   "040040"
+  ],
+  "styles": {
+   "bond_short": 2,
+   "bond_pure": 6,
+   "bond_credit": 2
+  },
+  "max_company": 2,
+  "max_family": 1,
+  "mean_rank_score": 75.685,
+  "mean_formal": 73.812,
+  "avg_pair_corr": 0.6435,
+  "max_pair_corr": 0.8285,
+  "pc1_share": 0.6857,
+  "effective_bets": 1.458,
+  "missing_pairs": 0,
+  "portfolio": {
+   "days": 397,
+   "ann_return": 3.772,
+   "ann_vol": 0.435,
+   "mdd": -0.24,
+   "sharpe_rf0": 8.675
+  }
+ },
+ "B_minus_A": {
+  "only_in_B": [
+   "016951",
+   "040040"
+  ],
+  "only_in_A": [
+   "003209",
+   "004614"
+  ]
+ }
+}

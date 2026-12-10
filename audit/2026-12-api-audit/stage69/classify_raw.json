@@ -1,0 +1,493 @@
+{
+ "cols": {
+  "fund_style": [
+   "fcode",
+   "style_code",
+   "confidence",
+   "evidence_json",
+   "classifier_version",
+   "updated_at"
+  ],
+  "fund_share_class": [
+   "fcode",
+   "family_id",
+   "class_letter",
+   "is_primary"
+  ],
+  "fund_profile": [
+   "fcode",
+   "full_name",
+   "asset_scale_billion",
+   "asset_scale_src",
+   "asset_scale_obs",
+   "share_scale_billion",
+   "share_scale_src",
+   "mgr_fee_pct",
+   "trust_fee_pct",
+   "sales_fee_pct",
+   "recurring_fee_pct",
+   "max_sub_fee_pct",
+   "max_red_fee_pct",
+   "benchmark_text",
+   "tracking_text",
+   "field_src_json",
+   "conflict_json",
+   "updated_at",
+   "manager_count",
+   "manager_career_min_days",
+   "manager_career_max_days",
+   "manager_power_score"
+  ],
+  "fund_scale_history": [
+   "fcode",
+   "report_period",
+   "asset_scale_billion",
+   "share_scale_billion",
+   "src",
+   "period_buy_billion",
+   "period_redeem_billion",
+   "net_flow_billion",
+   "flow_unit",
+   "raw_sha256"
+  ],
+  "fund_fee_schedule": [
+   "fcode",
+   "kind",
+   "tier_no",
+   "amount_lo",
+   "amount_hi",
+   "days_lo",
+   "days_hi",
+   "rate_pct",
+   "src",
+   "raw_label"
+  ],
+  "fund_manager_tenure": [
+   "fcode",
+   "mgr_id",
+   "start_date",
+   "mgr_name",
+   "end_date",
+   "days",
+   "is_current",
+   "src"
+  ],
+  "fund_holding_bond": [
+   "fcode",
+   "report_period",
+   "bond_code",
+   "bond_name",
+   "pct_nav",
+   "market_value_wan",
+   "bond_class",
+   "raw_sha256"
+  ],
+  "fund_holding_policy": [
+   "fcode",
+   "structured_days",
+   "name_inferred_days",
+   "effective_days",
+   "lockup_type",
+   "evidence_json",
+   "updated_at"
+  ],
+  "fund_quality_metric": [
+   "as_of",
+   "fcode",
+   "method",
+   "window_months",
+   "mrar_pct",
+   "n_obs",
+   "start_date",
+   "end_date",
+   "rf_annual",
+   "peer_n",
+   "peer_pct",
+   "computed_at"
+  ]
+ },
+ "style_dist": [
+  {
+   "style_code": "bond_pure",
+   "n": 3492
+  },
+  {
+   "style_code": "bond_secondary_enhanced",
+   "n": 1806
+  },
+  {
+   "style_code": "bond_short",
+   "n": 1045
+  },
+  {
+   "style_code": "bond_index",
+   "n": 818
+  },
+  {
+   "style_code": "bond_primary_enhanced",
+   "n": 635
+  },
+  {
+   "style_code": "bond_convertible",
+   "n": 601
+  },
+  {
+   "style_code": "bond_credit",
+   "n": 514
+  },
+  {
+   "style_code": "bond_rate",
+   "n": 298
+  },
+  {
+   "style_code": "bond_cash_enhanced",
+   "n": 6
+  }
+ ],
+ "type_dist": [
+  {
+   "type_text": "债券型-长债",
+   "n": 2879
+  },
+  {
+   "type_text": "债券型-混合二级",
+   "n": 2277
+  },
+  {
+   "type_text": "债券型-中短债",
+   "n": 1599
+  },
+  {
+   "type_text": "债券型-混合一级",
+   "n": 1069
+  },
+  {
+   "type_text": "指数型-固收",
+   "n": 822
+  },
+  {
+   "type_text": "债券型-利率债",
+   "n": 352
+  },
+  {
+   "type_text": "债券型-信用债",
+   "n": 210
+  },
+  {
+   "type_text": "债券型-混合债",
+   "n": 5
+  },
+  {
+   "type_text": "债券型-理财",
+   "n": 1
+  },
+  {
+   "type_text": "债券型-可转债",
+   "n": 1
+  }
+ ],
+ "metric_by_style": [
+  {
+   "style_code": "bond_pure",
+   "n": 3492,
+   "with_annual": 2945,
+   "avg_annual": 0.0295,
+   "avg_vol": 0.008,
+   "avg_mdd": 0.0052,
+   "avg_sharpe": 1.561
+  },
+  {
+   "style_code": "bond_secondary_enhanced",
+   "n": 1806,
+   "with_annual": 1092,
+   "avg_annual": -0.0015,
+   "avg_vol": 0.0413,
+   "avg_mdd": 0.0529,
+   "avg_sharpe": -0.378
+  },
+  {
+   "style_code": "bond_short",
+   "n": 1045,
+   "with_annual": 927,
+   "avg_annual": 0.0185,
+   "avg_vol": 0.0034,
+   "avg_mdd": 0.0033,
+   "avg_sharpe": 0.587
+  },
+  {
+   "style_code": "bond_index",
+   "n": 818,
+   "with_annual": 651,
+   "avg_annual": 0.0264,
+   "avg_vol": 0.0073,
+   "avg_mdd": 0.0044,
+   "avg_sharpe": 0.962
+  },
+  {
+   "style_code": "bond_primary_enhanced",
+   "n": 635,
+   "with_annual": 482,
+   "avg_annual": 0.0204,
+   "avg_vol": 0.0117,
+   "avg_mdd": 0.0102,
+   "avg_sharpe": 0.806
+  },
+  {
+   "style_code": "bond_convertible",
+   "n": 601,
+   "with_annual": 573,
+   "avg_annual": -0.0269,
+   "avg_vol": 0.0861,
+   "avg_mdd": 0.1126,
+   "avg_sharpe": -0.389
+  },
+  {
+   "style_code": "bond_credit",
+   "n": 514,
+   "with_annual": 438,
+   "avg_annual": 0.0233,
+   "avg_vol": 0.016,
+   "avg_mdd": 0.0166,
+   "avg_sharpe": 1.094
+  },
+  {
+   "style_code": "bond_rate",
+   "n": 298,
+   "with_annual": 264,
+   "avg_annual": 0.027,
+   "avg_vol": 0.0148,
+   "avg_mdd": 0.0136,
+   "avg_sharpe": 1.299
+  },
+  {
+   "style_code": "bond_cash_enhanced",
+   "n": 6,
+   "with_annual": 0,
+   "avg_annual": null,
+   "avg_vol": null,
+   "avg_mdd": null,
+   "avg_sharpe": null
+  }
+ ],
+ "style_cols_sample": [
+  {
+   "fcode": "000003",
+   "style_code": "bond_convertible",
+   "confidence": "text_heuristic",
+   "evidence_json": "{\"type_text\": \"债券型-混合二级\", \"name_convertible\": true, \"benchmark_text\": \"中证可转换债券指数收益率*80%+中证综合债指数收益率*15%+活期存款基准利率*5%\", \"benchmark_style\": null, \"holding_total_pct\": 141.2, \"holding_convertible_pct\": 127.94, \"holding_rate_pct\": 13.26, \"holding_credit_pct\": 0, \"convertible_ratio\": 0.9061, \"threshold\": 0.2, \"classifier_version\": \"style-2026.11.3\", \"rule\": \"convertible_by_name\", \"beta_duration\": 0.0511, \"duration_bucket\": \"0-0.3\"}",
+   "classifier_version": "style-2026.11.3",
+   "updated_at": "2026-12-10T17:17:20+08:00"
+  },
+  {
+   "fcode": "000004",
+   "style_code": "bond_convertible",
+   "confidence": "text_heuristic",
+   "evidence_json": "{\"type_text\": \"债券型-混合二级\", \"name_convertible\": true, \"benchmark_text\": \"中证可转换债券指数收益率*80%+中证综合债指数收益率*15%+活期存款基准利率*5%\", \"benchmark_style\": null, \"holding_total_pct\": 141.2, \"holding_convertible_pct\": 127.94, \"holding_rate_pct\": 13.26, \"holding_credit_pct\": 0, \"convertible_ratio\": 0.9061, \"threshold\": 0.2, \"classifier_version\": \"style-2026.11.3\", \"rule\": \"convertible_by_name\", \"beta_duration\": 0.0552, \"duration_bucket\": \"0-0.3\"}",
+   "classifier_version": "style-2026.11.3",
+   "updated_at": "2026-12-10T17:17:20+08:00"
+  }
+ ],
+ "share_sample": [
+  {
+   "fcode": "000003",
+   "family_id": "中海基金::中海可转债债券",
+   "class_letter": "A",
+   "is_primary": 0
+  },
+  {
+   "fcode": "000004",
+   "family_id": "中海基金::中海可转债债券",
+   "class_letter": "C",
+   "is_primary": 0
+  },
+  {
+   "fcode": "000005",
+   "family_id": "嘉实基金::嘉实增强信用定期债券",
+   "class_letter": null,
+   "is_primary": 1
+  }
+ ],
+ "share_multi": [
+  {
+   "n_share": 1,
+   "n": 2260
+  },
+  {
+   "n_share": 2,
+   "n": 2334
+  },
+  {
+   "n_share": 3,
+   "n": 604
+  },
+  {
+   "n_share": 4,
+   "n": 101
+  },
+  {
+   "n_share": 5,
+   "n": 13
+  },
+  {
+   "n_share": 6,
+   "n": 1
+  }
+ ],
+ "family_dist": [
+  {
+   "fams": 8268,
+   "rows": 8268
+  }
+ ],
+ "coverage": {
+  "fund_total": 9215,
+  "scale_history_funds": 8500,
+  "scale_history_latest": [
+   {
+    "latest": "2026-11-03",
+    "n": 253323
+   }
+  ],
+  "fee_schedule_funds": 8574,
+  "manager_tenure_funds": 8468,
+  "holding_bond_funds": 7928,
+  "holding_policy_funds": 8835,
+  "profile_funds": 9215
+ },
+ "holding_period": [
+  {
+   "report_period": "2026Q3",
+   "n": 147513
+  },
+  {
+   "report_period": "2026Q2",
+   "n": 85364
+  },
+  {
+   "report_period": "2026Q1",
+   "n": 86308
+  },
+  {
+   "report_period": "2025Q4",
+   "n": 93265
+  },
+  {
+   "report_period": "2025Q3",
+   "n": 91896
+  },
+  {
+   "report_period": "2025Q2",
+   "n": 95619
+  }
+ ],
+ "holding_period_policy": [
+  {
+   "lockup_type": "none",
+   "n": 6000
+  },
+  {
+   "lockup_type": "periodic_open",
+   "n": 1423
+  },
+  {
+   "lockup_type": "holding",
+   "n": 1400
+  },
+  {
+   "lockup_type": "closed",
+   "n": 12
+  }
+ ],
+ "scale_period": [
+  {
+   "report_period": "2026-11-03",
+   "n": 8
+  },
+  {
+   "report_period": "2026-10-29",
+   "n": 1
+  },
+  {
+   "report_period": "2026-10-28",
+   "n": 3
+  },
+  {
+   "report_period": "2026-10-27",
+   "n": 8
+  },
+  {
+   "report_period": "2026-10-23",
+   "n": 2
+  }
+ ],
+ "fee_sample": [
+  {
+   "fcode": "000004",
+   "kind": "sub",
+   "tier_no": 1,
+   "amount_lo": null,
+   "amount_hi": null,
+   "days_lo": null,
+   "days_hi": null,
+   "rate_pct": 0.0,
+   "src": "em_jjfl",
+   "raw_label": "---"
+  },
+  {
+   "fcode": "000004",
+   "kind": "red",
+   "tier_no": 1,
+   "amount_lo": null,
+   "amount_hi": null,
+   "days_lo": null,
+   "days_hi": 6,
+   "rate_pct": 1.5,
+   "src": "em_jjfl",
+   "raw_label": "小于7天"
+  },
+  {
+   "fcode": "000004",
+   "kind": "red",
+   "tier_no": 2,
+   "amount_lo": null,
+   "amount_hi": null,
+   "days_lo": 7,
+   "days_hi": 29,
+   "rate_pct": 0.75,
+   "src": "em_jjfl",
+   "raw_label": "大于等于7天，小于30天"
+  }
+ ],
+ "manager_sample": [
+  {
+   "fcode": "000003",
+   "mgr_id": "30655181",
+   "start_date": "2026-09-05",
+   "mgr_name": "邵强",
+   "end_date": null,
+   "days": 58,
+   "is_current": 1,
+   "src": "em_jjjl"
+  },
+  {
+   "fcode": "000003",
+   "mgr_id": "30743443",
+   "start_date": "2024-07-20",
+   "mgr_name": "梅寓寒",
+   "end_date": "2026-09-04",
+   "days": 776,
+   "is_current": 0,
+   "src": "em_jjjl"
+  },
+  {
+   "fcode": "000003",
+   "mgr_id": "30725508",
+   "start_date": "2021-09-04",
+   "mgr_name": "章俊",
+   "end_date": "2024-07-19",
+   "days": 1049,
+   "is_current": 0,
+   "src": "em_jjjl"
+  }
+ ]
+}

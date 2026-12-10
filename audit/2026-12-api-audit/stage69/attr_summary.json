@@ -1,0 +1,4259 @@
+{
+ "runs": {
+  "gen96": "20261209T073753-screen-a6bbca",
+  "gen97": "20261210T171730-screen-b1afd9"
+ },
+ "boards": {
+  "bond_stable": {
+   "n96": 56,
+   "n97": 33,
+   "entered": [
+    {
+     "board": "bond_stable",
+     "fcode": "006870",
+     "side": "in",
+     "rank96": null,
+     "rank97": 25,
+     "score96": null,
+     "score97": 70.177,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 64.3952,
+     "composite97": 71.0018,
+     "rank_score96": 50.5692,
+     "rank_score97": 73.5903,
+     "style": "bond_short"
+    },
+    {
+     "board": "bond_stable",
+     "fcode": "016596",
+     "side": "in",
+     "rank96": null,
+     "rank97": 32,
+     "score96": null,
+     "score97": 74.4148,
+     "layer96": "L6C",
+     "passed96": 0,
+     "reasons96": [
+      "composite:below_min"
+     ],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 61.4878,
+     "composite97": 67.9987,
+     "rank_score96": 52.2646,
+     "rank_score97": 72.4515,
+     "style": "bond_short"
+    }
+   ],
+   "exited": [
+    {
+     "board": "bond_stable",
+     "fcode": "000015",
+     "side": "out",
+     "rank96": 51,
+     "rank97": null,
+     "score96": 62.2205,
+     "score97": null,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 64.7039,
+     "composite97": 70.5913,
+     "rank_score96": 50.8316,
+     "rank_score97": 69.1667,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_stable",
+     "fcode": "002486",
+     "side": "out",
+     "rank96": 48,
+     "rank97": null,
+     "score96": 66.9796,
+     "score97": null,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "dynamic.calmar=5.488908721202537(below_dynamic)"
+     ],
+     "fail96": [
+      "dynamic.calmar=5.446610790204282(below_dynamic)"
+     ],
+     "composite96": 65.0124,
+     "composite97": 65.2555,
+     "rank_score96": 51.0938,
+     "rank_score97": 66.2406,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_stable",
+     "fcode": "005171",
+     "side": "out",
+     "rank96": 39,
+     "rank97": null,
+     "score96": 70.413,
+     "score97": null,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 67.5984,
+     "composite97": 67.8635,
+     "rank_score96": 53.2919,
+     "rank_score97": 66.3324,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_stable",
+     "fcode": "006070",
+     "side": "out",
+     "rank96": 42,
+     "rank97": null,
+     "score96": 61.9262,
+     "score97": null,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "dynamic.non_negative=74.79338842975207(below_dynamic)"
+     ],
+     "fail96": [
+      "dynamic.non_negative=74.79338842975207(below_dynamic)"
+     ],
+     "composite96": 62.2792,
+     "composite97": 69.3843,
+     "rank_score96": 52.9373,
+     "rank_score97": 71.3907,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_stable",
+     "fcode": "006073",
+     "side": "out",
+     "rank96": 56,
+     "rank97": null,
+     "score96": 65.3108,
+     "score97": null,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [
+      "dynamic.non_negative=87.55186721991701(below_dynamic)"
+     ],
+     "composite96": 62.14,
+     "composite97": 65.9704,
+     "rank_score96": 48.6523,
+     "rank_score97": 69.0022,
+     "style": "bond_short"
+    },
+    {
+     "board": "bond_stable",
+     "fcode": "006496",
+     "side": "out",
+     "rank96": 35,
+     "rank97": null,
+     "score96": 65.9765,
+     "score97": null,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 63.6602,
+     "composite97": 69.9043,
+     "rank_score96": 54.1112,
+     "rank_score97": 72.2501,
+     "style": "bond_short"
+    },
+    {
+     "board": "bond_stable",
+     "fcode": "006645",
+     "side": "out",
+     "rank96": 52,
+     "rank97": null,
+     "score96": 66.8751,
+     "score97": null,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 64.5416,
+     "composite97": 70.7645,
+     "rank_score96": 50.6937,
+     "rank_score97": 70.1841,
+     "style": "bond_credit"
+    },
+    {
+     "board": "bond_stable",
+     "fcode": "007564",
+     "side": "out",
+     "rank96": 53,
+     "rank97": null,
+     "score96": 64.9559,
+     "score97": null,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L6C",
+     "passed97": 0,
+     "reasons97": [
+      "composite:below_min"
+     ],
+     "fail97": [],
+     "fail96": [
+      "dynamic.calmar=4.529556757340527(below_dynamic)"
+     ],
+     "composite96": 64.3906,
+     "composite97": 61.6424,
+     "rank_score96": 50.5653,
+     "rank_score97": 62.3414,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_stable",
+     "fcode": "008206",
+     "side": "out",
+     "rank96": 43,
+     "rank97": null,
+     "score96": 68.5451,
+     "score97": null,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 66.7881,
+     "composite97": 63.889,
+     "rank_score96": 52.6032,
+     "rank_score97": 63.9385,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_stable",
+     "fcode": "008646",
+     "side": "out",
+     "rank96": 55,
+     "rank97": null,
+     "score96": 68.5384,
+     "score97": null,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 63.2591,
+     "composite97": 67.8263,
+     "rank_score96": 49.6035,
+     "rank_score97": 69.8608,
+     "style": "bond_short"
+    },
+    {
+     "board": "bond_stable",
+     "fcode": "008688",
+     "side": "out",
+     "rank96": 49,
+     "rank97": null,
+     "score96": 58.8888,
+     "score97": null,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [
+      "dynamic.annual_1y=2.5843782836143303(below_dynamic)"
+     ],
+     "composite96": 64.9184,
+     "composite97": 68.3253,
+     "rank_score96": 51.0139,
+     "rank_score97": 65.3187,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_stable",
+     "fcode": "008783",
+     "side": "out",
+     "rank96": 50,
+     "rank97": null,
+     "score96": 60.4856,
+     "score97": null,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "dynamic.annual_1y=2.639512826462531(below_dynamic)"
+     ],
+     "fail96": [
+      "dynamic.annual_1y=2.6395128264625534(below_dynamic)"
+     ],
+     "composite96": 64.7417,
+     "composite97": 71.2802,
+     "rank_score96": 50.8637,
+     "rank_score97": 65.9788,
+     "style": "bond_rate"
+    },
+    {
+     "board": "bond_stable",
+     "fcode": "013699",
+     "side": "out",
+     "rank96": 44,
+     "rank97": null,
+     "score96": 56.6516,
+     "score97": null,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "dynamic.annual_1y=2.137412648871684(below_dynamic)"
+     ],
+     "fail96": [
+      "dynamic.annual_1y=2.127193955982132(below_dynamic)"
+     ],
+     "composite96": 66.4331,
+     "composite97": 73.7117,
+     "rank_score96": 52.3014,
+     "rank_score97": 67.1159,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_stable",
+     "fcode": "013951",
+     "side": "out",
+     "rank96": 34,
+     "rank97": null,
+     "score96": 67.4491,
+     "score97": null,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 68.925,
+     "composite97": 68.6915,
+     "rank_score96": 54.4195,
+     "rank_score97": 68.6456,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_stable",
+     "fcode": "014297",
+     "side": "out",
+     "rank96": 46,
+     "rank97": null,
+     "score96": 67.3316,
+     "score97": null,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [
+      "dynamic.calmar=8.374786068590115(below_dynamic)"
+     ],
+     "composite96": 65.2737,
+     "composite97": 66.7356,
+     "rank_score96": 51.3159,
+     "rank_score97": 65.8427,
+     "style": "bond_short"
+    },
+    {
+     "board": "bond_stable",
+     "fcode": "016172",
+     "side": "out",
+     "rank96": 45,
+     "rank97": null,
+     "score96": 56.275,
+     "score97": null,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "dynamic.annual_1y=2.0697582083456068(below_dynamic)"
+     ],
+     "fail96": [
+      "dynamic.annual_1y=2.059545263089735(below_dynamic)"
+     ],
+     "composite96": 65.8671,
+     "composite97": 72.4038,
+     "rank_score96": 51.8203,
+     "rank_score97": 66.4573,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_stable",
+     "fcode": "016628",
+     "side": "out",
+     "rank96": 38,
+     "rank97": null,
+     "score96": 57.4793,
+     "score97": null,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "dynamic.annual_1y=2.089438030980495(below_dynamic)"
+     ],
+     "fail96": [
+      "dynamic.annual_1y=2.099652946068886(below_dynamic)"
+     ],
+     "composite96": 67.9012,
+     "composite97": 74.732,
+     "rank_score96": 53.5493,
+     "rank_score97": 68.28,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_stable",
+     "fcode": "016799",
+     "side": "out",
+     "rank96": 40,
+     "rank97": null,
+     "score96": 71.8684,
+     "score97": null,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 67.3856,
+     "composite97": 71.7319,
+     "rank_score96": 53.1111,
+     "rank_score97": 72.2768,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_stable",
+     "fcode": "018568",
+     "side": "out",
+     "rank96": 41,
+     "rank97": null,
+     "score96": 63.0211,
+     "score97": null,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "dynamic.annual_1y=2.4045320776879153(below_dynamic)"
+     ],
+     "fail96": [
+      "dynamic.annual_1y=2.445521952169405(below_dynamic)"
+     ],
+     "composite96": 67.2795,
+     "composite97": 71.6001,
+     "rank_score96": 53.0209,
+     "rank_score97": 63.6491,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_stable",
+     "fcode": "018804",
+     "side": "out",
+     "rank96": 10,
+     "rank97": null,
+     "score96": 64.6735,
+     "score97": null,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "dynamic.annual_1y=2.308995058413177(below_dynamic)"
+     ],
+     "fail96": [
+      "dynamic.annual_1y=2.319232965735041(below_dynamic)"
+     ],
+     "composite96": 72.7909,
+     "composite97": 75.5838,
+     "rank_score96": 61.8723,
+     "rank_score97": 69.0665,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_stable",
+     "fcode": "018880",
+     "side": "out",
+     "rank96": 29,
+     "rank97": null,
+     "score96": 63.3592,
+     "score97": null,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "dynamic.annual_1y=2.1813049387642724(below_dynamic)"
+     ],
+     "fail96": [
+      "dynamic.annual_1y=2.1813049387642724(below_dynamic)"
+     ],
+     "composite96": 72.0871,
+     "composite97": 75.9093,
+     "rank_score96": 57.1073,
+     "rank_score97": 68.7963,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_stable",
+     "fcode": "020092",
+     "side": "out",
+     "rank96": 33,
+     "rank97": null,
+     "score96": 72.9628,
+     "score97": null,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 64.5175,
+     "composite97": 69.0164,
+     "rank_score96": 54.8399,
+     "rank_score97": 71.0401,
+     "style": "bond_short"
+    },
+    {
+     "board": "bond_stable",
+     "fcode": "020135",
+     "side": "out",
+     "rank96": 25,
+     "rank97": null,
+     "score96": 70.7083,
+     "score97": null,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 73.5266,
+     "composite97": 75.088,
+     "rank_score96": 58.3309,
+     "rank_score97": 68.692,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_stable",
+     "fcode": "040040",
+     "side": "out",
+     "rank96": 47,
+     "rank97": null,
+     "score96": 62.5024,
+     "score97": null,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "dynamic.non_negative=73.85892116182572(below_dynamic)"
+     ],
+     "fail96": [
+      "dynamic.non_negative=73.85892116182572(below_dynamic)"
+     ],
+     "composite96": 65.2057,
+     "composite97": 68.8408,
+     "rank_score96": 51.2581,
+     "rank_score97": 71.335,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_stable",
+     "fcode": "530021",
+     "side": "out",
+     "rank96": 54,
+     "rank97": null,
+     "score96": 63.7189,
+     "score97": null,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 64.266,
+     "composite97": 69.9876,
+     "rank_score96": 50.4594,
+     "rank_score97": 68.8098,
+     "style": "bond_pure"
+    }
+   ]
+  },
+  "bond_enhanced": {
+   "n96": 0,
+   "n97": 11,
+   "entered": [
+    {
+     "board": "bond_enhanced",
+     "fcode": "000186",
+     "side": "in",
+     "rank96": null,
+     "rank97": 10,
+     "score96": null,
+     "score97": 69.1995,
+     "layer96": "L6E",
+     "passed96": 0,
+     "reasons96": [
+      "positive:missing"
+     ],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "enhanced_strict.annual_1y=2.9278979414142148(below_min)"
+     ],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)",
+      "enhanced_strict.annual_1y=2.9587912848697995(below_min)",
+      "enhanced_strict.positive=None(missing)"
+     ],
+     "composite96": 59.3855,
+     "composite97": 61.1747,
+     "rank_score96": 50.4777,
+     "rank_score97": 63.3714,
+     "style": "bond_primary_enhanced"
+    },
+    {
+     "board": "bond_enhanced",
+     "fcode": "002632",
+     "side": "in",
+     "rank96": null,
+     "rank97": 2,
+     "score96": null,
+     "score97": 88.09,
+     "layer96": "L6E",
+     "passed96": 0,
+     "reasons96": [
+      "positive:missing"
+     ],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "enhanced_strict.annual_1y=2.993026045725(below_min)"
+     ],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)",
+      "enhanced_strict.annual_1y=2.9724195152530886(below_min)",
+      "enhanced_strict.positive=None(missing)"
+     ],
+     "composite96": 80.2799,
+     "composite97": 87.639,
+     "rank_score96": 68.2379,
+     "rank_score97": 88.9124,
+     "style": "bond_secondary_enhanced"
+    },
+    {
+     "board": "bond_enhanced",
+     "fcode": "003167",
+     "side": "in",
+     "rank96": null,
+     "rank97": 5,
+     "score96": null,
+     "score97": 88.1265,
+     "layer96": "L6E",
+     "passed96": 0,
+     "reasons96": [
+      "positive:missing"
+     ],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "enhanced_strict.annual_1y=3.013556495973435(below_min)"
+     ],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)",
+      "enhanced_strict.annual_1y=3.096040306308967(below_min)",
+      "enhanced_strict.positive=None(missing)"
+     ],
+     "composite96": 78.2032,
+     "composite97": 83.9502,
+     "rank_score96": 66.4727,
+     "rank_score97": 85.3787,
+     "style": "bond_secondary_enhanced"
+    },
+    {
+     "board": "bond_enhanced",
+     "fcode": "003192",
+     "side": "in",
+     "rank96": null,
+     "rank97": 8,
+     "score96": null,
+     "score97": 81.0967,
+     "layer96": "L6E",
+     "passed96": 0,
+     "reasons96": [
+      "positive:missing"
+     ],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "enhanced_strict.annual_1y=3.066348268162633(below_min)"
+     ],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)",
+      "enhanced_strict.annual_1y=3.0560386981778542(below_min)",
+      "enhanced_strict.positive=None(missing)"
+     ],
+     "composite96": 73.0133,
+     "composite97": 78.8918,
+     "rank_score96": 62.0613,
+     "rank_score97": 80.3982,
+     "style": "bond_primary_enhanced"
+    },
+    {
+     "board": "bond_enhanced",
+     "fcode": "005138",
+     "side": "in",
+     "rank96": null,
+     "rank97": 4,
+     "score96": null,
+     "score97": 93.4604,
+     "layer96": "L6E",
+     "passed96": 0,
+     "reasons96": [
+      "positive:missing"
+     ],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "enhanced_strict.annual_1y=4.639814708095669(below_min)"
+     ],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)",
+      "enhanced_strict.annual_1y=4.409380482779701(below_min)",
+      "enhanced_strict.positive=None(missing)"
+     ],
+     "composite96": 84.7695,
+     "composite97": 87.0283,
+     "rank_score96": 72.0541,
+     "rank_score97": 87.63,
+     "style": "bond_secondary_enhanced"
+    },
+    {
+     "board": "bond_enhanced",
+     "fcode": "006207",
+     "side": "in",
+     "rank96": null,
+     "rank97": 1,
+     "score96": null,
+     "score97": 92.6734,
+     "layer96": "L6E",
+     "passed96": 0,
+     "reasons96": [
+      "positive:missing"
+     ],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "enhanced_strict.annual_1y=5.296795341678573(below_min)",
+      "enhanced_strict.positive=53.11203319502075(below_min)"
+     ],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)",
+      "enhanced_strict.annual_1y=5.149249420260316(below_min)",
+      "enhanced_strict.positive=None(missing)"
+     ],
+     "composite96": 83.4515,
+     "composite97": 87.7174,
+     "rank_score96": 70.9338,
+     "rank_score97": 89.4436,
+     "style": "bond_secondary_enhanced"
+    },
+    {
+     "board": "bond_enhanced",
+     "fcode": "014712",
+     "side": "in",
+     "rank96": null,
+     "rank97": 9,
+     "score96": null,
+     "score97": 78.4187,
+     "layer96": "L6E",
+     "passed96": 0,
+     "reasons96": [
+      "positive:missing"
+     ],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "enhanced_strict.annual_1y=3.0470387092512263(below_min)"
+     ],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)",
+      "enhanced_strict.annual_1y=3.0058081595707886(below_min)",
+      "enhanced_strict.positive=None(missing)"
+     ],
+     "composite96": 71.9095,
+     "composite97": 75.6645,
+     "rank_score96": 61.1231,
+     "rank_score97": 78.2697,
+     "style": "bond_primary_enhanced"
+    },
+    {
+     "board": "bond_enhanced",
+     "fcode": "015771",
+     "side": "in",
+     "rank96": null,
+     "rank97": 3,
+     "score96": null,
+     "score97": 89.5119,
+     "layer96": "L6E",
+     "passed96": 0,
+     "reasons96": [
+      "positive:missing"
+     ],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "enhanced_strict.annual_1y=2.529023158024568(below_min)"
+     ],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)",
+      "enhanced_strict.annual_1y=2.4675005351326496(below_min)",
+      "enhanced_strict.positive=None(missing)"
+     ],
+     "composite96": 78.5274,
+     "composite97": 86.5668,
+     "rank_score96": 66.7483,
+     "rank_score97": 88.3077,
+     "style": "bond_convertible"
+    },
+    {
+     "board": "bond_enhanced",
+     "fcode": "020002",
+     "side": "in",
+     "rank96": null,
+     "rank97": 11,
+     "score96": null,
+     "score97": 73.5288,
+     "layer96": "L6E",
+     "passed96": 0,
+     "reasons96": [
+      "positive:missing"
+     ],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "enhanced_strict.annual_1y=3.615263854253792(below_min)"
+     ],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)",
+      "enhanced_strict.annual_1y=3.625633514896265(below_min)",
+      "enhanced_strict.positive=None(missing)"
+     ],
+     "composite96": 57.2843,
+     "composite97": 58.1624,
+     "rank_score96": 48.6917,
+     "rank_score97": 61.3028,
+     "style": "bond_primary_enhanced"
+    },
+    {
+     "board": "bond_enhanced",
+     "fcode": "206015",
+     "side": "in",
+     "rank96": null,
+     "rank97": 6,
+     "score96": null,
+     "score97": 79.2387,
+     "layer96": "L6E",
+     "passed96": 0,
+     "reasons96": [
+      "positive:missing"
+     ],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "enhanced_strict.annual_1y=2.900513675639904(below_min)"
+     ],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)",
+      "enhanced_strict.annual_1y=2.9005136756399263(below_min)",
+      "enhanced_strict.positive=None(missing)"
+     ],
+     "composite96": 74.7682,
+     "composite97": 82.6451,
+     "rank_score96": 63.553,
+     "rank_score97": 81.8672,
+     "style": "bond_primary_enhanced"
+    },
+    {
+     "board": "bond_enhanced",
+     "fcode": "519188",
+     "side": "in",
+     "rank96": null,
+     "rank97": 7,
+     "score96": null,
+     "score97": 79.8756,
+     "layer96": "L6E",
+     "passed96": 0,
+     "reasons96": [
+      "positive:missing"
+     ],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "enhanced_strict.annual_1y=2.852398712177928(below_min)"
+     ],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)",
+      "enhanced_strict.annual_1y=2.8832693948809274(below_min)",
+      "enhanced_strict.positive=None(missing)"
+     ],
+     "composite96": 73.8024,
+     "composite97": 80.1503,
+     "rank_score96": 62.732,
+     "rank_score97": 80.4843,
+     "style": "bond_primary_enhanced"
+    }
+   ],
+   "exited": []
+  },
+  "bond_core": {
+   "n96": 38,
+   "n97": 42,
+   "entered": [
+    {
+     "board": "bond_core",
+     "fcode": "003193",
+     "side": "in",
+     "rank96": null,
+     "rank97": 33,
+     "score96": null,
+     "score97": 65.4965,
+     "layer96": "L6C",
+     "passed96": 0,
+     "reasons96": [
+      "composite:below_min"
+     ],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "dynamic.non_negative=76.44628099173553(below_dynamic)"
+     ],
+     "fail96": [],
+     "composite96": 60.6304,
+     "composite97": 66.6541,
+     "rank_score96": 51.5358,
+     "rank_score97": 67.3825,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_core",
+     "fcode": "006055",
+     "side": "in",
+     "rank96": null,
+     "rank97": 21,
+     "score96": null,
+     "score97": 73.419,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "dynamic.non_negative=73.55371900826447(below_dynamic)"
+     ],
+     "fail96": [
+      "dynamic.non_negative=73.55371900826447(below_dynamic)"
+     ],
+     "composite96": 62.4853,
+     "composite97": 68.6601,
+     "rank_score96": 48.9458,
+     "rank_score97": 72.1501,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_core",
+     "fcode": "008574",
+     "side": "in",
+     "rank96": null,
+     "rank97": 42,
+     "score96": null,
+     "score97": 58.8747,
+     "layer96": "L6C",
+     "passed96": 0,
+     "reasons96": [
+      "composite:below_min"
+     ],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "dynamic.annual_1y=2.5798863802920735(below_dynamic)"
+     ],
+     "fail96": [],
+     "composite96": 59.8709,
+     "composite97": 64.4779,
+     "rank_score96": 50.8903,
+     "rank_score97": 59.4623,
+     "style": "bond_index"
+    },
+    {
+     "board": "bond_core",
+     "fcode": "016318",
+     "side": "in",
+     "rank96": null,
+     "rank97": 38,
+     "score96": null,
+     "score97": 67.1228,
+     "layer96": "L6C",
+     "passed96": 0,
+     "reasons96": [
+      "composite:below_min"
+     ],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 61.1279,
+     "composite97": 63.4186,
+     "rank_score96": 51.9587,
+     "rank_score97": 64.4761,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_core",
+     "fcode": "016481",
+     "side": "in",
+     "rank96": null,
+     "rank97": 37,
+     "score96": null,
+     "score97": 71.0938,
+     "layer96": "L6C",
+     "passed96": 0,
+     "reasons96": [
+      "composite:below_min"
+     ],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 61.8723,
+     "composite97": 65.6559,
+     "rank_score96": 52.5915,
+     "rank_score97": 65.206,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_core",
+     "fcode": "020060",
+     "side": "in",
+     "rank96": null,
+     "rank97": 27,
+     "score96": null,
+     "score97": 71.4589,
+     "layer96": "L6C",
+     "passed96": 0,
+     "reasons96": [
+      "composite:below_min"
+     ],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "dynamic.non_negative=72.61410788381743(below_dynamic)"
+     ],
+     "fail96": [],
+     "composite96": 59.7092,
+     "composite97": 65.3098,
+     "rank_score96": 50.7528,
+     "rank_score97": 69.5524,
+     "style": "bond_pure"
+    }
+   ],
+   "exited": [
+    {
+     "board": "bond_core",
+     "fcode": "007564",
+     "side": "out",
+     "rank96": 35,
+     "rank97": null,
+     "score96": 64.9559,
+     "score97": null,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L6C",
+     "passed97": 0,
+     "reasons97": [
+      "composite:below_min"
+     ],
+     "fail97": [],
+     "fail96": [
+      "dynamic.calmar=4.529556757340527(below_dynamic)"
+     ],
+     "composite96": 64.3906,
+     "composite97": 61.6424,
+     "rank_score96": 50.5653,
+     "rank_score97": 62.3414,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_core",
+     "fcode": "016172",
+     "side": "out",
+     "rank96": 26,
+     "rank97": null,
+     "score96": 56.275,
+     "score97": null,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "dynamic.annual_1y=2.0697582083456068(below_dynamic)"
+     ],
+     "fail96": [
+      "dynamic.annual_1y=2.059545263089735(below_dynamic)"
+     ],
+     "composite96": 65.8671,
+     "composite97": 72.4038,
+     "rank_score96": 51.8203,
+     "rank_score97": 66.4573,
+     "style": "bond_pure"
+    }
+   ]
+  },
+  "bond_core10": {
+   "n96": 10,
+   "n97": 10,
+   "entered": [
+    {
+     "board": "bond_core10",
+     "fcode": "004614",
+     "side": "in",
+     "rank96": null,
+     "rank97": 10,
+     "score96": null,
+     "score97": 59.4923,
+     "layer96": "L7",
+     "passed96": 0,
+     "reasons96": [
+      "dyn_annual_1y:below_dynamic",
+      "dyn_sharpe:below_dynamic",
+      "dyn_min_dimensions:4<5"
+     ],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "dynamic.annual_1y=2.0493514202026164(below_dynamic)"
+     ],
+     "fail96": [
+      "dynamic.annual_1y=2.0391405168190158(below_dynamic)",
+      "dynamic.sharpe=1.8475786639148049(below_dynamic)"
+     ],
+     "composite96": 64.8396,
+     "composite97": 72.9677,
+     "rank_score96": 55.1137,
+     "rank_score97": 66.796,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_core10",
+     "fcode": "006055",
+     "side": "in",
+     "rank96": null,
+     "rank97": 9,
+     "score96": null,
+     "score97": 73.419,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "dynamic.non_negative=73.55371900826447(below_dynamic)"
+     ],
+     "fail96": [
+      "dynamic.non_negative=73.55371900826447(below_dynamic)"
+     ],
+     "composite96": 62.4853,
+     "composite97": 68.6601,
+     "rank_score96": 48.9458,
+     "rank_score97": 72.1501,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_core10",
+     "fcode": "011658",
+     "side": "in",
+     "rank96": null,
+     "rank97": 4,
+     "score96": null,
+     "score97": 71.7201,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 64.5856,
+     "composite97": 73.7011,
+     "rank_score96": 54.8978,
+     "rank_score97": 75.2829,
+     "style": "bond_credit"
+    }
+   ],
+   "exited": [
+    {
+     "board": "bond_core10",
+     "fcode": "016172",
+     "side": "out",
+     "rank96": 9,
+     "rank97": null,
+     "score96": 56.275,
+     "score97": null,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "dynamic.annual_1y=2.0697582083456068(below_dynamic)"
+     ],
+     "fail96": [
+      "dynamic.annual_1y=2.059545263089735(below_dynamic)"
+     ],
+     "composite96": 65.8671,
+     "composite97": 72.4038,
+     "rank_score96": 51.8203,
+     "rank_score97": 66.4573,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_core10",
+     "fcode": "016628",
+     "side": "out",
+     "rank96": 10,
+     "rank97": null,
+     "score96": 57.4793,
+     "score97": null,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "dynamic.annual_1y=2.089438030980495(below_dynamic)"
+     ],
+     "fail96": [
+      "dynamic.annual_1y=2.099652946068886(below_dynamic)"
+     ],
+     "composite96": 67.9012,
+     "composite97": 74.732,
+     "rank_score96": 53.5493,
+     "rank_score97": 68.28,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_core10",
+     "fcode": "020083",
+     "side": "out",
+     "rank96": 4,
+     "rank97": null,
+     "score96": 74.8046,
+     "score97": null,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 75.5105,
+     "composite97": 78.9868,
+     "rank_score96": 64.1839,
+     "rank_score97": 78.2689,
+     "style": "bond_credit"
+    }
+   ]
+  },
+  "bond_long": {
+   "n96": 0,
+   "n97": 20,
+   "entered": [
+    {
+     "board": "bond_long",
+     "fcode": "000015",
+     "side": "in",
+     "rank96": null,
+     "rank97": 10,
+     "score96": null,
+     "score97": 66.5969,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 64.7039,
+     "composite97": 70.5913,
+     "rank_score96": 50.8316,
+     "rank_score97": 69.1667,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_long",
+     "fcode": "000147",
+     "side": "in",
+     "rank96": null,
+     "rank97": 11,
+     "score96": null,
+     "score97": 68.1652,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 67.1119,
+     "composite97": 67.5918,
+     "rank_score96": 52.8784,
+     "rank_score97": 68.9941,
+     "style": "bond_credit"
+    },
+    {
+     "board": "bond_long",
+     "fcode": "000402",
+     "side": "in",
+     "rank96": null,
+     "rank97": 5,
+     "score96": null,
+     "score97": 75.8565,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 71.4859,
+     "composite97": 74.1575,
+     "rank_score96": 60.763,
+     "rank_score97": 74.0573,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_long",
+     "fcode": "002486",
+     "side": "in",
+     "rank96": null,
+     "rank97": 17,
+     "score96": null,
+     "score97": 71.1793,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "dynamic.calmar=5.488908721202537(below_dynamic)"
+     ],
+     "fail96": [
+      "dynamic.calmar=5.446610790204282(below_dynamic)"
+     ],
+     "composite96": 65.0124,
+     "composite97": 65.2555,
+     "rank_score96": 51.0938,
+     "rank_score97": 66.2406,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_long",
+     "fcode": "002927",
+     "side": "in",
+     "rank96": null,
+     "rank97": 7,
+     "score96": null,
+     "score97": 73.7738,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 71.7458,
+     "composite97": 75.5933,
+     "rank_score96": 60.9839,
+     "rank_score97": 73.5351,
+     "style": "bond_credit"
+    },
+    {
+     "board": "bond_long",
+     "fcode": "003078",
+     "side": "in",
+     "rank96": null,
+     "rank97": 12,
+     "score96": null,
+     "score97": 64.4149,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "dynamic.annual_1y=2.460841531174962(below_dynamic)"
+     ],
+     "fail96": [],
+     "composite96": 68.5541,
+     "composite97": 76.7573,
+     "rank_score96": 58.271,
+     "rank_score97": 72.2984,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_long",
+     "fcode": "003209",
+     "side": "in",
+     "rank96": null,
+     "rank97": 8,
+     "score96": null,
+     "score97": 77.6879,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 69.8394,
+     "composite97": 74.5039,
+     "rank_score96": 59.3635,
+     "rank_score97": 75.4143,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_long",
+     "fcode": "003566",
+     "side": "in",
+     "rank96": null,
+     "rank97": 3,
+     "score96": null,
+     "score97": 80.2668,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "dynamic.non_negative=73.14049586776859(below_dynamic)"
+     ],
+     "fail96": [
+      "dynamic.non_negative=73.14049586776859(below_dynamic)"
+     ],
+     "composite96": 69.5516,
+     "composite97": 75.8467,
+     "rank_score96": 59.1189,
+     "rank_score97": 79.0244,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_long",
+     "fcode": "004614",
+     "side": "in",
+     "rank96": null,
+     "rank97": 14,
+     "score96": null,
+     "score97": 59.4923,
+     "layer96": "L7",
+     "passed96": 0,
+     "reasons96": [
+      "dyn_annual_1y:below_dynamic",
+      "dyn_sharpe:below_dynamic",
+      "dyn_min_dimensions:4<5"
+     ],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "dynamic.annual_1y=2.0493514202026164(below_dynamic)"
+     ],
+     "fail96": [
+      "dynamic.annual_1y=2.0391405168190158(below_dynamic)",
+      "dynamic.sharpe=1.8475786639148049(below_dynamic)"
+     ],
+     "composite96": 64.8396,
+     "composite97": 72.9677,
+     "rank_score96": 55.1137,
+     "rank_score97": 66.796,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_long",
+     "fcode": "006169",
+     "side": "in",
+     "rank96": null,
+     "rank97": 6,
+     "score96": null,
+     "score97": 78.2281,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 70.8795,
+     "composite97": 79.4952,
+     "rank_score96": 60.2476,
+     "rank_score97": 78.9065,
+     "style": "bond_credit"
+    },
+    {
+     "board": "bond_long",
+     "fcode": "006870",
+     "side": "in",
+     "rank96": null,
+     "rank97": 16,
+     "score96": null,
+     "score97": 70.177,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 64.3952,
+     "composite97": 71.0018,
+     "rank_score96": 50.5692,
+     "rank_score97": 73.5903,
+     "style": "bond_short"
+    },
+    {
+     "board": "bond_long",
+     "fcode": "006980",
+     "side": "in",
+     "rank96": null,
+     "rank97": 4,
+     "score96": null,
+     "score97": 75.3187,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 70.998,
+     "composite97": 73.2886,
+     "rank_score96": 56.1816,
+     "rank_score97": 71.225,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_long",
+     "fcode": "007227",
+     "side": "in",
+     "rank96": null,
+     "rank97": 15,
+     "score96": null,
+     "score97": 72.832,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "dynamic.non_negative=84.64730290456431(below_dynamic)"
+     ],
+     "fail96": [
+      "dynamic.non_negative=84.64730290456431(below_dynamic)"
+     ],
+     "composite96": 63.1306,
+     "composite97": 69.7605,
+     "rank_score96": 53.661,
+     "rank_score97": 73.7812,
+     "style": "bond_short"
+    },
+    {
+     "board": "bond_long",
+     "fcode": "007616",
+     "side": "in",
+     "rank96": null,
+     "rank97": 1,
+     "score96": null,
+     "score97": 81.9476,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 76.0508,
+     "composite97": 79.3003,
+     "rank_score96": 64.6432,
+     "rank_score97": 76.96,
+     "style": "bond_credit"
+    },
+    {
+     "board": "bond_long",
+     "fcode": "008206",
+     "side": "in",
+     "rank96": null,
+     "rank97": 13,
+     "score96": null,
+     "score97": 71.9142,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 66.7881,
+     "composite97": 63.889,
+     "rank_score96": 52.6032,
+     "rank_score97": 63.9385,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_long",
+     "fcode": "011658",
+     "side": "in",
+     "rank96": null,
+     "rank97": 20,
+     "score96": null,
+     "score97": 71.7201,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 64.5856,
+     "composite97": 73.7011,
+     "rank_score96": 54.8978,
+     "rank_score97": 75.2829,
+     "style": "bond_credit"
+    },
+    {
+     "board": "bond_long",
+     "fcode": "013068",
+     "side": "in",
+     "rank96": null,
+     "rank97": 2,
+     "score96": null,
+     "score97": 74.4121,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "dynamic.non_negative=81.74273858921161(below_dynamic)"
+     ],
+     "fail96": [
+      "dynamic.non_negative=81.74273858921161(below_dynamic)"
+     ],
+     "composite96": 75.6692,
+     "composite97": 77.0471,
+     "rank_score96": 64.3188,
+     "rank_score97": 78.2017,
+     "style": "bond_short"
+    },
+    {
+     "board": "bond_long",
+     "fcode": "040040",
+     "side": "in",
+     "rank96": null,
+     "rank97": 18,
+     "score96": null,
+     "score97": 67.8589,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "dynamic.non_negative=73.85892116182572(below_dynamic)"
+     ],
+     "fail96": [
+      "dynamic.non_negative=73.85892116182572(below_dynamic)"
+     ],
+     "composite96": 65.2057,
+     "composite97": 68.8408,
+     "rank_score96": 51.2581,
+     "rank_score97": 71.335,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_long",
+     "fcode": "261002",
+     "side": "in",
+     "rank96": null,
+     "rank97": 9,
+     "score96": null,
+     "score97": 79.1427,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 70.2814,
+     "composite97": 72.6601,
+     "rank_score96": 55.5725,
+     "rank_score97": 74.0345,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_long",
+     "fcode": "530021",
+     "side": "in",
+     "rank96": null,
+     "rank97": 19,
+     "score96": null,
+     "score97": 69.2024,
+     "layer96": "L9",
+     "passed96": 1,
+     "reasons96": [],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 64.266,
+     "composite97": 69.9876,
+     "rank_score96": 50.4594,
+     "rank_score97": 68.8098,
+     "style": "bond_pure"
+    }
+   ],
+   "exited": []
+  },
+  "bond_watch": {
+   "n96": 63,
+   "n97": 107,
+   "entered": [
+    {
+     "board": "bond_watch",
+     "fcode": "000289",
+     "side": "in",
+     "rank96": null,
+     "rank97": 12,
+     "score96": null,
+     "score97": 77.9142,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no",
+      "risk:top10"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)"
+     ],
+     "composite96": 72.7236,
+     "composite97": 80.5833,
+     "rank_score96": 61.8151,
+     "rank_score97": 82.8027,
+     "style": "bond_primary_enhanced"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "001950",
+     "side": "in",
+     "rank96": null,
+     "rank97": 18,
+     "score96": null,
+     "score97": 69.9392,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)"
+     ],
+     "composite96": 64.729,
+     "composite97": 74.4885,
+     "rank_score96": 55.0196,
+     "rank_score97": 76.9467,
+     "style": "bond_primary_enhanced"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "001968",
+     "side": "in",
+     "rank96": null,
+     "rank97": 4,
+     "score96": null,
+     "score97": 87.7621,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)",
+      "fixed_or_admission.strict_overlay=4(below_min)"
+     ],
+     "composite96": 79.2905,
+     "composite97": 87.3935,
+     "rank_score96": 67.3969,
+     "rank_score97": 88.465,
+     "style": "bond_convertible"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "002552",
+     "side": "in",
+     "rank96": null,
+     "rank97": 81,
+     "score96": null,
+     "score97": 64.7893,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)"
+     ],
+     "composite96": 59.0763,
+     "composite97": 65.1386,
+     "rank_score96": 50.2149,
+     "rank_score97": 65.9425,
+     "style": "bond_primary_enhanced"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "002603",
+     "side": "in",
+     "rank96": null,
+     "rank97": 72,
+     "score96": null,
+     "score97": 63.1508,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [
+      "dynamic.non_negative=76.76348547717842(below_dynamic)"
+     ],
+     "fail96": [
+      "fixed_or_admission.composite=58.04(below_min)",
+      "dynamic.composite=58.04(below_dynamic)",
+      "dynamic.non_negative=76.76348547717842(below_dynamic)"
+     ],
+     "composite96": 58.04,
+     "composite97": 67.7521,
+     "rank_score96": 49.334,
+     "rank_score97": 67.3885,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "002985",
+     "side": "in",
+     "rank96": null,
+     "rank97": 10,
+     "score96": null,
+     "score97": 87.6486,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)"
+     ],
+     "composite96": 76.7955,
+     "composite97": 83.1078,
+     "rank_score96": 65.2762,
+     "rank_score97": 84.4509,
+     "style": "bond_primary_enhanced"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "003337",
+     "side": "in",
+     "rank96": null,
+     "rank97": 61,
+     "score96": null,
+     "score97": 64.9899,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no",
+      "risk:top10"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.composite=56.5931(below_min)",
+      "dynamic.composite=56.5931(below_dynamic)"
+     ],
+     "composite96": 56.5931,
+     "composite97": 64.3133,
+     "rank_score96": 48.1041,
+     "rank_score97": 68.6312,
+     "style": "bond_credit"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "003500",
+     "side": "in",
+     "rank96": null,
+     "rank97": 64,
+     "score96": null,
+     "score97": 66.7067,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [
+      "dynamic.non_negative=74.79338842975207(below_dynamic)"
+     ],
+     "fail96": [
+      "fixed_or_admission.composite=59.8085(below_min)",
+      "dynamic.composite=59.8085(below_dynamic)",
+      "dynamic.non_negative=74.79338842975207(below_dynamic)"
+     ],
+     "composite96": 59.8085,
+     "composite97": 68.1519,
+     "rank_score96": 50.8372,
+     "rank_score97": 68.5199,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "005019",
+     "side": "in",
+     "rank96": null,
+     "rank97": 9,
+     "score96": null,
+     "score97": 88.0031,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)"
+     ],
+     "composite96": 79.6814,
+     "composite97": 85.9058,
+     "rank_score96": 67.7292,
+     "rank_score97": 86.2573,
+     "style": "bond_secondary_enhanced"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "005124",
+     "side": "in",
+     "rank96": null,
+     "rank97": 37,
+     "score96": null,
+     "score97": 71.1704,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.composite=61.8808(below_min)",
+      "dynamic.composite=61.8808(below_dynamic)"
+     ],
+     "composite96": 61.8808,
+     "composite97": 67.9571,
+     "rank_score96": 52.5987,
+     "rank_score97": 72.2309,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "005158",
+     "side": "in",
+     "rank96": null,
+     "rank97": 103,
+     "score96": null,
+     "score97": 65.1268,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)"
+     ],
+     "composite96": 47.3361,
+     "composite97": 53.3429,
+     "rank_score96": 40.2357,
+     "rank_score97": 58.7953,
+     "style": "bond_primary_enhanced"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "005361",
+     "side": "in",
+     "rank96": null,
+     "rank97": 100,
+     "score96": null,
+     "score97": 66.6528,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)"
+     ],
+     "composite96": 51.4798,
+     "composite97": 55.9052,
+     "rank_score96": 43.7578,
+     "rank_score97": 60.4756,
+     "style": "bond_primary_enhanced"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "005375",
+     "side": "in",
+     "rank96": null,
+     "rank97": 16,
+     "score96": null,
+     "score97": 80.7344,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)"
+     ],
+     "composite96": 68.9219,
+     "composite97": 76.9082,
+     "rank_score96": 58.5836,
+     "rank_score97": 77.6883,
+     "style": "bond_primary_enhanced"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "005455",
+     "side": "in",
+     "rank96": null,
+     "rank97": 14,
+     "score96": null,
+     "score97": 81.3886,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)"
+     ],
+     "composite96": 71.7719,
+     "composite97": 78.5888,
+     "rank_score96": 61.0061,
+     "rank_score97": 80.0765,
+     "style": "bond_primary_enhanced"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "005766",
+     "side": "in",
+     "rank96": null,
+     "rank97": 88,
+     "score96": null,
+     "score97": 61.6524,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [
+      "dynamic.non_negative=74.68879668049793(below_dynamic)"
+     ],
+     "fail96": [
+      "fixed_or_admission.composite=54.5129(below_min)",
+      "dynamic.composite=54.5129(below_dynamic)",
+      "dynamic.non_negative=74.68879668049793(below_dynamic)"
+     ],
+     "composite96": 54.5129,
+     "composite97": 63.7923,
+     "rank_score96": 46.336,
+     "rank_score97": 64.3893,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "005841",
+     "side": "in",
+     "rank96": null,
+     "rank97": 99,
+     "score96": null,
+     "score97": 61.5962,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [
+      "dynamic.annual_1y=2.901708184777685(below_dynamic)"
+     ],
+     "fail96": [
+      "fixed_or_admission.composite=58.675(below_min)",
+      "dynamic.composite=58.675(below_dynamic)",
+      "dynamic.annual_1y=2.8914140544884726(below_dynamic)"
+     ],
+     "composite96": 58.675,
+     "composite97": 62.0346,
+     "rank_score96": 49.8737,
+     "rank_score97": 61.3004,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "005862",
+     "side": "in",
+     "rank96": null,
+     "rank97": 70,
+     "score96": null,
+     "score97": 69.977,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)"
+     ],
+     "composite96": 60.6851,
+     "composite97": 63.6923,
+     "rank_score96": 51.5823,
+     "rank_score97": 67.6278,
+     "style": "bond_primary_enhanced"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "005988",
+     "side": "in",
+     "rank96": null,
+     "rank97": 32,
+     "score96": null,
+     "score97": 75.4144,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)"
+     ],
+     "composite96": 62.3317,
+     "composite97": 68.8659,
+     "rank_score96": 52.9819,
+     "rank_score97": 73.1272,
+     "style": "bond_primary_enhanced"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "005989",
+     "side": "in",
+     "rank96": null,
+     "rank97": 69,
+     "score96": null,
+     "score97": 68.6623,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)"
+     ],
+     "composite96": 55.9179,
+     "composite97": 63.2391,
+     "rank_score96": 47.5302,
+     "rank_score97": 67.9179,
+     "style": "bond_primary_enhanced"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "006120",
+     "side": "in",
+     "rank96": null,
+     "rank97": 33,
+     "score96": null,
+     "score97": 77.7863,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)"
+     ],
+     "composite96": 71.9043,
+     "composite97": 74.9024,
+     "rank_score96": 61.1187,
+     "rank_score97": 72.9621,
+     "style": "bond_primary_enhanced"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "006163",
+     "side": "in",
+     "rank96": null,
+     "rank97": 3,
+     "score96": null,
+     "score97": 90.5474,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)"
+     ],
+     "composite96": 83.2654,
+     "composite97": 88.9567,
+     "rank_score96": 70.7756,
+     "rank_score97": 88.9611,
+     "style": "bond_secondary_enhanced"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "006750",
+     "side": "in",
+     "rank96": null,
+     "rank97": 106,
+     "score96": null,
+     "score97": 62.369,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [
+      "dynamic.annual_1y=2.5054206043770177(below_dynamic)"
+     ],
+     "fail96": [
+      "fixed_or_admission.composite=60.5674(below_min)",
+      "dynamic.composite=60.5674(below_dynamic)",
+      "dynamic.annual_1y=2.5189851316178125(below_dynamic)"
+     ],
+     "composite96": 60.5674,
+     "composite97": 62.1081,
+     "rank_score96": 51.4823,
+     "rank_score97": 52.7919,
+     "style": "bond_credit"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "006897",
+     "side": "in",
+     "rank96": null,
+     "rank97": 6,
+     "score96": null,
+     "score97": 87.1929,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no",
+      "risk:top10"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)",
+      "fixed_or_admission.strict_overlay=4(below_min)"
+     ],
+     "composite96": 79.5236,
+     "composite97": 86.6871,
+     "rank_score96": 67.5951,
+     "rank_score97": 87.184,
+     "style": "bond_secondary_enhanced"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "006927",
+     "side": "in",
+     "rank96": null,
+     "rank97": 59,
+     "score96": null,
+     "score97": 73.3616,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)"
+     ],
+     "composite96": 59.9661,
+     "composite97": 65.4904,
+     "rank_score96": 50.9712,
+     "rank_score97": 68.9074,
+     "style": "bond_primary_enhanced"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "007225",
+     "side": "in",
+     "rank96": null,
+     "rank97": 38,
+     "score96": null,
+     "score97": 74.0136,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no",
+      "risk:top1"
+     ],
+     "fail97": [
+      "dynamic.sharpe=1.355958491007952(below_dynamic)"
+     ],
+     "fail96": [
+      "fixed_or_admission.composite=60.5291(below_min)",
+      "dynamic.composite=60.5291(below_dynamic)",
+      "dynamic.sharpe=1.356022529630347(below_dynamic)"
+     ],
+     "composite96": 60.5291,
+     "composite97": 67.5801,
+     "rank_score96": 51.4497,
+     "rank_score97": 72.2306,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "007335",
+     "side": "in",
+     "rank96": null,
+     "rank97": 98,
+     "score96": null,
+     "score97": 60.2971,
+     "layer96": "L6C",
+     "passed96": 0,
+     "reasons96": [
+      "composite:below_min"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [
+      "dynamic.annual_1y=2.586007072104324(below_dynamic)"
+     ],
+     "fail96": [],
+     "composite96": 55.0788,
+     "composite97": 63.5226,
+     "rank_score96": 46.817,
+     "rank_score97": 61.8579,
+     "style": "bond_index"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "007429",
+     "side": "in",
+     "rank96": null,
+     "rank97": 34,
+     "score96": null,
+     "score97": 86.5459,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)"
+     ],
+     "composite96": 84.8348,
+     "composite97": 85.4955,
+     "rank_score96": 72.1096,
+     "rank_score97": 72.6712,
+     "style": "bond_convertible"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "007513",
+     "side": "in",
+     "rank96": null,
+     "rank97": 77,
+     "score96": null,
+     "score97": 66.7677,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.composite=57.4076(below_min)",
+      "dynamic.composite=57.4076(below_dynamic)"
+     ],
+     "composite96": 57.4076,
+     "composite97": 62.9823,
+     "rank_score96": 48.7965,
+     "rank_score97": 66.4103,
+     "style": "bond_credit"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "008139",
+     "side": "in",
+     "rank96": null,
+     "rank97": 41,
+     "score96": null,
+     "score97": 75.979,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)"
+     ],
+     "composite96": 65.9928,
+     "composite97": 69.3634,
+     "rank_score96": 56.0939,
+     "rank_score97": 71.9506,
+     "style": "bond_primary_enhanced"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "008362",
+     "side": "in",
+     "rank96": null,
+     "rank97": 96,
+     "score96": null,
+     "score97": 60.1529,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [
+      "dynamic.annual_1y=2.535410507690794(below_dynamic)"
+     ],
+     "fail96": [
+      "fixed_or_admission.composite=54.8732(below_min)",
+      "dynamic.composite=54.8732(below_dynamic)",
+      "dynamic.annual_1y=2.5148996364831033(below_dynamic)"
+     ],
+     "composite96": 54.8732,
+     "composite97": 63.0736,
+     "rank_score96": 46.6422,
+     "rank_score97": 62.8196,
+     "style": "bond_credit"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "008463",
+     "side": "in",
+     "rank96": null,
+     "rank97": 92,
+     "score96": null,
+     "score97": 73.3847,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)"
+     ],
+     "composite96": 62.8605,
+     "composite97": 63.3999,
+     "rank_score96": 53.4314,
+     "rank_score97": 64.1091,
+     "style": "bond_primary_enhanced"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "008498",
+     "side": "in",
+     "rank96": null,
+     "rank97": 71,
+     "score96": null,
+     "score97": 67.0135,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.composite=58.551(below_min)",
+      "dynamic.composite=58.551(below_dynamic)"
+     ],
+     "composite96": 58.551,
+     "composite97": 63.7128,
+     "rank_score96": 49.7683,
+     "rank_score97": 67.5954,
+     "style": "bond_short"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "009786",
+     "side": "in",
+     "rank96": null,
+     "rank97": 65,
+     "score96": null,
+     "score97": 69.3795,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.composite=55.6614(below_min)",
+      "dynamic.composite=55.6614(below_dynamic)"
+     ],
+     "composite96": 55.6614,
+     "composite97": 63.7889,
+     "rank_score96": 47.3122,
+     "rank_score97": 68.3671,
+     "style": "bond_credit"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "011881",
+     "side": "in",
+     "rank96": null,
+     "rank97": 83,
+     "score96": null,
+     "score97": 60.2429,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [
+      "dynamic.annual_1y=2.687252414240726(below_dynamic)"
+     ],
+     "fail96": [
+      "fixed_or_admission.composite=57.4951(below_min)",
+      "dynamic.composite=57.4951(below_dynamic)",
+      "dynamic.annual_1y=2.7077998233959066(below_dynamic)"
+     ],
+     "composite96": 57.4951,
+     "composite97": 63.5529,
+     "rank_score96": 48.8708,
+     "rank_score97": 65.2449,
+     "style": "bond_index"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "012266",
+     "side": "in",
+     "rank96": null,
+     "rank97": 5,
+     "score96": null,
+     "score97": 88.3022,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)"
+     ],
+     "composite96": 80.9799,
+     "composite97": 87.9932,
+     "rank_score96": 68.8329,
+     "rank_score97": 87.9624,
+     "style": "bond_secondary_enhanced"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "012797",
+     "side": "in",
+     "rank96": null,
+     "rank97": 66,
+     "score96": null,
+     "score97": 68.5495,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no",
+      "risk:top10"
+     ],
+     "fail97": [
+      "dynamic.non_negative=70.95435684647303(below_dynamic)"
+     ],
+     "fail96": [
+      "fixed_or_admission.composite=59.0202(below_min)",
+      "dynamic.composite=59.0202(below_dynamic)",
+      "dynamic.non_negative=70.95435684647303(below_dynamic)"
+     ],
+     "composite96": 59.0202,
+     "composite97": 65.6315,
+     "rank_score96": 50.1672,
+     "rank_score97": 68.2693,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "013265",
+     "side": "in",
+     "rank96": null,
+     "rank97": 1,
+     "score96": null,
+     "score97": 93.5045,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)"
+     ],
+     "composite96": 83.9835,
+     "composite97": 92.5927,
+     "rank_score96": 71.386,
+     "rank_score97": 93.4677,
+     "style": "bond_convertible"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "013646",
+     "side": "in",
+     "rank96": null,
+     "rank97": 82,
+     "score96": null,
+     "score97": 69.1033,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [
+      "dynamic.non_negative=73.85892116182572(below_dynamic)"
+     ],
+     "fail96": [
+      "fixed_or_admission.composite=58.3422(below_min)",
+      "dynamic.composite=58.3422(below_dynamic)",
+      "dynamic.non_negative=73.85892116182572(below_dynamic)"
+     ],
+     "composite96": 58.3422,
+     "composite97": 62.562,
+     "rank_score96": 49.5909,
+     "rank_score97": 65.8349,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "013966",
+     "side": "in",
+     "rank96": null,
+     "rank97": 17,
+     "score96": null,
+     "score97": 80.5487,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)"
+     ],
+     "composite96": 69.4898,
+     "composite97": 76.0582,
+     "rank_score96": 59.0663,
+     "rank_score97": 77.5701,
+     "style": "bond_primary_enhanced"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "014452",
+     "side": "in",
+     "rank96": null,
+     "rank97": 107,
+     "score96": null,
+     "score97": 60.1999,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)"
+     ],
+     "composite96": 61.056,
+     "composite97": 61.6428,
+     "rank_score96": 51.8976,
+     "rank_score97": 52.3964,
+     "style": "bond_primary_enhanced"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "014721",
+     "side": "in",
+     "rank96": null,
+     "rank97": 2,
+     "score96": null,
+     "score97": 91.2411,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)"
+     ],
+     "composite96": 81.0378,
+     "composite97": 89.0284,
+     "rank_score96": 68.8821,
+     "rank_score97": 90.3825,
+     "style": "bond_convertible"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "014973",
+     "side": "in",
+     "rank96": null,
+     "rank97": 76,
+     "score96": null,
+     "score97": 69.8375,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no",
+      "risk:top10"
+     ],
+     "fail97": [
+      "dynamic.non_negative=70.53941908713693(below_dynamic)"
+     ],
+     "fail96": [
+      "fixed_or_admission.composite=57.9224(below_min)",
+      "dynamic.composite=57.9224(below_dynamic)",
+      "dynamic.non_negative=70.53941908713693(below_dynamic)"
+     ],
+     "composite96": 57.9224,
+     "composite97": 62.9645,
+     "rank_score96": 49.234,
+     "rank_score97": 66.6135,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "015315",
+     "side": "in",
+     "rank96": null,
+     "rank97": 63,
+     "score96": null,
+     "score97": 76.966,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no",
+      "risk:top10",
+      "risk:convertible"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.composite=61.8436(below_min)",
+      "dynamic.composite=61.8436(below_dynamic)"
+     ],
+     "composite96": 61.8436,
+     "composite97": 67.0239,
+     "rank_score96": 52.5671,
+     "rank_score97": 68.539,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "015316",
+     "side": "in",
+     "rank96": null,
+     "rank97": 85,
+     "score96": null,
+     "score97": 73.0153,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.composite=58.6937(below_min)",
+      "dynamic.composite=58.6937(below_dynamic)"
+     ],
+     "composite96": 58.6937,
+     "composite97": 63.8159,
+     "rank_score96": 49.8896,
+     "rank_score97": 65.0089,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "015330",
+     "side": "in",
+     "rank96": null,
+     "rank97": 44,
+     "score96": null,
+     "score97": 72.4604,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)"
+     ],
+     "composite96": 64.4504,
+     "composite97": 70.4548,
+     "rank_score96": 54.7828,
+     "rank_score97": 71.3143,
+     "style": "bond_primary_enhanced"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "015487",
+     "side": "in",
+     "rank96": null,
+     "rank97": 52,
+     "score96": null,
+     "score97": 73.7436,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)"
+     ],
+     "composite96": 60.8176,
+     "composite97": 65.4061,
+     "rank_score96": 51.695,
+     "rank_score97": 69.5111,
+     "style": "bond_primary_enhanced"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "015488",
+     "side": "in",
+     "rank96": null,
+     "rank97": 91,
+     "score96": null,
+     "score97": 66.5514,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)"
+     ],
+     "composite96": 55.0632,
+     "composite97": 59.9673,
+     "rank_score96": 46.8037,
+     "rank_score97": 64.1772,
+     "style": "bond_primary_enhanced"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "016792",
+     "side": "in",
+     "rank96": null,
+     "rank97": 105,
+     "score96": null,
+     "score97": 56.2153,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)",
+      "fixed_or_admission.formal_score=52.1781(below_min)"
+     ],
+     "composite96": 46.2719,
+     "composite97": 50.5203,
+     "rank_score96": 39.3311,
+     "rank_score97": 53.588,
+     "style": "bond_primary_enhanced"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "017789",
+     "side": "in",
+     "rank96": null,
+     "rank97": 80,
+     "score96": null,
+     "score97": 69.9079,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)"
+     ],
+     "composite96": 68.2814,
+     "composite97": 70.569,
+     "rank_score96": 58.0392,
+     "rank_score97": 66.0796,
+     "style": "bond_primary_enhanced"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "019724",
+     "side": "in",
+     "rank96": null,
+     "rank97": 62,
+     "score96": null,
+     "score97": 67.4504,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.composite=59.2666(below_min)",
+      "dynamic.composite=59.2666(below_dynamic)"
+     ],
+     "composite96": 59.2666,
+     "composite97": 67.4117,
+     "rank_score96": 50.3766,
+     "rank_score97": 68.5499,
+     "style": "bond_rate"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "519334",
+     "side": "in",
+     "rank96": null,
+     "rank97": 75,
+     "score96": null,
+     "score97": 62.7112,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [
+      "dynamic.annual_1y=2.7373482184640308(below_dynamic)"
+     ],
+     "fail96": [
+      "fixed_or_admission.composite=61.5261(below_min)",
+      "dynamic.composite=61.5261(below_dynamic)",
+      "dynamic.annual_1y=2.7065213202013494(below_dynamic)"
+     ],
+     "composite96": 61.5261,
+     "composite97": 69.1289,
+     "rank_score96": 52.2972,
+     "rank_score97": 66.6437,
+     "style": "bond_pure"
+    }
+   ],
+   "exited": [
+    {
+     "board": "bond_watch",
+     "fcode": "001819",
+     "side": "out",
+     "rank96": 56,
+     "rank97": null,
+     "score96": 71.8647,
+     "score97": null,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [
+      "fixed_or_admission.composite=58.0096(below_min)",
+      "dynamic.composite=58.0096(below_dynamic)"
+     ],
+     "fail96": [],
+     "composite96": 63.625,
+     "composite97": 58.0096,
+     "rank_score96": 54.0812,
+     "rank_score97": 56.7558,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "005595",
+     "side": "out",
+     "rank96": 16,
+     "rank97": null,
+     "score96": 62.6746,
+     "score97": null,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L3",
+     "passed97": 0,
+     "reasons97": [
+      "lockup_periodic_open"
+     ],
+     "fail97": [
+      "dynamic.annual_1y=2.8400288333229273(below_dynamic)"
+     ],
+     "fail96": [
+      "dynamic.annual_1y=2.8297419017270897(below_dynamic)"
+     ],
+     "composite96": 70.3361,
+     "composite97": 70.6459,
+     "rank_score96": 59.7857,
+     "rank_score97": 68.3115,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "006415",
+     "side": "out",
+     "rank96": 54,
+     "rank97": null,
+     "score96": 68.8277,
+     "score97": null,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L1",
+     "passed97": 0,
+     "reasons97": [
+      "no_1y_metrics"
+     ],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 63.7555,
+     "composite97": null,
+     "rank_score96": 54.1922,
+     "rank_score97": null,
+     "style": "bond_credit"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "006708",
+     "side": "out",
+     "rank96": 58,
+     "rank97": null,
+     "score96": 64.765,
+     "score97": null,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [
+      "fixed_or_admission.composite=60.7487(below_min)",
+      "dynamic.composite=60.7487(below_dynamic)",
+      "dynamic.calmar=3.6592104555779277(below_dynamic)"
+     ],
+     "fail96": [
+      "dynamic.calmar=3.6592104555778087(below_dynamic)"
+     ],
+     "composite96": 63.1825,
+     "composite97": 60.7487,
+     "rank_score96": 53.7051,
+     "rank_score97": 58.1061,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "014710",
+     "side": "out",
+     "rank96": 33,
+     "rank97": null,
+     "score96": 62.1243,
+     "score97": null,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [
+      "dynamic.annual_1y=2.9589213027364503(below_dynamic)",
+      "dynamic.calmar=4.9867958080434445(below_dynamic)"
+     ],
+     "fail96": [
+      "dynamic.calmar=5.004156326059481(below_dynamic)"
+     ],
+     "composite96": 65.99,
+     "composite97": 66.978,
+     "rank_score96": 56.0915,
+     "rank_score97": 62.4581,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "016687",
+     "side": "out",
+     "rank96": 45,
+     "rank97": null,
+     "score96": 63.1178,
+     "score97": null,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [
+      "dynamic.sortino=7.3469038690654696(below_dynamic)",
+      "dynamic.calmar=6.187655710751465(below_dynamic)"
+     ],
+     "fail96": [
+      "dynamic.calmar=6.133961540127732(below_dynamic)"
+     ],
+     "composite96": 65.0979,
+     "composite97": 69.1509,
+     "rank_score96": 55.3332,
+     "rank_score97": 71.5834,
+     "style": "bond_index"
+    },
+    {
+     "board": "bond_watch",
+     "fcode": "016688",
+     "side": "out",
+     "rank96": 46,
+     "rank97": null,
+     "score96": 63.3742,
+     "score97": null,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L2",
+     "passed97": 0,
+     "reasons97": [
+      "buyable_confirmed_no"
+     ],
+     "fail97": [
+      "dynamic.sortino=7.3743290062614495(below_dynamic)",
+      "dynamic.calmar=6.200162630052596(below_dynamic)"
+     ],
+     "fail96": [
+      "dynamic.calmar=6.146465689157798(below_dynamic)"
+     ],
+     "composite96": 65.0481,
+     "composite97": 69.2826,
+     "rank_score96": 55.2909,
+     "rank_score97": 72.0215,
+     "style": "bond_index"
+    }
+   ]
+  },
+  "bond_locked": {
+   "n96": 7,
+   "n97": 13,
+   "entered": [
+    {
+     "board": "bond_locked",
+     "fcode": "000105",
+     "side": "in",
+     "rank96": null,
+     "rank97": 11,
+     "score96": null,
+     "score97": 60.8493,
+     "layer96": "L3",
+     "passed96": 0,
+     "reasons96": [
+      "lockup_periodic_open"
+     ],
+     "layer97": "L3",
+     "passed97": 0,
+     "reasons97": [
+      "lockup_periodic_open"
+     ],
+     "fail97": [
+      "dynamic.annual_1y=2.261634635155363(below_dynamic)"
+     ],
+     "fail96": [
+      "fixed_or_admission.composite=60.2294(below_min)",
+      "dynamic.composite=60.2294(below_dynamic)",
+      "dynamic.annual_1y=2.1798347559950804(below_dynamic)",
+      "dynamic.sharpe=1.7728492454247076(below_dynamic)"
+     ],
+     "composite96": 60.2294,
+     "composite97": 72.4534,
+     "rank_score96": 51.195,
+     "rank_score97": 64.6558,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_locked",
+     "fcode": "005595",
+     "side": "in",
+     "rank96": null,
+     "rank97": 8,
+     "score96": null,
+     "score97": 66.4883,
+     "layer96": "L2",
+     "passed96": 0,
+     "reasons96": [
+      "buyable_confirmed_no"
+     ],
+     "layer97": "L3",
+     "passed97": 0,
+     "reasons97": [
+      "lockup_periodic_open"
+     ],
+     "fail97": [
+      "dynamic.annual_1y=2.8400288333229273(below_dynamic)"
+     ],
+     "fail96": [
+      "dynamic.annual_1y=2.8297419017270897(below_dynamic)"
+     ],
+     "composite96": 70.3361,
+     "composite97": 70.6459,
+     "rank_score96": 59.7857,
+     "rank_score97": 68.3115,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_locked",
+     "fcode": "013579",
+     "side": "in",
+     "rank96": null,
+     "rank97": 12,
+     "score96": null,
+     "score97": 64.4676,
+     "layer96": "L3",
+     "passed96": 0,
+     "reasons96": [
+      "locked_365d"
+     ],
+     "layer97": "L3",
+     "passed97": 0,
+     "reasons97": [
+      "locked_365d"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)"
+     ],
+     "composite96": 59.6654,
+     "composite97": 63.9304,
+     "rank_score96": 50.7156,
+     "rank_score97": 62.9605,
+     "style": "bond_primary_enhanced"
+    },
+    {
+     "board": "bond_locked",
+     "fcode": "015816",
+     "side": "in",
+     "rank96": null,
+     "rank97": 9,
+     "score96": null,
+     "score97": 66.5471,
+     "layer96": "L3",
+     "passed96": 0,
+     "reasons96": [
+      "locked_120d"
+     ],
+     "layer97": "L3",
+     "passed97": 0,
+     "reasons97": [
+      "locked_120d"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.composite=59.5209(below_min)",
+      "dynamic.composite=59.5209(below_dynamic)"
+     ],
+     "composite96": 59.5209,
+     "composite97": 65.5714,
+     "rank_score96": 50.5928,
+     "rank_score97": 66.8713,
+     "style": "bond_short"
+    },
+    {
+     "board": "bond_locked",
+     "fcode": "016301",
+     "side": "in",
+     "rank96": null,
+     "rank97": 4,
+     "score96": null,
+     "score97": 76.45,
+     "layer96": "L3",
+     "passed96": 0,
+     "reasons96": [
+      "locked_180d"
+     ],
+     "layer97": "L3",
+     "passed97": 0,
+     "reasons97": [
+      "locked_180d"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)"
+     ],
+     "composite96": 64.2008,
+     "composite97": 70.2061,
+     "rank_score96": 54.5707,
+     "rank_score97": 73.4489,
+     "style": "bond_primary_enhanced"
+    },
+    {
+     "board": "bond_locked",
+     "fcode": "016302",
+     "side": "in",
+     "rank96": null,
+     "rank97": 7,
+     "score96": null,
+     "score97": 74.1314,
+     "layer96": "L3",
+     "passed96": 0,
+     "reasons96": [
+      "locked_180d"
+     ],
+     "layer97": "L3",
+     "passed97": 0,
+     "reasons97": [
+      "locked_180d"
+     ],
+     "fail97": [],
+     "fail96": [
+      "fixed_or_admission.positive=None(missing)"
+     ],
+     "composite96": 62.5942,
+     "composite97": 68.7014,
+     "rank_score96": 53.2051,
+     "rank_score97": 71.9566,
+     "style": "bond_primary_enhanced"
+    }
+   ],
+   "exited": []
+  },
+  "bond_rookie": {
+   "n96": 30,
+   "n97": 30,
+   "entered": [
+    {
+     "board": "bond_rookie",
+     "fcode": "020040",
+     "side": "in",
+     "rank96": null,
+     "rank97": 30,
+     "score96": null,
+     "score97": 33.8999,
+     "layer96": "L6C",
+     "passed96": 0,
+     "reasons96": [
+      "composite:below_min",
+      "history_3y:below_min"
+     ],
+     "layer97": "L6C",
+     "passed97": 0,
+     "reasons97": [
+      "composite:below_min"
+     ],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 25.4435,
+     "composite97": 32.1316,
+     "rank_score96": 21.627,
+     "rank_score97": 40.2728,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_rookie",
+     "fcode": "020061",
+     "side": "in",
+     "rank96": null,
+     "rank97": 26,
+     "score96": null,
+     "score97": 66.995,
+     "layer96": "L6C",
+     "passed96": 0,
+     "reasons96": [
+      "composite:below_min"
+     ],
+     "layer97": "L6C",
+     "passed97": 0,
+     "reasons97": [
+      "composite:below_min"
+     ],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 55.9878,
+     "composite97": 61.5618,
+     "rank_score96": 47.5896,
+     "rank_score97": 66.2103,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_rookie",
+     "fcode": "022379",
+     "side": "in",
+     "rank96": null,
+     "rank97": 10,
+     "score96": null,
+     "score97": 32.5503,
+     "layer96": "L6C",
+     "passed96": 0,
+     "reasons96": [
+      "composite:below_min",
+      "history_3y:below_min"
+     ],
+     "layer97": "L6C",
+     "passed97": 0,
+     "reasons97": [
+      "composite:below_min",
+      "history_3y:below_min"
+     ],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 24.3355,
+     "composite97": 29.4377,
+     "rank_score96": 20.6852,
+     "rank_score97": 30.4973,
+     "style": "bond_short"
+    },
+    {
+     "board": "bond_rookie",
+     "fcode": "023072",
+     "side": "in",
+     "rank96": null,
+     "rank97": 15,
+     "score96": null,
+     "score97": 34.4199,
+     "layer96": "L6C",
+     "passed96": 0,
+     "reasons96": [
+      "composite:below_min",
+      "history_3y:below_min"
+     ],
+     "layer97": "L6C",
+     "passed97": 0,
+     "reasons97": [
+      "composite:below_min",
+      "history_3y:below_min"
+     ],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 25.4273,
+     "composite97": 29.1964,
+     "rank_score96": 21.6132,
+     "rank_score97": 36.632,
+     "style": "bond_credit"
+    }
+   ],
+   "exited": [
+    {
+     "board": "bond_rookie",
+     "fcode": "020060",
+     "side": "out",
+     "rank96": 12,
+     "rank97": null,
+     "score96": 66.1571,
+     "score97": null,
+     "layer96": "L6C",
+     "passed96": 0,
+     "reasons96": [
+      "composite:below_min"
+     ],
+     "layer97": "L9",
+     "passed97": 1,
+     "reasons97": [],
+     "fail97": [
+      "dynamic.non_negative=72.61410788381743(below_dynamic)"
+     ],
+     "fail96": [],
+     "composite96": 59.7092,
+     "composite97": 65.3098,
+     "rank_score96": 50.7528,
+     "rank_score97": 69.5524,
+     "style": "bond_pure"
+    },
+    {
+     "board": "bond_rookie",
+     "fcode": "021105",
+     "side": "out",
+     "rank96": 30,
+     "rank97": null,
+     "score96": 26.2251,
+     "score97": null,
+     "layer96": "L6C",
+     "passed96": 0,
+     "reasons96": [
+      "composite:below_min",
+      "history_3y:below_min"
+     ],
+     "layer97": "L6C",
+     "passed97": 0,
+     "reasons97": [
+      "composite:below_min",
+      "history_3y:below_min"
+     ],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 24.3576,
+     "composite97": 24.3288,
+     "rank_score96": 20.704,
+     "rank_score97": 31.3255,
+     "style": "bond_index"
+    },
+    {
+     "board": "bond_rookie",
+     "fcode": "021340",
+     "side": "out",
+     "rank96": 29,
+     "rank97": null,
+     "score96": 27.8508,
+     "score97": null,
+     "layer96": "L6C",
+     "passed96": 0,
+     "reasons96": [
+      "composite:below_min",
+      "history_3y:below_min"
+     ],
+     "layer97": "L6C",
+     "passed97": 0,
+     "reasons97": [
+      "composite:below_min",
+      "history_3y:below_min"
+     ],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 25.8742,
+     "composite97": 31.5503,
+     "rank_score96": 21.9931,
+     "rank_score97": 36.004,
+     "style": "bond_index"
+    },
+    {
+     "board": "bond_rookie",
+     "fcode": "022143",
+     "side": "out",
+     "rank96": 16,
+     "rank97": null,
+     "score96": 29.6827,
+     "score97": null,
+     "layer96": "L6C",
+     "passed96": 0,
+     "reasons96": [
+      "composite:below_min",
+      "history_3y:below_min"
+     ],
+     "layer97": "L6C",
+     "passed97": 0,
+     "reasons97": [
+      "composite:below_min",
+      "history_3y:below_min"
+     ],
+     "fail97": [],
+     "fail96": [],
+     "composite96": 25.7173,
+     "composite97": 30.19,
+     "rank_score96": 21.8597,
+     "rank_score97": 34.4818,
+     "style": "bond_pure"
+    }
+   ]
+  }
+ },
+ "moves": {
+  "000015": {
+   "from": [
+    "bond_stable"
+   ],
+   "to": [
+    "bond_long"
+   ]
+  },
+  "002486": {
+   "from": [
+    "bond_stable"
+   ],
+   "to": [
+    "bond_long"
+   ]
+  },
+  "005595": {
+   "from": [
+    "bond_watch"
+   ],
+   "to": [
+    "bond_locked"
+   ]
+  },
+  "008206": {
+   "from": [
+    "bond_stable"
+   ],
+   "to": [
+    "bond_long"
+   ]
+  },
+  "020060": {
+   "from": [
+    "bond_rookie"
+   ],
+   "to": [
+    "bond_core"
+   ]
+  },
+  "040040": {
+   "from": [
+    "bond_stable"
+   ],
+   "to": [
+    "bond_long"
+   ]
+  },
+  "530021": {
+   "from": [
+    "bond_stable"
+   ],
+   "to": [
+    "bond_long"
+   ]
+  }
+ },
+ "summary": {
+  "stable_exits_moved": {
+   "000015": {
+    "from": [
+     "bond_stable"
+    ],
+    "to": [
+     "bond_long"
+    ]
+   },
+   "002486": {
+    "from": [
+     "bond_stable"
+    ],
+    "to": [
+     "bond_long"
+    ]
+   },
+   "008206": {
+    "from": [
+     "bond_stable"
+    ],
+    "to": [
+     "bond_long"
+    ]
+   },
+   "040040": {
+    "from": [
+     "bond_stable"
+    ],
+    "to": [
+     "bond_long"
+    ]
+   },
+   "530021": {
+    "from": [
+     "bond_stable"
+    ],
+    "to": [
+     "bond_long"
+    ]
+   }
+  },
+  "stable_exits_dropped": [
+   "005171",
+   "006070",
+   "006073",
+   "006496",
+   "006645",
+   "007564",
+   "008646",
+   "008688",
+   "008783",
+   "013699",
+   "013951",
+   "014297",
+   "016172",
+   "016628",
+   "016799",
+   "018568",
+   "018804",
+   "018880",
+   "020092",
+   "020135"
+  ],
+  "stable_exit_reasons97": {
+   "composite:below_min": 1
+  },
+  "stable_exit_fail97": {
+   "dynamic.calmar=5.488908721202537(below_dynamic)": 1,
+   "dynamic.non_negative=74.79338842975207(below_dynamic)": 1,
+   "dynamic.annual_1y=2.639512826462531(below_dynamic)": 1,
+   "dynamic.annual_1y=2.137412648871684(below_dynamic)": 1,
+   "dynamic.annual_1y=2.0697582083456068(below_dynamic)": 1,
+   "dynamic.annual_1y=2.089438030980495(below_dynamic)": 1,
+   "dynamic.annual_1y=2.4045320776879153(below_dynamic)": 1,
+   "dynamic.annual_1y=2.308995058413177(below_dynamic)": 1,
+   "dynamic.annual_1y=2.1813049387642724(below_dynamic)": 1,
+   "dynamic.non_negative=73.85892116182572(below_dynamic)": 1
+  },
+  "enhanced_enter_reasons96": {
+   "positive:missing": 11
+  },
+  "enhanced_enter_reasons97": {},
+  "long_enter_reasons96": {
+   "dyn_annual_1y:below_dynamic": 1,
+   "dyn_sharpe:below_dynamic": 1,
+   "dyn_min_dimensions:4<5": 1
+  },
+  "long_enter_layers96": {
+   "L9": 19,
+   "L7": 1
+  },
+  "watch_enter_reasons97": {
+   "buyable_confirmed_no": 51,
+   "risk:top10": 6,
+   "risk:top1": 1,
+   "risk:convertible": 1
+  },
+  "watch_exit_reasons97": {
+   "buyable_confirmed_no": 5,
+   "lockup_periodic_open": 1,
+   "no_1y_metrics": 1
+  },
+  "core_enter_reasons97": {},
+  "core_exit_reasons97": {
+   "composite:below_min": 1
+  },
+  "reason_hist96": {
+   "composite:below_min": 1997,
+   "buyable_confirmed_no": 1302,
+   "sharpe:below_min": 1286,
+   "annual_1y:below_min": 1204,
+   "calmar:below_min": 961,
+   "positive:missing": 875,
+   "strict_overlay:below_min": 811,
+   "no_1y_metrics": 724,
+   "share_scale_below_0.50": 687,
+   "scale_below_3.00": 656,
+   "history_3y:below_min": 648,
+   "formal_score:below_min": 586,
+   "metric_sparse_nav": 459,
+   "non_negative:below_min": 449,
+   "mdd:above_max": 394,
+   "scale_below_2.50": 252,
+   "scale_below_2.00": 242,
+   "locked_180d": 212,
+   "fee:above_max": 198,
+   "estab_date_missing": 172,
+   "metric_amortized_cost": 156,
+   "no_nav": 140,
+   "scale_below_1.50": 109,
+   "locked_365d": 80,
+   "locked_120d": 79,
+   "nav_stale": 75,
+   "metric_stale_nav": 75,
+   "holding_cost_above_1.30": 54,
+   "lockup_periodic_open": 35,
+   "maturity_lt_1y": 33,
+   "locked_270d": 16,
+   "risk:top10": 15,
+   "vol:above_max": 14,
+   "metric_zero_risk": 12,
+   "risk:top1": 9,
+   "locked_360d": 8,
+   "dyn_min_dimensions:4<5": 7,
+   "dyn_annual_1y:below_dynamic": 5,
+   "dyn_sharpe:below_dynamic": 4,
+   "risk:convertible": 3
+  },
+  "reason_hist97": {
+   "composite:below_min": 1794,
+   "buyable_confirmed_no": 1301,
+   "sharpe:below_min": 1297,
+   "annual_1y:below_min": 1216,
+   "no_1y_metrics": 1002,
+   "calmar:below_min": 970,
+   "strict_overlay:below_min": 792,
+   "estab_date_missing": 686,
+   "share_scale_below_0.50": 685,
+   "scale_below_3.00": 656,
+   "history_3y:below_min": 598,
+   "formal_score:below_min": 547,
+   "metric_sparse_nav": 462,
+   "non_negative:below_min": 452,
+   "positive:below_min": 441,
+   "mdd:above_max": 394,
+   "no_nav": 359,
+   "scale_below_2.50": 252,
+   "scale_below_2.00": 242,
+   "locked_180d": 216,
+   "fee:above_max": 198,
+   "metric_amortized_cost": 156,
+   "scale_below_1.50": 111,
+   "locked_365d": 81,
+   "locked_120d": 79,
+   "metric_stale_nav": 75,
+   "holding_cost_above_1.30": 54,
+   "lockup_periodic_open": 44,
+   "maturity_lt_1y": 36,
+   "dyn_min_dimensions:4<5": 28,
+   "dyn_annual_1y:below_dynamic": 26,
+   "risk:top10": 25,
+   "dyn_sharpe:below_dynamic": 22,
+   "nav_stale": 22,
+   "locked_270d": 16,
+   "vol:above_max": 14,
+   "risk:top1": 13,
+   "metric_zero_risk": 12,
+   "dyn_non_negative:below_dynamic": 9,
+   "dyn_fee:above_dynamic": 8
+  },
+  "layer_hist96": {
+   "L6C/fail": 2052,
+   "L5/fail": 1979,
+   "L1/fail": 1363,
+   "L2/fail": 1302,
+   "L6E/fail": 875,
+   "L3/fail": 431,
+   "L9/pass": 105,
+   "L5.5/fail": 54,
+   "L8/fail": 31,
+   "L7/fail": 7,
+   "L8R/fail": 7
+  },
+  "layer_hist97": {
+   "L5/fail": 1982,
+   "L6C/fail": 1977,
+   "L1/fail": 1863,
+   "L2/fail": 1302,
+   "L6E/fail": 853,
+   "L3/fail": 445,
+   "L9/pass": 151,
+   "L5.5/fail": 54,
+   "L8/fail": 49,
+   "L7/fail": 33,
+   "L8R/fail": 11
+  },
+  "watch97_reasons": {
+   "buyable_confirmed_no": 107,
+   "risk:top10": 16,
+   "risk:top1": 8,
+   "risk:credit_issuer": 2,
+   "risk:convertible": 2,
+   "risk:credit_issuer_top3": 1
+  }
+ }
+}

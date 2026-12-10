@@ -1,0 +1,856 @@
+{
+ "tables": [
+  {
+   "name": "daily_lock"
+  },
+  {
+   "name": "daily_lock_event"
+  },
+  {
+   "name": "fetch_log"
+  },
+  {
+   "name": "forward_cohort"
+  },
+  {
+   "name": "forward_member"
+  },
+  {
+   "name": "forward_observation"
+  },
+  {
+   "name": "fund"
+  },
+  {
+   "name": "fund_buyable_daily"
+  },
+  {
+   "name": "fund_coverage"
+  },
+  {
+   "name": "fund_factor_exposure"
+  },
+  {
+   "name": "fund_family"
+  },
+  {
+   "name": "fund_fee_meta"
+  },
+  {
+   "name": "fund_fee_schedule"
+  },
+  {
+   "name": "fund_fee_tier"
+  },
+  {
+   "name": "fund_holding_bond"
+  },
+  {
+   "name": "fund_holding_policy"
+  },
+  {
+   "name": "fund_lifecycle"
+  },
+  {
+   "name": "fund_manager_evidence"
+  },
+  {
+   "name": "fund_manager_tenure"
+  },
+  {
+   "name": "fund_metric"
+  },
+  {
+   "name": "fund_metric_comparability"
+  },
+  {
+   "name": "fund_metric_daily"
+  },
+  {
+   "name": "fund_metric_invalid"
+  },
+  {
+   "name": "fund_metric_snapshot"
+  },
+  {
+   "name": "fund_nav_daily"
+  },
+  {
+   "name": "fund_nav_retracted"
+  },
+  {
+   "name": "fund_nav_revision"
+  },
+  {
+   "name": "fund_profile"
+  },
+  {
+   "name": "fund_quality_metric"
+  },
+  {
+   "name": "fund_scale_history"
+  },
+  {
+   "name": "fund_share_class"
+  },
+  {
+   "name": "fund_style"
+  },
+  {
+   "name": "fund_style_history"
+  },
+  {
+   "name": "fund_tail_metric"
+  },
+  {
+   "name": "fund_watchlist"
+  },
+  {
+   "name": "fusion_event"
+  },
+  {
+   "name": "maintenance_state"
+  },
+  {
+   "name": "market_index_daily"
+  },
+  {
+   "name": "nav_cross_check"
+  },
+  {
+   "name": "nav_gap_queue"
+  },
+  {
+   "name": "publication"
+  },
+  {
+   "name": "publication_attempt"
+  },
+  {
+   "name": "publication_gate"
+  },
+  {
+   "name": "publication_recovery"
+  },
+  {
+   "name": "raw_evidence_gap"
+  },
+  {
+   "name": "raw_object"
+  },
+  {
+   "name": "raw_refetch_log"
+  },
+  {
+   "name": "run"
+  },
+  {
+   "name": "run_context"
+  },
+  {
+   "name": "run_context_v2"
+  },
+  {
+   "name": "run_stage"
+  },
+  {
+   "name": "schema_migration"
+  },
+  {
+   "name": "screen_batch"
+  },
+  {
+   "name": "screen_decision"
+  },
+  {
+   "name": "screen_pick"
+  },
+  {
+   "name": "screen_research_pool"
+  },
+  {
+   "name": "screen_run"
+  },
+  {
+   "name": "screen_run_input"
+  },
+  {
+   "name": "screen_threshold"
+  },
+  {
+   "name": "screen_threshold_meta"
+  },
+  {
+   "name": "screening_snapshot"
+  },
+  {
+   "name": "screening_tracker"
+  },
+  {
+   "name": "screening_tracker_event"
+  },
+  {
+   "name": "shadow_cohort"
+  },
+  {
+   "name": "shadow_member"
+  },
+  {
+   "name": "shadow_observation"
+  },
+  {
+   "name": "source_state"
+  },
+  {
+   "name": "sqlite_sequence"
+  },
+  {
+   "name": "sqlite_stat1"
+  },
+  {
+   "name": "src_directory"
+  },
+  {
+   "name": "src_jbgk_profile"
+  },
+  {
+   "name": "src_manager_history"
+  },
+  {
+   "name": "src_pzd_profile"
+  },
+  {
+   "name": "src_rank_row"
+  },
+  {
+   "name": "src_snapshot_status"
+  },
+  {
+   "name": "src_zqcc_holding"
+  },
+  {
+   "name": "universe_scope"
+  },
+  {
+   "name": "universe_scope_v2"
+  },
+  {
+   "name": "validation_batch"
+  }
+ ],
+ "rowcounts": {
+  "daily_lock": 1,
+  "daily_lock_event": 24,
+  "fetch_log": 106718,
+  "forward_cohort": 21,
+  "forward_member": 49474,
+  "forward_observation": 175932,
+  "fund": 9215,
+  "fund_buyable_daily": 286532,
+  "fund_coverage": 466356,
+  "fund_factor_exposure": 225979,
+  "fund_family": 8268,
+  "fund_fee_meta": 8644,
+  "fund_fee_schedule": 40494,
+  "fund_fee_tier": 58141,
+  "fund_holding_bond": 1900540,
+  "fund_holding_policy": 8835,
+  "fund_lifecycle": 1863,
+  "fund_manager_evidence": 12759,
+  "fund_manager_tenure": 48772,
+  "fund_metric": 151245,
+  "fund_metric_comparability": 226730,
+  "fund_metric_daily": 434986,
+  "fund_metric_invalid": 296100,
+  "fund_metric_snapshot": 248763,
+  "fund_nav_daily": 10452573,
+  "fund_nav_retracted": 0,
+  "fund_nav_revision": 2701,
+  "fund_profile": 9215,
+  "fund_quality_metric": 152682,
+  "fund_scale_history": 253323,
+  "fund_share_class": 9215,
+  "fund_style": 9215,
+  "fund_style_history": 214075,
+  "fund_tail_metric": 7366,
+  "fund_watchlist": 4,
+  "fusion_event": 3,
+  "maintenance_state": 5,
+  "market_index_daily": 21185,
+  "nav_cross_check": 474390,
+  "nav_gap_queue": 3929,
+  "publication": 96,
+  "publication_attempt": 10,
+  "publication_gate": 87,
+  "publication_recovery": 0,
+  "raw_evidence_gap": 500,
+  "raw_object": 93325,
+  "raw_refetch_log": 60,
+  "run": 366,
+  "run_context": 1,
+  "run_context_v2": 9,
+  "run_stage": 732,
+  "schema_migration": 58,
+  "screen_batch": 59,
+  "screen_decision": 312321,
+  "screen_pick": 41592,
+  "screen_research_pool": 4064,
+  "screen_run": 133,
+  "screen_run_input": 312321,
+  "screen_threshold": 2443,
+  "screen_threshold_meta": 60,
+  "screening_snapshot": 17,
+  "screening_tracker": 281,
+  "screening_tracker_event": 1834,
+  "shadow_cohort": 20,
+  "shadow_member": 2272,
+  "shadow_observation": 4280,
+  "source_state": 101325,
+  "sqlite_sequence": 5,
+  "sqlite_stat1": 132,
+  "src_directory": 1011978,
+  "src_jbgk_profile": 11032,
+  "src_manager_history": 48772,
+  "src_pzd_profile": 9677,
+  "src_rank_row": 5068,
+  "src_snapshot_status": 1002497,
+  "src_zqcc_holding": 1900540,
+  "universe_scope": 9215,
+  "universe_scope_v2": 82935,
+  "validation_batch": 8
+ },
+ "screen_decision_by_run": [
+  {
+   "run_id": "20261208T073224-screen-75f289",
+   "n": 8759,
+   "passed": 0
+  },
+  {
+   "run_id": "20261209T213912-screen-4f437f",
+   "n": 8722,
+   "passed": 101
+  },
+  {
+   "run_id": "20261210T171730-screen-b1afd9",
+   "n": 8720,
+   "passed": 151
+  },
+  {
+   "run_id": "20261202T073213-screen-2df67c",
+   "n": 8245,
+   "passed": 133
+  },
+  {
+   "run_id": "20261202T213215-screen-1bc8da",
+   "n": 8245,
+   "passed": 143
+  },
+  {
+   "run_id": "20261203T213238-screen-9beee4",
+   "n": 8245,
+   "passed": 147
+  },
+  {
+   "run_id": "20261204T153141-screen-fb9089",
+   "n": 8245,
+   "passed": 147
+  },
+  {
+   "run_id": "20261204T153432-screen-ddc3dd",
+   "n": 8245,
+   "passed": 147
+  },
+  {
+   "run_id": "20261204T154325-screen-e2d69c",
+   "n": 8245,
+   "passed": 147
+  },
+  {
+   "run_id": "20261204T160920-screen-ad20f5",
+   "n": 8245,
+   "passed": 147
+  },
+  {
+   "run_id": "20261204T213226-screen-238bb0",
+   "n": 8245,
+   "passed": 156
+  },
+  {
+   "run_id": "20261208T230542-screen-8d1097",
+   "n": 8206,
+   "passed": 105
+  }
+ ],
+ "screen_pick_by_run": [
+  {
+   "run_id": "20261031T210331-screen-90c23e",
+   "n": 527
+  },
+  {
+   "run_id": "20261031T210256-screen-fef19b",
+   "n": 526
+  },
+  {
+   "run_id": "20261101T143258-screen-a4991b",
+   "n": 512
+  },
+  {
+   "run_id": "20261101T160507-screen-126c6b",
+   "n": 512
+  },
+  {
+   "run_id": "20261101T160627-screen-2063c8",
+   "n": 512
+  },
+  {
+   "run_id": "20261101T160649-screen-4b2c58",
+   "n": 512
+  },
+  {
+   "run_id": "20261031T231634-screen-902ea1",
+   "n": 511
+  },
+  {
+   "run_id": "20261031T232906-screen-e2e3f5",
+   "n": 511
+  },
+  {
+   "run_id": "20261101T163244-screen-ac9b26",
+   "n": 497
+  },
+  {
+   "run_id": "20261101T200931-screen-f17529",
+   "n": 484
+  },
+  {
+   "run_id": "20261031T164606-screen-c565f9",
+   "n": 424
+  },
+  {
+   "run_id": "20261031T192208-screen-532e6f",
+   "n": 424
+  }
+ ],
+ "screen_pick_by_run_board": [
+  {
+   "run_id": "20261210T171730-screen-b1afd9",
+   "board": "bond_core",
+   "n": 42
+  },
+  {
+   "run_id": "20261210T171730-screen-b1afd9",
+   "board": "bond_core10",
+   "n": 10
+  },
+  {
+   "run_id": "20261210T171730-screen-b1afd9",
+   "board": "bond_enhanced",
+   "n": 11
+  },
+  {
+   "run_id": "20261210T171730-screen-b1afd9",
+   "board": "bond_locked",
+   "n": 13
+  },
+  {
+   "run_id": "20261210T171730-screen-b1afd9",
+   "board": "bond_long",
+   "n": 20
+  },
+  {
+   "run_id": "20261210T171730-screen-b1afd9",
+   "board": "bond_rookie",
+   "n": 30
+  },
+  {
+   "run_id": "20261210T171730-screen-b1afd9",
+   "board": "bond_stable",
+   "n": 33
+  },
+  {
+   "run_id": "20261210T171730-screen-b1afd9",
+   "board": "bond_watch",
+   "n": 107
+  },
+  {
+   "run_id": "20261209T213912-screen-4f437f",
+   "board": "bond_core",
+   "n": 35
+  },
+  {
+   "run_id": "20261209T213912-screen-4f437f",
+   "board": "bond_core10",
+   "n": 10
+  },
+  {
+   "run_id": "20261209T213912-screen-4f437f",
+   "board": "bond_locked",
+   "n": 9
+  },
+  {
+   "run_id": "20261209T213912-screen-4f437f",
+   "board": "bond_rookie",
+   "n": 30
+  },
+  {
+   "run_id": "20261209T213912-screen-4f437f",
+   "board": "bond_stable",
+   "n": 56
+  },
+  {
+   "run_id": "20261209T213912-screen-4f437f",
+   "board": "bond_watch",
+   "n": 62
+  },
+  {
+   "run_id": "20261209T073753-screen-a6bbca",
+   "board": "bond_core",
+   "n": 38
+  },
+  {
+   "run_id": "20261209T073753-screen-a6bbca",
+   "board": "bond_core10",
+   "n": 10
+  },
+  {
+   "run_id": "20261209T073753-screen-a6bbca",
+   "board": "bond_locked",
+   "n": 7
+  },
+  {
+   "run_id": "20261209T073753-screen-a6bbca",
+   "board": "bond_rookie",
+   "n": 30
+  },
+  {
+   "run_id": "20261209T073753-screen-a6bbca",
+   "board": "bond_stable",
+   "n": 56
+  },
+  {
+   "run_id": "20261209T073753-screen-a6bbca",
+   "board": "bond_watch",
+   "n": 63
+  },
+  {
+   "run_id": "20261208T230542-screen-8d1097",
+   "board": "bond_core",
+   "n": 38
+  },
+  {
+   "run_id": "20261208T230542-screen-8d1097",
+   "board": "bond_core10",
+   "n": 10
+  },
+  {
+   "run_id": "20261208T230542-screen-8d1097",
+   "board": "bond_locked",
+   "n": 7
+  },
+  {
+   "run_id": "20261208T230542-screen-8d1097",
+   "board": "bond_rookie",
+   "n": 30
+  },
+  {
+   "run_id": "20261208T230542-screen-8d1097",
+   "board": "bond_stable",
+   "n": 56
+  },
+  {
+   "run_id": "20261208T230542-screen-8d1097",
+   "board": "bond_watch",
+   "n": 63
+  },
+  {
+   "run_id": "20261208T132728-screen-4553f3",
+   "board": "bond_core",
+   "n": 46
+  },
+  {
+   "run_id": "20261208T132728-screen-4553f3",
+   "board": "bond_core10",
+   "n": 10
+  },
+  {
+   "run_id": "20261208T132728-screen-4553f3",
+   "board": "bond_enhanced",
+   "n": 12
+  },
+  {
+   "run_id": "20261208T132728-screen-4553f3",
+   "board": "bond_locked",
+   "n": 12
+  },
+  {
+   "run_id": "20261208T132728-screen-4553f3",
+   "board": "bond_long",
+   "n": 20
+  },
+  {
+   "run_id": "20261208T132728-screen-4553f3",
+   "board": "bond_rookie",
+   "n": 30
+  },
+  {
+   "run_id": "20261208T132728-screen-4553f3",
+   "board": "bond_stable",
+   "n": 36
+  },
+  {
+   "run_id": "20261208T132728-screen-4553f3",
+   "board": "bond_watch",
+   "n": 107
+  },
+  {
+   "run_id": "20261208T073224-screen-75f289",
+   "board": "bond_watch",
+   "n": 2
+  },
+  {
+   "run_id": "20261204T213226-screen-238bb0",
+   "board": "bond_core",
+   "n": 47
+  },
+  {
+   "run_id": "20261204T213226-screen-238bb0",
+   "board": "bond_core10",
+   "n": 10
+  },
+  {
+   "run_id": "20261204T213226-screen-238bb0",
+   "board": "bond_enhanced",
+   "n": 12
+  },
+  {
+   "run_id": "20261204T213226-screen-238bb0",
+   "board": "bond_locked",
+   "n": 11
+  },
+  {
+   "run_id": "20261204T213226-screen-238bb0",
+   "board": "bond_long",
+   "n": 20
+  },
+  {
+   "run_id": "20261204T213226-screen-238bb0",
+   "board": "bond_rookie",
+   "n": 30
+  },
+  {
+   "run_id": "20261204T213226-screen-238bb0",
+   "board": "bond_stable",
+   "n": 36
+  },
+  {
+   "run_id": "20261204T213226-screen-238bb0",
+   "board": "bond_watch",
+   "n": 108
+  },
+  {
+   "run_id": "20261204T160920-screen-ad20f5",
+   "board": "bond_core",
+   "n": 45
+  },
+  {
+   "run_id": "20261204T160920-screen-ad20f5",
+   "board": "bond_core10",
+   "n": 10
+  },
+  {
+   "run_id": "20261204T160920-screen-ad20f5",
+   "board": "bond_enhanced",
+   "n": 11
+  },
+  {
+   "run_id": "20261204T160920-screen-ad20f5",
+   "board": "bond_locked",
+   "n": 12
+  },
+  {
+   "run_id": "20261204T160920-screen-ad20f5",
+   "board": "bond_long",
+   "n": 20
+  },
+  {
+   "run_id": "20261204T160920-screen-ad20f5",
+   "board": "bond_rookie",
+   "n": 30
+  },
+  {
+   "run_id": "20261204T160920-screen-ad20f5",
+   "board": "bond_stable",
+   "n": 33
+  },
+  {
+   "run_id": "20261204T160920-screen-ad20f5",
+   "board": "bond_watch",
+   "n": 104
+  },
+  {
+   "run_id": "20261204T154325-screen-e2d69c",
+   "board": "bond_core",
+   "n": 45
+  },
+  {
+   "run_id": "20261204T154325-screen-e2d69c",
+   "board": "bond_core10",
+   "n": 10
+  },
+  {
+   "run_id": "20261204T154325-screen-e2d69c",
+   "board": "bond_enhanced",
+   "n": 11
+  },
+  {
+   "run_id": "20261204T154325-screen-e2d69c",
+   "board": "bond_locked",
+   "n": 12
+  },
+  {
+   "run_id": "20261204T154325-screen-e2d69c",
+   "board": "bond_long",
+   "n": 20
+  },
+  {
+   "run_id": "20261204T154325-screen-e2d69c",
+   "board": "bond_rookie",
+   "n": 30
+  },
+  {
+   "run_id": "20261204T154325-screen-e2d69c",
+   "board": "bond_stable",
+   "n": 33
+  },
+  {
+   "run_id": "20261204T154325-screen-e2d69c",
+   "board": "bond_watch",
+   "n": 104
+  },
+  {
+   "run_id": "20261204T153432-screen-ddc3dd",
+   "board": "bond_core",
+   "n": 45
+  }
+ ],
+ "publications": [
+  {
+   "generation": 97,
+   "publication_id": "908d533c7a444b9ca30bdd2b9fec6890",
+   "run_id": "20261210T171730-screen-b1afd9",
+   "nav_as_of": "2026-12-09",
+   "metric_as_of": "2026-12-09",
+   "status": "committed",
+   "created_at": "2026-12-10T17:18:14+08:00"
+  },
+  {
+   "generation": 96,
+   "publication_id": "25b882d696c04f74851e5d525a0e75fa",
+   "run_id": "20261209T073753-screen-a6bbca",
+   "nav_as_of": "2026-12-08",
+   "metric_as_of": "2026-12-08",
+   "status": "committed",
+   "created_at": "2026-12-09T07:38:29+08:00"
+  },
+  {
+   "generation": 95,
+   "publication_id": "b511f63ff9e74f729561b9dc185439fe",
+   "run_id": "20261208T230542-screen-8d1097",
+   "nav_as_of": "2026-12-08",
+   "metric_as_of": "2026-12-08",
+   "status": "committed",
+   "created_at": "2026-12-08T23:06:20+08:00"
+  },
+  {
+   "generation": 94,
+   "publication_id": "48069f312c1548bea388553e2815cfc2",
+   "run_id": "20261208T132728-screen-4553f3",
+   "nav_as_of": "2026-12-07",
+   "metric_as_of": "2026-12-07",
+   "status": "committed",
+   "created_at": "2026-12-08T13:28:09+08:00"
+  },
+  {
+   "generation": 93,
+   "publication_id": "63ca7dd660cc45368fed0be0a4e5b3df",
+   "run_id": "20261204T213226-screen-238bb0",
+   "nav_as_of": "2026-12-04",
+   "metric_as_of": "2026-12-04",
+   "status": "committed",
+   "created_at": "2026-12-04T21:33:06+08:00"
+  },
+  {
+   "generation": 92,
+   "publication_id": "47431e32232e4647a481b9fbfdbec99d",
+   "run_id": "20261204T160920-screen-ad20f5",
+   "nav_as_of": "2026-12-03",
+   "metric_as_of": "2026-12-03",
+   "status": "committed",
+   "created_at": "2026-12-04T16:10:02+08:00"
+  }
+ ],
+ "fund_cols": [
+  "fcode",
+  "name",
+  "type_text",
+  "type_group",
+  "estab_date",
+  "company_name",
+  "fund_status",
+  "identity_status",
+  "quarantine_reason",
+  "first_seen_date",
+  "last_seen_date",
+  "updated_at"
+ ],
+ "fund_metric_daily_cols": [
+  "fcode",
+  "as_of",
+  "period_days",
+  "formula_contract",
+  "n_obs",
+  "years",
+  "total_return_pct",
+  "annual_dec",
+  "vol_dec",
+  "sharpe",
+  "sortino",
+  "calmar_dec",
+  "mdd_dec",
+  "non_negative_ratio_pct",
+  "fee_pct",
+  "undefined",
+  "computed_at",
+  "return_basis",
+  "basis_quality",
+  "positive_ratio_pct",
+  "flat_ratio_pct"
+ ],
+ "screen_decision_cols": [
+  "run_id",
+  "fcode",
+  "layer_reached",
+  "passed",
+  "reason_codes_json",
+  "style_code",
+  "thresholds_json",
+  "scores_json",
+  "confidence",
+  "relief_json",
+  "risk_json",
+  "data_flags_json"
+ ],
+ "screen_pick_cols": [
+  "run_id",
+  "board",
+  "rank",
+  "fcode",
+  "formal_score",
+  "stability_rank",
+  "confidence",
+  "rank_score"
+ ],
+ "research_tables": {
+  "forward_cohort": 21
+ }
+}

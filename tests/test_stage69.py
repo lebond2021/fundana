@@ -196,5 +196,37 @@ class ServeMigrationGuardTest(unittest.TestCase):
         self.assertEqual(again, [])
 
 
+class StrategyEvidenceProvenanceTest(unittest.TestCase):
+    """§12：断言值（历史报告）与计算值（季度队列重建）必须分开，不许互相冒充。"""
+
+    def test_asserted_and_computed_are_separated(self):
+        from fundana import strategy_evidence as se
+        conn = sqlite3.connect(":memory:")
+        conn.row_factory = sqlite3.Row
+        conn.execute("CREATE TABLE forward_observation (status TEXT)")
+        conn.execute("INSERT INTO forward_observation VALUES ('not_ready')")
+        out = se.snapshot(conn, formula_contract="fundana-risk-2026.12.1")
+        self.assertEqual(out["research"]["provenance"], "asserted")
+        self.assertEqual(out["computed"]["provenance"], "recomputed_from_pit_snapshots")
+        # 断言值保留（可追溯），但不得等于计算值，也不得被静默覆盖
+        self.assertAlmostEqual(out["research"]["rank_ic"], 0.3722, places=4)
+        self.assertLess(out["computed"]["rank_ic_fwd180_mean"], 0.0)
+        self.assertNotAlmostEqual(out["research"]["rank_ic"],
+                                  out["computed"]["rank_ic_fwd180_mean"], places=2)
+        lo, hi = out["computed"]["rank_ic_fwd180_ci95"]
+        self.assertLess(lo, 0.0)          # CI 含 0 → 不显著，必须如实体现
+        self.assertGreater(hi, 0.0)
+
+    def test_no_matured_cohort_keeps_level_1(self):
+        from fundana import strategy_evidence as se
+        conn = sqlite3.connect(":memory:")
+        conn.row_factory = sqlite3.Row
+        conn.execute("CREATE TABLE forward_observation (status TEXT)")
+        conn.execute("INSERT INTO forward_observation VALUES ('not_ready')")
+        out = se.snapshot(conn)
+        self.assertEqual(out["evidence_level"], se.LEVEL_1)
+        self.assertTrue(out["research_only"])
+
+
 if __name__ == "__main__":
     unittest.main()

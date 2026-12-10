@@ -1,0 +1,288 @@
+{
+ "2026-12-09": {
+  "full": {
+   "num": 7819,
+   "den": 8742,
+   "pct": 89.44
+  },
+  "due": {
+   "num": 7774,
+   "den": 7904
+  },
+  "due_pct": 98.36,
+  "due_basis_mix": {
+   "calendar": 7811,
+   "not_due_calendar": 461,
+   "conservative_class": 88,
+   "carryover_missed": 5,
+   "lifecycle_pending": 377
+  },
+  "weekly_stale_over_30td": 0,
+  "by_class": {
+   "daily": {
+    "n": 7811,
+    "due": 7811,
+    "due_covered": 7761,
+    "expected_on_date": 7811,
+    "nav_on_date": 7761,
+    "not_due": 0,
+    "verified": 7761,
+    "unknown_or_unverified": 50,
+    "no_series": 0,
+    "due_calendar": 7811,
+    "due_carryover": 0,
+    "due_no_cadence": 0,
+    "weekly_stale": 0
+   },
+   "weekly": {
+    "n": 466,
+    "due": 5,
+    "due_covered": 0,
+    "expected_on_date": 0,
+    "nav_on_date": 26,
+    "not_due": 461,
+    "verified": 26,
+    "unknown_or_unverified": 5,
+    "no_series": 0,
+    "due_calendar": 0,
+    "due_carryover": 5,
+    "due_no_cadence": 0,
+    "weekly_stale": 0
+   },
+   "unknown_schedule": {
+    "n": 71,
+    "due": 71,
+    "due_covered": 1,
+    "expected_on_date": 0,
+    "nav_on_date": 1,
+    "not_due": 0,
+    "verified": 0,
+    "unknown_or_unverified": 70,
+    "no_series": 47,
+    "due_calendar": 0,
+    "due_carryover": 0,
+    "due_no_cadence": 0,
+    "weekly_stale": 0
+   },
+   "irregular": {
+    "n": 17,
+    "due": 17,
+    "due_covered": 12,
+    "expected_on_date": 0,
+    "nav_on_date": 12,
+    "not_due": 0,
+    "verified": 12,
+    "unknown_or_unverified": 5,
+    "no_series": 0,
+    "due_calendar": 0,
+    "due_carryover": 0,
+    "due_no_cadence": 0,
+    "weekly_stale": 0
+   },
+   "lifecycle_pending": {
+    "n": 377,
+    "due": 0,
+    "due_covered": 0,
+    "expected_on_date": 0,
+    "nav_on_date": 19,
+    "not_due": 377,
+    "verified": 0,
+    "unknown_or_unverified": 0,
+    "no_series": 312,
+    "due_calendar": 0,
+    "due_carryover": 0,
+    "due_no_cadence": 0,
+    "weekly_stale": 0
+   }
+  },
+  "expected_disclosure": {
+   "num": 7761,
+   "den": 7811,
+   "pct": 99.36
+  },
+  "blocked_by": [],
+  "unknown_schedule_count": 71,
+  "no_series_count": 359,
+  "carryover": [
+   {
+    "fcode": "003770",
+    "class": "weekly",
+    "cadence_wd": 4,
+    "last_nav": "2026-11-20",
+    "latest_expected": "2026-12-04",
+    "td_since": 13
+   },
+   {
+    "fcode": "007315",
+    "class": "weekly",
+    "cadence_wd": 4,
+    "last_nav": "2026-11-13",
+    "latest_expected": "2026-12-04",
+    "td_since": 18
+   },
+   {
+    "fcode": "010270",
+    "class": "weekly",
+    "cadence_wd": 4,
+    "last_nav": "2026-11-13",
+    "latest_expected": "2026-12-04",
+    "td_since": 18
+   },
+   {
+    "fcode": "015362",
+    "class": "weekly",
+    "cadence_wd": 4,
+    "last_nav": "2026-11-20",
+    "latest_expected": "2026-12-04",
+    "td_since": 13
+   },
+   {
+    "fcode": "023953",
+    "class": "weekly",
+    "cadence_wd": 4,
+    "last_nav": "2026-11-13",
+    "latest_expected": "2026-12-04",
+    "td_since": 18
+   }
+  ],
+  "carryover_n": 5
+ },
+ "2026-12-04": {
+  "full": {
+   "num": 8035,
+   "den": 8228,
+   "pct": 97.65
+  },
+  "due": {
+   "num": 8021,
+   "den": 8099
+  },
+  "due_pct": 99.04,
+  "due_basis_mix": {
+   "calendar": 8001,
+   "conservative_class": 98,
+   "not_due_calendar": 8,
+   "lifecycle_pending": 121
+  },
+  "weekly_stale_over_30td": 0,
+  "by_class": {
+   "daily": {
+    "n": 7536,
+    "due": 7536,
+    "due_covered": 7518,
+    "expected_on_date": 7536,
+    "nav_on_date": 7518,
+    "not_due": 0,
+    "verified": 7518,
+    "unknown_or_unverified": 18,
+    "no_series": 0,
+    "due_calendar": 7536,
+    "due_carryover": 0,
+    "due_no_cadence": 0,
+    "weekly_stale": 0
+   },
+   "weekly": {
+    "n": 473,
+    "due": 465,
+    "due_covered": 460,
+    "expected_on_date": 465,
+    "nav_on_date": 460,
+    "not_due": 8,
+    "verified": 460,
+    "unknown_or_unverified": 5,
+    "no_series": 0,
+    "due_calendar": 465,
+    "due_carryover": 0,
+    "due_no_cadence": 0,
+    "weekly_stale": 0
+   },
+   "unknown_schedule": {
+    "n": 77,
+    "due": 77,
+    "due_covered": 22,
+    "expected_on_date": 0,
+    "nav_on_date": 22,
+    "not_due": 0,
+    "verified": 0,
+    "unknown_or_unverified": 55,
+    "no_series": 47,
+    "due_calendar": 0,
+    "due_carryover": 0,
+    "due_no_cadence": 0,
+    "weekly_stale": 0
+   },
+   "irregular": {
+    "n": 21,
+    "due": 21,
+    "due_covered": 21,
+    "expected_on_date": 0,
+    "nav_on_date": 21,
+    "not_due": 0,
+    "verified": 21,
+    "unknown_or_unverified": 0,
+    "no_series": 0,
+    "due_calendar": 0,
+    "due_carryover": 0,
+    "due_no_cadence": 0,
+    "weekly_stale": 0
+   },
+   "lifecycle_pending": {
+    "n": 121,
+    "due": 0,
+    "due_covered": 0,
+    "expected_on_date": 0,
+    "nav_on_date": 14,
+    "not_due": 121,
+    "verified": 0,
+    "unknown_or_unverified": 0,
+    "no_series": 88,
+    "due_calendar": 0,
+    "due_carryover": 0,
+    "due_no_cadence": 0,
+    "weekly_stale": 0
+   }
+  },
+  "expected_disclosure": {
+   "num": 7978,
+   "den": 8001,
+   "pct": 99.71
+  },
+  "blocked_by": [],
+  "unknown_schedule_count": 77,
+  "no_series_count": 135,
+  "carryover": [],
+  "carryover_n": 0
+ },
+ "pressure": {
+  "full_now": {
+   "num": 7819,
+   "den": 8742,
+   "pct": 89.44
+  },
+  "full_min_88_fixed_den": {
+   "den": 8742,
+   "min_num": 7693,
+   "slack_funds": 126
+  },
+  "full_min_88_fixed_num": {
+   "num": 7819,
+   "max_den": 8885,
+   "slack_den": 143
+  },
+  "due_now": {
+   "num": 7774,
+   "den": 7904,
+   "pct": 98.36
+  },
+  "due_plus_224": {
+   "num": 7774,
+   "den": 8128,
+   "pct": 95.64
+  },
+  "due_plus_224_covered0": {
+   "num": 7774,
+   "den": 8128,
+   "pct": 95.64
+  }
+ }
+}

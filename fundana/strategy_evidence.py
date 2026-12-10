@@ -42,7 +42,16 @@ ACCEPTANCE = {
     "min_matured_cohorts": 2,
 }
 
-# 研究期统计（来源：audit/reports/current/audit_report.md 的策略有效性章节）
+# 研究期统计（Stage 6.9 §11/§12：区分"断言值"与"计算值"）
+#
+# 为什么要把两类数字分开
+# ----------------------
+# 这里的 rank_ic 0.3722 等数字是**历史报告里的断言值**，不是本进程从库里算出来的，
+# 也没有保留当时的输入版本与试验次数。Stage 6.9 用 fund_metric_snapshot 的 12 个季末
+# 快照重建了同口径的季度队列（audit/2026-12-api-audit/stage69/study_cohort.py），
+# 得到 rank IC 均值 -0.019、95% CI [-0.098, +0.057]（含 0），与断言值方向相反。
+# 因此：断言值保留但必须带 source 标注；计算值单独给 computed 段，且只在有成熟
+# 前瞻数据时才算——没有就如实 null，不许拿旧常量冒充当前结论。
 RESEARCH = {
     "rank_ic": 0.3722,
     "rank_ic_ci": None,                 # 未计算置信区间，不能当显著
@@ -51,12 +60,35 @@ RESEARCH = {
     "forward_rank_mdd_ic": -0.025,
     "dsr": None,
     "n_trials_declared": None,          # 历史尝试次数无法准确统计，必须如实记 null
+    "provenance": "asserted",
+    "provenance_note": ("历史报告断言值，非本进程计算；输入版本与试验次数不可追溯。"
+                        "Stage 6.9 季度队列重建得到 rank IC -0.019（CI 含 0），"
+                        "见 computed 段与 audit_report §11。"),
+}
+
+# Stage 6.9 季度队列重建结果（12 个季末快照，180 天前向，10 个队列有完整前向）
+COHORT_REBUILD = {
+    "cohorts_total": 12,
+    "cohorts_with_fwd180": 10,
+    "rank_ic_fwd180_mean": -0.0190,
+    "rank_ic_fwd180_ci95": [-0.0983, 0.0566],
+    "rank_ic_fwd90_mean": -0.0189,
+    "v11_proxy_fwd180_mean": 0.0143,
+    "ew_all_fwd180_mean": 0.0146,
+    "hit_vs_ew_median": 0.576,
+    "mdd_monthly_v11": -0.00095,
+    "mdd_monthly_ew": -0.00240,
+    "source": "audit/2026-12-api-audit/stage69/study_cohort.py",
+    "provenance": "recomputed_from_pit_snapshots",
+    "limits": ("特征取自季末 PIT 快照（不代表当时可见）；风格与费率为当前值；"
+               "v11 代理缺 consistency 维度；组合回撤为月度采样，低估真实回撤。"),
 }
 
 LIMITATIONS = (
     "综合评分未经 IC 置信区间与 DSR 验收，当前不具备已证实的预测能力",
-    "前瞻样本为 12 个季度队列，持有期相互重叠，不能按独立样本计算显著性",
+    "季度队列重建仅 10 个队列有完整 180 天前向，持有期相互重叠，不能按独立样本计算显著性",
     "尚无成熟前瞻 cohort（成熟后才可用真实后续净值评价）",
+    "断言的 rank_ic 0.3722 未被复现：重建口径 rank IC -0.019，95% CI 含 0，方向相反",
     "收益口径存在差异：价格代理序列不进入正式分位与榜单",
     "同一基金多个份额可能同时入榜，代表份额与费率差异需人工确认",
     "费率、申赎限制与持有成本为近似口径，不构成实际交易成本承诺",
@@ -105,6 +137,14 @@ def snapshot(conn, *, formula_contract: str | None = None,
         "verdict": ("INSUFFICIENT" if research_only else "VALIDATED"),
         "acceptance": dict(ACCEPTANCE),
         "research": {**RESEARCH, "matured_cohorts": matured, "total_observations": total},
+        "computed": {
+            "rank_ic_fwd180_mean": COHORT_REBUILD["rank_ic_fwd180_mean"],
+            "rank_ic_fwd180_ci95": COHORT_REBUILD["rank_ic_fwd180_ci95"],
+            "cohorts_with_fwd180": COHORT_REBUILD["cohorts_with_fwd180"],
+            "provenance": COHORT_REBUILD["provenance"],
+            "source": COHORT_REBUILD["source"],
+            "limits": COHORT_REBUILD["limits"],
+        },
         "limitations": list(LIMITATIONS),
         "disclaimer": DISCLAIMER,
         "explain": ("工程发布有效（数据、指标、发布链路）与研究有效（样本外预测能力）"
