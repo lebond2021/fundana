@@ -11,6 +11,9 @@
 *.js text eol=lf
 *.css text eol=lf
 *.html text eol=lf
+# Windows 启动器必须是 CRLF：cmd.exe 对 LF-only 的 .cmd 在 goto/多行块上会解析出错
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
 *.part.* binary
 *.zst binary
 *.gz binary

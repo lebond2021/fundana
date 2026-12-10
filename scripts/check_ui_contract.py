@@ -14,6 +14,7 @@ from __future__ import annotations
 import re
 import sqlite3
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -218,6 +219,31 @@ def _check_routes() -> int:
     return 0
 
 
+def _temp_schema_db() -> Path | None:
+    """用 migrations 建一个空库，专门核对列名。
+
+    仓库里没有 var/db/fundana.db 时（CI、新机器、干净 checkout），旧版直接跳过
+    表结构检查，于是"排序白名单点得动、列其实不存在"这类错配要等线上 500 才暴露。
+    临时库让 [2]/[5] 在任何环境都能真跑，且不碰真实数据。
+    """
+    try:
+        from fundana import db as db_mod
+    except Exception as exc:                      # noqa: BLE001 - 只为降级提示
+        print("[0] 无法导入 fundana，跳过临时建库：%s" % exc)
+        return None
+    tmp = Path(tempfile.mkdtemp(prefix="ui-contract-")) / "schema.db"
+    conn = sqlite3.connect(str(tmp))
+    try:
+        applied = db_mod.migrate(conn)
+    except Exception as exc:                      # noqa: BLE001
+        print("[0] 临时建库失败：%s" % exc)
+        conn.close()
+        return None
+    conn.close()
+    print("[0] 用 migrations 临时建库核对列名：%s（%d 个迁移）" % (tmp, len(applied)))
+    return tmp
+
+
 def check(db_path: Path) -> int:
     failures = 0
     # CI 上仓库里没有 var/db/fundana.db（.gitignore 掉的数据），此时降级为静态检查：
@@ -226,6 +252,12 @@ def check(db_path: Path) -> int:
     if not db_available:
         print("[0] 没有数据库 %s：跳过依赖表结构的检查，只做静态检查" % db_path)
     cols = _columns(db_path) if db_available else {}
+    if "fund_metric" not in cols:
+        # 空库/未迁移的库同样没有表结构，改用临时库，避免整段检查静默跳过。
+        tmp = _temp_schema_db()
+        if tmp is not None:
+            cols = _columns(tmp)
+            db_available = True
     metric_keys = {m["key"] for m in metrics_meta.payload()["metrics"]}  # 含别名
 
     # 1) 前端用了 sortTh("x") 的键，必须在指标字典里（或属于非指标列）

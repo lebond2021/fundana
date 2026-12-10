@@ -51,7 +51,7 @@ sources:
     ttl_days: 0.25
     rate_qps: 1
     parser: nav_snapshot
-    note: B1 全市场当日净值快照（含官方日增长率与申赎状态），日更主源
+    note: B1 全市场当日净值快照（含官方日增长率与申赎状态），日更主源；upstream=eastmoney independence=same_vendor
     headers:
       Referer: https://fund.eastmoney.com/
   em_rank:
@@ -86,7 +86,29 @@ sources:
     ttl_days: 0.25
     rate_qps: 1
     parser: dj_nav
-    note: 跨源校验第二源（蛋卷历史净值，单页 1000 条；403 时降级 em_lsjz）
+    note: 跨源校验第二源（蛋卷历史净值，单页 1000 条；403 时降级 em_lsjz）；upstream=unknown independence=unverified（与东财同日值逐位一致，上游关系未证实）
+  dj_nav_paged:
+    domain: validation
+    method: GET
+    url: "https://danjuanapp.com/djapi/fund/nav/history/{code}?page={page}&size={size}"
+    encoding: utf-8
+    headers:
+      Referer: "https://danjuanfunds.com/"
+    ttl_days: 0.25
+    rate_qps: 1
+    parser: dj_nav
+    note: 蛋卷分页历史（融合层用，page/size 由调用方给）；upstream=unknown independence=unverified（与东财同日值逐位一致，上游关系未证实）
+  tx_nav:
+    domain: validation
+    method: GET
+    url: "https://qt.gtimg.cn/?q=jj{code}"
+    encoding: gbk
+    headers:
+      Referer: "https://gu.qq.com/"
+    ttl_days: 0.25
+    rate_qps: 3
+    parser: tx_nav
+    note: 腾讯单只最新净值（容灾备用；只给逐只自报日期，不给历史）；upstream=unknown independence=unverified（与东财同日值逐位一致，上游关系未证实）
   em_lsjz:
     domain: validation
     method: GET
@@ -97,7 +119,7 @@ sources:
     ttl_days: 0.25
     rate_qps: 1
     parser: em_lsjz
-    note: 跨源校验降级源（东财 F10 历史净值，每页固定 20 条）
+    note: 跨源校验降级源（东财 F10 历史净值，每页固定 20 条）；upstream=eastmoney independence=same_vendor
   em_gmbd:
     domain: scale
     method: GET
@@ -153,6 +175,17 @@ sources:
     rate_qps: 1
     parser: em_index_kline
     note: 指数日线（国债/企债/中证转债），风格因子归因的因子收益来源
+  tx_index_kline:
+    domain: index
+    method: GET
+    url: "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh{code},day,,,2000,qfq"
+    encoding: utf-8
+    headers:
+      Referer: "https://gu.qq.com/"
+    ttl_days: 1
+    rate_qps: 2
+    parser: tx_index_kline
+    note: 指数日线回落源（腾讯 ifzq），东财 push2his 被网络层阻断时接管；code 前补 sh，count 上限 2000（写 3000 起返回 param error）
   csrc_lifecycle:
     domain: lifecycle
     method: GET

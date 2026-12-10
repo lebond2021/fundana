@@ -24,8 +24,10 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import os
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -312,6 +314,71 @@ def _feed_tar(members: list[tuple[Path, str, bool]], stdin, errors: list[str]) -
             pass
 
 
+class _PartWriter(io.RawIOBase):
+    """把压缩流按 part_size 切片落盘，同步累计 sha256 与总字节。
+
+    分片名必须递增，否则多片会互相覆盖；`parts` 由调用方持有，
+    便于直接写进 manifest。
+    """
+
+    def __init__(self, out_dir: Path, stamp: str, part_size: int,
+                 parts: list[dict[str, Any]]) -> None:
+        self.out_dir = out_dir
+        self.stamp = stamp
+        self.part_size = max(1, int(part_size))
+        self.parts = parts
+        self.total = 0
+        self._idx = 0
+        self._fh = None
+        self._hasher: Any = None
+        self._written = 0
+        self._path: Path | None = None
+
+    def writable(self) -> bool:
+        return True
+
+    def write(self, data) -> int:  # type: ignore[override]
+        view = memoryview(data)
+        offset = 0
+        while offset < len(view):
+            if self._fh is None:
+                self._open()
+            room = self.part_size - self._written
+            piece = view[offset:offset + room]
+            self._fh.write(piece)  # type: ignore[union-attr]
+            self._hasher.update(piece)  # type: ignore[union-attr]
+            self._written += len(piece)
+            self.total += len(piece)
+            offset += len(piece)
+            if self._written >= self.part_size:
+                self._close()
+        return len(data)
+
+    def _open(self) -> None:
+        assert self._path is None
+        path = self.out_dir / ("state-%s.part.%s" % (self.stamp, _part_suffix(self._idx)))
+        self._idx += 1
+        self._path = path
+        self._fh = path.open("wb")
+        self._hasher = hashlib.sha256()
+        self._written = 0
+
+    def _close(self) -> None:
+        if self._fh is None or self._path is None:
+            return
+        self._fh.close()
+        self.parts.append({"name": self._path.name, "sha256": self._hasher.hexdigest(),
+                           "size": self._path.stat().st_size})
+        self._fh = None
+        self._path = None
+
+    def close(self) -> None:
+        try:
+            self._close()
+        finally:
+            super().close()
+
+
 def export(
     root: Path,
     out_dir: Path,
@@ -358,72 +425,58 @@ def export(
     stamp = _now_cn().strftime("%Y%m%dT%H%M%S")
     members = _collect_members(root, keep_publications, db_path=db_path)
 
-    zproc = subprocess.Popen(
-        ["zstd", "-3", "-T0", "-q", "-c", "-"],
-        stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-    )
-    assert zproc.stdin is not None and zproc.stdout is not None
-    errors: list[str] = []
-    feeder = threading.Thread(target=_feed_tar, args=(members, zproc.stdin, errors), daemon=True)
-    feeder.start()
-
     parts: list[dict[str, Any]] = []
-    idx = 0
-    fh = None
-    hasher = None
-    written = 0
-    part_path = None
-    total = 0
-
-    def _open_part() -> None:
-        nonlocal idx, fh, hasher, written, part_path
-        part_path = out_dir / ("state-%s.part.%s" % (stamp, _part_suffix(idx)))
-        idx += 1  # 分片名必须递增，否则多片会互相覆盖
-        fh = part_path.open("wb")
-        hasher = hashlib.sha256()
-        written = 0
-
-    def _close_part() -> None:
-        nonlocal fh, part_path
-        if fh is None or part_path is None:
-            return
-        fh.close()
-        parts.append({"name": part_path.name, "sha256": hasher.hexdigest(),  # type: ignore[union-attr]
-                      "size": part_path.stat().st_size})
-        fh = None
+    writer = _PartWriter(out_dir, stamp, part_size, parts)
+    errors: list[str] = []
+    zstd_bin = shutil.which("zstd")
 
     try:
-        read = zproc.stdout.read
-        while True:
-            chunk = read(CHUNK)
-            if not chunk:
-                break
-            offset = 0
-            while offset < len(chunk):
-                if fh is None:
-                    _open_part()
-                room = part_size - written
-                piece = chunk[offset:offset + room]
-                fh.write(piece)  # type: ignore[union-attr]
-                hasher.update(piece)  # type: ignore[union-attr]
-                written += len(piece)
-                total += len(piece)
-                offset += len(piece)
-                if written >= part_size:
-                    _close_part()
-        _close_part()
+        if zstd_bin:
+            zproc = subprocess.Popen(
+                [zstd_bin, "-3", "-T0", "-q", "-c", "-"],
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            )
+            assert zproc.stdin is not None and zproc.stdout is not None
+            feeder = threading.Thread(target=_feed_tar, args=(members, zproc.stdin, errors), daemon=True)
+            feeder.start()
+            try:
+                read = zproc.stdout.read
+                while True:
+                    chunk = read(CHUNK)
+                    if not chunk:
+                        break
+                    writer.write(chunk)
+            finally:
+                try:
+                    zproc.stdout.close()
+                except Exception:
+                    pass
+            feeder.join(timeout=600)
+            rc = zproc.wait()
+            if errors:
+                raise SystemExit("tar failed: %s" % errors[0])
+            if rc != 0:
+                raise SystemExit("zstd exited %s" % rc)
+        else:
+            # 原生 Windows 没装 zstd 命令行时走 python-zstandard，产物格式完全相同：
+            # 同一套 tar 成员、同样的分片命名与 sha256 口径。
+            try:
+                import zstandard
+            except ImportError as exc:
+                raise SystemExit(
+                    "export 需要 zstd 命令行，或 pip install zstandard（%s）" % exc)
+            compressor = zstandard.ZstdCompressor(level=3, threads=-1)
+            try:
+                with compressor.stream_writer(writer) as zw:
+                    with tarfile.open(fileobj=zw, mode="w|") as tf:
+                        for path, arc, recursive in members:
+                            tf.add(str(path), arcname=arc, recursive=recursive)
+            except BaseException as exc:
+                raise SystemExit("tar failed: %s: %s" % (type(exc).__name__, exc))
     finally:
-        try:
-            zproc.stdout.close()
-        except Exception:
-            pass
+        writer.close()
 
-    feeder.join(timeout=600)
-    rc = zproc.wait()
-    if errors:
-        raise SystemExit("tar failed: %s" % errors[0])
-    if rc != 0:
-        raise SystemExit("zstd exited %s" % rc)
+    total = writer.total
 
     manifest = {
         "format": 1,
@@ -479,6 +532,88 @@ def _feed_parts(parts: list[Path], stdin, errors: list[str]) -> None:
             pass
 
 
+class _PartsReader(io.RawIOBase):
+    """顺序读取多个分片，读完一片就删一片（与命令行路径的「边解边删」一致）。"""
+
+    def __init__(self, parts: list[Path], errors: list[str]) -> None:
+        self._parts = list(parts)
+        self._errors = errors
+        self._fh = None
+        self._cur: Path | None = None
+
+    def readable(self) -> bool:
+        return True
+
+    def readinto(self, buf) -> int:
+        while True:
+            if self._fh is None:
+                if not self._parts:
+                    return 0
+                self._cur = self._parts.pop(0)
+                self._fh = self._cur.open("rb")
+            n = self._fh.readinto(buf)
+            if n:
+                return n
+            self._fh.close()
+            self._fh = None
+            self._drop_current()
+
+    def _drop_current(self) -> None:
+        if self._cur is None:
+            return
+        try:
+            self._cur.unlink()
+        except OSError:
+            pass
+        self._cur = None
+
+    def close(self) -> None:
+        try:
+            if self._fh is not None:
+                self._fh.close()
+        finally:
+            self._fh = None
+            super().close()
+
+
+def _materialize_link(root: Path, name: str, linkname: str) -> None:
+    """链接成员落盘：能建符号链接就建，没有权限就退化为同名文本指针。
+
+    只写相对链接目标（tar 里 `.publication_current -> runs/...` 本来就是相对路径），
+    与 fundana/publish/pointer.py 的文本指针格式一致，读端无需区分来源。
+    """
+    path = root / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.is_symlink() or path.exists():
+        if path.is_dir() and not path.is_symlink():
+            shutil.rmtree(path)
+        else:
+            path.unlink()
+    try:
+        os.symlink(linkname, path, target_is_directory=True)
+    except OSError:  # WinError 1314：没有符号链接权限
+        path.write_text(linkname + "\n", encoding="utf-8")
+
+
+def _extract_members(tf, root: Path) -> tuple[int, int]:
+    """逐成员解包，返回 (成员数, 链接数)。"""
+    count = links = 0
+    for member in tf:
+        parts = Path(member.name).parts
+        if Path(member.name).is_absolute() or ".." in parts:
+            raise SystemExit("unsafe member: %s" % member.name)
+        if member.issym():
+            _materialize_link(root, member.name, member.linkname)
+            links += 1
+        else:
+            try:
+                tf.extract(member, path=str(root), filter="data")
+            except TypeError:  # Python < 3.12 没有 filter 参数
+                tf.extract(member, path=str(root))
+        count += 1
+    return count, links
+
+
 def import_(root: Path, src: Path) -> dict[str, Any]:
     root = Path(root)
     src = Path(src)
@@ -487,44 +622,51 @@ def import_(root: Path, src: Path) -> dict[str, Any]:
         raise SystemExit("manifest.json not found in %s" % src)
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     _verify_parts(src, manifest)
-
-    zproc = subprocess.Popen(["zstd", "-d", "-q", "-c"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-    assert zproc.stdin is not None and zproc.stdout is not None
+    parts = [src / p["name"] for p in manifest["parts"]]
     errors: list[str] = []
-    feeder = threading.Thread(
-        target=_feed_parts,
-        args=([src / p["name"] for p in manifest["parts"]], zproc.stdin, errors),
-        daemon=True,
-    )
-    feeder.start()
 
-    count = 0
-    try:
-        with tarfile.open(fileobj=zproc.stdout, mode="r|") as tf:
-            try:
-                tf.extractall(path=str(root), filter="data")
-                count = len(tf.getmembers())
-            except TypeError:  # Python < 3.12 没有 filter 参数
-                for member in tf:
-                    target = (root / member.name).resolve()
-                    if not str(target).startswith(str(root.resolve())):
-                        raise SystemExit("unsafe member: %s" % member.name)
-                    tf.extract(member, path=str(root))
-                    count += 1
-    finally:
+    count = links = 0
+    zstd_bin = shutil.which("zstd")
+    if zstd_bin:
+        zproc = subprocess.Popen([zstd_bin, "-d", "-q", "-c"],
+                                 stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+        assert zproc.stdin is not None and zproc.stdout is not None
+        feeder = threading.Thread(target=_feed_parts, args=(parts, zproc.stdin, errors), daemon=True)
+        feeder.start()
         try:
-            zproc.stdout.close()
-        except Exception:
-            pass
-    feeder.join(timeout=1800)
-    rc = zproc.wait()
-    if errors:
-        raise SystemExit("extract failed: %s" % errors[0])
-    if rc != 0:
-        raise SystemExit("zstd exited %s" % rc)
+            with tarfile.open(fileobj=zproc.stdout, mode="r|") as tf:
+                count, links = _extract_members(tf, root)
+        finally:
+            try:
+                zproc.stdout.close()
+            except Exception:
+                pass
+        feeder.join(timeout=1800)
+        rc = zproc.wait()
+        if errors:
+            raise SystemExit("extract failed: %s" % errors[0])
+        if rc != 0:
+            raise SystemExit("zstd exited %s" % rc)
+    else:
+        # 原生 Windows 常常没有 zstd 命令行；用 python-zstandard 走同一条流式解压逻辑，
+        # 否则恢复状态这一步根本没法在本机做（见 docs/windows.md §4）。
+        try:
+            import zstandard
+        except ImportError as exc:
+            raise SystemExit(
+                "import 需要 zstd 命令行，或 pip install zstandard（%s）" % exc)
+        reader = _PartsReader(parts, errors)
+        try:
+            with zstandard.ZstdDecompressor().stream_reader(reader) as stream:
+                with tarfile.open(fileobj=stream, mode="r|") as tf:
+                    count, links = _extract_members(tf, root)
+        finally:
+            reader.close()
+        if errors:
+            raise SystemExit("extract failed: %s" % errors[0])
 
     db_path = root / "var/db/fundana.db"
-    return {"ok": True, "members": count, "manifest": manifest,
+    return {"ok": True, "members": count, "links": links, "manifest": manifest,
             "db_bytes": db_path.stat().st_size if db_path.exists() else 0}
 
 

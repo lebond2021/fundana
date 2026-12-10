@@ -10,6 +10,7 @@ paths:
   freeze_dir: var/freeze
   state_dir: var/state
   report_root: reports
+# 运维健康与告警出口见下方 ops 段（同一文件只能有一个 ops 键，重复会被后者覆盖）。
 universe:
   # 参与采集/融合/筛选/发布的基金类型（插件注册表见 fundana/fundtypes.py，ADR-077）。
   # 首期只有 bond；新增类型必须先补齐采集域、风格体系、阈值标定与榜单语义，
@@ -20,6 +21,10 @@ collect:
   # 成功筛选的 base_pass 候选做逐只 pzd 回补，避免全市场 8k 只重拉。
   nav_backfill_max_funds: 200
   nav_backfill_min_ratio: 0.5
+  # 缺口队列（P0-1）：回补后仍未补齐的 (基金, 交易日) 入队，下一轮优先重试，
+  # 避免中间交易日的缺口只靠日志暴露、永远静默。
+  gap_queue_max: 500        # 单轮消费上限（只重试队列里最老的缺口）
+  gap_max_attempts: 5       # 单条缺口重试上限，超过即放弃但保留记录供健康页查看
 fetch:
   user_agent: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
   max_qps_per_host: 2
@@ -28,7 +33,9 @@ fetch:
   retry_backoff_s: [1, 4, 9]
   raw_retention_days: 30
 risk:
-  formula_contract: fundana-risk-2026.11.5
+  # 2026.11.6：sortino 分子由 (annual - MAR) 改为 (annual - rf)，与 sharpe 同口径；
+  # max_gap_days 由此版本起真正作用于指标窗口（此前只写在配置里，代码用 period//3）。
+  formula_contract: fundana-risk-2026.11.6
   risk_free_rate: 0.0164
   risk_free_source: chinabond_10y
   risk_free_observed_at: "2026-10-25"
@@ -37,6 +44,8 @@ risk:
   annualization_basis: 365.25
   min_points_floor: 10
   min_points_ratio: 0.8
+  # 窗口内最大观测间隔上限（只能收紧自动值 period//3，7~45 天）。
+  # 实测 8281 只债基一年内最大间隔 p50=11（春节）、p99=14，14 只影响 16 只。
   max_gap_days: 14
   coverage_grace_days: 7
   caps:
@@ -66,6 +75,23 @@ quality_profile:
   alpha_candidate_min_r2: 0.30 # 只有解释力足够时才允许进入排序实验
   tail_min_obs: 100
   protocol_version: eval-v1
+rank:
+  # 排序键（P1-2）。只影响排序，不影响准入：固定线/动态线仍看综合分与绝对指标。
+  # 2026-11-20 季度前瞻（24 队列，IC 域=gate_pass）实测：composite IC 0.017（t 0.96），
+  # return_6m IC 0.146（t 2.33）、return_1y IC 0.143（t 2.68），但两者 DSR 仅 0.64–0.66，
+  # 未过 0.95 验收线 → 暂不改权重，只留可配开关做 A/B。
+  momentum_weight: 0.15
+  # 换手抑制：上批正式名单在本次可投域留存率低于 min_overlap 时，对不在任者扣分。
+  # 52.3% 周换手的来源是排序分噪声，不是质量变化；扣分上限 5 分（分位分 0–100）。
+  turnover_penalty: true
+  turnover_min_overlap: 0.75
+  turnover_lambda: 2.0
+  turnover_penalty_cap: 5.0
+  # 风险维度降级为上限（P1-3）：true 时 mdd/vol/calmar 的分位权重压到 <=0.05，
+  # 余额按比例转给收益/夏普类维度；固定线（mdd_1y<=2%、vol_1y<=6%）仍是硬上限。
+  # 2026-11-20 实测：mdd_5y IC 0.030（t 0.37）、sharpe IC 0.019（t 0.33），
+  # 风险分位几乎不区分前瞻收益。默认 false——权重变更必须先在 shadow 跑通再切生产。
+  risk_as_cap_only: false
 screen:
   # 动态分位门槛的应用规则：composite_and_k_of_n（默认，综合分必须过绝对底线 60，
   # 其余 6 项至少 5 项过各自分位）或 all（架构书字面：全部维度都过）。
@@ -98,6 +124,12 @@ validation:
   cross_sample_n: 60
   nav_abs: 0.001
   nav_rel: 0.01
+  # 三档容差（T12）：旧容差内、严格档外 → soft。soft 只进"中间带"统计，
+  # 不进 mismatch 分子，也不放宽 block：mismatch 集合与旧规则逐行相同。
+  nav_strict_enabled: true
+  nav_abs_strict: 0.0005
+  nav_rel_strict: 0.001
+  nav_abs_strict_cap: 0.002
   return_abs_pp: 0.5
   return_rel: 0.05
   nav_date_soft_lag_days: 5
@@ -128,8 +160,12 @@ evidence:
     composite_ic_with_liquidated: 0.1936
     note: "only EID-confirmed liquidated funds with public NAV; merged sample is 0"
 scheduler:
+  # 双窗口：07:30 盘前窗口只能用昨日净值（基金当晚披露），21:30 晚间窗口补当日净值。
+  # 晚间窗口没有新净值时 daily 会 controlled_skip，不会白跑也不会多发一版。
+  # --at 覆盖此值；容器里的调度器用环境变量 FUNDANA_DAILY_AT。
+  at: "07:30,21:30"
   # 日更失败后的有限重试：只针对网络/数据源短暂故障，publish 阶段失败不重试。
-  # 这两个键是运维参数，不进入 config_hash（不影响筛选结果）。
+  # 这几个键都是运维参数，不进入 config_hash（不影响筛选结果）。
   max_attempts: 3
   retry_delay_s: 900
 gate:
@@ -138,7 +174,17 @@ gate:
   require_cross_check: true
   source_max_age_days: 3
   metric_coverage_min: 0.90
+  # mismatch 分母只含"同日同字段真比过"的行，date_shift/stale/undetermined 单列。
   mismatch_ratio_max: 0.01
+  # 日期对不齐的行占比上限（P0-03 新增，独立于 mismatch）。
+  date_shift_ratio_max: 0.05
+  # 跨源对（不同供应商）当日样本为 0 时是否 block。默认 warn：
+  # check_sample 按净值日落库，某些交易日没有样本属正常。
+  require_cross_source: false
+  # 中间带（soft）占比预算：超了只 warn，不 block——四舍五入差异不是事故。
+  # 2026-12-08 实测：同日同源 8,939 行里 soft 3,136（约 35%），原 0.05 会每天告警；
+  # 按实测上浮到 0.40（用户确认）。改它会改变失败判定的噪声水平，但 soft 不进 mismatch 分子。
+  soft_ratio_warn: 0.40
 forward:
   # §15 前瞻 cohort：H=[30,90,180,365]，not_ready 不得当 0
   horizons_days: [30, 90, 180, 365]
@@ -147,8 +193,18 @@ forward:
 publish:
   commit_pointer: .publication_current
   manifest_filename: validated.json
+# 运维健康（P0-1）与告警出口（P1-10）。只影响观测与回收，不参与 config_hash，
+# 不改任何筛选口径。
 ops:
-  # P1-10：失败告警出口。留空只写 var/state/alerts.jsonl；填 webhook 后同时 POST JSON。
+  # 看门狗：run.heartbeat_at 由 RunStages 每落一条阶段刷新；超过该分钟数没
+  # 心跳即判僵尸，日更开跑时与 /api/v1/health/daily 会把它回收成 abandoned。
+  # 阈值要大于单个最慢阶段（metrics 全市场约 20 分钟）。
+  stale_run_minutes: 45
+  # 有效净值日落后上一工作日的容忍天数，超过即在健康页报警（不阻断日更）。
+  nav_lag_warn_days: 2
+  # 容器调度器心跳的最大允许间隔（秒）；scheduler.py 每 30 秒写一次。
+  heartbeat_max_age_s: 900
+  # 失败告警出口。留空只写 var/state/alerts.jsonl；填 webhook 后同时 POST JSON。
   webhook_url: ""
   # scheduler 心跳历史保留天数（JSONL 按大小轮转，至少保留最近一份）。
   heartbeat_history_days: 30

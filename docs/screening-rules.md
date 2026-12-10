@@ -217,8 +217,16 @@
   Sharpe .08 / Sortino .06 / Calmar .08 / 1 年 MDD .04 / 3 年 MDD .12 /
   3 年 Vol .08 / 3 年 Calmar .10 / 非负日占比 .04 / 费用 .03 / 规模 .02。
 - 正式分 = `0.45 × short_formal + 0.55 × long_formal`。
-- 排序分 = `0.85 × 综合分 + 0.15 × 6 个月收益分位`；只影响展示顺序，
-  不参与固定线/动态线/经理门禁。
+- 排序分 = `0.85 × 综合分 + 0.15 × 6 个月收益分位`（可配 `rank.momentum_weight`，
+  上限 0.50）；只影响展示顺序，不参与固定线/动态线/经理门禁。
+- 换手抑制（P1-2）：上批正式名单在本次可投域的留存率 < `rank.turnover_min_overlap`（0.75）时，
+  对不在任者扣 `min(rank.turnover_penalty_cap, rank.turnover_lambda × (0.75 − overlap) × 100)`
+  分，上限 5 分；原始分写 `rank_score_raw`、扣分写 `turnover_penalty`。
+- 风险维度降级为上限（P1-3，`rank.risk_as_cap_only`，默认 false）：打开后 mdd/vol/calmar
+  的分位权重压到 ≤0.05，余额按比例转给收益/夏普类；固定线（1 年 MDD ≤2%、Vol ≤6%）仍是硬上限。
+  24 队列前瞻实测 mdd_5y IC 0.030（t 0.37）、sharpe 0.019（t 0.33），故保留为开关而非默认。
+- 久期校验（P1-4）：`beta_duration > 0.80` 的"短债"降为 bond_pure 并记 `style_conflict`；
+  `beta_duration < 0.25` 且名称含"短"的纯债提为 bond_short 记 `duration_confirmed`。
 
 ## 7. 榜单、配额与折叠
 
@@ -229,9 +237,15 @@
 | `bond_core` | 正式候选按排序分跨风格精选 | 50；只收 pure/short/credit/rate/index；增强=0、转债=0；short≤10、credit≤6、rate≤4、index≤6；份额≥2 亿、经理 tenure≥730 天、is_full_3y |
 | `bond_core10` | 同一排序分再集中；贪婪相关性分散 + 有界单换 | 10；同样只收稳定风格；short≤2、credit≤2、rate≤1、index≤1；其余给 pure；每轮选 `rank_score − 50×max_corr`，硬拒绝 max_corr>0.85；选满后再做最多 3 轮单换，只接受排序分损失≤2 且有效 bet 提升≥0.005 |
 | `bond_long` | 正式候选 + 3 年完整 + 5 年覆盖≥60% 且 5 年年化非空 + 份额≥2 亿 + 经理 tenure≥730 天且覆盖 3 年窗口≥80% | 20；影子观察榜，不替换稳健/增强，不参与正式配额；按 long_score 排序 |
-| `bond_watch` | L2 不可申购但质量达标 | 只展示，不占正式名额 |
-| `bond_locked` | L3 持有期/定开但质量达标 | 只展示，不占正式名额 |
-| `bond_rookie` | 历史 1–3 年；只差综合分和/或 3 年完整业绩 | 30；新锐分 ≥60、数据质量 ≥70 |
+| `bond_watch` | L2 不可申购但质量达标 | 150（`WATCH_QUOTA`）；只展示，不占正式名额 |
+| `bond_locked` | L3 持有期/定开但质量达标 | 60（`LOCKED_QUOTA`）；只展示，不占正式名额 |
+| `bond_rookie` | 历史 1–3 年；只差综合分和/或 3 年完整业绩 | 30；新锐分 ≥60、数据质量 ≥70；CSV 的 `gates_skipped` 标明未过经理门/风险门/动态分位门 |
+
+观察/受限榜超配额时写 `watch_quota`/`locked_quota`；core10 因相关性被硬拒绝写
+`high_corr`（带 `max_corr`），风格/增强/转债上限分别写 `core10_style_cap`/
+`core10_enhanced_cap`/`core10_convertible_cap`，同一只基金同一原因只记一次。
+`all_formal_candidates.csv` 合并 stable/enhanced/core/core10/long，用 `boards` 列写出
+它出现在哪些视图（视图重复不是独立标的）。
 
 折叠规则：
 

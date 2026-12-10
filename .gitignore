@@ -4,6 +4,13 @@ reports/
 site/
 dist/
 
+# Docker 部署的本机目录（状态包入口 / 导出目标）
+inbox/
+backup/
+
+# 本机 compose 覆盖项
+.env
+
 # Python
 __pycache__/
 *.pyc
@@ -13,3 +20,21 @@ __pycache__/
 # 本机临时脚本（保留在磁盘上，只是不提交）
 .tmp_*
 tmp_p*.py
+backups/
+
+# 审计与取证产物：只提交报告与结构化结果，不提交原始响应/数据库副本/归档
+audit/**/*.db
+audit/**/*.db-wal
+audit/**/*.db-shm
+audit/**/evidence/
+audit/**/evidence*/
+audit/**/*.tar.gz
+audit/**/bk_conc/
+audit/**/reports-prod.tar.gz
+audit/**/_raw/
+.hashtmp/
+r.json
+r2.json
+tx_sh*.json
+.img_hash.txt
+.tree_hash*.txt

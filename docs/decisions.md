@@ -2224,3 +2224,72 @@ base_pass 3,356 → **3,761**，正式 291（稳健 118 + 增强 66）、观察 
 - 预热是尽力而为：服务启动后 0.5 秒开始，若首次请求早于预热完成仍可能等待冷查询。
 
 **状态**：代码、测试、systemd 重启、API smoke、11-03 发布完成；后续日更由子进程执行。
+## ADR-118 P1：前瞻验证改为季度队列 + 可投域 IC + DSR 验收线
+
+**背景**：旧 `audit/walkforward.py` 每年只取 6-30 一个队列（6 个点），IC 分母用 `fixed_pass`（固定线通过者），既无法给出置信区间，也没有对"试了 10 个排序键"做多重检验校正。审查结论是"目前不能证明能筛出优质债基"。
+
+**决策**：
+
+1. `cohort_dates()` 参数化，默认按季度末（03-31/06-30/09-30/12-31）出队列；2020–2025 得 24 个队列。
+2. IC 分母改为 `gate_pass`（可投域），同时保留 `fixed_pass` 作对照两列都出（`ic_pool_n`/`ic_fixed`）。
+3. 每个排序键输出 `series_stats`：均值、t、bootstrap 95% CI（2000 次重采样，seed 20261120）、正号比例、DSR。
+4. 新增 `audit/dsr.py::deflated_sharpe(series, n_trials)`：`sr0 = sqrt(1/(n-1))·((1-γ)Φ⁻¹(1-1/N)+γΦ⁻¹(1-1/(Ne)))`，γ 用 Euler–Mascheroni，N 为试验次数，n 为有效样本（按 lag-1 自相关折算）。
+5. 验收线写进代码：`lower > 0 且 dsr >= 0.95` 才算通过，否则 `verdict.reason` 明确写出 `ic_ci_lower_not_positive` / `dsr_below_0.95`。
+6. 产物强制落盘 `reports/analysis/walkforward/walkforward-<date>.json` + 同名 .md + 固定 `summary.md`，`--no-write` 才跳过。
+
+**结果（2026-11-20，24 队列，IC 域=gate_pass）**：全部 10 个排序键均未通过。composite IC 0.017（t 0.96，CI 下界 −0.016，DSR 0.260）；rank_score IC 0.047（t 2.05，CI 下界 0.003，DSR 0.657）；表现最好的是 return_1y IC 0.143（t 2.68，CI 下界 0.038，DSR 0.658）与 return_6m 0.146（t 2.33，CI 0.025，DSR 0.635）。结论行：`全部排序键均未通过前瞻验证`。
+
+**代价/边界**：DSR 的 N 取当前 RANK_KEYS 数量（10），若继续加试验次数，同一 IC 的 DSR 会下降——这是有意的惩罚，不是 bug。IC 是秩相关，不能换算成收益；"未通过"只说明现有证据不足以宣称有效，不说明策略无效。walkforward 仍从当前 `fund` 表构造样本，清盘基金的历史 IC 未校正（见 ADR-115）。
+
+**状态**：代码、测试（`tests/test_dsr.py` 25 项、`tests/test_walkforward.py` 追加 22 项）、线上 24 队列运行与产物落盘完成。
+
+## ADR-119 P1：排序键可配 + 换手抑制 + 风险维度降级为上限 + 久期校验
+
+**背景**：实测周换手 52.3%，主要来自排序分噪声；风险维度（mdd/vol/calmar）在 24 队列前瞻里 IC 0.019–0.030（t 0.33–0.37），几乎不区分未来收益；风格分类只看名称与持仓，名称写"短债"而久期跟长端的基金会被错分到短债池。
+
+**决策**：
+
+1. `screen/thresholds.py` 新增 `RANK_MOMENTUM_DEFAULT=0.15`、`RANK_MOMENTUM_MAX=0.50`、`TURNOVER_MIN_OVERLAP=0.75`、`TURNOVER_LAMBDA=2.0`、`TURNOVER_PENALTY_CAP=5.0`；`config/app.yaml` 新增 `rank:` 段，`config_hash` 的 material 列表加入 `rank`（排序键改变成员与顺序，不进 hash 会让两次结果看起来同源）。
+2. `_rank` 增加换手抑制：上批正式名单在本次可投域的留存率 < `min_overlap` 时，对不在任者扣 `min(cap, λ·(min_overlap−overlap)·100)` 分，只写 `rank_score_raw/turnover_penalty`，不改变准入。
+3. `thresholds.risk_capped(weights)`：风险键权重压到 ≤0.05，余额按比例分给收益/夏普类，权重和不变；`score_candidate(..., risk_cap=)` 四个权重字典（short/long × core/formal）全部走它。开关 `rank.risk_as_cap_only` **默认 false**——权重变更必须先在 shadow 跑通。固定线（`mdd_1y<=2%`、`vol_1y<=6%`）仍是硬上限，降权不等于放行高风险。
+4. `fuse/style.py` 新增 `duration_bucket`/`apply_duration_check`：bond_short 且 `beta_duration>0.80` → 降 bond_pure 并记 `style_conflict`；bond_pure 且 `beta_duration<0.25` 且名称含"短" → 提 bond_short 记 `duration_confirmed`；缺 beta 不判冲突。`CLASSIFIER_VERSION` 升到 `style-2026.11.3`，输出 `duration_dist/duration_conflicts/duration_covered`。
+
+**结果**：`tests/test_rank_turnover.py` 8 项、`tests/test_risk_cap.py` 7 项、`tests/test_style_duration.py` 7 项全绿；`test_rank_turnover` 内含 YAML 重复键守卫（此前 `ops:` 被重复定义静默覆盖）。全量 816 项 OK。
+
+**代价/边界**：换手抑制是"在位溢价"，会让新进入者需要更高分数才能替换在任者，极端行情下会延迟换出已经变差的基金——扣分上限 5 分（分位分 0–100）是为了把延迟限制在一次调仓内。`risk_as_cap_only` 打开后综合分构成改变，历史 run 与新一轮不可直接比名次。
+
+**状态**：代码、配置、测试完成；`risk_as_cap_only` 保持关闭，等 shadow 对照。
+
+## ADR-120 P1：持仓披露滞后、指标日表、榜单口径统一
+
+**背景**：三处口径问题——① 季报披露有法定滞后，用未披露的季报打分是前视偏差；② `fund_metric` 只存最新快照，回看"当时的分位"只能重算；③ 榜单口径分散：`all_formal_candidates.csv` 只有 stable+enhanced，观察/受限榜无上限，core10 因相关性被拒的基金没有任何留痕，跨榜 family 重复长期把门禁钉在 warning。
+
+**决策**：
+
+1. 新增 `fundana/disclosure.py`：`QUARTER_LAG_DAYS=21`（15 个工作日）、`SEMI_ANNUAL_LAG_DAYS=60`、`ANNUAL_LAG_DAYS=90`、`FALLBACK_LAG_DAYS=45`；`disclosed_on/usable_periods` 按报告期分类。`risk_gate.latest_disclosed_period` 与 `quality`/`style` 的持仓查询统一走它，不再直接 `MAX(report_period)`。
+2. 新增 `fund_metric_daily(fcode, as_of, period_days, formula_contract, ...)`（迁移 0042），`metrics/engine.py` 在 90/365/1095 三个周期额外写一份带 `as_of` 的快照；`fund_metric` 保留为最新快照。
+3. 修两处口径错误：`risk.py` 的 sortino 分子由 `annual - mar` 改为 `annual - risk_free_rate`（与 sharpe 同口径）；`window.max_gap` 改为读 `risk.max_gap_days`（配置写 14、实际一直按 45 算），配置只能收紧不能放宽。`FORMULA_CONTRACT` 升到 `fundana-risk-2026.11.6`。
+4. 榜单口径：`all_formal_candidates.csv` 合并 stable/enhanced/core/core10/long 并加 `boards` 列；报告新增"按代码合并的候选卡片"；`WATCH_QUOTA=150`、`LOCKED_QUOTA=60`，超出记 `watch_quota/locked_quota`；core10 相关性拒绝记 `high_corr`（带 `max_corr`）并去重；新锐榜 CSV 增加 `gates_skipped=manager_career;risk_gate;dynamic_percentile`；`cross_board_family` 由 warn 降为 info（视图重复是设计结果，不是缺陷）。
+
+**结果**：`tests/test_disclosure.py` 8 项、`tests/test_metric_daily.py` 7 项、`tests/test_board_scope.py` 11 项全绿；全量 816 项 OK。实测 8,281 只债基近 365 天最大观测间隔：p50/p90 均为 11 天（春节），p99 14 天，gap>14 仅 16 只（0.2%）——所以 `max_gap_days=14` 只影响 16 只，不会把大批基金判成数据不全。
+
+**代价/边界**：取法定滞后上限是保守方向，代价是季报数据平均晚 3 周进入打分；`fund_metric_daily` 每个周期多一次写入，日更约多 3 倍指标写入量（实测仍在分钟级）。`gates_skipped` 只做披露，新锐榜仍未真正过经理门与风险门。
+
+**状态**：代码、迁移（0042 已在线上库应用）、测试完成；榜单口径变更从下一次发布起生效。
+## ADR-121 P2：报告三节、前端字段错配、契约脚本自足、发布尝试流水
+
+**背景**：审查列出的 P2 是"看得见但算不对"的一类问题——报告把证据/暴露/稳定性分散在第 8/12/13 节，读者要自己拼；前端三处字段与后端载荷不一致（份额规模恒空、跨源校验卡片缺业务日列、v9/v10 排序影子没有入口）；契约脚本在干净 checkout 上因为没有数据库而静默跳过表结构检查，等于最该拦的"列不存在"永远不拦；发布失败只有 run.notes 一句字符串，无法回答"最近 20 次发布拦了几次、卡在哪个阶段"。
+
+**决策**：
+
+1. 报告第 13 节改为「证据、暴露与稳定性」：证据 = 最近一次季度前瞻的 rank_score IC/CI/DSR/结论（读 `reports/analysis/walkforward/*.json` 按 mtime 最新）；暴露 = core10 有效 bet、平均两两相关、风格分布；稳定性 = 正式榜最大换手与进入/离开数（取门禁 `board_turnover` 的 evidence）。没有前瞻产物时明确写"无法宣称策略有效"。
+2. 前端三处修正：`profileBlock` 的份额规模改读 `decision.share_scale_billion`（profile 行只有家族规模与 `field_src_json`，旧字段 `share_class_scale_billion` 不在载荷里）；跨源校验卡片加"业务日"列（日期来自行级 `business_date`，不再依赖 detail_json）；研究页新增「v9/v10 排序影子（最新一轮）」卡片，配 `GET /api/v1/research/shadow_rank`。
+3. `scripts/check_ui_contract.py` 在库缺失或没有 `fund_metric` 表时用 `db.migrate` 临时建库核对列名（42 个迁移），表结构检查不再静默跳过；修后 6 项全 OK。
+4. 迁移 0043 新增 `publication_attempt`（attempt_id/run_id/started_at/finished_at/status/generation/revision_id/stage/detail + 两个索引），`publish/attempt.py` 提供 `start/finish/recent`，daily 在 publish 阶段前后写入；表缺失时静默降级，不影响发布。
+5. 口径注释对齐：`comparability.AMORTIZED_VOL_PCT` 注释由"<0.01%"改为"<1%"（vol_dec 是小数口径，旧注释把阈值说小 100 倍）；`api/locked.py` 与 `fuse/profile.py` 注明 `structured_days` 目前恒为 NULL，`effective_days` 实际等于名称推断值。
+
+**结果**：`tests/test_publication_attempt.py` 5 项、`tests/test_board_scope.py` 11 项全绿；`check_ui_contract.py` 输出「全部一致」；全量 821 项 OK（skipped=11）。
+
+**代价/边界**：报告第 13 节依赖前瞻产物存在，首次部署前会显示"尚未生成"，这是有意的空态而不是省略；`publication_attempt` 只记 publish 阶段，guard 前检失败仍只落 stage。两层宇宙（`universe.types` 与候选池类型解析）尚未统一，仍以 `fundtypes.resolve` 为准。
+
+**状态**：代码、迁移 0043、前端、脚本、文档完成；待容器重建后线上生效。

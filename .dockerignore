@@ -1,0 +1,51 @@
+# 构建上下文越小越好；尤其别把 5GB 的库和历史报告送进 build context
+var/
+reports/
+data/
+inbox/
+backup/
+backups/
+site/
+dist/
+
+# 主机侧环境（Windows 专用，容器里没有意义）
+.venv/
+.git/
+.github/
+personal/
+
+# 敏感/一次性文件：镜像层删不掉，凭据一旦进层只能重建 + 轮换（F-17）
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# 审计报告与调试转储：属于仓库，不属于运行镜像
+audit/
+r.json
+r2.json
+.tree_hash*.txt
+.img_hash.txt
+tx_sh*.json
+tmp_*.py
+.tmp_*
+
+# Python 缓存
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 本机临时脚本
+.tmp_*
+tmp_p*.py
+.hashtmp/
+.venv*/
+
+
+# 状态包与数据库：运行期才需要，构建上下文里一律不要
+*.part.*
+*.zst
+*.gz
+*.db

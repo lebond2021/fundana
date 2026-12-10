@@ -1,0 +1,167 @@
+# Fund-ANA / Docker Compose
+#
+# 用法（在仓库根目录）：
+#   mkdir -p inbox && <把状态包分片 + manifest.json 放进 inbox/>
+#   docker compose --profile init run --rm import     # 一次性导入状态
+#   docker compose up -d                              # 起 API + 前端 + 日更调度器
+#   docker compose ps                                 # 看健康状态
+#
+# 设计约束（专门用来消除 Linux/Windows 冲突）：
+#   * 代码打进镜像，**不** bind mount 源码 —— CRLF、权限位、符号链接都留在主机；
+#   * var/ 与 reports/ 只存在于命名卷（Linux 文件系统内），主机不直接读写 SQLite；
+#   * 主机唯一的输入是 ./inbox（只读、只放普通文件），输出是 HTTP 8091；
+#   * 容器内路径全部 POSIX，符号链接/时区/大小写敏感都按 Linux 语义。
+name: fundana
+
+x-fundana: &fundana
+  build:
+    context: .
+    dockerfile: deploy/docker/Dockerfile
+  image: ${FUNDANA_IMAGE:-fundana:1.0.2}
+  environment:
+    TZ: Asia/Shanghai
+    FUNDANA_ROOT: /app
+    FUNDANA_PORT: "8091"
+    # 备份 manifest 需要记录「这份状态包出自哪个镜像」（m08764 §二.3）
+    # 部署时在 .env 里 export FUNDANA_IMAGE_ID=$(docker image inspect -f '{{.Id}}' fundana:1.0.2.1)
+    FUNDANA_IMAGE: ${FUNDANA_IMAGE:-fundana:1.0.2}
+    FUNDANA_IMAGE_ID: ${FUNDANA_IMAGE_ID:-unknown}
+  volumes:
+    - fundana-var:/app/var
+    - fundana-reports:/app/reports
+
+services:
+  api:
+    <<: *fundana
+    container_name: fundana-api
+    restart: unless-stopped
+    ports:
+      # 默认只绑本机回环；要局域网访问改成 FUNDANA_BIND=0.0.0.0
+      - "${FUNDANA_BIND:-127.0.0.1}:${FUNDANA_PORT:-8091}:8091"
+    healthcheck:
+      test: ["CMD", "python", "deploy/docker/healthcheck.py"]
+      interval: 30s
+      timeout: 6s
+      start_period: 30s
+      retries: 3
+    stop_grace_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # 一次性作业：导入状态包（inbox 只读挂载，分片不会被容器删掉）
+  import:
+    <<: *fundana
+    profiles: ["init"]
+    container_name: fundana-import
+    restart: "no"
+    volumes:
+      - fundana-var:/app/var
+      - fundana-reports:/app/reports
+      - ./inbox:/inbox:ro
+    entrypoint:
+      - python
+      - scripts/state_bundle.py
+      - import
+      - --root
+      - /app
+      - --src
+      - /inbox
+    healthcheck:
+      disable: true
+
+  # 一次性作业：导出状态包到 ./backup（分片 + manifest.json）
+  export:
+    <<: *fundana
+    profiles: ["init"]
+    container_name: fundana-export
+    restart: "no"
+    volumes:
+      - fundana-var:/app/var
+      - fundana-reports:/app/reports
+      - ./backup:/backup
+    entrypoint:
+      - python
+      - scripts/state_bundle.py
+      - export
+      - --root
+      - /app
+      - --out
+      - /backup
+    healthcheck:
+      disable: true
+
+  # 常驻调度器：每天 07:30 + 21:30 在容器里各跑一次 daily（双窗口，见 deploy/docker/scheduler.py）。
+  # 07:30 盘前窗口只能用昨日净值；21:30 晚间窗口能吃到当天已披露的净值。
+  # 这是唯一需要"定时"的东西，所以它自己就是个进程，宿主不挂任何计划任务，
+  # Linux/Windows 一视同仁。
+  scheduler:
+    <<: *fundana
+    container_name: fundana-scheduler
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    volumes:
+      # 卷外备份：备份必须落在宿主目录，不能和生产卷同生共死（F-09）
+      - fundana-var:/app/var
+      - fundana-reports:/app/reports
+      - ./backups:/backup
+    environment:
+      # YAML 合并键只合顶层键，environment/volumes 会被整体覆盖，所以这里要重写一遍
+      TZ: Asia/Shanghai
+      FUNDANA_ROOT: /app
+      FUNDANA_PORT: "8091"
+      FUNDANA_DAILY_AT: "${FUNDANA_DAILY_AT:-07:30,21:30}"
+      FUNDANA_CATCHUP_HOURS: "${FUNDANA_CATCHUP_HOURS:-12}"
+      FUNDANA_BACKUP_DIR: /backup
+      FUNDANA_IMAGE: ${FUNDANA_IMAGE:-fundana:1.0.2}
+      FUNDANA_IMAGE_ID: ${FUNDANA_IMAGE_ID:-unknown}
+    entrypoint: ["python", "-u", "deploy/docker/scheduler.py"]
+    healthcheck:
+      # 心跳文件 15 分钟没刷新就算不健康（每 30 秒会刷一次）
+      test: ["CMD", "python", "deploy/docker/scheduler.py", "--check"]
+      interval: 60s
+      timeout: 6s
+      start_period: 30s
+      retries: 3
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # 一次性作业：卷外一致性备份（部署前 / 迁移前 / 重大数据变更前手工跑）
+  #   docker compose --profile ops run --rm backup
+  # 产物落在宿主 ./backups/<时间戳>[-label]/，含库快照、reports、config、manifest。
+  backup:
+    <<: *fundana
+    profiles: ["ops"]
+    container_name: fundana-backup
+    restart: "no"
+    volumes:
+      - fundana-var:/app/var
+      - fundana-reports:/app/reports
+      - ./backups:/backup
+    entrypoint: ["python", "-m", "fundana", "backup", "--out", "/backup"]
+    healthcheck:
+      disable: true
+
+  # 一次性作业：日更管线（手工补跑 / CI 调用；定时由上面的 scheduler 负责）
+  daily:
+    <<: *fundana
+    profiles: ["jobs"]
+    container_name: fundana-daily
+    restart: "no"
+    entrypoint: ["python", "-m", "fundana", "daily", "--quiet"]
+    healthcheck:
+      disable: true
+
+volumes:
+  fundana-var:
+    name: fundana-var
+  fundana-reports:
+    name: fundana-reports

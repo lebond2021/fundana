@@ -7,30 +7,54 @@
 
 ## 0. 先看结论
 
-| 场景 | 原生 Windows | WSL2（Ubuntu） |
-| --- | --- | --- |
-| 改代码、跑单测（660 项）、契约自检 | ✅ | ✅ |
-| 读库、跑 `fuse`/`metrics`/`screen`、看 CSV | ✅ | ✅ |
-| 只读网页 `serve` | ✅ | ✅ |
-| `publish`（原子提交点） | ⚠️ 首次可用，**第二次起会失败** | ✅ |
-| `scripts/*.sh`（serve/daemon/scheduler/ci） | ❌ 需 Git Bash，且 `python3` 名字多半不存在 | ✅ |
-| 状态包 `import`/`export` | ⚠️ 需要 `zstd`，且 tar 内的目录符号链接要提权 | ✅ |
-| 长期日更（scheduler/systemd） | ❌ | ✅ |
+| 场景 | 原生 Windows | WSL2 / Linux | Docker Compose |
+| --- | --- | --- | --- |
+| 改代码、跑单测、契约自检 | ✅ | ✅ | ✅ |
+| 读库、跑 `fuse`/`metrics`/`screen`、看 CSV | ✅ | ✅ | ✅ |
+| 只读网页 `serve` | ✅ | ✅ | ✅ |
+| `publish`（原子提交点） | ✅ 自动退化成**文本指针** | ✅ 目录符号链接 | ✅ |
+| `scripts/*.sh`（serve/daemon/scheduler/ci） | ⚠️ 需 Git Bash，且 `python3` 名字多半不存在 | ✅ | ✅（容器里就是 Linux） |
+| 状态包 `import`/`export` | ✅ 装 `zstandard` 即可，不必装 `zstd` 命令行 | ✅ | ✅ |
+| 长期日更（scheduler/systemd） | ✅ 计划任务，见 [deploy/windows/](../deploy/windows/README.md) | ✅ | ✅ `compose.yaml` 的 `scheduler` 容器（宿主不需计划任务） |
 
-**结论：开发用哪边都行，跑全流程用 WSL2。**
+**结论：原生 Windows 已经能跑完整流程；要长期常驻就优先 Docker Compose（[路径 D](../README.md#35-路径-ddocker-composewindows--linux-同一套)），
+没有 Docker 就用 `deploy/windows/` 的两个计划任务，别再手工拼 systemd 的等价物。**
 
-原生 Windows 的两个硬伤，都是 `.publication_current` 这个**目录符号链接**造成的：
+> **本机现状（2026-11-20）**：Docker Desktop 就位后已整体切到路径 D——容器 `fundana-api`（`fundana:1.0.0`）
+> 常驻 `127.0.0.1:8091`（`.env` 里改成 `0.0.0.0` 可局域网访问），数据在命名卷
+> `fundana-var` / `fundana-reports`；两个**原生**计划任务已卸载，仓库内 `var/`、`reports/` 已删除。
+> 日更也不再依赖宿主：`compose.yaml` 里常驻一个 `scheduler` 服务，自己在容器里等到 07:30 / 21:30 跑
+> `python -m fundana daily --quiet`（宿主上已无任何 fund 计划任务），见
+> [deploy/docker/README.md](../deploy/docker/README.md#21-日更调度器scheduler)。
+> 迁移步骤与三个坑见 [README §3.5.1](../README.md#351-本机迁移记录2026-11-20windows-11)。
+> 下表保留，作为"没有 Docker 时能退到哪"的对照。
 
-1. `fundana/publish/commit.py:70` 用 `os.symlink(..., target_is_directory=True)` 建指针，
-   没有「开发者模式」就抛 `OSError: [WinError 1314] 客户端没有所需的特权`；
-2. `commit.py:71` 用 `os.replace()` 覆盖旧指针。CPython 在 Windows 上走 `MoveFileExW`，
-   替换目录符号链接会失败（**按 API 语义推断，未在真 Windows 上逐条实测**），
-   所以即便开了开发者模式，也可能第一次 publish 成功、第二次开始失败。
-   `verify` 的 `current_revision()` 又硬要求 `pointer.is_symlink()`（`fundana/publish/verify.py:25`），
-   换成 junction 也过不了。
+### 指针：为什么不再必须用 WSL2
 
-要彻底支持原生 Windows，得把「当前发布指向哪个 revision」抽象成可替换的指针（symlink / 文本文件 / 目录重命名任选），
-这会动 `commit.py`、`verify.py`、`scripts/state_bundle.py` 与 `tests/test_state_bundle.py`——**目前没做**。
+老版本靠 `reports/.publication_current` 这个**目录符号链接**指向当前 revision，于是原生 Windows 卡在两处：
+
+1. 未开「开发者模式」时 `os.symlink(..., target_is_directory=True)` 抛
+   `OSError: [WinError 1314] 客户端没有所需的特权`；
+2. 即便开了开发者模式，`os.replace()` 覆盖**目录符号链接**在 `MoveFileExW` 上不可靠
+   （按 API 语义推断；本机没开发者模式，无法走到这一步实测）。
+
+现在这层抽到了 `fundana/publish/pointer.py`：
+
+* `write()` 先照旧建符号链接（tmp + `os.replace`，原子）；
+* 建不出来（无权限，或覆盖目录链接失败）就退化成**同名文本指针**：文件内容是一行相对
+  `report_root` 的目标路径，写入同样是 tmp + `os.replace`（`fsio.durable_write_text`）；
+* `read()` 两种形态都接受，并做逃逸校验：绝对路径、`..` 越界、目标目录不存在、
+  指针位置是真实目录（不覆盖）都直接抛 `PointerError`；
+* `commit()` 的返回值带 `pointer_kind`（`symlink` / `file`），`verify` 不区分形态。
+
+实测（本机 2026-11-20）：状态包 import 之后指针落成文本文件
+`reports/.publication_current`（79 字节，内容 `runs/20261117T073217-screen-cc3f77/revisions/9df2bb2c…`），
+`python -m fundana verify --fast` 通过（276 个文件、`problems: []`）；
+`tests/test_pointer.py`（9 项）与 `tests/test_publish.py`（含 `test_commit_and_verify`）在原生 Windows 全绿。
+
+> 跨平台注意：文本指针里的路径统一用 `/`，Linux 读 Windows 写的指针也能解析。
+> 但**不要把同一个 `reports/` 同时挂给 Windows 和 WSL**——符号链接与权限位会互相破坏。
+> 两边各留一份，用状态包（`scripts/state_bundle.py`）传递。
 
 ---
 
@@ -99,7 +123,7 @@ systemd=true
 
 ---
 
-## 3. 路线 B：原生 Windows（只做开发）
+## 3. 路线 B：原生 Windows（可用，全流程）
 
 ```powershell
 # Python 3.13（3.10+ 均可；CI 用 3.13）
@@ -116,22 +140,42 @@ pip install -r requirements.txt
 
 ```powershell
 python -m fundana bootstrap --verify-config     # 配置自检；库不存在时不要加 --migrate
-python -m unittest discover -s tests            # 660 项，约 10 秒
+python -m unittest discover -s tests            # 本机 671 项，约 65 秒（skip 11：缺 zstd 命令行）
 python scripts\check_ui_contract.py             # 前后端契约
 ```
 
-改了代码要跑全链路时，**不要**直接 `python -m fundana daily`：它最后一步 `publish` 会撞符号链接。
-先用只算不发的姿态验证算法层：
+全链路直接跑就行——`publish` 的指针会自动退化成文本文件（§0）：
+
+```powershell
+python -m fundana daily --quiet
+```
+
+只想算不发（不产生新 revision）时加 `--skip-publish`：
 
 ```powershell
 python -m fundana daily --skip-publish --quiet
 ```
 
-网页（只读，够看）：
+网页：
 
 ```powershell
 python -m fundana serve --port 8091
 ```
+
+要它常驻 + 每天按窗口（默认 07:30 + 21:30）自动跑，别手搓脚本，用 `deploy/windows/`。
+
+装了 Docker Desktop（现在这条路径）：
+
+```bash
+docker compose up -d          # api（网页）+ scheduler（每天 07:30 + 21:30 跑日更）
+docker compose ps             # 两个都 healthy 才算正常
+docker compose logs -f scheduler
+```
+
+日更完全在容器里，宿主不挂计划任务；容器重启后当天那一轮没跑会补（`FUNDANA_CATCHUP_HOURS`，默认 12 小时）。
+
+没有 Docker 的机器：`install-tasks.ps1` 注册 `FundANA-Web`（登录自启）与 `FundANA-Daily`（跑仓库内 venv），
+并立刻探测 healthz。详见 [deploy/windows/README.md](../deploy/windows/README.md)。
 
 ---
 
@@ -139,8 +183,9 @@ python -m fundana serve --port 8091
 
 | 项 | 症状 | 处理 |
 | --- | --- | --- |
-| 符号链接 | `WinError 1314`；import 解 tar 时报 `PermissionError` | 开「设置 → 隐私和安全性 → 开发者选项 → 开发者模式」；或全部改走 WSL2 |
-| `os.replace` 覆盖目录链接 | 第二次 `publish` 失败 | 无解，走 WSL2 |
+| 符号链接 | `WinError 1314`（建 `reports/.publication_current` 时） | 已被 `pointer.py` 兜住：自动退化为文本指针；想用真符号链接就开「设置 → 隐私和安全性 → 开发者选项 → 开发者模式」 |
+| `os.replace` 覆盖目录链接 | 第二次 `publish` 失败 | 同上，退化路径不碰 `os.replace(链接)`，改成先 rename 旧链接为 `.prev` 再写文本 |
+| tar 内的目录符号链接 | import 时 `PermissionError` | `scripts/state_bundle.py:_materialize_link`（第 579 行）已退化：建不了符号链接就写文本指针。本机实测 5949 个成员、1 个链接成员，全部落盘成功 |
 | 时区 | `ZoneInfoNotFoundError: No time zone found with key Asia/Shanghai` | `pip install tzdata`（requirements 已内置） |
 | `zstd` | `FileNotFoundError: [WinError 2] 系统找不到指定的文件` | `winget install --id Facebook.Zstandard` 或 scoop `scoop install zstd`，确认 `zstd --version` 可用 |
 | `scripts/*.sh` | `bad interpreter` / `python3: command not found` | 用 Git Bash 并把 `python3` 链接到 `python`，或者干脆别在原生 Windows 用这些脚本 |
@@ -207,9 +252,10 @@ rm -f var/db/fundana.bootstrap.db
 | 症状 | 原因 | 处理 |
 | --- | --- | --- |
 | `ZoneInfoNotFoundError` | 缺 tzdata | `pip install tzdata` |
-| `os.symlink` `WinError 1314` | 没开发者模式 | 开开发者模式或走 WSL2 |
+| `os.symlink` `WinError 1314` | 没开发者模式 | 正常现象：指针退化文本文件即可；想要真链接就开开发者模式 |
 | import 到一半 `PermissionError` / `tarfile` 报错 | tar 里的目录符号链接无法创建 | 同上；或先在 WSL2 解包，再从 Windows 访问 `\\wsl$` |
-| `verify --fast` 报「不是符号链接」 | 指针被解压成了普通文件/junction | 重新 import；不要手工用 `mklink /J` 代替 |
+| `PointerError: 指针位置是真实目录，拒绝覆盖` | `reports/.publication_current` 被解压或手工建成了目录 | 删掉那个目录再 publish/import；不要把 junction 塞进这个位置 |
+| `verify --fast` 报 `publication_unavailable` | 指针文件缺失，或内容是绝对路径/越界路径 | 重新 import 状态包；指针内容必须是一行相对 `reports/` 的路径 |
 | `database is locked` | 两个写任务并行，或文件在同步盘 | 串行执行；迁到本地盘 |
 | `zstd exited 127` | PATH 里没有 zstd | 装 zstd 并重开终端 |
 | 中文 CSV 在 Excel 里乱码 | UTF-8 无 BOM | 用「数据 → 从文本/CSV」并选 UTF-8；不要双击打开 |

@@ -309,7 +309,8 @@ EOF
     python3 -m fundana daily --force         # 显式重算并发布（门槛/公式变更后使用）
     python3 -m fundana daily --skip-publish  # 只跑到筛选，不产生新发布
     python3 -m fundana scheduler --once      # 立即跑一次并写心跳
-    python3 -m fundana scheduler             # 常驻：工作日 07:30 触发（跳过周六日）
+    python3 -m fundana scheduler             # 常驻：工作日 07:30 + 21:30 双窗口（跳过周六日）
+    python3 -m fundana scheduler --at 07:30   # 单窗口（或 --at 07:30,21:30 显式给多个）
 
 daily 依次执行：collect_directory → collect_status → collect_nav_snapshot → 指标（全部债基，约 52s）→ fuse → screen → freeze → publish → tracker 记账 → forward cohort → shadow-rank → shadow-forward。任何一步失败都不会替换当前发布（发布仍是唯一提交点）；forward、shadow-rank 与 shadow-forward 失败只记录在 stages，不阻断。
 
@@ -319,7 +320,9 @@ B1 快照同时解析 `showday[0]` 与 `showday[1]`：当天写 `em_b1`，前一
 
 批次号是 `daily-<有效日>-<契约版本>`（例如 `daily-2026-11-02-v10`），避免与旧日期已冻结在 v8 的批次冲突；run 同时记录 `business_date`、`nav_as_of`、`metric_as_of`、`freshness_json`。
 
-daily 只在指标算完、筛选/发布成功后才标 success；任何一步失败都不会替换当前发布。scheduler 在工作日 07:30 之后启动时，如果当天没有 success/skipped 的 daily，会先 `needs_catchup` 补跑。
+daily 只在指标算完、筛选/发布成功后才标 success；任何一步失败都不会替换当前发布。scheduler 按**窗口**判断补跑：某个窗口已过点、该窗口之后没有 success/skipped 的 daily 时先 `needs_catchup` 补跑（所以 07:30 成功不影响 21:30 照常触发）。
+
+双窗口的理由：基金净值当晚才披露，07:30 盘前窗口只能用昨日净值；21:30 晚间窗口能吃到当天净值，榜单不再结构性滞后一天。晚间没有新净值时 daily 自己 `controlled_skip`。
 
 调度器状态文件：var/state/scheduler.lock（单例）、var/state/scheduler_heartbeat.json（last_run_at / next_run_at / last_status）。
 
@@ -375,6 +378,17 @@ python3 -m fundana quality --days 7
 - `validate --cross` 必须在 `screen` 之后：阶段收益核对要用本轮的 `screen_run` 与 `fund_metric`；重复跑会覆盖该 field 的历史行（只保留最新一轮，避免重复计数）。
 - `forward --create` 每个 cohort 只能建一次（同一 run 重复建会被拒绝），`--source retro` 仅用于回测研究，不写正式证据等级。
 - 质量看板与门禁都读 `publication_gate` / `nav_cross_check` / `fetch_log`，不修改任何数据。
+
+**前瞻验证（P1-1，季度队列 + DSR）**
+
+    python3 -m fundana walkforward --years 2020,2021,2022,2023,2024,2025
+    python3 -m fundana walkforward --no-quarterly --month-day 06-30   # 旧口径对照
+    python3 -m fundana walkforward --ic-domain fixed_pass --no-write    # 只算不落盘
+
+- 默认按季度末（03-31/06-30/09-30/12-31）出队列，IC 分母取可投域 `gate_pass`；`--ic-domain fixed_pass` 只作对照。
+- 产物强制写 `reports/analysis/walkforward/walkforward-<日期>.json`、同名 `.md` 与固定 `summary.md`；`--no-write` 才跳过。
+- **验收线**：IC 的 bootstrap 95% 置信区间下界 > 0 **且** DSR ≥ 0.95 才算通过；否则结论行写「未通过前瞻验证」，报告不得据此宣称策略有效。DSR 的试验次数默认取 `RANK_KEYS` 个数（当前 10）。
+- 2026-11-20 24 队列实测：10 个排序键全部未通过（composite IC 0.017/DSR 0.260；最好的 return_1y IC 0.143/DSR 0.658）。
 
 **缓释敏感性（离线，不重跑筛选）**
 

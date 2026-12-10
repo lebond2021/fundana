@@ -1733,6 +1733,19 @@ function decisionBlock(d) {
     '<p class="code-hint">阈值快照与逐项得分在发布产物 decisions/&lt;代码&gt;.json 中；本页只显示结论。</p></div>';
 }
 
+// 份额级规模在 /funds/<code> 的 decision 里（profile 行只有家族规模与 field_src_json）；
+// 旧实现读 p.share_class_scale_billion，该字段不在 profile 载荷里，页面一直显示不出来。
+function shareScale(d) {
+  const dec = (d && d.decision) || {};
+  if (dec.share_scale_billion != null) return dec.share_scale_billion;
+  try {
+    const src = JSON.parse((d && d.profile && d.profile.field_src_json) || "{}");
+    return src.share_class_scale_billion != null ? src.share_class_scale_billion : null;
+  } catch (e) {
+    return null;
+  }
+}
+
 function profileBlock(d) {
   const f = d.fund || {}, p = d.profile || {}, L = d.labels || {}, b = d.buyable || {}, nb = d.nav_bounds || {};
   return '<div class="card"><h2 style="margin-top:0">基金档案</h2><dl class="kv">' +
@@ -1742,7 +1755,7 @@ function profileBlock(d) {
     "<dt>基金公司</dt><dd>" + esc(f.company_name || "—") + "</dd>" +
     "<dt>成立日</dt><dd class=\"mono\">" + esc(f.estab_date || "—") + "</dd>" +
     "<dt>家族规模</dt><dd>" + fmtNum(p.asset_scale_billion) + " 亿元 <span class=\"muted\">（" +
-      esc(L.scale_source || "—") + (p.share_class_scale_billion != null ? " · 本份额 " + fmtNum(p.share_class_scale_billion) + " 亿" : "") + "）</span></dd>" +
+      esc(L.scale_source || "—") + (shareScale(d) != null ? " · 本份额 " + fmtNum(shareScale(d)) + " 亿" : "") + "）</span></dd>" +
     "<dt>持续计提费</dt><dd>" + fmtNum(p.recurring_fee_pct) + " % <span class=\"muted\">管理 " +
       fmtNum(p.mgr_fee_pct) + " + 托管 " + fmtNum(p.trust_fee_pct) + " + 销售 " + fmtNum(p.sales_fee_pct) + "</span></dd>" +
     "<dt>申赎费（最高档）</dt><dd>" + fmtNum(p.max_sub_fee_pct) + " % / " + fmtNum(p.max_red_fee_pct) + " %</dd>" +
@@ -2613,7 +2626,8 @@ function crossCard(d) {
     var a = isDate ? (da || "—") : (r.value_a == null ? "—" : fmtNum(r.value_a, 4));
     var b = isDate ? (db || "—") : (r.value_b == null ? "—" : fmtNum(r.value_b, 4));
     var delta = r.delta_abs == null ? "—" : fmtNum(r.delta_abs, 4);
-    return "<tr><td>" + esc(CROSS_FIELD_CN[r.field] || r.field) + "</td>" +
+    return "<tr><td class='mono small dt'>" + esc(String(r.business_date || "").slice(5)) + "</td>" +
+      "<td>" + esc(CROSS_FIELD_CN[r.field] || r.field) + "</td>" +
       "<td class='small'>" + esc(r.source_a) + "</td>" +
       "<td class='small'>" + esc(r.source_b) + "</td>" +
       "<td class='num'>" + a + "</td><td class='num'>" + b + "</td>" +
@@ -2622,7 +2636,7 @@ function crossCard(d) {
   }).join("");
   return '<div class="card"><div class="card-head"><h3>跨源校验</h3>' +
     '<span class="muted small">不一致时双值保留，不静默择优</span></div>' +
-    '<div class="table-wrap"><table><thead><tr><th>项目</th><th>主源</th><th>对照源</th>' +
+    '<div class="table-wrap"><table><thead><tr><th>业务日</th><th>项目</th><th>主源</th><th>对照源</th>' +
     '<th class="num">主源值</th><th class="num">对照值</th><th class="num">绝对差</th>' +
     "<th>结论</th></tr></thead><tbody>" + trs + "</tbody></table></div></div>";
 }
@@ -3283,6 +3297,7 @@ async function renderResearch() {
     "回答“换 3 年会不会有人通过”，不改变正式结论。</p></div>" +
     "<div id='shadow-body'><p class='loading'>加载中…</p></div>" +
     "<h2>增强观察池</h2><div id='watch-body'><p class='loading'>加载中…</p></div>" +
+    "<h2>v9/v10 排序影子（最新一轮）</h2><div id='shadow-rank-body'><p class='loading'>加载中…</p></div>" +
     "<h2>v9/v10 影子前瞻</h2><div id='shadow-forward-body'><p class='loading'>加载中…</p></div>";
   const sel = document.getElementById("shadow-win");
   sel.addEventListener("change", function () {
@@ -3290,7 +3305,7 @@ async function renderResearch() {
     loadShadow();
   });
   document.getElementById("shadow-reload").addEventListener("click", loadShadow);
-  await Promise.all([loadShadow(), loadWatchPool(), loadShadowForward()]);
+  await Promise.all([loadShadow(), loadWatchPool(), loadShadowRank(), loadShadowForward()]);
 }
 
 async function loadShadow() {
@@ -3348,6 +3363,39 @@ async function loadShadow() {
   } catch (err) {
     body.innerHTML = notice("尚未生成 " + win + " 天影子榜：" + esc(err.message) +
       "<br>请先运行 <code>python3 -m fundana shadow --window " + win + "</code>", "warn");
+  }
+}
+
+async function loadShadowRank() {
+  const body = document.getElementById("shadow-rank-body");
+  if (!body) return;
+  try {
+    const res = await api("/research/shadow_rank?limit=40");
+    const rows = res.data || [];
+    const meta = res.meta || {};
+    const st = [
+      ["业务日", meta.business_date || "—"],
+      ["候选/基础通过/正式", [meta.candidates, meta.base_pass, meta.formal_passed].map(fmtInt).join(" / ")],
+      ["core10 v10/v9 重合", meta.core10 ? (meta.core10.overlap + "（Jaccard " + fmtNum(meta.core10.jaccard, 3) + "）") : "—"],
+      ["core50 v10/v9 重合", meta.core50 ? (meta.core50.overlap + "（Jaccard " + fmtNum(meta.core50.jaccard, 3) + "）") : "—"],
+    ].map(function (kv) { return "<tr><td class='muted'>" + esc(kv[0]) + "</td><td>" + esc(String(kv[1])) + "</td></tr>"; }).join("");
+    const trs = rows.map(function (r) {
+      return "<tr><td class='mono'>" + esc(r.fcode) + "</td>" +
+        "<td>" + esc(r.name || "—") + "</td>" +
+        "<td class='num'>" + fmtNum(r.v10_rank_score, 2) + "</td>" +
+        "<td class='num'>" + fmtNum(r.v9_rank_score, 2) + "</td>" +
+        "<td class='num'>" + fmtNum(r.delta_rank_score, 2) + "</td>" +
+        "<td class='num'>" + (String(r.v9_core50) === "1" ? "是" : "—") + "</td></tr>";
+    }).join("");
+    body.innerHTML = "<div class='table-wrap' style='max-height:none;margin-bottom:12px'><table><tbody>" + st + "</tbody></table></div>" +
+      "<div class='notice' style='margin:12px 0'>只读复算：在当前 v10 正式候选内替换 v9 长期分/排序分，不写 screen_pick，不影响发布。</div>" +
+      "<div class='table-wrap'><table><thead><tr><th>代码</th><th>名称</th><th class='num'>v10 排序分</th>" +
+      "<th class='num'>v9 排序分</th><th class='num'>差值</th><th class='num'>v9 core50</th></tr></thead><tbody>" +
+      (trs || "<tr><td colspan='6' class='muted'>本轮没有影子行</td></tr>") + "</tbody></table></div>" +
+      "<p class='code-hint'>生成时间 " + esc(meta.generated_at || "—") +
+      " · 数据源 reports/analysis/shadow_rank/ · 复算命令 <code>python3 -m fundana shadow-rank</code></p>";
+  } catch (err) {
+    body.innerHTML = notice("尚无排序影子：" + esc(err.message), "warn");
   }
 }
 

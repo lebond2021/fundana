@@ -14,17 +14,24 @@
 
 ## 0. 先选一条路
 
-三条路径共用同一套代码、配置与命令，区别只在**谁在什么时间跑 `daily`**。
+四条路径共用同一套代码、配置与命令，区别只在**谁在什么时间跑 `daily`**。
 
 | 路径 | 适合谁 | 额外需要 | 数据落在 | 每天自动 |
 | --- | --- | --- | --- | --- |
 | **A 本机跑一轮** | 想先拿到一份报告/CSV，或要改代码 | Python 3.10+、约 15GB 磁盘 | 本机 `var/` 与 `reports/` | 否 |
-| **B 本机常驻** | 要局域网网页 UI，且有台机器能一直开着 | 同 A + systemd --user 或桌面自启 | 本机 | 是（07:30 本地定时器） |
+| **B 本机常驻** | 要局域网网页 UI，且有台机器能一直开着 | 同 A + systemd --user 或桌面自启 | 本机 | 是（07:30 + 21:30 双窗口本地定时器） |
 | **C 纯 GitHub Actions** | 不想为这件事开电脑 | GitHub 账号、**公开**仓库、`gh` CLI | 仓库 Release 里的状态包 | 是（GitHub cron） |
+| **D Docker Compose** | 要长期常驻，且 Windows / Linux 用同一套 | Docker（Windows 上需 Docker Desktop + WSL2） | 命名卷 `fundana-var` / `fundana-reports` | 是（常驻 `scheduler` 容器每天 07:30 + 21:30） |
 
-**三条路径都会写同一个 SQLite 库**，所以同一时刻只允许一个写库方：
+**四条路径都会写同一个 SQLite 库**，所以同一时刻只允许一个写库方：
 SQLite 单写者，并行写会直接 `database is locked`（实测 `tail` 全量重算与 `collect` 并行时 fee 进程崩溃）。
 从 B 切到 C 或从 C 切回 B，都要先停掉另一方，见 [第 4.10 节](#410-回滚与停机)。
+
+> **本机现状（2026-11-20）**：这台 Windows 已经切到**路径 D**——`fundana-api`（网页）与
+> `fundana-scheduler`（每天 07:30 + 21:30 日更）两个容器常驻，数据在命名卷 `fundana-var` / `fundana-reports`；
+> 原生那两个计划任务（`FundANA-Web` / `FundANA-Daily`）已卸载，仓库里的 `var/`、`reports/` 已删除，
+> 宿主上不再有任何 fund 相关计划任务。路径 B 的脚本仍留在
+> [deploy/windows/](deploy/windows/README.md) 里，随时可以按原样装回去。
 
 ---
 
@@ -48,9 +55,11 @@ pip install -r requirements.txt
 > 所有命令都在**仓库根目录**执行。`python3 -m fundana` 依赖当前目录在 `sys.path` 里，
 > 在别的目录下运行会报 `No module named fundana`。
 >
-> **Windows**：原生 Windows 能改代码、跑单测、开只读网页，但 `publish` 的原子提交点依赖
-> 目录符号链接（`os.replace` 在 Windows 上不能覆盖它），全流程请走 WSL2——
-> 步骤、已知差异与排障见 [docs/windows.md](docs/windows.md)。
+> **Windows**：原生 Windows 现在能跑完整流程——发布指针拿不到符号链接权限时会自动退化成
+> **文本指针**（`fundana/publish/pointer.py`），`verify` 两种形态都认。要长期常驻优先用
+> Docker Compose（[路径 D](#35-路径-ddocker-composewindows--linux-同一套)）；没有 Docker 就用
+> [deploy/windows/](deploy/windows/README.md) 的两个计划任务。平台差异与排障见
+> [docs/windows.md](docs/windows.md)。
 
 ---
 
@@ -164,7 +173,7 @@ reports/.publication_current → runs/<run_id>/revisions/<publication_id>/
 
 ---
 
-## 3. 路径 B：本机常驻（网页 + 每日 07:30）
+## 3. 路径 B：本机常驻（网页 + 每日双窗口日更）
 
 ```bash
 scripts/daemon.sh start      # 网页(8091) + 日更调度器一起后台常驻
@@ -187,14 +196,101 @@ scripts/install-autostart.sh uninstall
 unit 名：`fundana-web.service`、`fundana-scheduler.service`。安装器按仓库实际路径渲染 unit，
 写进 `~/.config/systemd/user/`（`deploy/systemd/` 里的是参考副本，用 `%h/fund` 占位）。
 
-调度器行为：工作日 07:30 触发一次 `python3 -m fundana daily --quiet`（本地时间，Asia/Shanghai），
+调度器行为：工作日按 **双窗口** 触发 `python3 -m fundana daily --quiet`（默认 07:30 + 21:30，本地时间
+Asia/Shanghai，可用 `--at 07:30,21:30` 或 `config/app.yaml` 的 `scheduler.at` 覆盖）：
+07:30 盘前窗口只能用昨日净值（基金当晚才披露），21:30 晚间窗口能吃到当天已披露的净值，
+晚间没有新净值时 daily 自己 `controlled_skip`，不会白跑也不会多发一版。
 单例锁 + 心跳文件 `var/state/scheduler_heartbeat.json`；
 失败按 `scheduler.max_attempts`（默认 3 次、间隔 900s）重试，**publish 阶段失败不重试**；
-进程晚启动会 `needs_catchup` 补跑当天。
+进程晚启动会按**最近一个已到点的窗口**补跑（逐窗口判断，早上跑过晚上仍会跑）。
 
 网页默认绑定 `0.0.0.0:8091`（便于局域网访问）；只想本机访问把 `config/app.yaml` 的 `api.host`
 改成 `127.0.0.1`。默认只读无鉴权，可选 `api.auth_token` 启用 Bearer Token。
 **不要做端口映射暴露到公网。**
+
+---
+
+## 3.5 路径 D：Docker Compose（Windows / Linux 同一套）
+
+`compose.yaml` 把「网页 + 日更 + 状态包导入/导出」收成一个 compose 项目。镜像里固定
+Python 3.12、`TZ=Asia/Shanghai`、非 root 用户（uid 10001），数据落在两个**命名卷**而不是宿主目录
+——宿主是 Windows 还是 Linux，都不影响容器内的路径、换行符和文件权限。
+
+```bash
+docker compose build                                  # 首次，或改了代码/依赖之后
+docker compose --profile init run --rm import         # 把 inbox/ 里的状态包导入命名卷（只需一次）
+docker compose up -d                                  # 起网页 + 日更调度器（api + scheduler）
+docker compose ps && docker compose logs -f api
+docker compose --profile jobs run --rm daily          # 手工补跑一次日更
+docker compose --profile init run --rm export         # 导出状态包到 backup/
+docker compose down                                   # 停服（数据卷保留）
+```
+
+| 变量 | 默认 | 作用 |
+| --- | --- | --- |
+| `FUNDANA_BIND` | `127.0.0.1` | 宿主侧监听地址；要局域网访问改 `0.0.0.0` |
+| `FUNDANA_PORT` | `8091` | 宿主侧端口 |
+| `FUNDANA_DAILY_AT` | `07:30,21:30` | scheduler 每天哪几个时刻跑日更（容器时区，可给多个） |
+| `FUNDANA_CATCHUP_HOURS` | `12` | 容器重启后，当天这一轮错过了多久之内要补跑 |
+
+镜像、导入/导出契约、**为什么不做源码 bind mount**、排障表都在
+[deploy/docker/README.md](deploy/docker/README.md)。
+
+**日更自动化**：`compose.yaml` 里有个常驻的 `scheduler` 服务（`deploy/docker/scheduler.py`），
+它自己不退出，每天到点在容器里跑一次 `python -m fundana daily --quiet`。
+**宿主不需要任何 cron / 计划任务** —— Windows 和 Linux 都只是 `docker compose up -d`。
+
+```bash
+docker compose ps                                  # api + scheduler，两个都 healthy
+docker compose logs -f scheduler                   # 看到 "next run at 2026-11-21 07:30"（每天两次）
+docker compose run --rm scheduler --once           # 立刻补跑一轮（不常驻）
+docker compose exec scheduler cat /app/var/state/scheduler-heartbeat.json
+```
+
+它解决的问题：`daily` 服务带 `profiles: ["jobs"]`（避免每次 `up -d` 都跑一轮），所以需要一个「定时」，
+而容器里没有 cron/init。于是让一个进程常驻并按墙钟判断时间：`restart: unless-stopped` 兜崩溃，
+每 30 秒刷心跳（`--check` 即 healthcheck），容器重启后若当天这一轮还没跑且没过 `FUNDANA_CATCHUP_HOURS` 就补跑。
+同一天重复跑是安全的：`daily` 自带 `controlled_skip` 守卫。
+
+**和路径 B 的关系**：两条路径写的是**同一个 SQLite 库的两份副本**，同一时刻只能有一个在写。
+从 B 切到 D 之前先 `scripts/daemon.sh stop`；从 D 切回 B 之前先 `docker compose down`，
+并先把容器里的最新库导出回来（`--profile init run --rm export`），否则本机库停在切流那天。
+
+**原生 Windows 且没有 Docker 时**：用 [deploy/windows/](deploy/windows/README.md) 里的两个计划任务
+（`FundANA-Web` 登录自启、`FundANA-Daily` 每天 07:30 + 21:30）做等价常驻，数据同样落在 `var/` 与 `reports/`。
+装了 Docker 之后这两个原生任务都可以卸掉：网页由 `api` 容器常驻，日更由 `scheduler` 容器定时，宿主不留任何计划任务。
+
+### 3.5.1 本机迁移记录（2026-11-20，Windows 11）
+
+原来跑的是路径 B（计划任务 + 仓库内 `var/`），Docker Desktop 装好后整体搬到路径 D：
+
+```bash
+powershell -File deploy/windows/uninstall-tasks.ps1   # 1. 停并删除两个计划任务，8091 释放
+# 2. 原生库 WAL 收尾：PRAGMA wal_checkpoint(TRUNCATE) → (0,0,0)，-wal/-shm 消失
+docker compose build                                  # 3. 镜像 fundana:1.0.0
+docker compose create                                 # 4. 先让 compose 建卷（带 project 标签）
+# 5. 直接拷贝而非 import：5.4GB 库再压缩解压一遍纯属浪费
+docker run --rm -u root \
+  -v fundana-var:/dst/var -v fundana-reports:/dst/reports \
+  -v "$PWD/var:/seed/var:ro" -v "$PWD/reports:/seed/reports:ro" \
+  --entrypoint sh fundana:1.0.0 -c 'cp -a /seed/var/. /dst/var/; cp -a /seed/reports/. /dst/reports/; chown -R 10001:10001 /dst'
+docker compose up -d                                  # 6. 起服
+rm -rf var reports                                    # 7. 删掉原生那份（数据已在卷里）
+```
+
+结果：`healthz` 200（`tables: 60`、`db: /app/var/db/fundana.db`），`/api/v1/report/current` 200（639KB），
+容器内 `python -m fundana verify --fast` → `checked: 276`、`problems: []`、`gate: warning`，
+`publication_id 9df2bb2c24fa4c96afad410295264282`（与迁移前同一个发布点）。
+
+三个迁移期的坑，记在这里免得再踩：
+
+1. **卷要由 compose 建**。先用 `docker run -v` 创建同名卷再 `up`，compose 会告警
+   `volume ... was not created by Docker Compose`，且 `down -v` 行为不确定；正确顺序是
+   `docker compose create`（建卷）→ 灌数据 → `up -d`。
+2. **`.env` 只放本机覆盖项**。本机为保持和原生一致的局域网可访问，`.env` 里写了
+   `FUNDANA_BIND=0.0.0.0`；只想本机用就删掉这行（默认 `127.0.0.1`）。`.env` 已进 `.gitignore`。
+3. **容器内的"局域网地址"是网桥地址**。`172.18.0.2` 对局域网不可达，启动横幅现在会改口说
+   「容器内网地址，请用宿主 IP 访问」；宿主端口映射由 `FUNDANA_BIND`/`FUNDANA_PORT` 决定。
 
 ---
 
@@ -234,7 +330,7 @@ git push -u origin main
 > **必须是公开仓库**才有免费 Actions 分钟数；私有仓库按 Linux 2 核 2 倍计费。
 > 公开也意味着**数据全部公开**——库、CSV、报告谁都能下。不能接受就把仓库设为私有并接受计费。
 
-推送后 `ci.yml` 会立刻跑一次（语法 + 660 项单测 + 前后端契约自检），约 30 秒。**先让它绿**。
+推送后 `ci.yml` 会立刻跑一次（语法 + 671 项单测 + 前后端契约自检），约 30 秒。**先让它绿**。
 
 ### 4.3 一次性建 Pages 站点
 
@@ -416,9 +512,9 @@ gh release download state --dir /tmp/state-backup   # 想留档就定期存一�
 | --- | --- |
 | `summary.md` / `report.md` | 一页摘要 / 全量报告 |
 | `bond_stable.csv`、`bond_enhanced.csv` | 稳健榜、增强榜 |
-| `bond_core.csv`、`bond_core10.csv` | 核心精选榜（50 只）及其 10 只子集 |
+| `bond_core.csv`、`bond_core10.csv`、`bond_long.csv` | 核心精选榜（50 只）、其 10 只子集、长期核心观察榜（20 只） |
 | `bond_watch.csv`、`bond_rookie.csv`、`bond_locked.csv` | 观察榜、新锐榜、持有期 >90 天受限榜 |
-| `all_formal_candidates.csv` | 全部正式候选（含未入榜原因） |
+| `all_formal_candidates.csv` | stable/enhanced/core/core10/long 合并去重，`boards` 列写明上了哪些榜 |
 | `decisions/<fcode>.json` | 单只基金的阈值、分数、原因码、九周期指标 |
 | `diagnostics/*.csv` | 覆盖、冲突、NULL、风格证据、尾部覆盖、费用覆盖、家族重复等 |
 | `validated.json` | 逐文件 SHA256 + 大小，发布门禁的唯一凭据 |
@@ -440,7 +536,7 @@ python3 scripts/acceptance.py         # 15 条验收标准（含跨源核对、�
 bash scripts/ci.sh
 ```
 
-三步：`compileall` 全量语法 → `unittest discover -s tests`（660 项，约 9 秒）→
+三步：`compileall` 全量语法 → `unittest discover -s tests`（671 项）→
 `scripts/check_ui_contract.py`（列头说明 / 排序白名单 / SQL 列名三处静态比对）。
 CI 断言不联网、不写库；没有数据库时契约自检自动降级为静态检查。
 
@@ -534,7 +630,7 @@ grep -rn --exclude-dir=.git --exclude-dir=var --exclude-dir=reports -E '(/home/|
 | --- | --- | --- |
 | 1 | `python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt` | `python3 -c "import yaml, requests"` 无异常 |
 | 2 | `python3 -m fundana bootstrap --verify-config --migrate` | 输出含 `迁移:` 与 `表数: 62` |
-| 3 | `bash scripts/ci.sh` | `OK`（660 项）+ `结论：全部一致` |
+| 3 | `bash scripts/ci.sh` | `OK`（671 项）+ `结论：全部一致` |
 | 4 | `python3 -m fundana probe --sources all --strict` | 退出码 0 |
 | 5 | 采集（按 2.3 顺序，**串行**） | `python3 -m fundana stats` 里 `fund_nav_daily` 行数在涨 |
 | 6 | `python3 -m fundana daily --quiet` | 退出码 0，`run.json` 的 `status` 是 `ok` 或 `controlled_skip` |
