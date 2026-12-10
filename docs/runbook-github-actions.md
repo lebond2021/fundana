@@ -1,3 +1,7 @@
+> **已停用（2026-12-10，Stage 6.7）。** 正式仓库 `https://github.com/lebond2021/fundana.git`
+> 不使用 GitHub Actions：`.github/workflows/` 已移出并停用，任何 CI/发布/部署都不得依赖 Actions。
+> 本文件仅保留为历史记录；当前定时采集见 `deploy/docker/` 与 `compose.yaml` 的 `scheduler` 服务。
+
 # GitHub Actions 每日发布运行手册
 
 本仓库的每日流水线**完全跑在 GitHub 托管 runner 上**：抓净值、筛选、计算、发布报告，

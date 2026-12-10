@@ -3,6 +3,10 @@
 从公开免 Key 接口采集国内公募基金数据 → 融合成基金级事实 → 计算九周期风险收益指标 →
 按 L1–L10 规则筛选 → 原子发布带 SHA256 校验的报告。**首期只覆盖债券型基金**。
 
+> **正式仓库**：<https://github.com/lebond2021/fundana.git>（分支 `main`）。
+> **本仓库禁用 GitHub Actions**：CI、构建、发布、部署全部在开发机本地与既有 Docker 环境完成，
+> 规范见 [AGENTS.md](AGENTS.md)；`.github/workflows/` 已停用，历史工作流保留在 `.github/workflows-disabled/`。
+
 这份 README 的目标很具体：**任何人或任何 AI，从一台空机器开始照着做就能把它跑起来**，
 并且知道每一步的预期输出、失败后该看哪里。业务口径与历史决策不在这里，见 [docs/decisions.md](docs/decisions.md)。
 
@@ -20,7 +24,7 @@
 | --- | --- | --- | --- | --- |
 | **A 本机跑一轮** | 想先拿到一份报告/CSV，或要改代码 | Python 3.10+、约 15GB 磁盘 | 本机 `var/` 与 `reports/` | 否 |
 | **B 本机常驻** | 要局域网网页 UI，且有台机器能一直开着 | 同 A + systemd --user 或桌面自启 | 本机 | 是（07:30 + 21:30 双窗口本地定时器） |
-| **C 纯 GitHub Actions** | 不想为这件事开电脑 | GitHub 账号、**公开**仓库、`gh` CLI | 仓库 Release 里的状态包 | 是（GitHub cron） |
+| ``C 纯 GitHub Actions`` | **已停用（2026-12-10）**：本仓库禁止 Actions | — | — | — |
 | **D Docker Compose** | 要长期常驻，且 Windows / Linux 用同一套 | Docker（Windows 上需 Docker Desktop + WSL2） | 命名卷 `fundana-var` / `fundana-reports` | 是（常驻 `scheduler` 容器每天 07:30 + 21:30） |
 
 **四条路径都会写同一个 SQLite 库**，所以同一时刻只允许一个写库方：
@@ -294,7 +298,12 @@ rm -rf var reports                                    # 7. 删掉原生那份（
 
 ---
 
-## 4. 路径 C：纯 GitHub Actions（不依赖本机）
+## 4. ``路径 C：纯 GitHub Actions``（已停用）
+
+> **本节自 2026-12-10 起停用。** 正式仓库 `lebond2021/fundana` 不使用 GitHub Actions：
+> 禁止 `workflow_dispatch`/`repository_dispatch`/API 触发，禁止新增或启用 workflow，
+> 禁止把 CI、构建、发布、部署依赖 Actions。测试用 `bash scripts/ci.sh` 本地跑，
+> 定时采集用路径 D（Docker Compose 的 scheduler 容器）。以下内容仅作历史参考。
 
 这条路径把「抓净值 → 筛选 → 计算 → 发布」整体搬到 GitHub 托管 runner：每天定时拉一个
 **状态包**（瘦身后的数据库 + 最近几期报告）→ 跑 `daily` → 把新状态包推回去 → 部署静态站。
@@ -676,6 +685,6 @@ grep -rn --exclude-dir=.git --exclude-dir=var --exclude-dir=reports -E '(/home/|
 | [docs/formula-contract.md](docs/formula-contract.md) | 指标公式契约（版本化，可回放） |
 | [docs/data-catalog.md](docs/data-catalog.md) | 表结构与字段口径 |
 | [docs/runbook.md](docs/runbook.md) | 本机运行手册（采集耗时、增量策略、维护） |
-| [docs/runbook-github-actions.md](docs/runbook-github-actions.md) | GitHub Actions 每日发布手册（时间线、状态包契约、排障、回滚） |
+| [docs/runbook-github-actions.md](docs/runbook-github-actions.md) | **已停用**的 GitHub Actions 发布手册（仅历史参考） |
 | [docs/web.md](docs/web.md) | 网页前端与 API |
 | [docs/windows.md](docs/windows.md) | Windows 迁移：WSL2 / 原生差异、状态包恢复、排障 |
