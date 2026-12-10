@@ -1,6 +1,6 @@
 {
-  "stage": "stage6",
-  "generated_at": "2026-12-10T09:49:47+08:00",
+  "stage": "6.9",
+  "generated_at": "2026-12-10T19:40:00+08:00",
   "scope": {
     "production_writes": 0,
     "production_image": "fundana:1.0.2 (rc13)",
@@ -11048,6 +11048,4601 @@
         ],
         "github_actions": "NOT_USED"
       },
+      "resource_governance": "PASS"
+    }
+  },
+  "stage69": {
+    "metadata": {
+      "stage": "6.9",
+      "window": "2026-12-10T17:55+08:00 .. 2026-12-10T19:40+08:00",
+      "instruction_ref": "m15789 (19 sections)",
+      "repo": "C:/Users/nick/Documents/fund/fund",
+      "git": {
+        "head": "438839a",
+        "code_commits": [
+          "c81be58",
+          "304f122",
+          "8fc5832",
+          "438839a"
+        ],
+        "pushed": true,
+        "remote": "https://github.com/lebond2021/fundana.git",
+        "actions_used": false
+      },
+      "production": {
+        "image": "fundana:1.0.10",
+        "image_id": "sha256:fade92004c2eaf08637650fe63152a772d555d5945bb7bca72336957681cdc6b",
+        "image_alias": "fundana:1.0.10-rc1",
+        "git_sha_build_arg": "8fc5832",
+        "schema": "0058",
+        "generation": 97,
+        "publication_id": "908d533c7a444b9ca30bdd2b9fec6890",
+        "nav_as_of": "2026-12-09",
+        "metric_as_of": "2026-12-09",
+        "containers": [
+          "fundana-api",
+          "fundana-scheduler"
+        ],
+        "health": "healthy",
+        "previous": [
+          "fundana:1.0.9 (sha256:169537687ff4...)",
+          "fundana:1.0.7 (sha256:7a72ea02...)"
+        ]
+      }
+    },
+    "regression": {
+      "host": {
+        "tests": 1451,
+        "skipped": 12,
+        "passed": 1439,
+        "seconds": 139.7,
+        "note": "1451 collected incl. 12 skipped; non-skipped 1439"
+      },
+      "image": {
+        "tests": 1451,
+        "skipped": 12,
+        "seconds": 144.6
+      },
+      "delivered_py_files": 138,
+      "sha_mismatch": 0,
+      "new_suites": [
+        "tests/test_stage69.py (11 + 9 = 20)",
+        "tests/test_stage69_gate_matrix.py (8)"
+      ],
+      "fixed_after_first_run": [
+        "tests/test_schema_boot.py::test_serve_calls_ensure_schema_before_serving -> renamed test_serve_prepares_schema_before_serving",
+        "tests/test_coverage_policy.py: MONDAYS += 2026-12-07; weekly fixture semantics documented"
+      ]
+    },
+    "code_changes": [
+      {
+        "id": "F-60",
+        "module": "fundana/coverage_policy.py",
+        "detail": "due_basis six values (calendar/carryover_missed/weekly_no_cadence/conservative_class/lifecycle_pending/not_due_calendar); _is_due by basis; build_row emits due_basis/missed_expected/latest_expected/weekly_stale; summarize emits due_basis_mix/weekly_stale_over_30td + by_class due_calendar/due_carryover/due_no_cadence/weekly_stale",
+        "constants": {
+          "WEEKLY_STALE_TD": 30
+        }
+      },
+      {
+        "id": "F-58",
+        "module": "fundana/backup.py::_db_facts",
+        "detail": "adds published_nav_as_of, published_metric_as_of, db_latest_nav_date, db_latest_metric_date, backup_created_at, nav_as_of_source; nav_as_of kept for compatibility"
+      },
+      {
+        "id": "F-59",
+        "module": "fundana/freshness.py::publication_view + fundana/api/server.py",
+        "detail": "returns {at_publication, current, published_nav_as_of, published_metric_as_of, derived, note}; /rankings meta gains freshness_scope=at_publication, freshness_current, freshness_derived"
+      },
+      {
+        "id": "F-61",
+        "module": "fundana/strategy_evidence.py",
+        "detail": "research.provenance=asserted vs computed.provenance=recomputed_from_pit_snapshots; computed rank_ic_fwd180_mean=-0.019, ci95 [-0.0983,0.0566], cohorts_with_fwd180=10"
+      },
+      {
+        "id": "S14",
+        "module": "fundana/api/server.py::prepare_schema + fundana/db.py::pending_migrations",
+        "detail": "serve refuses implicit migration (SystemExit(3)) unless FUNDANA_AUTO_MIGRATE in (1,true,yes,on); pending_migrations reads mode=ro"
+      },
+      {
+        "id": "S5.2",
+        "module": "tests/test_metric_reference.py",
+        "detail": "dividend docstring fixed: D = dAcc - dNav = 0.050 -> +3%; new D=0.030 -> +1%; new multi-dividend compounding 4.051% (reinvested) vs 4.000% (cash)"
+      },
+      {
+        "id": "S5.3",
+        "module": "fundana/metrics/window.py + engine.py",
+        "detail": "split_kind(clean|unproven), CLEAN_SPLIT_FACTORS, split_events/split_unproven counted into undefined_reasons_json"
+      },
+      {
+        "id": "S13",
+        "module": "fundana/multisource.py (new) + fundana/daily.py + server.py",
+        "detail": "DEFAULTS tx_nav limit 40 / dj_nav limit 10, enabled=False, dry_run=True, budgets clamp-only; per-source try/except; hooked between gap_queue and runcontext.build; /api/v1/meta/multisource"
+      }
+    ],
+    "return_reconstruction": {
+      "basis_distribution_365d": {
+        "accum_proxy": 47,
+        "daily_growth_pct": 8304,
+        "none": 59,
+        "price_return_proxy": 1
+      },
+      "verdict_counts": {
+        "VERIFIED_TOTAL_RETURN": {
+          "n": 30,
+          "basis": {
+            "accum_proxy": 23,
+            "none": 7
+          }
+        },
+        "PROXY_ONLY": {
+          "n": 24,
+          "basis": {
+            "accum_proxy": 24
+          }
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "n": 52,
+          "basis": {
+            "none": 51,
+            "price_return_proxy": 1
+          }
+        },
+        "CONFLICT": {
+          "n": 1,
+          "basis": {
+            "none": 1
+          }
+        }
+      },
+      "verdict_funds_sample": [
+        {
+          "fcode": "027666",
+          "name": "财通资管璟兴债券A",
+          "type_text": "债券型-混合二级",
+          "basis": "accum_proxy",
+          "basis_quality": "proxy_accum",
+          "n_obs": 26,
+          "span": 106,
+          "annual": null,
+          "nav_rows": 26,
+          "rows_with_growth": 22,
+          "rows_with_acc": 26,
+          "acc_vs_growth_pairs": 21,
+          "acc_vs_growth_median_abs": 0.001124,
+          "acc_vs_growth_max_abs": 0.418911,
+          "reasons": "[\"coverage_gap:259d\", \"insufficient_points:26<42\", \"return_basis:accum_proxy\", \"proxy_rows:25\"]",
+          "first_nav": "2026-08-25",
+          "last_nav": "2026-12-09",
+          "sources": [
+            "em_b1",
+            "em_pzd"
+          ],
+          "verdict": "VERIFIED_TOTAL_RETURN",
+          "why": "累计净值隐含日收益与供应商自报日增长率一致（中位绝对差<=0.05pp），累计口径可作总收益使用"
+        },
+        {
+          "fcode": "027667",
+          "name": "财通资管璟兴债券C",
+          "type_text": "债券型-混合二级",
+          "basis": "accum_proxy",
+          "basis_quality": "proxy_accum",
+          "n_obs": 26,
+          "span": 106,
+          "annual": null,
+          "nav_rows": 26,
+          "rows_with_growth": 22,
+          "rows_with_acc": 26,
+          "acc_vs_growth_pairs": 21,
+          "acc_vs_growth_median_abs": 0.001311,
+          "acc_vs_growth_max_abs": 0.419036,
+          "reasons": "[\"coverage_gap:259d\", \"insufficient_points:26<42\", \"return_basis:accum_proxy\", \"proxy_rows:25\"]",
+          "first_nav": "2026-08-25",
+          "last_nav": "2026-12-09",
+          "sources": [
+            "em_b1",
+            "em_pzd"
+          ],
+          "verdict": "VERIFIED_TOTAL_RETURN",
+          "why": "累计净值隐含日收益与供应商自报日增长率一致（中位绝对差<=0.05pp），累计口径可作总收益使用"
+        },
+        {
+          "fcode": "027788",
+          "name": "招商资管睿泰债券A",
+          "type_text": "债券型-混合二级",
+          "basis": "accum_proxy",
+          "basis_quality": "proxy_accum",
+          "n_obs": 10,
+          "span": 19,
+          "annual": null,
+          "nav_rows": 10,
+          "rows_with_growth": 8,
+          "rows_with_acc": 10,
+          "acc_vs_growth_pairs": 8,
+          "acc_vs_growth_median_abs": 0.0,
+          "acc_vs_growth_max_abs": 1.2e-05,
+          "reasons": "[\"coverage_gap:346d\", \"insufficient_points:10<202\", \"return_basis:accum_proxy\", \"proxy_rows:9\"]",
+          "first_nav": "2026-11-20",
+          "last_nav": "2026-12-09",
+          "sources": [
+            "em_b1"
+          ],
+          "verdict": "VERIFIED_TOTAL_RETURN",
+          "why": "累计净值隐含日收益与供应商自报日增长率一致（中位绝对差<=0.05pp），累计口径可作总收益使用"
+        },
+        {
+          "fcode": "027789",
+          "name": "招商资管睿泰债券C",
+          "type_text": "债券型-混合二级",
+          "basis": "accum_proxy",
+          "basis_quality": "proxy_accum",
+          "n_obs": 10,
+          "span": 19,
+          "annual": null,
+          "nav_rows": 10,
+          "rows_with_growth": 8,
+          "rows_with_acc": 10,
+          "acc_vs_growth_pairs": 8,
+          "acc_vs_growth_median_abs": 1e-06,
+          "acc_vs_growth_max_abs": 5e-06,
+          "reasons": "[\"coverage_gap:346d\", \"insufficient_points:10<202\", \"return_basis:accum_proxy\", \"proxy_rows:9\"]",
+          "first_nav": "2026-11-20",
+          "last_nav": "2026-12-09",
+          "sources": [
+            "em_b1"
+          ],
+          "verdict": "VERIFIED_TOTAL_RETURN",
+          "why": "累计净值隐含日收益与供应商自报日增长率一致（中位绝对差<=0.05pp），累计口径可作总收益使用"
+        },
+        {
+          "fcode": "027899",
+          "name": "创金合信泰利6个月持有期债券A",
+          "type_text": "债券型-混合二级",
+          "basis": "accum_proxy",
+          "basis_quality": "proxy_accum",
+          "n_obs": 17,
+          "span": 92,
+          "annual": null,
+          "nav_rows": 17,
+          "rows_with_growth": 12,
+          "rows_with_acc": 17,
+          "acc_vs_growth_pairs": 11,
+          "acc_vs_growth_median_abs": 0.030012,
+          "acc_vs_growth_max_abs": 0.259948,
+          "reasons": "[\"coverage_gap:273d\", \"insufficient_points:17<42\", \"return_basis:accum_proxy\", \"proxy_rows:16\"]",
+          "first_nav": "2026-09-08",
+          "last_nav": "2026-12-09",
+          "sources": [
+            "em_b1",
+            "em_pzd"
+          ],
+          "verdict": "VERIFIED_TOTAL_RETURN",
+          "why": "累计净值隐含日收益与供应商自报日增长率一致（中位绝对差<=0.05pp），累计口径可作总收益使用"
+        },
+        {
+          "fcode": "027900",
+          "name": "创金合信泰利6个月持有期债券C",
+          "type_text": "债券型-混合二级",
+          "basis": "accum_proxy",
+          "basis_quality": "proxy_accum",
+          "n_obs": 17,
+          "span": 92,
+          "annual": null,
+          "nav_rows": 17,
+          "rows_with_growth": 12,
+          "rows_with_acc": 17,
+          "acc_vs_growth_pairs": 11,
+          "acc_vs_growth_median_abs": 0.020008,
+          "acc_vs_growth_max_abs": 0.26,
+          "reasons": "[\"coverage_gap:273d\", \"insufficient_points:17<42\", \"return_basis:accum_proxy\", \"proxy_rows:16\"]",
+          "first_nav": "2026-09-08",
+          "last_nav": "2026-12-09",
+          "sources": [
+            "em_b1",
+            "em_pzd"
+          ],
+          "verdict": "VERIFIED_TOTAL_RETURN",
+          "why": "累计净值隐含日收益与供应商自报日增长率一致（中位绝对差<=0.05pp），累计口径可作总收益使用"
+        },
+        {
+          "fcode": "027944",
+          "name": "格林中债0-5年政金债指数A",
+          "type_text": "指数型-固收",
+          "basis": "accum_proxy",
+          "basis_quality": "proxy_accum",
+          "n_obs": 12,
+          "span": 18,
+          "annual": null,
+          "nav_rows": 12,
+          "rows_with_growth": 5,
+          "rows_with_acc": 12,
+          "acc_vs_growth_pairs": 4,
+          "acc_vs_growth_median_abs": 0.0,
+          "acc_vs_growth_max_abs": 0.01,
+          "reasons": "[\"coverage_gap:346d\", \"insufficient_points:12<202\", \"return_basis:accum_proxy\", \"proxy_rows:11\"]",
+          "first_nav": "2026-11-20",
+          "last_nav": "2026-12-08",
+          "sources": [
+            "em_b1",
+            "em_pzd"
+          ],
+          "verdict": "PROXY_ONLY",
+          "why": "无自报日增长率可比对，只能用累计净值代理总收益"
+        },
+        {
+          "fcode": "027945",
+          "name": "格林中债0-5年政金债指数C",
+          "type_text": "指数型-固收",
+          "basis": "accum_proxy",
+          "basis_quality": "proxy_accum",
+          "n_obs": 12,
+          "span": 18,
+          "annual": null,
+          "nav_rows": 12,
+          "rows_with_growth": 5,
+          "rows_with_acc": 12,
+          "acc_vs_growth_pairs": 4,
+          "acc_vs_growth_median_abs": 0.005,
+          "acc_vs_growth_max_abs": 0.01,
+          "reasons": "[\"coverage_gap:346d\", \"insufficient_points:12<202\", \"return_basis:accum_proxy\", \"proxy_rows:11\"]",
+          "first_nav": "2026-11-20",
+          "last_nav": "2026-12-08",
+          "sources": [
+            "em_b1",
+            "em_pzd"
+          ],
+          "verdict": "PROXY_ONLY",
+          "why": "无自报日增长率可比对，只能用累计净值代理总收益"
+        },
+        {
+          "fcode": "027952",
+          "name": "兴业福泰90天持有期债券A",
+          "type_text": "债券型-混合一级",
+          "basis": "accum_proxy",
+          "basis_quality": "proxy_accum",
+          "n_obs": 22,
+          "span": 99,
+          "annual": null,
+          "nav_rows": 22,
+          "rows_with_growth": 18,
+          "rows_with_acc": 22,
+          "acc_vs_growth_pairs": 17,
+          "acc_vs_growth_median_abs": 0.000675,
+          "acc_vs_growth_max_abs": 0.199402,
+          "reasons": "[\"coverage_gap:266d\", \"insufficient_points:22<42\", \"return_basis:accum_proxy\", \"proxy_rows:21\"]",
+          "first_nav": "2026-09-01",
+          "last_nav": "2026-12-09",
+          "sources": [
+            "em_b1",
+            "em_pzd"
+          ],
+          "verdict": "VERIFIED_TOTAL_RETURN",
+          "why": "累计净值隐含日收益与供应商自报日增长率一致（中位绝对差<=0.05pp），累计口径可作总收益使用"
+        },
+        {
+          "fcode": "027953",
+          "name": "兴业福泰90天持有期债券C",
+          "type_text": "债券型-混合一级",
+          "basis": "accum_proxy",
+          "basis_quality": "proxy_accum",
+          "n_obs": 22,
+          "span": 99,
+          "annual": null,
+          "nav_rows": 22,
+          "rows_with_growth": 18,
+          "rows_with_acc": 22,
+          "acc_vs_growth_pairs": 17,
+          "acc_vs_growth_median_abs": 0.000678,
+          "acc_vs_growth_max_abs": 0.199442,
+          "reasons": "[\"coverage_gap:266d\", \"insufficient_points:22<42\", \"return_basis:accum_proxy\", \"proxy_rows:21\"]",
+          "first_nav": "2026-09-01",
+          "last_nav": "2026-12-09",
+          "sources": [
+            "em_b1",
+            "em_pzd"
+          ],
+          "verdict": "VERIFIED_TOTAL_RETURN",
+          "why": "累计净值隐含日收益与供应商自报日增长率一致（中位绝对差<=0.05pp），累计口径可作总收益使用"
+        },
+        {
+          "fcode": "027975",
+          "name": "东兴增利债券A",
+          "type_text": "债券型-混合二级",
+          "basis": "accum_proxy",
+          "basis_quality": "proxy_accum",
+          "n_obs": 14,
+          "span": 43,
+          "annual": null,
+          "nav_rows": 14,
+          "rows_with_growth": 10,
+          "rows_with_acc": 14,
+          "acc_vs_growth_pairs": 9,
+          "acc_vs_growth_median_abs": 9e-06,
+          "acc_vs_growth_max_abs": 2e-05,
+          "reasons": "[\"coverage_gap:322d\", \"insufficient_points:14<42\", \"return_basis:accum_proxy\", \"proxy_rows:13\"]",
+          "first_nav": "2026-10-27",
+          "last_nav": "2026-12-09",
+          "sources": [
+            "em_b1",
+            "em_pzd"
+          ],
+          "verdict": "VERIFIED_TOTAL_RETURN",
+          "why": "累计净值隐含日收益与供应商自报日增长率一致（中位绝对差<=0.05pp），累计口径可作总收益使用"
+        },
+        {
+          "fcode": "027976",
+          "name": "东兴增利债券C",
+          "type_text": "债券型-混合二级",
+          "basis": "accum_proxy",
+          "basis_quality": "proxy_accum",
+          "n_obs": 14,
+          "span": 43,
+          "annual": null,
+          "nav_rows": 14,
+          "rows_with_growth": 10,
+          "rows_with_acc": 14,
+          "acc_vs_growth_pairs": 9,
+          "acc_vs_growth_median_abs": 1.2e-05,
+          "acc_vs_growth_max_abs": 1.5e-05,
+          "reasons": "[\"coverage_gap:322d\", \"insufficient_points:14<42\", \"return_basis:accum_proxy\", \"proxy_rows:13\"]",
+          "first_nav": "2026-10-27",
+          "last_nav": "2026-12-09",
+          "sources": [
+            "em_b1",
+            "em_pzd"
+          ],
+          "verdict": "VERIFIED_TOTAL_RETURN",
+          "why": "累计净值隐含日收益与供应商自报日增长率一致（中位绝对差<=0.05pp），累计口径可作总收益使用"
+        },
+        {
+          "fcode": "028344",
+          "name": "鹏扬优利债券A",
+          "type_text": "债券型-混合二级",
+          "basis": "accum_proxy",
+          "basis_quality": "proxy_accum",
+          "n_obs": 22,
+          "span": 100,
+          "annual": null,
+          "nav_rows": 22,
+          "rows_with_growth": 18,
+          "rows_with_acc": 22,
+          "acc_vs_growth_pairs": 17,
+          "acc_vs_growth_median_abs": 0.01,
+          "acc_vs_growth_max_abs": 0.43177,
+          "reasons": "[\"coverage_gap:265d\", \"insufficient_points:22<42\", \"return_basis:accum_proxy\", \"proxy_rows:21\"]",
+          "first_nav": "2026-08-31",
+          "last_nav": "2026-12-09",
+          "sources": [
+            "em_b1",
+            "em_pzd"
+          ],
+          "verdict": "VERIFIED_TOTAL_RETURN",
+          "why": "累计净值隐含日收益与供应商自报日增长率一致（中位绝对差<=0.05pp），累计口径可作总收益使用"
+        },
+        {
+          "fcode": "028345",
+          "name": "鹏扬优利债券C",
+          "type_text": "债券型-混合二级",
+          "basis": "accum_proxy",
+          "basis_quality": "proxy_accum",
+          "n_obs": 22,
+          "span": 100,
+          "annual": null,
+          "nav_rows": 22,
+          "rows_with_growth": 18,
+          "rows_with_acc": 22,
+          "acc_vs_growth_pairs": 17,
+          "acc_vs_growth_median_abs": 0.001551,
+          "acc_vs_growth_max_abs": 0.4319,
+          "reasons": "[\"coverage_gap:265d\", \"insufficient_points:22<42\", \"return_basis:accum_proxy\", \"proxy_rows:21\"]",
+          "first_nav": "2026-08-31",
+          "last_nav": "2026-12-09",
+          "sources": [
+            "em_b1",
+            "em_pzd"
+          ],
+          "verdict": "VERIFIED_TOTAL_RETURN",
+          "why": "累计净值隐含日收益与供应商自报日增长率一致（中位绝对差<=0.05pp），累计口径可作总收益使用"
+        },
+        {
+          "fcode": "028440",
+          "name": "长盛聚益债券A",
+          "type_text": "债券型-混合二级",
+          "basis": "accum_proxy",
+          "basis_quality": "proxy_accum",
+          "n_obs": 26,
+          "span": 106,
+          "annual": null,
+          "nav_rows": 26,
+          "rows_with_growth": 22,
+          "rows_with_acc": 26,
+          "acc_vs_growth_pairs": 21,
+          "acc_vs_growth_median_abs": 0.000155,
+          "acc_vs_growth_max_abs": 0.219298,
+          "reasons": "[\"coverage_gap:259d\", \"insufficient_points:26<42\", \"return_basis:accum_proxy\", \"proxy_rows:25\"]",
+          "first_nav": "2026-08-25",
+          "last_nav": "2026-12-09",
+          "sources": [
+            "em_b1",
+            "em_pzd"
+          ],
+          "verdict": "VERIFIED_TOTAL_RETURN",
+          "why": "累计净值隐含日收益与供应商自报日增长率一致（中位绝对差<=0.05pp），累计口径可作总收益使用"
+        }
+      ],
+      "verdict_funds_note": "full per-fund verdicts in audit/2026-12-api-audit/stage69/basis_verify.json",
+      "gaps": {
+        "dropped_gt0": 883,
+        "quality": {
+          "primary": 8304,
+          "none": 59,
+          "proxy_accum": 47,
+          "proxy_price": 1
+        },
+        "span_lt360": 1007,
+        "sample": [
+          {
+            "fcode": "006651",
+            "n": 81,
+            "median_gap": 1.0,
+            "max_gap": 8,
+            "gaps_gt7": 1
+          },
+          {
+            "fcode": "010579",
+            "n": 207,
+            "median_gap": 1.0,
+            "max_gap": 11,
+            "gaps_gt7": 2
+          },
+          {
+            "fcode": "012489",
+            "n": 79,
+            "median_gap": 1.0,
+            "max_gap": 8,
+            "gaps_gt7": 1
+          },
+          {
+            "fcode": "016949",
+            "n": 135,
+            "median_gap": 1.0,
+            "max_gap": 8,
+            "gaps_gt7": 2
+          },
+          {
+            "fcode": "017286",
+            "n": 228,
+            "median_gap": 1,
+            "max_gap": 11,
+            "gaps_gt7": 2
+          },
+          {
+            "fcode": "020490",
+            "n": 80,
+            "median_gap": 1,
+            "max_gap": 8,
+            "gaps_gt7": 1
+          },
+          {
+            "fcode": "020794",
+            "n": 15,
+            "median_gap": 1.0,
+            "max_gap": 3,
+            "gaps_gt7": 0
+          },
+          {
+            "fcode": "021743",
+            "n": 63,
+            "median_gap": 1.0,
+            "max_gap": 8,
+            "gaps_gt7": 1
+          },
+          {
+            "fcode": "022876",
+            "n": 199,
+            "median_gap": 1.0,
+            "max_gap": 11,
+            "gaps_gt7": 2
+          },
+          {
+            "fcode": "023012",
+            "n": 111,
+            "median_gap": 1.0,
+            "max_gap": 8,
+            "gaps_gt7": 1
+          },
+          {
+            "fcode": "023020",
+            "n": 52,
+            "median_gap": 1,
+            "max_gap": 8,
+            "gaps_gt7": 1
+          },
+          {
+            "fcode": "023025",
+            "n": 10,
+            "median_gap": 1,
+            "max_gap": 3,
+            "gaps_gt7": 0
+          },
+          {
+            "fcode": "024128",
+            "n": 235,
+            "median_gap": 1.0,
+            "max_gap": 11,
+            "gaps_gt7": 2
+          },
+          {
+            "fcode": "024129",
+            "n": 235,
+            "median_gap": 1.0,
+            "max_gap": 11,
+            "gaps_gt7": 2
+          },
+          {
+            "fcode": "024515",
+            "n": 165,
+            "median_gap": 1.0,
+            "max_gap": 14,
+            "gaps_gt7": 2
+          },
+          {
+            "fcode": "024516",
+            "n": 165,
+            "median_gap": 1.0,
+            "max_gap": 14,
+            "gaps_gt7": 2
+          },
+          {
+            "fcode": "024671",
+            "n": 230,
+            "median_gap": 1,
+            "max_gap": 11,
+            "gaps_gt7": 2
+          },
+          {
+            "fcode": "024945",
+            "n": 217,
+            "median_gap": 1.0,
+            "max_gap": 11,
+            "gaps_gt7": 3
+          },
+          {
+            "fcode": "024946",
+            "n": 217,
+            "median_gap": 1.0,
+            "max_gap": 11,
+            "gaps_gt7": 3
+          },
+          {
+            "fcode": "024956",
+            "n": 175,
+            "median_gap": 1.0,
+            "max_gap": 14,
+            "gaps_gt7": 2
+          },
+          {
+            "fcode": "024957",
+            "n": 175,
+            "median_gap": 1.0,
+            "max_gap": 14,
+            "gaps_gt7": 2
+          },
+          {
+            "fcode": "024966",
+            "n": 199,
+            "median_gap": 1.0,
+            "max_gap": 11,
+            "gaps_gt7": 2
+          },
+          {
+            "fcode": "024967",
+            "n": 199,
+            "median_gap": 1.0,
+            "max_gap": 11,
+            "gaps_gt7": 2
+          },
+          {
+            "fcode": "024968",
+            "n": 174,
+            "median_gap": 1,
+            "max_gap": 14,
+            "gaps_gt7": 2
+          },
+          {
+            "fcode": "024969",
+            "n": 174,
+            "median_gap": 1,
+            "max_gap": 14,
+            "gaps_gt7": 2
+          },
+          {
+            "fcode": "024997",
+            "n": 168,
+            "median_gap": 1,
+            "max_gap": 8,
+            "gaps_gt7": 1
+          },
+          {
+            "fcode": "024998",
+            "n": 168,
+            "median_gap": 1,
+            "max_gap": 8,
+            "gaps_gt7": 1
+          },
+          {
+            "fcode": "024999",
+            "n": 228,
+            "median_gap": 1,
+            "max_gap": 11,
+            "gaps_gt7": 2
+          },
+          {
+            "fcode": "025096",
+            "n": 201,
+            "median_gap": 1.0,
+            "max_gap": 11,
+            "gaps_gt7": 2
+          },
+          {
+            "fcode": "025097",
+            "n": 201,
+            "median_gap": 1.0,
+            "max_gap": 11,
+            "gaps_gt7": 2
+          }
+        ]
+      },
+      "zero_drawdown_summary": {
+        "count": 3,
+        "note": "full list in basis_verify.json; 116 mostly_flat_quotes + 56 near_zero_vol + 0 genuine"
+      },
+      "accum_proxy_47": {
+        "all_annual_null": true,
+        "first_nav_range": "2026-10-23 .. 2026-11-20",
+        "span_days_range": [
+          18,
+          106
+        ],
+        "sources": [
+          "em_b1",
+          "em_pzd"
+        ],
+        "note": "new funds only; excluded from percentile and scoring today"
+      },
+      "price_return_proxy_213907": {
+        "flags": [
+          "return_proxy"
+        ],
+        "is_comparable": 0,
+        "screen_decision": {
+          "layer_reached": "L1",
+          "passed": 0,
+          "reasons": [
+            "metric_return_proxy"
+          ]
+        },
+        "metrics": {
+          "annual_pct": 1.46,
+          "vol_pct": 3.76,
+          "mdd_pct": 4.71,
+          "sharpe": -0.047,
+          "sortino": 0.578,
+          "calmar": 0.31
+        },
+        "blocked": true
+      },
+      "dividend_semantics": {
+        "identity": "D = dAcc - dNav",
+        "case_3pct": {
+          "nav": [
+            1.0,
+            0.98
+          ],
+          "acc": [
+            1.0,
+            1.03
+          ],
+          "D": 0.05,
+          "total_return_pct": 3.0
+        },
+        "case_1pct": {
+          "nav": [
+            1.0,
+            0.98
+          ],
+          "acc": [
+            1.0,
+            1.01
+          ],
+          "D": 0.03,
+          "total_return_pct": 1.0
+        },
+        "multi_dividend": {
+          "path": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              0.98,
+              1.03
+            ],
+            [
+              0.97,
+              1.04
+            ]
+          ],
+          "chained_pct": 4.051,
+          "cash_basis_pct": 4.0,
+          "note": "chained = reinvest at ex-div NAV; cash = dAcc/acc0; both legitimate, code uses chained"
+        },
+        "test_file": "tests/test_metric_reference.py"
+      },
+      "gap_stats": {
+        "dropped_obs_gt0": 883,
+        "return_span_lt_360": 1007,
+        "old_report_values": {
+          "dropped_obs_gt0": 874,
+          "return_span_lt_360": 942
+        },
+        "sample_30_median_gap_days": 1,
+        "sample_30_max_gap_days": [
+          8,
+          11
+        ]
+      },
+      "open": "F-66: mdd of gap funds is observed-only, not labeled"
+    },
+    "risk_metrics": {
+      "sortino_contract": {
+        "mar_default": 0.0,
+        "mar_per": "(1+MAR)^(1/freq)-1",
+        "numerator": "annual_dec - MAR",
+        "denominator": "downside deviation over all obs below mar_per"
+      },
+      "cap_study": {
+        "n_rows": 8411,
+        "scored_n": 7371,
+        "style_n": {
+          "bond_convertible": 573,
+          "bond_primary_enhanced": 482,
+          "bond_pure": 2945,
+          "bond_credit": 438,
+          "bond_secondary_enhanced": 1091,
+          "bond_short": 927,
+          "bond_rate": 264,
+          "bond_index": 651
+        },
+        "per_metric": {
+          "sortino": {
+            "cap_hit_n": 1579,
+            "cap_hit_rate": 0.2142,
+            "capped_min": -2.63227626317147,
+            "capped_max": 10.0,
+            "raw_min": -2.6323,
+            "raw_max": 586.3354,
+            "raw_q50": 6.136,
+            "raw_q95": 25.2501,
+            "raw_q99": 70.2648,
+            "delta_pct_mean": -0.0,
+            "delta_pct_q05": -8.3258,
+            "delta_pct_q50": 0.0,
+            "delta_pct_q95": 8.3258,
+            "delta_pct_min": -31.6757,
+            "delta_pct_max": 31.6757,
+            "n_delta_nonzero": 1574,
+            "biggest_tie_capped": [
+              [
+                10.0,
+                1579
+              ],
+              [
+                5.935983,
+                2
+              ],
+              [
+                -0.553361,
+                2
+              ]
+            ],
+            "biggest_tie_raw": [
+              [
+                5.935983,
+                2
+              ],
+              [
+                -0.553361,
+                2
+              ],
+              [
+                6.187577,
+                2
+              ]
+            ]
+          },
+          "sharpe": {
+            "cap_hit_n": 162,
+            "cap_hit_rate": 0.022,
+            "capped_min": -5.0,
+            "capped_max": 5.0,
+            "raw_min": -19.4482,
+            "raw_max": 25.9429,
+            "raw_q50": 1.0993,
+            "raw_q95": 3.0383,
+            "raw_q99": 5.2538,
+            "delta_pct_mean": 0.0,
+            "delta_pct_q05": 0.0,
+            "delta_pct_q50": 0.0,
+            "delta_pct_q95": 0.0,
+            "delta_pct_min": -3.7634,
+            "delta_pct_max": 3.7634,
+            "n_delta_nonzero": 154,
+            "biggest_tie_capped": [
+              [
+                5.0,
+                82
+              ],
+              [
+                -5.0,
+                80
+              ],
+              [
+                1.45826,
+                2
+              ]
+            ],
+            "biggest_tie_raw": [
+              [
+                1.45826,
+                2
+              ],
+              [
+                2.201892,
+                2
+              ],
+              [
+                2.06318,
+                2
+              ]
+            ]
+          },
+          "calmar": {
+            "cap_hit_n": 539,
+            "cap_hit_rate": 0.0731,
+            "capped_min": -1.0034235986832696,
+            "capped_max": 20.0,
+            "raw_min": -1.0034,
+            "raw_max": 1014.553,
+            "raw_q50": 5.0374,
+            "raw_q95": 29.6343,
+            "raw_q99": 107.5976,
+            "delta_pct_mean": 0.0,
+            "delta_pct_q05": 0.0,
+            "delta_pct_q50": 0.0,
+            "delta_pct_q95": 0.0,
+            "delta_pct_min": -8.5946,
+            "delta_pct_max": 8.5946,
+            "n_delta_nonzero": 538,
+            "biggest_tie_capped": [
+              [
+                20.0,
+                539
+              ],
+              [
+                -0.658671,
+                2
+              ],
+              [
+                8.293649,
+                2
+              ]
+            ],
+            "biggest_tie_raw": [
+              [
+                -0.658671,
+                2
+              ],
+              [
+                8.293649,
+                2
+              ],
+              [
+                7.073582,
+                2
+              ]
+            ]
+          }
+        },
+        "delta_formal": {
+          "n": 7199,
+          "mean": -0.0,
+          "q05": -0.7258,
+          "q50": 0.0,
+          "q95": 0.7345,
+          "min": -2.7558,
+          "max": 3.1339,
+          "n_gt_0_5": 939,
+          "n_gt_1_0": 499,
+          "n_gt_2_0": 164
+        },
+        "rank_impact": {
+          "n_paired": 6849,
+          "top10_overlap": 1.0,
+          "top50_overlap": 0.96,
+          "top100_overlap": 0.99,
+          "top300_overlap": 0.9767,
+          "spearman": 0.999593,
+          "mean_abs_rank_shift": 22.87,
+          "max_rank_shift": 394,
+          "floor_55": {
+            "base": 1915,
+            "adjusted": 1900,
+            "enter": 7,
+            "exit": 22
+          },
+          "floor_62": {
+            "base": 1140,
+            "adjusted": 1128,
+            "enter": 5,
+            "exit": 17
+          }
+        },
+        "alt_corr": {
+          "nocap": {
+            "n": 7359,
+            "spearman": 0.999175,
+            "top100_overlap": 0.51,
+            "score_mean_abs_delta": 0.055,
+            "score_max_delta": 2.0455,
+            "distinct_scores": 6529
+          },
+          "winsor95": {
+            "n": 7359,
+            "spearman": 0.998547,
+            "top100_overlap": 0.35,
+            "score_mean_abs_delta": 0.1023,
+            "score_max_delta": 2.6051,
+            "distinct_scores": 5899
+          },
+          "bounded": {
+            "n": 7359,
+            "spearman": 0.999175,
+            "top100_overlap": 0.51,
+            "score_mean_abs_delta": 0.055,
+            "score_max_delta": 2.0455,
+            "distinct_scores": 6529
+          },
+          "cap": {
+            "n": 7359,
+            "distinct_scores": 6037
+          }
+        },
+        "zero_dd": {
+          "mdd_zero": 172,
+          "mdd_zero_calmar_null": 172,
+          "vol_lt_0_1pct": 73,
+          "raw_sortino_gt_100": 41,
+          "raw_calmar_gt_100": 86,
+          "sortino_cap_by_style": {
+            "bond_credit": 41,
+            "bond_short": 587,
+            "bond_pure": 617,
+            "bond_primary_enhanced": 66,
+            "bond_index": 242,
+            "bond_convertible": 1,
+            "bond_rate": 20,
+            "bond_secondary_enhanced": 5
+          }
+        }
+      },
+      "zero_drawdown_172": {
+        "mostly_flat_quotes": 116,
+        "near_zero_vol": 56,
+        "genuine_low_drawdown": 0,
+        "annual_vol_range_pct": [
+          0.11,
+          1.38
+        ],
+        "flat_share_range": [
+          0.487,
+          0.789
+        ],
+        "verdict": "quote-precision artifact, not a quality signal"
+      },
+      "weights_derived": {
+        "w_sortino": 0.087,
+        "w_sharpe": 0.107,
+        "w_calmar": 0.044,
+        "formula": "formal = 0.45*SHORT_FORMAL + 0.55*LONG_FORMAL"
+      },
+      "open": [
+        "bond_short sortino constant for 63.3% of members (D-64)"
+      ]
+    },
+    "coverage": {
+      "recompute": {
+        "2026-12-09": {
+          "full": {
+            "num": 7819,
+            "den": 8742,
+            "pct": 89.44
+          },
+          "due": {
+            "num": 7774,
+            "den": 7904
+          },
+          "due_pct": 98.36,
+          "due_basis_mix": {
+            "calendar": 7811,
+            "not_due_calendar": 461,
+            "conservative_class": 88,
+            "carryover_missed": 5,
+            "lifecycle_pending": 377
+          },
+          "weekly_stale_over_30td": 0,
+          "by_class": {
+            "daily": {
+              "n": 7811,
+              "due": 7811,
+              "due_covered": 7761,
+              "expected_on_date": 7811,
+              "nav_on_date": 7761,
+              "not_due": 0,
+              "verified": 7761,
+              "unknown_or_unverified": 50,
+              "no_series": 0,
+              "due_calendar": 7811,
+              "due_carryover": 0,
+              "due_no_cadence": 0,
+              "weekly_stale": 0
+            },
+            "weekly": {
+              "n": 466,
+              "due": 5,
+              "due_covered": 0,
+              "expected_on_date": 0,
+              "nav_on_date": 26,
+              "not_due": 461,
+              "verified": 26,
+              "unknown_or_unverified": 5,
+              "no_series": 0,
+              "due_calendar": 0,
+              "due_carryover": 5,
+              "due_no_cadence": 0,
+              "weekly_stale": 0
+            },
+            "unknown_schedule": {
+              "n": 71,
+              "due": 71,
+              "due_covered": 1,
+              "expected_on_date": 0,
+              "nav_on_date": 1,
+              "not_due": 0,
+              "verified": 0,
+              "unknown_or_unverified": 70,
+              "no_series": 47,
+              "due_calendar": 0,
+              "due_carryover": 0,
+              "due_no_cadence": 0,
+              "weekly_stale": 0
+            },
+            "irregular": {
+              "n": 17,
+              "due": 17,
+              "due_covered": 12,
+              "expected_on_date": 0,
+              "nav_on_date": 12,
+              "not_due": 0,
+              "verified": 12,
+              "unknown_or_unverified": 5,
+              "no_series": 0,
+              "due_calendar": 0,
+              "due_carryover": 0,
+              "due_no_cadence": 0,
+              "weekly_stale": 0
+            },
+            "lifecycle_pending": {
+              "n": 377,
+              "due": 0,
+              "due_covered": 0,
+              "expected_on_date": 0,
+              "nav_on_date": 19,
+              "not_due": 377,
+              "verified": 0,
+              "unknown_or_unverified": 0,
+              "no_series": 312,
+              "due_calendar": 0,
+              "due_carryover": 0,
+              "due_no_cadence": 0,
+              "weekly_stale": 0
+            }
+          },
+          "expected_disclosure": {
+            "num": 7761,
+            "den": 7811,
+            "pct": 99.36
+          },
+          "blocked_by": [],
+          "unknown_schedule_count": 71,
+          "no_series_count": 359,
+          "carryover": [
+            {
+              "fcode": "003770",
+              "class": "weekly",
+              "cadence_wd": 4,
+              "last_nav": "2026-11-20",
+              "latest_expected": "2026-12-04",
+              "td_since": 13
+            },
+            {
+              "fcode": "007315",
+              "class": "weekly",
+              "cadence_wd": 4,
+              "last_nav": "2026-11-13",
+              "latest_expected": "2026-12-04",
+              "td_since": 18
+            },
+            {
+              "fcode": "010270",
+              "class": "weekly",
+              "cadence_wd": 4,
+              "last_nav": "2026-11-13",
+              "latest_expected": "2026-12-04",
+              "td_since": 18
+            },
+            {
+              "fcode": "015362",
+              "class": "weekly",
+              "cadence_wd": 4,
+              "last_nav": "2026-11-20",
+              "latest_expected": "2026-12-04",
+              "td_since": 13
+            },
+            {
+              "fcode": "023953",
+              "class": "weekly",
+              "cadence_wd": 4,
+              "last_nav": "2026-11-13",
+              "latest_expected": "2026-12-04",
+              "td_since": 18
+            }
+          ],
+          "carryover_n": 5
+        },
+        "2026-12-04": {
+          "full": {
+            "num": 8035,
+            "den": 8228,
+            "pct": 97.65
+          },
+          "due": {
+            "num": 8021,
+            "den": 8099
+          },
+          "due_pct": 99.04,
+          "due_basis_mix": {
+            "calendar": 8001,
+            "conservative_class": 98,
+            "not_due_calendar": 8,
+            "lifecycle_pending": 121
+          },
+          "weekly_stale_over_30td": 0,
+          "by_class": {
+            "daily": {
+              "n": 7536,
+              "due": 7536,
+              "due_covered": 7518,
+              "expected_on_date": 7536,
+              "nav_on_date": 7518,
+              "not_due": 0,
+              "verified": 7518,
+              "unknown_or_unverified": 18,
+              "no_series": 0,
+              "due_calendar": 7536,
+              "due_carryover": 0,
+              "due_no_cadence": 0,
+              "weekly_stale": 0
+            },
+            "weekly": {
+              "n": 473,
+              "due": 465,
+              "due_covered": 460,
+              "expected_on_date": 465,
+              "nav_on_date": 460,
+              "not_due": 8,
+              "verified": 460,
+              "unknown_or_unverified": 5,
+              "no_series": 0,
+              "due_calendar": 465,
+              "due_carryover": 0,
+              "due_no_cadence": 0,
+              "weekly_stale": 0
+            },
+            "unknown_schedule": {
+              "n": 77,
+              "due": 77,
+              "due_covered": 22,
+              "expected_on_date": 0,
+              "nav_on_date": 22,
+              "not_due": 0,
+              "verified": 0,
+              "unknown_or_unverified": 55,
+              "no_series": 47,
+              "due_calendar": 0,
+              "due_carryover": 0,
+              "due_no_cadence": 0,
+              "weekly_stale": 0
+            },
+            "irregular": {
+              "n": 21,
+              "due": 21,
+              "due_covered": 21,
+              "expected_on_date": 0,
+              "nav_on_date": 21,
+              "not_due": 0,
+              "verified": 21,
+              "unknown_or_unverified": 0,
+              "no_series": 0,
+              "due_calendar": 0,
+              "due_carryover": 0,
+              "due_no_cadence": 0,
+              "weekly_stale": 0
+            },
+            "lifecycle_pending": {
+              "n": 121,
+              "due": 0,
+              "due_covered": 0,
+              "expected_on_date": 0,
+              "nav_on_date": 14,
+              "not_due": 121,
+              "verified": 0,
+              "unknown_or_unverified": 0,
+              "no_series": 88,
+              "due_calendar": 0,
+              "due_carryover": 0,
+              "due_no_cadence": 0,
+              "weekly_stale": 0
+            }
+          },
+          "expected_disclosure": {
+            "num": 7978,
+            "den": 8001,
+            "pct": 99.71
+          },
+          "blocked_by": [],
+          "unknown_schedule_count": 77,
+          "no_series_count": 135,
+          "carryover": [],
+          "carryover_n": 0
+        },
+        "pressure": {
+          "full_now": {
+            "num": 7819,
+            "den": 8742,
+            "pct": 89.44
+          },
+          "full_min_88_fixed_den": {
+            "den": 8742,
+            "min_num": 7693,
+            "slack_funds": 126
+          },
+          "full_min_88_fixed_num": {
+            "num": 7819,
+            "max_den": 8885,
+            "slack_den": 143
+          },
+          "due_now": {
+            "num": 7774,
+            "den": 7904,
+            "pct": 98.36
+          },
+          "due_plus_224": {
+            "num": 7774,
+            "den": 8128,
+            "pct": 95.64
+          },
+          "due_plus_224_covered0": {
+            "num": 7774,
+            "den": 8128,
+            "pct": 95.64
+          }
+        }
+      },
+      "source_file": "audit/2026-12-api-audit/stage69/coverage_recompute.json"
+    },
+    "classification": {
+      "style_counts": [
+        {
+          "style_code": "bond_pure",
+          "n": 3492
+        },
+        {
+          "style_code": "bond_secondary_enhanced",
+          "n": 1806
+        },
+        {
+          "style_code": "bond_short",
+          "n": 1045
+        },
+        {
+          "style_code": "bond_index",
+          "n": 818
+        },
+        {
+          "style_code": "bond_primary_enhanced",
+          "n": 635
+        },
+        {
+          "style_code": "bond_convertible",
+          "n": 601
+        },
+        {
+          "style_code": "bond_credit",
+          "n": 514
+        },
+        {
+          "style_code": "bond_rate",
+          "n": 298
+        },
+        {
+          "style_code": "bond_cash_enhanced",
+          "n": 6
+        }
+      ],
+      "type_text_counts": [
+        {
+          "type_text": "债券型-长债",
+          "n": 2879
+        },
+        {
+          "type_text": "债券型-混合二级",
+          "n": 2277
+        },
+        {
+          "type_text": "债券型-中短债",
+          "n": 1599
+        },
+        {
+          "type_text": "债券型-混合一级",
+          "n": 1069
+        },
+        {
+          "type_text": "指数型-固收",
+          "n": 822
+        },
+        {
+          "type_text": "债券型-利率债",
+          "n": 352
+        },
+        {
+          "type_text": "债券型-信用债",
+          "n": 210
+        },
+        {
+          "type_text": "债券型-混合债",
+          "n": 5
+        },
+        {
+          "type_text": "债券型-理财",
+          "n": 1
+        },
+        {
+          "type_text": "债券型-可转债",
+          "n": 1
+        }
+      ],
+      "metrics_by_style": [
+        {
+          "style_code": "bond_pure",
+          "n": 3492,
+          "with_annual": 2945,
+          "avg_annual": 0.0295,
+          "avg_vol": 0.008,
+          "avg_mdd": 0.0052,
+          "avg_sharpe": 1.561
+        },
+        {
+          "style_code": "bond_secondary_enhanced",
+          "n": 1806,
+          "with_annual": 1092,
+          "avg_annual": -0.0015,
+          "avg_vol": 0.0413,
+          "avg_mdd": 0.0529,
+          "avg_sharpe": -0.378
+        },
+        {
+          "style_code": "bond_short",
+          "n": 1045,
+          "with_annual": 927,
+          "avg_annual": 0.0185,
+          "avg_vol": 0.0034,
+          "avg_mdd": 0.0033,
+          "avg_sharpe": 0.587
+        },
+        {
+          "style_code": "bond_index",
+          "n": 818,
+          "with_annual": 651,
+          "avg_annual": 0.0264,
+          "avg_vol": 0.0073,
+          "avg_mdd": 0.0044,
+          "avg_sharpe": 0.962
+        },
+        {
+          "style_code": "bond_primary_enhanced",
+          "n": 635,
+          "with_annual": 482,
+          "avg_annual": 0.0204,
+          "avg_vol": 0.0117,
+          "avg_mdd": 0.0102,
+          "avg_sharpe": 0.806
+        },
+        {
+          "style_code": "bond_convertible",
+          "n": 601,
+          "with_annual": 573,
+          "avg_annual": -0.0269,
+          "avg_vol": 0.0861,
+          "avg_mdd": 0.1126,
+          "avg_sharpe": -0.389
+        },
+        {
+          "style_code": "bond_credit",
+          "n": 514,
+          "with_annual": 438,
+          "avg_annual": 0.0233,
+          "avg_vol": 0.016,
+          "avg_mdd": 0.0166,
+          "avg_sharpe": 1.094
+        },
+        {
+          "style_code": "bond_rate",
+          "n": 298,
+          "with_annual": 264,
+          "avg_annual": 0.027,
+          "avg_vol": 0.0148,
+          "avg_mdd": 0.0136,
+          "avg_sharpe": 1.299
+        },
+        {
+          "style_code": "bond_cash_enhanced",
+          "n": 6,
+          "with_annual": 0,
+          "avg_annual": null,
+          "avg_vol": null,
+          "avg_mdd": null,
+          "avg_sharpe": null
+        }
+      ],
+      "coverage": {
+        "fund_total": 9215,
+        "scale_history_funds": 8500,
+        "scale_history_latest": [
+          {
+            "latest": "2026-11-03",
+            "n": 253323
+          }
+        ],
+        "fee_schedule_funds": 8574,
+        "manager_tenure_funds": 8468,
+        "holding_bond_funds": 7928,
+        "holding_policy_funds": 8835,
+        "profile_funds": 9215
+      },
+      "note": "type_text says 1 convertible but style classifier says 601 -> name is not a classification basis"
+    },
+    "shares": {
+      "study": {
+        "families": 5313,
+        "multi_share_families": 3053,
+        "funds": 9215,
+        "share_size_dist": {
+          "2": 2334,
+          "1": 2260,
+          "3": 604,
+          "4": 101,
+          "5": 13,
+          "6": 1
+        },
+        "cost_spread": {
+          "n": 3018,
+          "families_without_full_fee": 35,
+          "q10": 0.04,
+          "q50": 0.18,
+          "q90": 0.36,
+          "max": 4.92,
+          "n_gt_0_5pct": 141,
+          "n_gt_1_0pct": 4,
+          "cheapest_is_primary": 0,
+          "cheapest_class_letter": {
+            "A": 2344,
+            "C": 412,
+            "E": 106,
+            "Y": 14,
+            "B": 33,
+            "D": 85,
+            "F": 17,
+            "I": 7
+          }
+        },
+        "class_letters": {
+          "A": 3062,
+          "C": 2976,
+          "none": 1154,
+          "T": 555,
+          "E": 405,
+          "D": 402,
+          "B": 138,
+          "8": 53,
+          "6": 49,
+          "0": 49
+        },
+        "board_share_choice": {
+          "bond_core": {
+            "n": 42,
+            "not_cheapest": 9,
+            "no_cost": 4,
+            "examples": [
+              {
+                "fcode": "020083",
+                "chosen_cost": 0.43,
+                "best": "000205",
+                "best_cost": 0.43,
+                "gap": 0.0
+              },
+              {
+                "fcode": "007616",
+                "chosen_cost": 0.43,
+                "best": "021430",
+                "best_cost": 0.36,
+                "gap": 0.07
+              },
+              {
+                "fcode": "020082",
+                "chosen_cost": 0.53,
+                "best": "000032",
+                "best_cost": 0.53,
+                "gap": 0.0
+              },
+              {
+                "fcode": "007227",
+                "chosen_cost": 0.44,
+                "best": "021767",
+                "best_cost": 0.41,
+                "gap": 0.03
+              },
+              {
+                "fcode": "006070",
+                "chosen_cost": 0.48,
+                "best": "022289",
+                "best_cost": 0.41,
+                "gap": 0.07
+              },
+              {
+                "fcode": "003193",
+                "chosen_cost": 0.48,
+                "best": "013946",
+                "best_cost": 0.41,
+                "gap": 0.07
+              }
+            ]
+          },
+          "bond_core10": {
+            "n": 10,
+            "not_cheapest": 0,
+            "no_cost": 0,
+            "examples": []
+          },
+          "bond_enhanced": {
+            "n": 11,
+            "not_cheapest": 5,
+            "no_cost": 1,
+            "examples": [
+              {
+                "fcode": "002632",
+                "chosen_cost": 1.0,
+                "best": "002633",
+                "best_cost": 0.8,
+                "gap": 0.2
+              },
+              {
+                "fcode": "003167",
+                "chosen_cost": 0.48,
+                "best": "023646",
+                "best_cost": 0.41,
+                "gap": 0.07
+              },
+              {
+                "fcode": "206015",
+                "chosen_cost": 0.48,
+                "best": "022280",
+                "best_cost": 0.48,
+                "gap": 0.0
+              },
+              {
+                "fcode": "003192",
+                "chosen_cost": 0.48,
+                "best": "021395",
+                "best_cost": 0.41,
+                "gap": 0.07
+              },
+              {
+                "fcode": "014712",
+                "chosen_cost": 0.41,
+                "best": "025642",
+                "best_cost": 0.36,
+                "gap": 0.05
+              }
+            ]
+          },
+          "bond_locked": {
+            "n": 13,
+            "not_cheapest": 4,
+            "no_cost": 1,
+            "examples": [
+              {
+                "fcode": "018193",
+                "chosen_cost": 0.35,
+                "best": "018192",
+                "best_cost": 0.26,
+                "gap": 0.09
+              },
+              {
+                "fcode": "016302",
+                "chosen_cost": 0.5,
+                "best": "016301",
+                "best_cost": 0.39,
+                "gap": 0.11
+              },
+              {
+                "fcode": "015816",
+                "chosen_cost": 0.45,
+                "best": "015815",
+                "best_cost": 0.29,
+                "gap": 0.16
+              },
+              {
+                "fcode": "014087",
+                "chosen_cost": 0.5,
+                "best": "014086",
+                "best_cost": 0.38,
+                "gap": 0.12
+              }
+            ]
+          },
+          "bond_long": {
+            "n": 20,
+            "not_cheapest": 4,
+            "no_cost": 2,
+            "examples": [
+              {
+                "fcode": "007616",
+                "chosen_cost": 0.43,
+                "best": "021430",
+                "best_cost": 0.36,
+                "gap": 0.07
+              },
+              {
+                "fcode": "261002",
+                "chosen_cost": 0.48,
+                "best": "023818",
+                "best_cost": 0.41,
+                "gap": 0.07
+              },
+              {
+                "fcode": "008206",
+                "chosen_cost": 0.46,
+                "best": "016538",
+                "best_cost": 0.41,
+                "gap": 0.05
+              },
+              {
+                "fcode": "007227",
+                "chosen_cost": 0.44,
+                "best": "021767",
+                "best_cost": 0.41,
+                "gap": 0.03
+              }
+            ]
+          },
+          "bond_rookie": {
+            "n": 30,
+            "not_cheapest": 10,
+            "no_cost": 4,
+            "examples": [
+              {
+                "fcode": "022552",
+                "chosen_cost": 0.275,
+                "best": "014924",
+                "best_cost": 0.27,
+                "gap": 0.005
+              },
+              {
+                "fcode": "020377",
+                "chosen_cost": 0.485,
+                "best": "003223",
+                "best_cost": 0.48,
+                "gap": 0.005
+              },
+              {
+                "fcode": "022111",
+                "chosen_cost": 0.36,
+                "best": "007972",
+                "best_cost": 0.36,
+                "gap": 0.0
+              },
+              {
+                "fcode": "020319",
+                "chosen_cost": 0.46,
+                "best": "006055",
+                "best_cost": 0.44,
+                "gap": 0.02
+              },
+              {
+                "fcode": "023072",
+                "chosen_cost": 0.49,
+                "best": "003156",
+                "best_cost": 0.48,
+                "gap": 0.01
+              },
+              {
+                "fcode": "021220",
+                "chosen_cost": 0.48,
+                "best": "000402",
+                "best_cost": 0.48,
+                "gap": 0.0
+              }
+            ]
+          },
+          "bond_stable": {
+            "n": 33,
+            "not_cheapest": 7,
+            "no_cost": 1,
+            "examples": [
+              {
+                "fcode": "020083",
+                "chosen_cost": 0.43,
+                "best": "000205",
+                "best_cost": 0.43,
+                "gap": 0.0
+              },
+              {
+                "fcode": "007616",
+                "chosen_cost": 0.43,
+                "best": "021430",
+                "best_cost": 0.36,
+                "gap": 0.07
+              },
+              {
+                "fcode": "020082",
+                "chosen_cost": 0.53,
+                "best": "000032",
+                "best_cost": 0.53,
+                "gap": 0.0
+              },
+              {
+                "fcode": "009615",
+                "chosen_cost": 0.26,
+                "best": "022633",
+                "best_cost": 0.21,
+                "gap": 0.05
+              },
+              {
+                "fcode": "009593",
+                "chosen_cost": 0.26,
+                "best": "020643",
+                "best_cost": 0.21,
+                "gap": 0.05
+              },
+              {
+                "fcode": "007227",
+                "chosen_cost": 0.44,
+                "best": "021767",
+                "best_cost": 0.41,
+                "gap": 0.03
+              }
+            ]
+          },
+          "bond_watch": {
+            "n": 107,
+            "not_cheapest": 17,
+            "no_cost": 67,
+            "examples": [
+              {
+                "fcode": "001968",
+                "chosen_cost": 1.0,
+                "best": "001969",
+                "best_cost": 0.8,
+                "gap": 0.2
+              },
+              {
+                "fcode": "006897",
+                "chosen_cost": 0.8,
+                "best": "006896",
+                "best_cost": 0.48,
+                "gap": 0.32
+              },
+              {
+                "fcode": "007598",
+                "chosen_cost": 0.48,
+                "best": "019515",
+                "best_cost": 0.41,
+                "gap": 0.07
+              },
+              {
+                "fcode": "001950",
+                "chosen_cost": 0.75,
+                "best": "000289",
+                "best_cost": 0.48,
+                "gap": 0.27
+              },
+              {
+                "fcode": "007225",
+                "chosen_cost": 0.6,
+                "best": "007224",
+                "best_cost": 0.48,
+                "gap": 0.12
+              },
+              {
+                "fcode": "007618",
+                "chosen_cost": 0.6,
+                "best": "021430",
+                "best_cost": 0.36,
+                "gap": 0.24
+              }
+            ]
+          }
+        },
+        "families_on_multiple_boards": {
+          "n": 31,
+          "top": {
+            "景顺长城基金::景顺长城30天滚动持有短债": [
+              "bond_core",
+              "bond_core10",
+              "bond_stable"
+            ],
+            "博时基金::博时臻选纯债债券": [
+              "bond_core",
+              "bond_core10",
+              "bond_long",
+              "bond_stable"
+            ],
+            "工银瑞信基金::工银瑞福纯债债券": [
+              "bond_core",
+              "bond_core10",
+              "bond_long",
+              "bond_stable"
+            ],
+            "易方达基金::易方达投资级信用债债券": [
+              "bond_core",
+              "bond_stable",
+              "bond_watch"
+            ],
+            "博时基金::博时双月享60天滚动持有债券": [
+              "bond_core",
+              "bond_core10",
+              "bond_long",
+              "bond_stable"
+            ],
+            "招商基金::招商稳恒中短债60天持有债券": [
+              "bond_core",
+              "bond_stable"
+            ],
+            "富国基金::富国投资级信用债债券型": [
+              "bond_core",
+              "bond_long",
+              "bond_rookie",
+              "bond_stable",
+              "bond_watch"
+            ],
+            "景顺长城基金::景顺长城90天持有短债": [
+              "bond_core",
+              "bond_stable"
+            ]
+          }
+        }
+      },
+      "gate": {
+        "n": 47,
+        "by_board": {
+          "bond_core": 7,
+          "bond_enhanced": 4,
+          "bond_locked": 4,
+          "bond_long": 4,
+          "bond_rookie": 6,
+          "bond_stable": 5,
+          "bond_watch": 17
+        },
+        "sibling_absent": 1,
+        "sibling_failed_gate": 41,
+        "sibling_passed_too": 5,
+        "rows": [
+          {
+            "board": "bond_core",
+            "rank": 7,
+            "chosen": "007616",
+            "chosen_cost": 0.43,
+            "cheaper": "021430",
+            "cheaper_cost": 0.36,
+            "gap": 0.07,
+            "sibling_in_run": true,
+            "sibling_layer": "L6C",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"composite:below_min\", \"history_3y:below_min\"]"
+          },
+          {
+            "board": "bond_core",
+            "rank": 15,
+            "chosen": "007227",
+            "chosen_cost": 0.44,
+            "cheaper": "021767",
+            "cheaper_cost": 0.41,
+            "gap": 0.03,
+            "sibling_in_run": true,
+            "sibling_layer": "L6C",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"composite:below_min\", \"history_3y:below_min\"]"
+          },
+          {
+            "board": "bond_core",
+            "rank": 23,
+            "chosen": "006070",
+            "chosen_cost": 0.48,
+            "cheaper": "022289",
+            "cheaper_cost": 0.41,
+            "gap": 0.07,
+            "sibling_in_run": true,
+            "sibling_layer": "L6C",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"composite:below_min\", \"history_3y:below_min\"]"
+          },
+          {
+            "board": "bond_core",
+            "rank": 33,
+            "chosen": "003193",
+            "chosen_cost": 0.48,
+            "cheaper": "013946",
+            "cheaper_cost": 0.41,
+            "gap": 0.07,
+            "sibling_in_run": true,
+            "sibling_layer": "L6C",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"composite:below_min\"]"
+          },
+          {
+            "board": "bond_core",
+            "rank": 38,
+            "chosen": "016318",
+            "chosen_cost": 0.43,
+            "cheaper": "019097",
+            "cheaper_cost": 0.36,
+            "gap": 0.07,
+            "sibling_in_run": true,
+            "sibling_layer": "L6C",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"composite:below_min\"]"
+          },
+          {
+            "board": "bond_core",
+            "rank": 40,
+            "chosen": "008206",
+            "chosen_cost": 0.46,
+            "cheaper": "016538",
+            "cheaper_cost": 0.41,
+            "gap": 0.05,
+            "sibling_in_run": true,
+            "sibling_layer": "L6C",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"composite:below_min\", \"history_3y:below_min\"]"
+          },
+          {
+            "board": "bond_core",
+            "rank": 41,
+            "chosen": "006596",
+            "chosen_cost": 0.46,
+            "cheaper": "028497",
+            "cheaper_cost": 0.41,
+            "gap": 0.05,
+            "sibling_in_run": true,
+            "sibling_layer": "L1",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"no_1y_metrics\"]"
+          },
+          {
+            "board": "bond_enhanced",
+            "rank": 2,
+            "chosen": "002632",
+            "chosen_cost": 1.0,
+            "cheaper": "002633",
+            "cheaper_cost": 0.8,
+            "gap": 0.2,
+            "sibling_in_run": true,
+            "sibling_layer": "L5",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"share_scale_below_0.50\"]"
+          },
+          {
+            "board": "bond_enhanced",
+            "rank": 5,
+            "chosen": "003167",
+            "chosen_cost": 0.48,
+            "cheaper": "023646",
+            "cheaper_cost": 0.41,
+            "gap": 0.07,
+            "sibling_in_run": true,
+            "sibling_layer": "L5",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"share_scale_below_0.50\"]"
+          },
+          {
+            "board": "bond_enhanced",
+            "rank": 8,
+            "chosen": "003192",
+            "chosen_cost": 0.48,
+            "cheaper": "021395",
+            "cheaper_cost": 0.41,
+            "gap": 0.07,
+            "sibling_in_run": true,
+            "sibling_layer": "L5",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"share_scale_below_0.50\"]"
+          },
+          {
+            "board": "bond_enhanced",
+            "rank": 9,
+            "chosen": "014712",
+            "chosen_cost": 0.41,
+            "cheaper": "025642",
+            "cheaper_cost": 0.36,
+            "gap": 0.05,
+            "sibling_in_run": true,
+            "sibling_layer": "L5",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"share_scale_below_0.50\"]"
+          },
+          {
+            "board": "bond_locked",
+            "rank": 6,
+            "chosen": "018193",
+            "chosen_cost": 0.35,
+            "cheaper": "018192",
+            "cheaper_cost": 0.26,
+            "gap": 0.09,
+            "sibling_in_run": true,
+            "sibling_layer": "L3",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"locked_180d\"]"
+          },
+          {
+            "board": "bond_locked",
+            "rank": 7,
+            "chosen": "016302",
+            "chosen_cost": 0.5,
+            "cheaper": "016301",
+            "cheaper_cost": 0.39,
+            "gap": 0.11,
+            "sibling_in_run": true,
+            "sibling_layer": "L3",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"locked_180d\"]"
+          },
+          {
+            "board": "bond_locked",
+            "rank": 9,
+            "chosen": "015816",
+            "chosen_cost": 0.45,
+            "cheaper": "015815",
+            "cheaper_cost": 0.29,
+            "gap": 0.16,
+            "sibling_in_run": true,
+            "sibling_layer": "L3",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"locked_120d\"]"
+          },
+          {
+            "board": "bond_locked",
+            "rank": 13,
+            "chosen": "014087",
+            "chosen_cost": 0.5,
+            "cheaper": "014086",
+            "cheaper_cost": 0.38,
+            "gap": 0.12,
+            "sibling_in_run": true,
+            "sibling_layer": "L3",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"locked_180d\"]"
+          },
+          {
+            "board": "bond_long",
+            "rank": 1,
+            "chosen": "007616",
+            "chosen_cost": 0.43,
+            "cheaper": "021430",
+            "cheaper_cost": 0.36,
+            "gap": 0.07,
+            "sibling_in_run": true,
+            "sibling_layer": "L6C",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"composite:below_min\", \"history_3y:below_min\"]"
+          },
+          {
+            "board": "bond_long",
+            "rank": 9,
+            "chosen": "261002",
+            "chosen_cost": 0.48,
+            "cheaper": "023818",
+            "cheaper_cost": 0.41,
+            "gap": 0.07,
+            "sibling_in_run": true,
+            "sibling_layer": "L6C",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"composite:below_min\", \"history_3y:below_min\"]"
+          },
+          {
+            "board": "bond_long",
+            "rank": 13,
+            "chosen": "008206",
+            "chosen_cost": 0.46,
+            "cheaper": "016538",
+            "cheaper_cost": 0.41,
+            "gap": 0.05,
+            "sibling_in_run": true,
+            "sibling_layer": "L6C",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"composite:below_min\", \"history_3y:below_min\"]"
+          },
+          {
+            "board": "bond_long",
+            "rank": 15,
+            "chosen": "007227",
+            "chosen_cost": 0.44,
+            "cheaper": "021767",
+            "cheaper_cost": 0.41,
+            "gap": 0.03,
+            "sibling_in_run": true,
+            "sibling_layer": "L6C",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"composite:below_min\", \"history_3y:below_min\"]"
+          },
+          {
+            "board": "bond_rookie",
+            "rank": 4,
+            "chosen": "022552",
+            "chosen_cost": 0.275,
+            "cheaper": "014924",
+            "cheaper_cost": 0.27,
+            "gap": 0.005,
+            "sibling_in_run": true,
+            "sibling_layer": "L8",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"manager_tenure_below_365d:250d\"]"
+          },
+          {
+            "board": "bond_rookie",
+            "rank": 6,
+            "chosen": "020377",
+            "chosen_cost": 0.485,
+            "cheaper": "003223",
+            "cheaper_cost": 0.48,
+            "gap": 0.005,
+            "sibling_in_run": true,
+            "sibling_layer": "L9",
+            "sibling_passed": 1,
+            "sibling_reasons": "[]"
+          },
+          {
+            "board": "bond_rookie",
+            "rank": 13,
+            "chosen": "020319",
+            "chosen_cost": 0.46,
+            "cheaper": "006055",
+            "cheaper_cost": 0.44,
+            "gap": 0.02,
+            "sibling_in_run": true,
+            "sibling_layer": "L9",
+            "sibling_passed": 1,
+            "sibling_reasons": "[]"
+          },
+          {
+            "board": "bond_rookie",
+            "rank": 15,
+            "chosen": "023072",
+            "chosen_cost": 0.49,
+            "cheaper": "003156",
+            "cheaper_cost": 0.48,
+            "gap": 0.01,
+            "sibling_in_run": true,
+            "sibling_layer": "L9",
+            "sibling_passed": 1,
+            "sibling_reasons": "[]"
+          },
+          {
+            "board": "bond_rookie",
+            "rank": 26,
+            "chosen": "020061",
+            "chosen_cost": 0.7,
+            "cheaper": "020060",
+            "cheaper_cost": 0.46,
+            "gap": 0.24,
+            "sibling_in_run": true,
+            "sibling_layer": "L9",
+            "sibling_passed": 1,
+            "sibling_reasons": "[]"
+          },
+          {
+            "board": "bond_rookie",
+            "rank": 27,
+            "chosen": "022250",
+            "chosen_cost": 0.43,
+            "cheaper": "017305",
+            "cheaper_cost": 0.41,
+            "gap": 0.02,
+            "sibling_in_run": true,
+            "sibling_layer": "L9",
+            "sibling_passed": 1,
+            "sibling_reasons": "[]"
+          },
+          {
+            "board": "bond_stable",
+            "rank": 11,
+            "chosen": "007616",
+            "chosen_cost": 0.43,
+            "cheaper": "021430",
+            "cheaper_cost": 0.36,
+            "gap": 0.07,
+            "sibling_in_run": true,
+            "sibling_layer": "L6C",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"composite:below_min\", \"history_3y:below_min\"]"
+          },
+          {
+            "board": "bond_stable",
+            "rank": 21,
+            "chosen": "009615",
+            "chosen_cost": 0.26,
+            "cheaper": "022633",
+            "cheaper_cost": 0.21,
+            "gap": 0.05,
+            "sibling_in_run": true,
+            "sibling_layer": "L5",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"share_scale_below_0.50\"]"
+          },
+          {
+            "board": "bond_stable",
+            "rank": 23,
+            "chosen": "009593",
+            "chosen_cost": 0.26,
+            "cheaper": "020643",
+            "cheaper_cost": 0.21,
+            "gap": 0.05,
+            "sibling_in_run": true,
+            "sibling_layer": "L6C",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"composite:below_min\"]"
+          },
+          {
+            "board": "bond_stable",
+            "rank": 24,
+            "chosen": "007227",
+            "chosen_cost": 0.44,
+            "cheaper": "021767",
+            "cheaper_cost": 0.41,
+            "gap": 0.03,
+            "sibling_in_run": true,
+            "sibling_layer": "L6C",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"composite:below_min\", \"history_3y:below_min\"]"
+          },
+          {
+            "board": "bond_stable",
+            "rank": 29,
+            "chosen": "013745",
+            "chosen_cost": 0.65,
+            "cheaper": "013746",
+            "cheaper_cost": 0.45,
+            "gap": 0.2,
+            "sibling_in_run": true,
+            "sibling_layer": "L6C",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"annual_1y:below_min\"]"
+          },
+          {
+            "board": "bond_watch",
+            "rank": 4,
+            "chosen": "001968",
+            "chosen_cost": 1.0,
+            "cheaper": "001969",
+            "cheaper_cost": 0.8,
+            "gap": 0.2,
+            "sibling_in_run": true,
+            "sibling_layer": "L2",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"buyable_confirmed_no\"]"
+          },
+          {
+            "board": "bond_watch",
+            "rank": 6,
+            "chosen": "006897",
+            "chosen_cost": 0.8,
+            "cheaper": "006896",
+            "cheaper_cost": 0.48,
+            "gap": 0.32,
+            "sibling_in_run": true,
+            "sibling_layer": "L8R",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"risk:top10\"]"
+          },
+          {
+            "board": "bond_watch",
+            "rank": 7,
+            "chosen": "007598",
+            "chosen_cost": 0.48,
+            "cheaper": "019515",
+            "cheaper_cost": 0.41,
+            "gap": 0.07,
+            "sibling_in_run": true,
+            "sibling_layer": "L2",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"buyable_confirmed_no\", \"risk:top10\", \"risk:top1\"]"
+          },
+          {
+            "board": "bond_watch",
+            "rank": 18,
+            "chosen": "001950",
+            "chosen_cost": 0.75,
+            "cheaper": "000289",
+            "cheaper_cost": 0.48,
+            "gap": 0.27,
+            "sibling_in_run": true,
+            "sibling_layer": "L2",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"buyable_confirmed_no\", \"risk:top10\"]"
+          },
+          {
+            "board": "bond_watch",
+            "rank": 38,
+            "chosen": "007225",
+            "chosen_cost": 0.6,
+            "cheaper": "007224",
+            "cheaper_cost": 0.48,
+            "gap": 0.12,
+            "sibling_in_run": true,
+            "sibling_layer": "L2",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"buyable_confirmed_no\"]"
+          },
+          {
+            "board": "bond_watch",
+            "rank": 43,
+            "chosen": "007618",
+            "chosen_cost": 0.6,
+            "cheaper": "021430",
+            "cheaper_cost": 0.36,
+            "gap": 0.24,
+            "sibling_in_run": true,
+            "sibling_layer": "L6C",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"composite:below_min\", \"history_3y:below_min\"]"
+          },
+          {
+            "board": "bond_watch",
+            "rank": 45,
+            "chosen": "007617",
+            "chosen_cost": 0.65,
+            "cheaper": "021430",
+            "cheaper_cost": 0.36,
+            "gap": 0.29,
+            "sibling_in_run": true,
+            "sibling_layer": "L6C",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"composite:below_min\", \"history_3y:below_min\"]"
+          },
+          {
+            "board": "bond_watch",
+            "rank": 48,
+            "chosen": "009594",
+            "chosen_cost": 0.3,
+            "cheaper": "020643",
+            "cheaper_cost": 0.21,
+            "gap": 0.09,
+            "sibling_in_run": true,
+            "sibling_layer": "L6C",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"composite:below_min\"]"
+          },
+          {
+            "board": "bond_watch",
+            "rank": 66,
+            "chosen": "012797",
+            "chosen_cost": 0.48,
+            "cheaper": "020318",
+            "cheaper_cost": 0.41,
+            "gap": 0.07,
+            "sibling_in_run": true,
+            "sibling_layer": "L2",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"buyable_confirmed_no\"]"
+          },
+          {
+            "board": "bond_watch",
+            "rank": 69,
+            "chosen": "005989",
+            "chosen_cost": 0.8,
+            "cheaper": "005988",
+            "cheaper_cost": 0.46,
+            "gap": 0.34,
+            "sibling_in_run": true,
+            "sibling_layer": "L2",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"buyable_confirmed_no\"]"
+          },
+          {
+            "board": "bond_watch",
+            "rank": 71,
+            "chosen": "008498",
+            "chosen_cost": 0.4,
+            "cheaper": "008497",
+            "cheaper_cost": 0.34,
+            "gap": 0.06,
+            "sibling_in_run": true,
+            "sibling_layer": "L2",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"buyable_confirmed_no\"]"
+          },
+          {
+            "board": "bond_watch",
+            "rank": 83,
+            "chosen": "011881",
+            "chosen_cost": 0.3,
+            "cheaper": "020644",
+            "cheaper_cost": 0.21,
+            "gap": 0.09,
+            "sibling_in_run": true,
+            "sibling_layer": "L6C",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"composite:below_min\"]"
+          },
+          {
+            "board": "bond_watch",
+            "rank": 85,
+            "chosen": "015316",
+            "chosen_cost": 0.6,
+            "cheaper": "015315",
+            "cheaper_cost": 0.4,
+            "gap": 0.2,
+            "sibling_in_run": true,
+            "sibling_layer": "L2",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"buyable_confirmed_no\", \"risk:top10\", \"risk:convertible\"]"
+          },
+          {
+            "board": "bond_watch",
+            "rank": 86,
+            "chosen": "000517",
+            "chosen_cost": 0.77,
+            "cheaper": "000516",
+            "cheaper_cost": 0.43,
+            "gap": 0.34,
+            "sibling_in_run": true,
+            "sibling_layer": "L2",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"buyable_confirmed_no\"]"
+          },
+          {
+            "board": "bond_watch",
+            "rank": 91,
+            "chosen": "015488",
+            "chosen_cost": 0.68,
+            "cheaper": "015487",
+            "cheaper_cost": 0.44,
+            "gap": 0.24,
+            "sibling_in_run": true,
+            "sibling_layer": "L2",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"buyable_confirmed_no\"]"
+          },
+          {
+            "board": "bond_watch",
+            "rank": 92,
+            "chosen": "008463",
+            "chosen_cost": 0.7,
+            "cheaper": "008464",
+            "cheaper_cost": 0.6,
+            "gap": 0.1,
+            "sibling_in_run": false,
+            "sibling_layer": null,
+            "sibling_passed": null,
+            "sibling_reasons": null
+          },
+          {
+            "board": "bond_watch",
+            "rank": 94,
+            "chosen": "009343",
+            "chosen_cost": 0.46,
+            "cheaper": "019074",
+            "cheaper_cost": 0.44,
+            "gap": 0.02,
+            "sibling_in_run": true,
+            "sibling_layer": "L2",
+            "sibling_passed": 0,
+            "sibling_reasons": "[\"buyable_confirmed_no\"]"
+          }
+        ]
+      },
+      "open": [
+        "F-62 fund_family corrupted",
+        "F-63 rookie family rep by score (max 0.24pp cost gap)"
+      ]
+    },
+    "boards": {
+      "study": {
+        "run_id": "20261210T171730-screen-b1afd9",
+        "generation": 97,
+        "nav_as_of": "2026-12-09",
+        "formula_contract": "fundana-risk-2026.12.1",
+        "pool": {
+          "n": 8411,
+          "with_metric": 8411,
+          "mean_annual_dec": 0.017817,
+          "mean_vol_dec": 0.019291,
+          "mean_mdd_dec": 0.021597,
+          "mean_sharpe": 0.859615,
+          "mean_sortino": 5.471396,
+          "mean_calmar_dec": 6.186816,
+          "mean_positive_ratio_pct": 58.203623
+        },
+        "boards": {
+          "bond_core": {
+            "n": 42,
+            "with_metric": 42,
+            "mean_annual_dec": 0.030301,
+            "mean_vol_dec": 0.004888,
+            "mean_mdd_dec": 0.003382,
+            "mean_sharpe": 2.770547,
+            "mean_sortino": 9.385737,
+            "mean_calmar_dec": 10.969434,
+            "mean_positive_ratio_pct": 66.413393,
+            "style_mix": {
+              "bond_pure": 24,
+              "bond_short": 10,
+              "bond_credit": 6,
+              "bond_rate": 1,
+              "bond_index": 1
+            },
+            "mean_formal_score": 71.9889,
+            "mean_rank_score": 71.6588,
+            "basis_mix": {
+              "daily_growth_pct": 42
+            }
+          },
+          "bond_core10": {
+            "n": 10,
+            "with_metric": 10,
+            "mean_annual_dec": 0.030548,
+            "mean_vol_dec": 0.004728,
+            "mean_mdd_dec": 0.002606,
+            "mean_sharpe": 2.841072,
+            "mean_sortino": 9.757453,
+            "mean_calmar_dec": 13.9273,
+            "mean_positive_ratio_pct": 64.790474,
+            "style_mix": {
+              "bond_pure": 6,
+              "bond_short": 2,
+              "bond_credit": 2
+            },
+            "mean_formal_score": 73.6408,
+            "mean_rank_score": 75.2115,
+            "basis_mix": {
+              "daily_growth_pct": 10
+            }
+          },
+          "bond_enhanced": {
+            "n": 11,
+            "with_metric": 11,
+            "mean_annual_dec": 0.033529,
+            "mean_vol_dec": 0.010106,
+            "mean_mdd_dec": 0.006344,
+            "mean_sharpe": 1.867513,
+            "mean_sortino": 6.230584,
+            "mean_calmar_dec": 6.043925,
+            "mean_positive_ratio_pct": 61.655044,
+            "style_mix": {
+              "bond_primary_enhanced": 6,
+              "bond_secondary_enhanced": 4,
+              "bond_convertible": 1
+            },
+            "mean_formal_score": 83.02,
+            "mean_rank_score": 80.4878,
+            "basis_mix": {
+              "daily_growth_pct": 11
+            }
+          },
+          "bond_locked": {
+            "n": 13,
+            "with_metric": 13,
+            "mean_annual_dec": 0.029806,
+            "mean_vol_dec": 0.005108,
+            "mean_mdd_dec": 0.003705,
+            "mean_sharpe": 2.640717,
+            "mean_sortino": 8.896394,
+            "mean_calmar_dec": 10.373221,
+            "mean_positive_ratio_pct": 65.325659,
+            "style_mix": {
+              "bond_pure": 6,
+              "bond_short": 3,
+              "bond_primary_enhanced": 3,
+              "bond_credit": 1
+            },
+            "mean_formal_score": 72.4919,
+            "mean_rank_score": 70.3459,
+            "basis_mix": {
+              "daily_growth_pct": 13
+            }
+          },
+          "bond_long": {
+            "n": 20,
+            "with_metric": 20,
+            "mean_annual_dec": 0.031355,
+            "mean_vol_dec": 0.005254,
+            "mean_mdd_dec": 0.003587,
+            "mean_sharpe": 2.75025,
+            "mean_sortino": 9.264808,
+            "mean_calmar_dec": 10.724735,
+            "mean_positive_ratio_pct": 66.38284,
+            "style_mix": {
+              "bond_pure": 12,
+              "bond_credit": 5,
+              "bond_short": 3
+            },
+            "mean_formal_score": 72.5094,
+            "mean_rank_score": 72.5796,
+            "basis_mix": {
+              "daily_growth_pct": 20
+            }
+          },
+          "bond_rookie": {
+            "n": 30,
+            "with_metric": 30,
+            "mean_annual_dec": 0.031938,
+            "mean_vol_dec": 0.005119,
+            "mean_mdd_dec": 0.002857,
+            "mean_sharpe": 3.032817,
+            "mean_sortino": 9.593416,
+            "mean_calmar_dec": 13.178232,
+            "mean_positive_ratio_pct": 65.020747,
+            "style_mix": {
+              "bond_pure": 12,
+              "bond_short": 11,
+              "bond_credit": 4,
+              "bond_index": 2,
+              "bond_rate": 1
+            },
+            "mean_formal_score": 35.187,
+            "mean_rank_score": 37.9624,
+            "basis_mix": {
+              "daily_growth_pct": 30
+            }
+          },
+          "bond_stable": {
+            "n": 33,
+            "with_metric": 33,
+            "mean_annual_dec": 0.029138,
+            "mean_vol_dec": 0.004398,
+            "mean_mdd_dec": 0.002369,
+            "mean_sharpe": 2.850968,
+            "mean_sortino": 9.656214,
+            "mean_calmar_dec": 14.5821,
+            "mean_positive_ratio_pct": 65.0211,
+            "style_mix": {
+              "bond_short": 13,
+              "bond_pure": 10,
+              "bond_credit": 7,
+              "bond_index": 2,
+              "bond_rate": 1
+            },
+            "mean_formal_score": 75.2925,
+            "mean_rank_score": 76.1223,
+            "basis_mix": {
+              "daily_growth_pct": 33
+            }
+          },
+          "bond_watch": {
+            "n": 107,
+            "with_metric": 107,
+            "mean_annual_dec": 0.032973,
+            "mean_vol_dec": 0.00658,
+            "mean_mdd_dec": 0.003989,
+            "mean_sharpe": 2.569631,
+            "mean_sortino": 8.549455,
+            "mean_calmar_dec": 9.589262,
+            "mean_positive_ratio_pct": 64.487864,
+            "style_mix": {
+              "bond_pure": 48,
+              "bond_credit": 22,
+              "bond_primary_enhanced": 22,
+              "bond_convertible": 4,
+              "bond_secondary_enhanced": 4,
+              "bond_short": 3,
+              "bond_index": 3,
+              "bond_rate": 1
+            },
+            "mean_formal_score": 72.7274,
+            "mean_rank_score": 70.7329,
+            "basis_mix": {
+              "daily_growth_pct": 107
+            }
+          }
+        },
+        "same_family_in_board": {
+          "bond_locked": {
+            "浦银基金::浦银稳鑫120天滚动持有中短债": [
+              "015815",
+              "015816"
+            ],
+            "兴业基金::兴业180天持有期债券": [
+              "016301",
+              "016302"
+            ],
+            "建信基金::建信鑫弘180天持有期债券": [
+              "018192",
+              "018193"
+            ],
+            "兴证全球基金::兴全恒悦180天持有债券": [
+              "014086",
+              "014087"
+            ]
+          },
+          "bond_watch": {
+            "广发基金::广发民玉纯债": [
+              "007598",
+              "019515"
+            ],
+            "鹏华基金::鹏华丰泰定开债": [
+              "000289",
+              "001950"
+            ],
+            "兴业基金::兴业纯债6个月定开债": [
+              "005988",
+              "005989"
+            ],
+            "鹏扬基金::鹏扬浦利中短债": [
+              "008497",
+              "008498"
+            ],
+            "富国基金::富国投资级信用债债券型": [
+              "007618",
+              "007617"
+            ],
+            "富国基金::富国祥利一年期定期开放债券型": [
+              "000516",
+              "000517"
+            ],
+            "蜂巢基金::蜂巢丰泰三个月定开债": [
+              "015487",
+              "015488"
+            ],
+            "富国基金::富国汇享三个月定开债": [
+              "015315",
+              "015316"
+            ],
+            "泰康基金::泰康长江经济带债券": [
+              "019074",
+              "009343"
+            ]
+          }
+        }
+      },
+      "long5y": {
+        "run_id": "20261210T171730-screen-b1afd9",
+        "five_year_rows": 8411,
+        "boards": {
+          "bond_core": {
+            "n_board": 42,
+            "n_with_5y": 42,
+            "mean_annual_dec": 0.032758,
+            "mean_vol_dec": 0.007393,
+            "mean_mdd_dec": 0.013001,
+            "mean_sharpe": 2.309883,
+            "mean_years": 4.53916,
+            "mean_n_obs": 1096.761905
+          },
+          "bond_long": {
+            "n_board": 20,
+            "n_with_5y": 20,
+            "mean_annual_dec": 0.032461,
+            "mean_vol_dec": 0.00736,
+            "mean_mdd_dec": 0.0155,
+            "mean_sharpe": 2.344656,
+            "mean_years": 4.996578,
+            "mean_n_obs": 1212.4
+          },
+          "bond_stable": {
+            "n_board": 33,
+            "n_with_5y": 33,
+            "mean_annual_dec": 0.030645,
+            "mean_vol_dec": 0.006534,
+            "mean_mdd_dec": 0.010171,
+            "mean_sharpe": 2.406367,
+            "mean_years": 4.455808,
+            "mean_n_obs": 1075.030303
+          },
+          "bond_core10": {
+            "n_board": 10,
+            "n_with_5y": 10,
+            "mean_annual_dec": 0.031429,
+            "mean_vol_dec": 0.006397,
+            "mean_mdd_dec": 0.010376,
+            "mean_sharpe": 2.514553,
+            "mean_years": 4.761402,
+            "mean_n_obs": 1153.1
+          },
+          "bond_enhanced": {
+            "n_board": 11,
+            "n_with_5y": 11,
+            "mean_annual_dec": 0.027323,
+            "mean_vol_dec": 0.015393,
+            "mean_mdd_dec": 0.034756,
+            "mean_sharpe": 1.126,
+            "mean_years": 4.921909,
+            "mean_n_obs": 1192.818182
+          }
+        },
+        "pool5": {
+          "n": 3431,
+          "mean_annual_dec": 0.025176,
+          "mean_mdd_dec": 0.042435,
+          "mean_vol_dec": 0.023204
+        }
+      },
+      "core10_ab": {
+        "a_n": 10,
+        "core_n": 42,
+        "a_not_in_core": [
+          "004614"
+        ],
+        "core_not_in_a": [
+          "020083",
+          "014456",
+          "007616",
+          "012563",
+          "015350",
+          "020082",
+          "016951",
+          "000402",
+          "007227",
+          "006870",
+          "002927",
+          "016607",
+          "016799",
+          "017305",
+          "006070",
+          "040040",
+          "006980",
+          "019954",
+          "020060",
+          "000015"
+        ],
+        "A": {
+          "label": "A_current_core10",
+          "n": 10,
+          "codes": [
+            "013492",
+            "003566",
+            "013068",
+            "011658",
+            "006169",
+            "003209",
+            "020135",
+            "003078",
+            "006055",
+            "004614"
+          ],
+          "styles": {
+            "bond_short": 2,
+            "bond_pure": 6,
+            "bond_credit": 2
+          },
+          "max_company": 2,
+          "max_family": 1,
+          "mean_rank_score": 75.211,
+          "mean_formal": 73.641,
+          "avg_pair_corr": 0.6237,
+          "max_pair_corr": 0.8066,
+          "pc1_share": 0.6672,
+          "effective_bets": 1.499,
+          "missing_pairs": 0,
+          "portfolio": {
+            "days": 397,
+            "ann_return": 3.756,
+            "ann_vol": 0.415,
+            "mdd": -0.246,
+            "sharpe_rf0": 9.06
+          }
+        },
+        "B": {
+          "label": "B_core_subset",
+          "n": 10,
+          "codes": [
+            "013492",
+            "003566",
+            "013068",
+            "011658",
+            "006169",
+            "016951",
+            "006055",
+            "020135",
+            "003078",
+            "040040"
+          ],
+          "styles": {
+            "bond_short": 2,
+            "bond_pure": 6,
+            "bond_credit": 2
+          },
+          "max_company": 2,
+          "max_family": 1,
+          "mean_rank_score": 75.685,
+          "mean_formal": 73.812,
+          "avg_pair_corr": 0.6435,
+          "max_pair_corr": 0.8285,
+          "pc1_share": 0.6857,
+          "effective_bets": 1.458,
+          "missing_pairs": 0,
+          "portfolio": {
+            "days": 397,
+            "ann_return": 3.772,
+            "ann_vol": 0.435,
+            "mdd": -0.24,
+            "sharpe_rf0": 8.675
+          }
+        },
+        "B_minus_A": {
+          "only_in_B": [
+            "016951",
+            "040040"
+          ],
+          "only_in_A": [
+            "003209",
+            "004614"
+          ]
+        }
+      }
+    },
+    "attribution": {
+      "summary_file": "audit/2026-12-api-audit/stage69/attr_summary.json",
+      "gen96": {
+        "run_id": "20261209T073753-screen-a6bbca",
+        "publication_id": "25b882d696c04f74851e5d525a0e75fa",
+        "nav_as_of": "2026-12-08"
+      },
+      "gen97": {
+        "run_id": "20261210T171730-screen-b1afd9",
+        "publication_id": "908d533c7a444b9ca30bdd2b9fec6890",
+        "nav_as_of": "2026-12-09"
+      },
+      "board_counts": {
+        "stable": [
+          56,
+          33
+        ],
+        "enhanced": [
+          0,
+          11
+        ],
+        "core": [
+          38,
+          42
+        ],
+        "core10": [
+          10,
+          10
+        ],
+        "long": [
+          0,
+          20
+        ],
+        "watch": [
+          63,
+          107
+        ],
+        "locked": [
+          7,
+          13
+        ],
+        "rookie": [
+          30,
+          30
+        ]
+      },
+      "causes": {
+        "stable": "_formal_board_counts quota coupling: enhanced=0 -> no ratio (56); enhanced=11 -> cap=int(min(33,11)/0.25)=44 -> stable 33 + enhanced 11",
+        "enhanced": "positive_ratio_pct newly available (gen96 reason positive:missing at L6E)",
+        "long": "5y coverage: coverage_ratio_5y 0.0 -> 1.0, effective_years_5y 4.997, has_5y_annual true",
+        "watch": "buyable_confirmed_no for all 107"
+      },
+      "not_a_quality_improvement": true
+    },
+    "strategy": {
+      "cohort_study": {
+        "cohorts": [
+          {
+            "cohort": "2023-12-31",
+            "pool_n": 4196,
+            "rows_n": 5542,
+            "fwd180_coverage": 0.9997616777883699,
+            "ew_median_180": 0.019579794367456493,
+            "rules": [
+              {
+                "rule": "EW_ALL",
+                "n": 4195,
+                "fwd90_mean": 0.009186314153141376,
+                "fwd180_mean": 0.019260897914422138,
+                "fwd180_median": 0.019579794367456493,
+                "hit_vs_ew180": 0.499880810488677,
+                "mdd_monthly": 0.0,
+                "neg180_share": 0.05411203814064362
+              },
+              {
+                "rule": "LOWFEE_20PCT",
+                "n": 885,
+                "fwd90_mean": 0.010983935696339956,
+                "fwd180_mean": 0.021572242908742163,
+                "fwd180_median": 0.020269624247059914,
+                "hit_vs_ew180": 0.5435028248587571,
+                "mdd_monthly": 0.0,
+                "neg180_share": 0.0011299435028248588
+              },
+              {
+                "rule": "RANDOM_11",
+                "n": 50,
+                "fwd90_mean": 0.010198269493342795,
+                "fwd180_mean": 0.019216362806362023,
+                "fwd180_median": 0.02110433912489773,
+                "hit_vs_ew180": 0.56,
+                "mdd_monthly": -0.001854175641001543,
+                "neg180_share": 0.08
+              },
+              {
+                "rule": "RANDOM_23",
+                "n": 50,
+                "fwd90_mean": 0.010650290800624053,
+                "fwd180_mean": 0.021382372051270394,
+                "fwd180_median": 0.020540369726655072,
+                "hit_vs_ew180": 0.5,
+                "mdd_monthly": 0.0,
+                "neg180_share": 0.02
+              },
+              {
+                "rule": "RANDOM_37",
+                "n": 50,
+                "fwd90_mean": 0.00906688096365547,
+                "fwd180_mean": 0.02164960114740567,
+                "fwd180_median": 0.020475622073271582,
+                "hit_vs_ew180": 0.6,
+                "mdd_monthly": 0.0,
+                "neg180_share": 0.02
+              },
+              {
+                "rule": "RANDOM_53",
+                "n": 50,
+                "fwd90_mean": 0.00986773279063729,
+                "fwd180_mean": 0.02131489845761907,
+                "fwd180_median": 0.018380241240666395,
+                "hit_vs_ew180": 0.46,
+                "mdd_monthly": 0.0,
+                "neg180_share": 0.0
+              },
+              {
+                "rule": "RANDOM_71",
+                "n": 50,
+                "fwd90_mean": 0.022807728995422504,
+                "fwd180_mean": 0.03213888189002676,
+                "fwd180_median": 0.02081696779261577,
+                "hit_vs_ew180": 0.52,
+                "mdd_monthly": -0.00027991715746567003,
+                "neg180_share": 0.06
+              },
+              {
+                "rule": "SIMPLE_SHARPE_TOP50",
+                "n": 50,
+                "fwd90_mean": 0.010147443965346378,
+                "fwd180_mean": 0.01986225961601327,
+                "fwd180_median": 0.020191470844212356,
+                "hit_vs_ew180": 0.52,
+                "mdd_monthly": 0.0,
+                "neg180_share": 0.0
+              },
+              {
+                "rule": "V11_PROXY_TOP50",
+                "n": 50,
+                "fwd90_mean": 0.010432735964989982,
+                "fwd180_mean": 0.021879768750289387,
+                "fwd180_median": 0.02212495025865513,
+                "hit_vs_ew180": 0.62,
+                "mdd_monthly": 0.0,
+                "neg180_share": 0.0
+              }
+            ],
+            "ic_formal_fwd180": 0.08630534833700236,
+            "ic_formal_fwd90": 0.07237115752583187
+          },
+          {
+            "cohort": "2024-03-31",
+            "pool_n": 4382,
+            "rows_n": 5817,
+            "fwd180_coverage": 0.9988589685075308,
+            "ew_median_180": 0.013534104149861115,
+            "rules": [
+              {
+                "rule": "EW_ALL",
+                "n": 4380,
+                "fwd90_mean": 0.009365393795816475,
+                "fwd180_mean": 0.013224219287251076,
+                "fwd180_median": 0.013534104149861115,
+                "hit_vs_ew180": 0.49988576650673977,
+                "mdd_monthly": -0.0035081023310790105,
+                "neg180_share": 0.06716929403701165
+              },
+              {
+                "rule": "LOWFEE_20PCT",
+                "n": 945,
+                "fwd90_mean": 0.010433878910403222,
+                "fwd180_mean": 0.015787950344671557,
+                "fwd180_median": 0.014384920634920695,
+                "hit_vs_ew180": 0.5896076352067868,
+                "mdd_monthly": -5.607579421407216e-05,
+                "neg180_share": 0.007423117709437964
+              },
+              {
+                "rule": "RANDOM_11",
+                "n": 50,
+                "fwd90_mean": 0.00906929894732457,
+                "fwd180_mean": 0.012152936301230023,
+                "fwd180_median": 0.013330251194328735,
+                "hit_vs_ew180": 0.42,
+                "mdd_monthly": -0.003199350634433218,
+                "neg180_share": 0.04
+              },
+              {
+                "rule": "RANDOM_23",
+                "n": 50,
+                "fwd90_mean": 0.009615287443612359,
+                "fwd180_mean": 0.014297301220137252,
+                "fwd180_median": 0.013265476389120456,
+                "hit_vs_ew180": 0.4897959183673469,
+                "mdd_monthly": -0.0030067685775941877,
+                "neg180_share": 0.02040816326530612
+              },
+              {
+                "rule": "RANDOM_37",
+                "n": 50,
+                "fwd90_mean": 0.007869563825579282,
+                "fwd180_mean": 0.011251153650567579,
+                "fwd180_median": 0.012006378388518923,
+                "hit_vs_ew180": 0.36,
+                "mdd_monthly": -0.003448878295620905,
+                "neg180_share": 0.08
+              },
+              {
+                "rule": "RANDOM_53",
+                "n": 50,
+                "fwd90_mean": 0.007368316436217232,
+                "fwd180_mean": 0.010528334608010535,
+                "fwd180_median": 0.01326751002776927,
+                "hit_vs_ew180": 0.48,
+                "mdd_monthly": -0.010801308219035244,
+                "neg180_share": 0.12
+              },
+              {
+                "rule": "RANDOM_71",
+                "n": 50,
+                "fwd90_mean": 0.011115352124066962,
+                "fwd180_mean": 0.010322100744532608,
+                "fwd180_median": 0.012913173364170527,
+                "hit_vs_ew180": 0.46,
+                "mdd_monthly": -0.006860900591778907,
+                "neg180_share": 0.1
+              },
+              {
+                "rule": "SIMPLE_SHARPE_TOP50",
+                "n": 50,
+                "fwd90_mean": 0.01036172638929298,
+                "fwd180_mean": 0.014157275831361388,
+                "fwd180_median": 0.014199345498918436,
+                "hit_vs_ew180": 0.54,
+                "mdd_monthly": -0.0007186053056786879,
+                "neg180_share": 0.0
+              },
+              {
+                "rule": "V11_PROXY_TOP50",
+                "n": 50,
+                "fwd90_mean": 0.011817209178472994,
+                "fwd180_mean": 0.01645088206696728,
+                "fwd180_median": 0.015427769985974615,
+                "hit_vs_ew180": 0.7,
+                "mdd_monthly": -0.0013091392945668856,
+                "neg180_share": 0.0
+              }
+            ],
+            "ic_formal_fwd180": 0.1233136160020563,
+            "ic_formal_fwd90": 0.14689713332048213
+          },
+          {
+            "cohort": "2024-06-30",
+            "pool_n": 4510,
+            "rows_n": 6105,
+            "fwd180_coverage": 0.998669623059867,
+            "ew_median_180": 0.01769159456118663,
+            "rules": [
+              {
+                "rule": "EW_ALL",
+                "n": 4507,
+                "fwd90_mean": 0.003805358060229463,
+                "fwd180_mean": 0.02232869165244504,
+                "fwd180_median": 0.01769159456118663,
+                "hit_vs_ew180": 0.4997779751332149,
+                "mdd_monthly": -0.0027767455874851965,
+                "neg180_share": 0.008880994671403197
+              },
+              {
+                "rule": "LOWFEE_20PCT",
+                "n": 974,
+                "fwd90_mean": 0.005228935559518296,
+                "fwd180_mean": 0.019669878453065705,
+                "fwd180_median": 0.016724336793541017,
+                "hit_vs_ew180": 0.46138002059732236,
+                "mdd_monthly": -0.00025004116102722573,
+                "neg180_share": 0.003089598352214212
+              },
+              {
+                "rule": "RANDOM_11",
+                "n": 50,
+                "fwd90_mean": 0.0022023285875519137,
+                "fwd180_mean": 0.023166381910930373,
+                "fwd180_median": 0.018171160609613102,
+                "hit_vs_ew180": 0.54,
+                "mdd_monthly": -0.003157827821305359,
+                "neg180_share": 0.0
+              },
+              {
+                "rule": "RANDOM_23",
+                "n": 49,
+                "fwd90_mean": 0.004723633284596381,
+                "fwd180_mean": 0.024168950457271052,
+                "fwd180_median": 0.020087884494664143,
+                "hit_vs_ew180": 0.6122448979591837,
+                "mdd_monthly": -0.0033235161267203273,
+                "neg180_share": 0.0
+              },
+              {
+                "rule": "RANDOM_37",
+                "n": 50,
+                "fwd90_mean": 0.0020313956389199526,
+                "fwd180_mean": 0.029763184051697734,
+                "fwd180_median": 0.01886130362312488,
+                "hit_vs_ew180": 0.52,
+                "mdd_monthly": -0.0033754676117345728,
+                "neg180_share": 0.0
+              },
+              {
+                "rule": "RANDOM_53",
+                "n": 50,
+                "fwd90_mean": 0.0041694814891029865,
+                "fwd180_mean": 0.023654535884397507,
+                "fwd180_median": 0.016997391098110493,
+                "hit_vs_ew180": 0.46,
+                "mdd_monthly": -0.0023020053280152775,
+                "neg180_share": 0.02
+              },
+              {
+                "rule": "RANDOM_71",
+                "n": 50,
+                "fwd90_mean": 0.003117540548180191,
+                "fwd180_mean": 0.022770373809097695,
+                "fwd180_median": 0.022118136872235183,
+                "hit_vs_ew180": 0.62,
+                "mdd_monthly": -0.003344168120307356,
+                "neg180_share": 0.0
+              },
+              {
+                "rule": "SIMPLE_SHARPE_TOP50",
+                "n": 50,
+                "fwd90_mean": 0.0035697721084869682,
+                "fwd180_mean": 0.013526276461662818,
+                "fwd180_median": 0.013023782559456354,
+                "hit_vs_ew180": 0.14,
+                "mdd_monthly": -0.0012405415882953408,
+                "neg180_share": 0.0
+              },
+              {
+                "rule": "V11_PROXY_TOP50",
+                "n": 50,
+                "fwd90_mean": 0.0040907980803373874,
+                "fwd180_mean": 0.01605285082401433,
+                "fwd180_median": 0.014845011922159701,
+                "hit_vs_ew180": 0.36,
+                "mdd_monthly": -0.0012839587639134065,
+                "neg180_share": 0.06
+              }
+            ],
+            "ic_formal_fwd180": -0.24939023567505522,
+            "ic_formal_fwd90": 0.011367249302522987
+          },
+          {
+            "cohort": "2024-09-30",
+            "pool_n": 4738,
+            "rows_n": 6353,
+            "fwd180_coverage": 1.0,
+            "ew_median_180": 0.013662489399792976,
+            "rules": [
+              {
+                "rule": "EW_ALL",
+                "n": 4738,
+                "fwd90_mean": 0.01661550603180533,
+                "fwd180_mean": 0.017698499674536412,
+                "fwd180_median": 0.013662489399792976,
+                "hit_vs_ew180": 0.4997889404812157,
+                "mdd_monthly": -0.00019877207390051055,
+                "neg180_share": 0.022161249472351204
+              },
+              {
+                "rule": "LOWFEE_20PCT",
+                "n": 1020,
+                "fwd90_mean": 0.01533890174399629,
+                "fwd180_mean": 0.014386131416250088,
+                "fwd180_median": 0.01281829204919438,
+                "hit_vs_ew180": 0.4088235294117647,
+                "mdd_monthly": -0.003582065711644433,
+                "neg180_share": 0.008823529411764706
+              },
+              {
+                "rule": "RANDOM_11",
+                "n": 50,
+                "fwd90_mean": 0.015962695026262807,
+                "fwd180_mean": 0.0157284043785728,
+                "fwd180_median": 0.013059524936121836,
+                "hit_vs_ew180": 0.44,
+                "mdd_monthly": -0.0016643261244634333,
+                "neg180_share": 0.02
+              },
+              {
+                "rule": "RANDOM_23",
+                "n": 50,
+                "fwd90_mean": 0.016099213015468145,
+                "fwd180_mean": 0.01717592607851473,
+                "fwd180_median": 0.013523165563544604,
+                "hit_vs_ew180": 0.48,
+                "mdd_monthly": -0.00026754947247620287,
+                "neg180_share": 0.0
+              },
+              {
+                "rule": "RANDOM_37",
+                "n": 50,
+                "fwd90_mean": 0.01774283228893457,
+                "fwd180_mean": 0.021298252888700322,
+                "fwd180_median": 0.01381545283984309,
+                "hit_vs_ew180": 0.5,
+                "mdd_monthly": -0.0003026428165111561,
+                "neg180_share": 0.0
+              },
+              {
+                "rule": "RANDOM_53",
+                "n": 50,
+                "fwd90_mean": 0.018345142792008606,
+                "fwd180_mean": 0.020110155846637875,
+                "fwd180_median": 0.016350710900473908,
+                "hit_vs_ew180": 0.58,
+                "mdd_monthly": 0.0,
+                "neg180_share": 0.02
+              },
+              {
+                "rule": "RANDOM_71",
+                "n": 50,
+                "fwd90_mean": 0.017106540155148592,
+                "fwd180_mean": 0.01745817596631879,
+                "fwd180_median": 0.01399436812014665,
+                "hit_vs_ew180": 0.52,
+                "mdd_monthly": -0.0012062608355920545,
+                "neg180_share": 0.0
+              },
+              {
+                "rule": "SIMPLE_SHARPE_TOP50",
+                "n": 50,
+                "fwd90_mean": 0.01084783629933344,
+                "fwd180_mean": 0.012332775689856038,
+                "fwd180_median": 0.011281851779809449,
+                "hit_vs_ew180": 0.22,
+                "mdd_monthly": -0.001831828121363288,
+                "neg180_share": 0.0
+              },
+              {
+                "rule": "V11_PROXY_TOP50",
+                "n": 50,
+                "fwd90_mean": 0.01536379921906236,
+                "fwd180_mean": 0.014544015327157402,
+                "fwd180_median": 0.014782157676348495,
+                "hit_vs_ew180": 0.6,
+                "mdd_monthly": -0.0031740214044863047,
+                "neg180_share": 0.0
+              }
+            ],
+            "ic_formal_fwd180": -0.15167070209534383,
+            "ic_formal_fwd90": -0.23446793392935167
+          },
+          {
+            "cohort": "2024-12-31",
+            "pool_n": 5053,
+            "rows_n": 6607,
+            "fwd180_coverage": 1.0,
+            "ew_median_180": 0.007476471105638094,
+            "rules": [
+              {
+                "rule": "EW_ALL",
+                "n": 5053,
+                "fwd90_mean": 0.0007781759322838727,
+                "fwd180_mean": 0.010621139797208221,
+                "fwd180_median": 0.007476471105638094,
+                "hit_vs_ew180": 0.4999010488818524,
+                "mdd_monthly": -0.0011335503810738778,
+                "neg180_share": 0.041559469622006726
+              },
+              {
+                "rule": "LOWFEE_20PCT",
+                "n": 1025,
+                "fwd90_mean": -0.0011864987539681282,
+                "fwd180_mean": 0.007079527733279217,
+                "fwd180_median": 0.006922936782655986,
+                "hit_vs_ew180": 0.4634146341463415,
+                "mdd_monthly": -0.0030806794972274565,
+                "neg180_share": 0.03121951219512195
+              },
+              {
+                "rule": "RANDOM_11",
+                "n": 50,
+                "fwd90_mean": 0.0007461943951257454,
+                "fwd180_mean": 0.011584414139898237,
+                "fwd180_median": 0.007894736842105177,
+                "hit_vs_ew180": 0.52,
+                "mdd_monthly": -0.0006412896208531915,
+                "neg180_share": 0.02
+              },
+              {
+                "rule": "RANDOM_23",
+                "n": 50,
+                "fwd90_mean": -0.0009573237825942793,
+                "fwd180_mean": 0.00763544393575067,
+                "fwd180_median": 0.0069613352344208845,
+                "hit_vs_ew180": 0.42,
+                "mdd_monthly": -0.0025092326895114203,
+                "neg180_share": 0.06
+              },
+              {
+                "rule": "RANDOM_37",
+                "n": 50,
+                "fwd90_mean": 0.0026581039631027826,
+                "fwd180_mean": 0.014783019694687068,
+                "fwd180_median": 0.00792124894255175,
+                "hit_vs_ew180": 0.56,
+                "mdd_monthly": 0.0,
+                "neg180_share": 0.02
+              },
+              {
+                "rule": "RANDOM_53",
+                "n": 50,
+                "fwd90_mean": 0.0020934766726239374,
+                "fwd180_mean": 0.012199123320310146,
+                "fwd180_median": 0.0069613352344208845,
+                "hit_vs_ew180": 0.4,
+                "mdd_monthly": 0.0,
+                "neg180_share": 0.0
+              },
+              {
+                "rule": "RANDOM_71",
+                "n": 50,
+                "fwd90_mean": 0.00012535352349857698,
+                "fwd180_mean": 0.011458424338188325,
+                "fwd180_median": 0.007368995633187714,
+                "hit_vs_ew180": 0.48,
+                "mdd_monthly": -0.0020199375625533644,
+                "neg180_share": 0.02
+              },
+              {
+                "rule": "SIMPLE_SHARPE_TOP50",
+                "n": 50,
+                "fwd90_mean": 0.002531797754082714,
+                "fwd180_mean": 0.010190431524341298,
+                "fwd180_median": 0.010336778926308687,
+                "hit_vs_ew180": 0.82,
+                "mdd_monthly": -0.000762272107469375,
+                "neg180_share": 0.0
+              },
+              {
+                "rule": "V11_PROXY_TOP50",
+                "n": 50,
+                "fwd90_mean": -0.001871996884936713,
+                "fwd180_mean": 0.008956038132984172,
+                "fwd180_median": 0.007189692856321317,
+                "hit_vs_ew180": 0.48,
+                "mdd_monthly": -0.0035884050619504615,
+                "neg180_share": 0.02
+              }
+            ],
+            "ic_formal_fwd180": 0.017694027004586863,
+            "ic_formal_fwd90": 0.01269784754842515
+          },
+          {
+            "cohort": "2025-03-31",
+            "pool_n": 5348,
+            "rows_n": 6800,
+            "fwd180_coverage": 0.99981301421092,
+            "ew_median_180": 0.006961133670340569,
+            "rules": [
+              {
+                "rule": "EW_ALL",
+                "n": 5348,
+                "fwd90_mean": 0.009846949722175436,
+                "fwd180_mean": 0.0146621555623119,
+                "fwd180_median": 0.006961133670340569,
+                "hit_vs_ew180": 0.49990648962034784,
+                "mdd_monthly": -0.00039989073520918517,
+                "neg180_share": 0.07106788853562745
+              },
+              {
+                "rule": "LOWFEE_20PCT",
+                "n": 1073,
+                "fwd90_mean": 0.00847378194254647,
+                "fwd180_mean": 0.006988497245473012,
+                "fwd180_median": 0.006549550100997781,
+                "hit_vs_ew180": 0.45149253731343286,
+                "mdd_monthly": -0.0015255845922464983,
+                "neg180_share": 0.05037313432835821
+              },
+              {
+                "rule": "RANDOM_11",
+                "n": 50,
+                "fwd90_mean": 0.013432746581836387,
+                "fwd180_mean": 0.024214044254283223,
+                "fwd180_median": 0.00802463375944762,
+                "hit_vs_ew180": 0.52,
+                "mdd_monthly": 0.0,
+                "neg180_share": 0.06
+              },
+              {
+                "rule": "RANDOM_23",
+                "n": 50,
+                "fwd90_mean": 0.009148957162931688,
+                "fwd180_mean": 0.011668648207348394,
+                "fwd180_median": 0.006239708813588818,
+                "hit_vs_ew180": 0.46,
+                "mdd_monthly": -0.002028966355257733,
+                "neg180_share": 0.24
+              },
+              {
+                "rule": "RANDOM_37",
+                "n": 50,
+                "fwd90_mean": 0.010313134214609625,
+                "fwd180_mean": 0.01310200123246902,
+                "fwd180_median": 0.007826610475617057,
+                "hit_vs_ew180": 0.56,
+                "mdd_monthly": -0.0008834326150343186,
+                "neg180_share": 0.04
+              },
+              {
+                "rule": "RANDOM_53",
+                "n": 50,
+                "fwd90_mean": 0.00896040103990654,
+                "fwd180_mean": 0.01198776656176757,
+                "fwd180_median": 0.007624918883841758,
+                "hit_vs_ew180": 0.54,
+                "mdd_monthly": -0.00039942613062060595,
+                "neg180_share": 0.08
+              },
+              {
+                "rule": "RANDOM_71",
+                "n": 50,
+                "fwd90_mean": 0.00829350029868646,
+                "fwd180_mean": 0.02132920440152993,
+                "fwd180_median": 0.005753950132432184,
+                "hit_vs_ew180": 0.4,
+                "mdd_monthly": -0.0002256463155180244,
+                "neg180_share": 0.08
+              },
+              {
+                "rule": "SIMPLE_SHARPE_TOP50",
+                "n": 50,
+                "fwd90_mean": 0.0061853580488510085,
+                "fwd180_mean": 0.012047290346587358,
+                "fwd180_median": 0.012122797837083477,
+                "hit_vs_ew180": 0.9183673469387755,
+                "mdd_monthly": 0.0,
+                "neg180_share": 0.0
+              },
+              {
+                "rule": "V11_PROXY_TOP50",
+                "n": 50,
+                "fwd90_mean": 0.009673098971935152,
+                "fwd180_mean": 0.016973052239207535,
+                "fwd180_median": 0.011514865502595617,
+                "hit_vs_ew180": 0.84,
+                "mdd_monthly": 0.0,
+                "neg180_share": 0.0
+              }
+            ],
+            "ic_formal_fwd180": 0.07590591256167516,
+            "ic_formal_fwd90": -0.1018653128464877
+          },
+          {
+            "cohort": "2025-06-30",
+            "pool_n": 5619,
+            "rows_n": 7026,
+            "fwd180_coverage": 1.0,
+            "ew_median_180": 0.0048316588695451745,
+            "rules": [
+              {
+                "rule": "EW_ALL",
+                "n": 5619,
+                "fwd90_mean": 0.005218218264834769,
+                "fwd180_mean": 0.011300324339564545,
+                "fwd180_median": 0.0048316588695451745,
+                "hit_vs_ew180": 0.4999110161950525,
+                "mdd_monthly": -0.0008963785365441179,
+                "neg180_share": 0.18562021712048407
+              },
+              {
+                "rule": "LOWFEE_20PCT",
+                "n": 1164,
+                "fwd90_mean": -0.0015097637291924693,
+                "fwd180_mean": 0.0041424759094569035,
+                "fwd180_median": 0.004498941425546965,
+                "hit_vs_ew180": 0.4733676975945017,
+                "mdd_monthly": -0.001225423950605986,
+                "neg180_share": 0.1640893470790378
+              },
+              {
+                "rule": "RANDOM_11",
+                "n": 50,
+                "fwd90_mean": 0.005291604959587657,
+                "fwd180_mean": 0.01039897057415131,
+                "fwd180_median": 0.004823151125401992,
+                "hit_vs_ew180": 0.48,
+                "mdd_monthly": -0.0005128716309639181,
+                "neg180_share": 0.18
+              },
+              {
+                "rule": "RANDOM_23",
+                "n": 50,
+                "fwd90_mean": 0.0009640805895663295,
+                "fwd180_mean": 0.006881571542066054,
+                "fwd180_median": 0.0041275138315621795,
+                "hit_vs_ew180": 0.46,
+                "mdd_monthly": -0.0010663951201227428,
+                "neg180_share": 0.3
+              },
+              {
+                "rule": "RANDOM_37",
+                "n": 50,
+                "fwd90_mean": 0.008154021072558294,
+                "fwd180_mean": 0.013939380035371023,
+                "fwd180_median": 0.006019286284626224,
+                "hit_vs_ew180": 0.58,
+                "mdd_monthly": -0.0017357493968701565,
+                "neg180_share": 0.16
+              },
+              {
+                "rule": "RANDOM_53",
+                "n": 50,
+                "fwd90_mean": 0.007887594212393536,
+                "fwd180_mean": 0.015207143163474659,
+                "fwd180_median": 0.005512273996766126,
+                "hit_vs_ew180": 0.52,
+                "mdd_monthly": -0.002468928823360139,
+                "neg180_share": 0.2
+              },
+              {
+                "rule": "RANDOM_71",
+                "n": 50,
+                "fwd90_mean": 0.004915503422011522,
+                "fwd180_mean": 0.009842367204127917,
+                "fwd180_median": 0.004692999608916892,
+                "hit_vs_ew180": 0.48,
+                "mdd_monthly": -0.00039274726713367514,
+                "neg180_share": 0.18
+              },
+              {
+                "rule": "SIMPLE_SHARPE_TOP50",
+                "n": 50,
+                "fwd90_mean": 0.0061237900874212235,
+                "fwd180_mean": 0.0117939122131357,
+                "fwd180_median": 0.012062830860019025,
+                "hit_vs_ew180": 1.0,
+                "mdd_monthly": 0.0,
+                "neg180_share": 0.0
+              },
+              {
+                "rule": "V11_PROXY_TOP50",
+                "n": 50,
+                "fwd90_mean": 0.007806578642933104,
+                "fwd180_mean": 0.014041125890793777,
+                "fwd180_median": 0.010278861711240372,
+                "hit_vs_ew180": 0.92,
+                "mdd_monthly": 0.0,
+                "neg180_share": 0.0
+              }
+            ],
+            "ic_formal_fwd180": 0.05100654570268603,
+            "ic_formal_fwd90": 0.04106814134936179
+          },
+          {
+            "cohort": "2025-09-30",
+            "pool_n": 5938,
+            "rows_n": 7273,
+            "fwd180_coverage": 0.9996631862579993,
+            "ew_median_180": 0.010505084460878944,
+            "rules": [
+              {
+                "rule": "EW_ALL",
+                "n": 5938,
+                "fwd90_mean": 0.004415720363324175,
+                "fwd180_mean": 0.010731338195156807,
+                "fwd180_median": 0.010505084460878944,
+                "hit_vs_ew180": 0.49983153638814015,
+                "mdd_monthly": -0.002821460929699926,
+                "neg180_share": 0.05491913746630728
+              },
+              {
+                "rule": "LOWFEE_20PCT",
+                "n": 1245,
+                "fwd90_mean": 0.0049029557831614615,
+                "fwd180_mean": 0.011260603680729649,
+                "fwd180_median": 0.010781430989931451,
+                "hit_vs_ew180": 0.5337620578778135,
+                "mdd_monthly": 0.0,
+                "neg180_share": 0.008842443729903537
+              },
+              {
+                "rule": "RANDOM_11",
+                "n": 50,
+                "fwd90_mean": 0.004503710032242589,
+                "fwd180_mean": 0.011245459327781418,
+                "fwd180_median": 0.011393765675385081,
+                "hit_vs_ew180": 0.52,
+                "mdd_monthly": 0.0,
+                "neg180_share": 0.02
+              },
+              {
+                "rule": "RANDOM_23",
+                "n": 50,
+                "fwd90_mean": 0.005026600171244988,
+                "fwd180_mean": 0.009293593311537694,
+                "fwd180_median": 0.01049572097529472,
+                "hit_vs_ew180": 0.48,
+                "mdd_monthly": -0.00038953680532605173,
+                "neg180_share": 0.06
+              },
+              {
+                "rule": "RANDOM_37",
+                "n": 50,
+                "fwd90_mean": 0.004363350472033356,
+                "fwd180_mean": 0.011085841324402611,
+                "fwd180_median": 0.010426179604261732,
+                "hit_vs_ew180": 0.48,
+                "mdd_monthly": -0.005107366018620274,
+                "neg180_share": 0.04
+              },
+              {
+                "rule": "RANDOM_53",
+                "n": 50,
+                "fwd90_mean": 0.004467086214639273,
+                "fwd180_mean": 0.010070063240177332,
+                "fwd180_median": 0.01050572380814363,
+                "hit_vs_ew180": 0.5,
+                "mdd_monthly": -0.0018974069879785782,
+                "neg180_share": 0.04
+              },
+              {
+                "rule": "RANDOM_71",
+                "n": 50,
+                "fwd90_mean": 0.006075395701334272,
+                "fwd180_mean": 0.011542561626813783,
+                "fwd180_median": 0.010370891193531406,
+                "hit_vs_ew180": 0.48,
+                "mdd_monthly": -0.006675238983516518,
+                "neg180_share": 0.06
+              },
+              {
+                "rule": "SIMPLE_SHARPE_TOP50",
+                "n": 50,
+                "fwd90_mean": 0.005949463348887698,
+                "fwd180_mean": 0.0107856695334468,
+                "fwd180_median": 0.011450381679389388,
+                "hit_vs_ew180": 0.62,
+                "mdd_monthly": 0.0,
+                "neg180_share": 0.0
+              },
+              {
+                "rule": "V11_PROXY_TOP50",
+                "n": 50,
+                "fwd90_mean": 0.005763246827463977,
+                "fwd180_mean": 0.011705903828941065,
+                "fwd180_median": 0.010799136069114645,
+                "hit_vs_ew180": 0.52,
+                "mdd_monthly": 0.0,
+                "neg180_share": 0.0
+              }
+            ],
+            "ic_formal_fwd180": 0.09863706201621036,
+            "ic_formal_fwd90": 0.13777880703932108
+          },
+          {
+            "cohort": "2025-12-31",
+            "pool_n": 6227,
+            "rows_n": 7494,
+            "fwd180_coverage": 0.9998394090252127,
+            "ew_median_180": 0.013038059629949306,
+            "rules": [
+              {
+                "rule": "EW_ALL",
+                "n": 6227,
+                "fwd90_mean": 0.005345790133860457,
+                "fwd180_mean": 0.01592793355187193,
+                "fwd180_median": 0.013038059629949306,
+                "hit_vs_ew180": 0.49983938323160937,
+                "mdd_monthly": -0.004279112383324124,
+                "neg180_share": 0.048506264053967234
+              },
+              {
+                "rule": "LOWFEE_20PCT",
+                "n": 1330,
+                "fwd90_mean": 0.006200914462802783,
+                "fwd180_mean": 0.01283285835061314,
+                "fwd180_median": 0.012711492942929725,
+                "hit_vs_ew180": 0.47027840481565086,
+                "mdd_monthly": 0.0,
+                "neg180_share": 0.004514672686230248
+              },
+              {
+                "rule": "RANDOM_11",
+                "n": 50,
+                "fwd90_mean": 0.0048405712786018925,
+                "fwd180_mean": 0.018819379199137235,
+                "fwd180_median": 0.013788512742487491,
+                "hit_vs_ew180": 0.56,
+                "mdd_monthly": -0.007005430367845178,
+                "neg180_share": 0.1
+              },
+              {
+                "rule": "RANDOM_23",
+                "n": 50,
+                "fwd90_mean": 0.0029105496535897445,
+                "fwd180_mean": 0.018229436254193113,
+                "fwd180_median": 0.011737307871448666,
+                "hit_vs_ew180": 0.42,
+                "mdd_monthly": -0.004002871160766808,
+                "neg180_share": 0.04
+              },
+              {
+                "rule": "RANDOM_37",
+                "n": 50,
+                "fwd90_mean": 0.006068881944862166,
+                "fwd180_mean": 0.015101602554105715,
+                "fwd180_median": 0.014734427386624338,
+                "hit_vs_ew180": 0.58,
+                "mdd_monthly": -0.0046540537962461714,
+                "neg180_share": 0.1
+              },
+              {
+                "rule": "RANDOM_53",
+                "n": 50,
+                "fwd90_mean": 0.006548506304090607,
+                "fwd180_mean": 0.017564628738522083,
+                "fwd180_median": 0.012857695282289416,
+                "hit_vs_ew180": 0.48,
+                "mdd_monthly": -0.006145455775160458,
+                "neg180_share": 0.02
+              },
+              {
+                "rule": "RANDOM_71",
+                "n": 50,
+                "fwd90_mean": 0.0053375825909797855,
+                "fwd180_mean": 0.01904122375322388,
+                "fwd180_median": 0.012865282117257903,
+                "hit_vs_ew180": 0.48,
+                "mdd_monthly": -0.0040827000789555035,
+                "neg180_share": 0.08
+              },
+              {
+                "rule": "SIMPLE_SHARPE_TOP50",
+                "n": 50,
+                "fwd90_mean": 0.004956944291323002,
+                "fwd180_mean": 0.009778884705035065,
+                "fwd180_median": 0.010121982870490598,
+                "hit_vs_ew180": 0.12,
+                "mdd_monthly": 0.0,
+                "neg180_share": 0.0
+              },
+              {
+                "rule": "V11_PROXY_TOP50",
+                "n": 50,
+                "fwd90_mean": 0.005723501274220375,
+                "fwd180_mean": 0.011900821881370902,
+                "fwd180_median": 0.010574311214590848,
+                "hit_vs_ew180": 0.3,
+                "mdd_monthly": 0.0,
+                "neg180_share": 0.0
+              }
+            ],
+            "ic_formal_fwd180": -0.13548702165706442,
+            "ic_formal_fwd90": 0.007961638638675024
+          },
+          {
+            "cohort": "2026-03-31",
+            "pool_n": 6399,
+            "rows_n": 7609,
+            "fwd180_coverage": 0.9984372558212221,
+            "ew_median_180": 0.010599266204647462,
+            "rules": [
+              {
+                "rule": "EW_ALL",
+                "n": 6399,
+                "fwd90_mean": 0.010882277710759086,
+                "fwd180_mean": 0.010073753344455557,
+                "fwd180_median": 0.010599266204647462,
+                "hit_vs_ew180": 0.4999217404914697,
+                "mdd_monthly": -0.0031720568801821836,
+                "neg180_share": 0.09453748630458601
+              },
+              {
+                "rule": "LOWFEE_20PCT",
+                "n": 1369,
+                "fwd90_mean": 0.00720255192195062,
+                "fwd180_mean": 0.011766689318367697,
+                "fwd180_median": 0.01094173758533623,
+                "hit_vs_ew180": 0.5358187134502924,
+                "mdd_monthly": 0.0,
+                "neg180_share": 0.005847953216374269
+              },
+              {
+                "rule": "RANDOM_11",
+                "n": 50,
+                "fwd90_mean": 0.012993066624021145,
+                "fwd180_mean": 0.011046475990606756,
+                "fwd180_median": 0.010630073444144017,
+                "hit_vs_ew180": 0.5,
+                "mdd_monthly": -0.0033258339039421436,
+                "neg180_share": 0.06
+              },
+              {
+                "rule": "RANDOM_23",
+                "n": 50,
+                "fwd90_mean": 0.009078741693071934,
+                "fwd180_mean": 0.01228914258355464,
+                "fwd180_median": 0.010432886951105669,
+                "hit_vs_ew180": 0.48,
+                "mdd_monthly": -0.000511067760813888,
+                "neg180_share": 0.06
+              },
+              {
+                "rule": "RANDOM_37",
+                "n": 50,
+                "fwd90_mean": 0.011703138713714834,
+                "fwd180_mean": 0.009423137453570716,
+                "fwd180_median": 0.010390119584395174,
+                "hit_vs_ew180": 0.42,
+                "mdd_monthly": -0.0032504059062714585,
+                "neg180_share": 0.18
+              },
+              {
+                "rule": "RANDOM_53",
+                "n": 50,
+                "fwd90_mean": 0.012608230648578108,
+                "fwd180_mean": 0.010055566447070487,
+                "fwd180_median": 0.009061534138803173,
+                "hit_vs_ew180": 0.42,
+                "mdd_monthly": -0.0051053921457595575,
+                "neg180_share": 0.12
+              },
+              {
+                "rule": "RANDOM_71",
+                "n": 50,
+                "fwd90_mean": 0.019720998694431457,
+                "fwd180_mean": 0.012574649639018188,
+                "fwd180_median": 0.010301953818827814,
+                "hit_vs_ew180": 0.44,
+                "mdd_monthly": -0.010534827753955422,
+                "neg180_share": 0.1
+              },
+              {
+                "rule": "SIMPLE_SHARPE_TOP50",
+                "n": 50,
+                "fwd90_mean": 0.00538928067198372,
+                "fwd180_mean": 0.009888240623980775,
+                "fwd180_median": 0.007888898019557722,
+                "hit_vs_ew180": 0.34,
+                "mdd_monthly": 0.0,
+                "neg180_share": 0.0
+              },
+              {
+                "rule": "V11_PROXY_TOP50",
+                "n": 50,
+                "fwd90_mean": 0.005646671791147524,
+                "fwd180_mean": 0.01044975665102375,
+                "fwd180_median": 0.009068982151471339,
+                "hit_vs_ew180": 0.42,
+                "mdd_monthly": 0.0,
+                "neg180_share": 0.0
+              }
+            ],
+            "ic_formal_fwd180": -0.10637157692247168,
+            "ic_formal_fwd90": -0.17945569738800016
+          },
+          {
+            "cohort": "2026-06-30",
+            "pool_n": 6624,
+            "rows_n": 7782,
+            "fwd180_coverage": 0.0,
+            "ew_median_180": null,
+            "rules": [
+              {
+                "rule": "EW_ALL",
+                "n": 6612,
+                "fwd90_mean": -0.0009986182801999214,
+                "fwd180_mean": null,
+                "fwd180_median": null,
+                "hit_vs_ew180": null,
+                "mdd_monthly": -0.00723576603762266,
+                "neg180_share": null
+              },
+              {
+                "rule": "LOWFEE_20PCT",
+                "n": 1438,
+                "fwd90_mean": 0.004793062653568121,
+                "fwd180_mean": null,
+                "fwd180_median": null,
+                "hit_vs_ew180": null,
+                "mdd_monthly": -0.0018806404228147722,
+                "neg180_share": null
+              },
+              {
+                "rule": "RANDOM_11",
+                "n": 50,
+                "fwd90_mean": -0.002132527501537069,
+                "fwd180_mean": null,
+                "fwd180_median": null,
+                "hit_vs_ew180": null,
+                "mdd_monthly": -0.004408674224393949,
+                "neg180_share": null
+              },
+              {
+                "rule": "RANDOM_23",
+                "n": 50,
+                "fwd90_mean": -0.0026108885746780807,
+                "fwd180_mean": null,
+                "fwd180_median": null,
+                "hit_vs_ew180": null,
+                "mdd_monthly": -0.007696210397238001,
+                "neg180_share": null
+              },
+              {
+                "rule": "RANDOM_37",
+                "n": 50,
+                "fwd90_mean": -0.00023683947893208713,
+                "fwd180_mean": null,
+                "fwd180_median": null,
+                "hit_vs_ew180": null,
+                "mdd_monthly": -0.006918109745720491,
+                "neg180_share": null
+              },
+              {
+                "rule": "RANDOM_53",
+                "n": 50,
+                "fwd90_mean": -0.0009503069762032546,
+                "fwd180_mean": null,
+                "fwd180_median": null,
+                "hit_vs_ew180": null,
+                "mdd_monthly": -0.01226619497528203,
+                "neg180_share": null
+              },
+              {
+                "rule": "RANDOM_71",
+                "n": 50,
+                "fwd90_mean": -0.0044871264996465985,
+                "fwd180_mean": null,
+                "fwd180_median": null,
+                "hit_vs_ew180": null,
+                "mdd_monthly": -0.01169845968140637,
+                "neg180_share": null
+              },
+              {
+                "rule": "SIMPLE_SHARPE_TOP50",
+                "n": 50,
+                "fwd90_mean": 0.005419968465874416,
+                "fwd180_mean": null,
+                "fwd180_median": null,
+                "hit_vs_ew180": null,
+                "mdd_monthly": 0.0,
+                "neg180_share": null
+              },
+              {
+                "rule": "V11_PROXY_TOP50",
+                "n": 50,
+                "fwd90_mean": 0.004482494719923879,
+                "fwd180_mean": null,
+                "fwd180_median": null,
+                "hit_vs_ew180": null,
+                "mdd_monthly": -0.001142866803607867,
+                "neg180_share": null
+              }
+            ],
+            "ic_formal_fwd180": null,
+            "ic_formal_fwd90": -0.12251807350515652
+          },
+          {
+            "cohort": "2026-09-30",
+            "pool_n": 6832,
+            "rows_n": 7968,
+            "fwd180_coverage": 0.0,
+            "ew_median_180": null,
+            "rules": [
+              {
+                "rule": "EW_ALL",
+                "n": 0
+              },
+              {
+                "rule": "LOWFEE_20PCT",
+                "n": 0
+              },
+              {
+                "rule": "RANDOM_11",
+                "n": 0
+              },
+              {
+                "rule": "RANDOM_23",
+                "n": 0
+              },
+              {
+                "rule": "RANDOM_37",
+                "n": 0
+              },
+              {
+                "rule": "RANDOM_53",
+                "n": 0
+              },
+              {
+                "rule": "RANDOM_71",
+                "n": 0
+              },
+              {
+                "rule": "SIMPLE_SHARPE_TOP50",
+                "n": 0
+              },
+              {
+                "rule": "V11_PROXY_TOP50",
+                "n": 0
+              }
+            ],
+            "ic_formal_fwd180": null,
+            "ic_formal_fwd90": null
+          }
+        ],
+        "notes": [],
+        "summary": {
+          "n_cohorts": 12,
+          "ic180_mean": -0.019005702472571807,
+          "ic180_n": 10,
+          "ic90_mean": -0.018924094813125094,
+          "ic180_ci95": [
+            -0.09833712949485579,
+            0.05656561597022594
+          ]
+        },
+        "rule_summary": {
+          "EW_ALL": {
+            "fwd180_mean": 0.014582895331922363,
+            "fwd180_cohorts": 10,
+            "hit_mean": 0.49986447074183193,
+            "mdd_mean": -0.002401985079647345,
+            "n_mean": 4918
+          },
+          "LOWFEE_20PCT": {
+            "fwd180_mean": 0.012548685536064913,
+            "fwd180_cohorts": 10,
+            "hit_mean": 0.49314480552726636,
+            "mdd_mean": -0.0010545919208891313,
+            "n_mean": 1039
+          },
+          "RANDOM_11": {
+            "fwd180_mean": 0.01575728288829534,
+            "fwd180_cohorts": 10,
+            "hit_mean": 0.506,
+            "mdd_mean": -0.0023427072699274483,
+            "n_mean": 45.833333333333336
+          },
+          "RANDOM_23": {
+            "fwd180_mean": 0.0143022385641644,
+            "fwd180_cohorts": 10,
+            "hit_mean": 0.48020408163265305,
+            "mdd_mean": -0.0022547376787115784,
+            "n_mean": 45.75
+          },
+          "RANDOM_37": {
+            "fwd180_mean": 0.016139717403297747,
+            "fwd180_cohorts": 10,
+            "hit_mean": 0.516,
+            "mdd_mean": -0.0026978278366026824,
+            "n_mean": 45.833333333333336
+          },
+          "RANDOM_53": {
+            "fwd180_mean": 0.015269221626798727,
+            "fwd180_cohorts": 10,
+            "hit_mean": 0.484,
+            "mdd_mean": -0.0037623743986556265,
+            "n_mean": 45.833333333333336
+          },
+          "RANDOM_71": {
+            "fwd180_mean": 0.016847796337287786,
+            "fwd180_cohorts": 10,
+            "hit_mean": 0.488,
+            "mdd_mean": -0.00430189130438026,
+            "n_mean": 45.833333333333336
+          },
+          "SIMPLE_SHARPE_TOP50": {
+            "fwd180_mean": 0.012436301654542051,
+            "fwd180_cohorts": 10,
+            "hit_mean": 0.5238367346938776,
+            "mdd_mean": -0.00041393155661879015,
+            "n_mean": 45.833333333333336
+          },
+          "V11_PROXY_TOP50": {
+            "fwd180_mean": 0.01429542155927496,
+            "fwd180_cohorts": 10,
+            "hit_mean": 0.576,
+            "mdd_mean": -0.0009543992116840841,
+            "n_mean": 45.833333333333336
+          }
+        }
+      },
+      "ic_fwd180_mean": -0.019,
+      "ic_fwd180_ci95": [
+        -0.0983,
+        0.0566
+      ],
+      "ic_fwd90_mean": -0.0189,
+      "mature_forward_cohorts": 0,
+      "forward_observation_rows": 175932,
+      "forward_observation_all_not_ready": true,
+      "dsr": null,
+      "n_trials": 14,
+      "asserted_rank_ic": 0.3722,
+      "asserted_vs_computed": "contradict in sign; computed is the evidence"
+    },
+    "pit": {
+      "fund_metric_invalid_rows": 296100,
+      "retained": true,
+      "snapshots": {
+        "table": "fund_metric_snapshot",
+        "periods": 12,
+        "range": [
+          "2023-12-31",
+          "2026-09-30"
+        ],
+        "rows_per_period": [
+          16761,
+          24054
+        ]
+      },
+      "historical_recompute_2026_12_04": 25179,
+      "rule": "displayable, not admissible for strict OOS or predictive claims"
+    },
+    "multisource": {
+      "config_defaults": {
+        "tx_nav": {
+          "enabled": false,
+          "dry_run": true,
+          "limit": 40
+        },
+        "dj_nav": {
+          "enabled": false,
+          "dry_run": true,
+          "limit": 10
+        },
+        "eid": {
+          "enabled": false,
+          "role": "arbiter_only"
+        }
+      },
+      "dry_run_tx": {
+        "source": "tx_nav",
+        "as_of": "2026-12-09",
+        "codes": 40,
+        "inserted": 0,
+        "skipped_existing": 40,
+        "skipped_future": 0,
+        "skipped_invalid": 0,
+        "conflicts": 0,
+        "pages": 40,
+        "raw_missing": 0,
+        "revisions": 0,
+        "stop_reasons": {
+          "single_row": 40
+        },
+        "conflict_samples": [],
+        "errors": [],
+        "dry_run": true,
+        "ok": true
+      },
+      "dry_run_dj": {
+        "source": "dj_nav",
+        "as_of": "2026-12-09",
+        "codes": 10,
+        "inserted": 2,
+        "skipped_existing": 13124,
+        "skipped_future": 0,
+        "skipped_invalid": 0,
+        "conflicts": 0,
+        "pages": 28,
+        "raw_missing": 0,
+        "revisions": 0,
+        "stop_reasons": {
+          "empty": 10
+        },
+        "conflict_samples": [],
+        "errors": [],
+        "dry_run": true,
+        "ok": true
+      },
+      "dj_gap": {
+        "as_of": "2026-12-09",
+        "candidates": [
+          "005410",
+          "008721",
+          "015255",
+          "024945",
+          "024946",
+          "006045",
+          "006754",
+          "007224",
+          "007225",
+          "004630"
+        ],
+        "per_code": [
+          {
+            "fcode": "005410",
+            "rows": 2056,
+            "canonical_last": "2026-12-04",
+            "new_rows": [],
+            "stop": "empty",
+            "errors": []
+          },
+          {
+            "fcode": "008721",
+            "rows": 1579,
+            "canonical_last": "2026-12-04",
+            "new_rows": [],
+            "stop": "empty",
+            "errors": []
+          },
+          {
+            "fcode": "015255",
+            "rows": 940,
+            "canonical_last": "2026-12-04",
+            "new_rows": [],
+            "stop": "empty",
+            "errors": []
+          },
+          {
+            "fcode": "024945",
+            "rows": 218,
+            "canonical_last": "2026-12-03",
+            "new_rows": [
+              "2025-12-30"
+            ],
+            "stop": "empty",
+            "errors": []
+          },
+          {
+            "fcode": "024946",
+            "rows": 218,
+            "canonical_last": "2026-12-03",
+            "new_rows": [
+              "2025-12-30"
+            ],
+            "stop": "empty",
+            "errors": []
+          },
+          {
+            "fcode": "006045",
+            "rows": 1751,
+            "canonical_last": "2026-12-08",
+            "new_rows": [],
+            "stop": "empty",
+            "errors": []
+          },
+          {
+            "fcode": "006754",
+            "rows": 1415,
+            "canonical_last": "2026-12-08",
+            "new_rows": [],
+            "stop": "empty",
+            "errors": []
+          },
+          {
+            "fcode": "007224",
+            "rows": 1635,
+            "canonical_last": "2026-12-04",
+            "new_rows": [],
+            "stop": "empty",
+            "errors": []
+          },
+          {
+            "fcode": "007225",
+            "rows": 1635,
+            "canonical_last": "2026-12-04",
+            "new_rows": [],
+            "stop": "empty",
+            "errors": []
+          },
+          {
+            "fcode": "004630",
+            "rows": 1679,
+            "canonical_last": "2026-12-04",
+            "new_rows": [],
+            "stop": "empty",
+            "errors": []
+          }
+        ],
+        "total_new": 2
+      },
+      "verdict": "value is historical holes and dispute arbitration, not same-day gaps"
+    },
+    "deployment": {
+      "window_start": "2026-12-10T18:29+08:00",
+      "backup": {
+        "path": "backups/20261210T182952-pre-1.0.8",
+        "bytes": 8292167680,
+        "valid": true,
+        "quick_check": "ok",
+        "schema": "0058",
+        "generation": 97,
+        "published_nav_as_of": "2026-12-09",
+        "db_latest_nav_date": "2026-12-09",
+        "nav_as_of_source": "published",
+        "includes_raw": false
+      },
+      "deploy_1_0_9": {
+        "at": "2026-12-10T19:05+08:00",
+        "image_id": "sha256:169537687ff4..."
+      },
+      "deploy_1_0_10": {
+        "at": "2026-12-10T19:24+08:00",
+        "image_id": "sha256:fade9200..."
+      },
+      "schema_migrations_applied": [],
+      "prepare_schema_guard": "pending_migrations empty -> allowed, no SystemExit(3)"
+    },
+    "natural_windows": {
+      "2026-12-10T21:30": "PENDING (report cutoff 19:40)",
+      "1.0.7_consecutive_qualified_days": "0/3",
+      "1.0.10_consecutive_qualified_days": "0/3 (from 19:24)",
+      "2026-12-12": "Saturday, not a trading day"
+    },
+    "verdicts": {
+      "return_reconstruction": "PARTIAL",
+      "risk_metric_accuracy": "PASS (boundary: bond_short sortino constant for 63.3%)",
+      "fund_classification": "PARTIAL",
+      "screening_scientific_validity": "RESEARCH_ONLY",
+      "strategy_predictive_evidence": "INSUFFICIENT",
+      "coverage_policy": "ACTIVE_PILOT",
+      "pit_integrity": "PARTIAL",
+      "source_automation": {
+        "tx_nav": "DISABLED_AVAILABLE",
+        "dj_nav": "DISABLED_AVAILABLE",
+        "eid": "ARBITER_ONLY"
+      },
+      "production_safety": "PASS (conditional: no new schema this round)",
+      "natural_acceptance": "0/3",
+      "production": "1.0.10 RUNNING",
+      "git": "COMMITTED_PUSHED",
       "resource_governance": "PASS"
     }
   }

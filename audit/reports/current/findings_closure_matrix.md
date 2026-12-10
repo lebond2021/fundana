@@ -507,3 +507,61 @@ Stage 6.7 遗留的 5 项分析缺陷（F-46…F-50）与口径决策项 F-56 �
 1. **12-09 的 89.44% 距 88% 只有 1.44 pp**（143 只），且 319 只 unknown_lifecycle 中 224 只将于 **2027-01-07** 转入到期分母 → 到期覆盖率将跌到约 94.6%，双门禁届时会真的拦停。这不是「再调阈值」能解决的，需要披露日历侧的真实证据（基金合同 / 成立日 / 份额状态）。
 2. `verify --db` 与 `publish_verify` 在 gen97 均通过，但 `cross_sample` 本轮无可比样本（F-20 的 coverage_alarm 为 unknown）——独立跨源证据仍依赖 EID 抽样，不能靠东财系内部配对。
 3. 1.0.6 上暴露的 `publish_gate` 接线缺口说明：**政策判定通过 ≠ 发布资格通过**，两层必须同时接（本轮已用 `publish_gate()` 合一，并有 4 项单测）。
+
+---
+
+## Stage 6.9 更新（2026-12-10 20:30，生产 1.0.10 / `sha256:fade9200…` / schema 0058 / generation 97）
+
+本轮把 Stage 6.8 遗留的三项工程缺陷（F-58 / F-59 / F-60）全部落地，并新增 6 项**分析层**缺陷（F-61…F-66）。**FIXED 仍按「代码 + 验证 + 生产生效」三态计**，不代表历史残留消失（296,100 行旧契约归档、12-04 的 25,179 行历史重算、57 行 legacy 证据都仍在库内）。
+
+| ID | 级别 | 缺陷 | 代码实现 | 隔离验证 | 生产生效 | 状态 |
+| --- | --- | --- | --- | --- | --- | --- |
+| **F-58** | P2 | 备份 manifest 的 `db.nav_as_of` 取 `max(nav_date)`，与已发布 nav_as_of 不一致 | ✓ `backup.py::_db_facts` 增 `published_nav_as_of` / `published_metric_as_of` / `db_latest_nav_date` / `db_latest_metric_date` / `backup_created_at` / `nav_as_of_source`，`nav_as_of` 保留兼容 | ✓ `test_stage69::BackupManifestDatesTest` 2 项（published 12-08 vs db 12-09；无 publication 回退） | ✓ `pre-1.0.8` 实测 published=db_latest=2026-12-09、source=published、schema 0058、gen 97 | **FIXED** |
+| **F-59** | P2 | `/rankings` meta 把「当前时效」贴在「发布时点」上，告警语义混乱 | ✓ `freshness.publication_view()` 返回 `at_publication` / `current` / `derived`；server 改用双视图，加 `freshness_scope="at_publication"`、`freshness_current={...}`、`freshness_derived` | ✓ `test_stage69` 相关用例 + 生产接口实测 | ✓ `/rankings` meta：scope=at_publication、status=ok；current：status=blocked、nav/metric 12-04、warnings 四项 | **FIXED** |
+| **F-60** | P1 | 到期覆盖率不含周频：weekly 466 只全判 `not_due`，携带到期缺失未被计入 | ✓ `coverage_policy.py` 增 `due_basis` 六值（calendar / carryover_missed / weekly_no_cadence / conservative_class / lifecycle_pending / not_due_calendar），`_is_due` 按 basis 判定；`build_row` 输出 `due_basis` / `missed_expected` / `latest_expected` / `weekly_stale`；`summarize` 增 `due_basis_mix` / `weekly_stale_over_30td` / by_class 四计数 | ✓ `test_stage69::WeeklyCarryoverDueTest` 5 项 + `test_stage69_gate_matrix` 8 项（含周频全 stale、unknown_schedule 增长） | ✓ 生产只读重算：12-09 due 7,774/**7,904**=98.36%（carryover 5）、12-04 8,021/8,099=99.04% | **FIXED**（政策仍 ACTIVE_PILOT） |
+| **F-61** | P1 | `strategy_evidence` 的 `rank_ic 0.3722` 是**写死常量**，以「计算结果」形态暴露给用户 | ✓ 拆 `research.provenance="asserted"` 与 `computed.provenance="recomputed_from_pit_snapshots"`；computed 由 12 期季末快照重算（rank_ic_fwd180_mean −0.019、CI [−0.0983, +0.0566]） | ✓ `tests/test_strategy_evidence.py` 断言两套 provenance 并存 | ✓ `/api/v1/strategy/evidence` 实测两套字段 | **FIXED** |
+| **F-62** | P2 | `fund_family` 表腐化：8,268 行、`member_count` 合计 14,866 > 9,215，3,400 个家族在 `fund_share_class` 无成员，445 个 share_class 家族不在表内 | ✗ 未改（引擎不读该表，不影响筛选） | — | — | **OPEN** |
+| **F-63** | P2 | 非正式榜的家族代表按**分数**先到先得，不是按成本：`_fold_family_pool` 只作用于正式候选池，rookie/watch 用 `fam_seen` | ✗ 未改 | ✓ `share_gate.json` 定位 5 例（020377→003223 0.005 pp、020319→006055 0.02、023072→003156 0.01、**020061→020060 0.24**、022250→017305 0.02），其中 020060 在 core、020061 在 rookie，形成跨榜同族 | — | **OPEN** |
+| **F-64** | P2 | `screen_decision.confidence` 是**批次/风格级常数**，却以逐基金字段暴露：gen97 有 1,631 条共享 80.954、5,639 条 NULL | ✗ 未改 | ✓ 全量计数 | — | **OPEN** |
+| **F-65** | P2 | `/funds/{code}/decision` 的 `data_flags.metric_end_date` 恒为 null（指标存在） | ✗ 未改 | ✓ 三只实测均为 null | — | **OPEN** |
+| **F-66** | P1 | 跨缺口基金的 `mdd_dec` 是「观测到的最大回撤」，不是「真实最大回撤」，但未打标、未进 undefined_reasons | ✗ 未改（`dropped_obs` / `return_span_days` 已曝光，语义标签未加） | ✓ 883 只 `dropped_obs>0`、1,007 只 `span<360`，抽 30 只 median_gap=1 天 | — | **OPEN** |
+
+**统计（66 项 = F-01…F-66）**：**FIXED 54 / PARTIAL 4（F-10、F-39、F-42、F-49）/ OPEN 6（F-29、F-62、F-63、F-64、F-65、F-66）/ BY-DESIGN 1（F-34）/ DEFERRED 1（F-21）**。
+
+- 与 Stage 6.8 的差异：60 → 66 项；F-58 / F-59 / F-60 由 OPEN 转 FIXED；新增 F-61（FIXED）、F-62…F-66（OPEN）。
+- **更正 Stage 6.8 的计数错误**：上一节统计写「PARTIAL 3（F-10、F-39、F-42）」而 F-49 的表格行标 PARTIAL，两处矛盾。正确口径为 **PARTIAL 4**，FIXED 相应由 51 改为 50。这正是 §17 第 3 条要求核对的问题，已在本轮修正。
+- **F-46 的残留正式命名为 F-66**：Stage 6.8 把「跨缺口 mdd 未打标」写在 F-46 的残留里，本轮单独立项，避免一个 ID 同时承担两类问题。
+
+**三态核对（Stage 6.9）**
+
+| 项 | 代码实现 | 隔离验证 | 生产生效 |
+| --- | --- | --- | --- |
+| F-58 备份 manifest 六字段 | ✓ | ✓ | ✓（pre-1.0.8 实测） |
+| F-59 freshness 双视图 | ✓ | ✓ | ✓（/rankings meta） |
+| F-60 周频到期日历 | ✓ | ✓ | ✓（12-09 / 12-04 重算） |
+| F-61 asserted vs computed | ✓ | ✓ | ✓（/strategy/evidence） |
+| F-62 / F-63 / F-64 / F-65 / F-66 | ✗ | 部分（已取证） | — |
+| §14 迁移守卫（prepare_schema） | ✓ | ✓（`test_stage69::ServeMigrationGuardTest` 3 项） | ✓（1.0.9 起，无迁移清单时放行） |
+| §5.2 分红语义修正 | ✓ | ✓（3 个新用例） | ✓（不涉生产数据） |
+| §5.3 拆分证据分级 | ✓ | ✓（`test_split_kind_separates_clean_and_unproven`） | ✓（reasons 落库） |
+
+**F-60 修复后的真实边界（必须写进任何对外表述）**
+
+1. 到期覆盖率 **98.36%**（7,774 / 7,904）**仍不含 461 只 `not_due_calendar` 的周频基金**——它们当天确实不该披露，所以不进分母是**正确**的；但「到期覆盖率」这个名字容易被读成「全市场完成率」，报告必须同时给全量 89.44%。
+2. 携带到期只补进 5 只（+0.06 pp），**不足以改变发布资格**；12-09 依然是 `coverage_below_publish_threshold` 之外由双门禁放行的日期。
+3. `weekly_stale_over_30td = 0` 说明当前没有"周频长期停更"的隐藏样本；一旦出现，`summarize` 会显式计数，不再静默 `not_due`。
+4. unknown_lifecycle 的 224 只 2027-01-07 集中到期仍未解决：届时到期覆盖率 7,774/8,128 = **95.64%**（不是旧报告的 94.6%），双门禁会真的拦停。这是下一轮 P0。
+
+**本轮不判定为缺陷、但必须记录的四件事**
+
+1. **47 只 `accum_proxy` 全是短历史新基金**（首笔净值 2026-10-23 之后，span 18–106 天，`annual` 全 NULL），当前不参与分位与评分。代理口径的等价性**未被证明**，但也**没有污染正式榜单**——这两句话要同时说。
+2. **213907 的价格代理被 `return_proxy` 旗标在 L1 拦住**（`reason=["metric_return_proxy"]`），全库仅此 1 只。旗标机制有效，这是好消息。
+3. **cap 不是主要失真源**：Spearman 0.999593、门槛层 5 进 17 出、均值中性。真问题是 **bond_short 组内 63.3% 成员的 sortino 都被截到 10.0**，该维度在短债内部退化为常数。
+4. **零回撤 172 只 genuine 为 0**：116 只是报价平坦、56 只是近零波动，属 4 位小数精度 + 极低波动的分辨率假象，**不能当高质量信号**。
+
+**Gen96→Gen97 的归因结论（防止被误读）**
+
+- stable 56 → 33 **不是质量下降**，是 `_formal_board_counts` 的配额公式分母变了（enhanced=0 时无比例约束；enhanced=11 时 cap=int(min(33,11)/0.25)=44 → 33+11）。25 只退出里 20 只仍 `L9, passed=1, reasons=[]` 且 composite 更高。
+- enhanced 0 → 11、long 0 → 20 **不是模型变好**，是 `positive_ratio_pct` 新指标解禁（gen96 reason=`positive:missing`）与 5 年覆盖口径变化（`coverage_ratio_5y` 0.0 → 1.0）。
+- watch 63 → 107 的主因是 `buyable_confirmed_no`（107 只全部命中），语义正确。
+

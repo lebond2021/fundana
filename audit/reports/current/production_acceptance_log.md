@@ -518,3 +518,46 @@ rc13 **没有** F-37 的 eligible 分母修正：12-09 当日覆盖 7,710 / 8,74
 1. 预期：若 12-10 净值多数已披露，`coverage_below_publish_threshold` 不一定出现；若到期覆盖率 ≥ 97% 且全量 ≥ 88%，应自动发布 gen98（无 force）。
 2. 必须确认：① `trigger=auto`；② `daily_lock.released_at` 非空；③ `run_with_beat` 心跳连续（无 5 分钟以上空档）；④ publication `nav_as_of` 前进到 12-10 或 12-09（不得回退）；⑤ `publish_verify` ok；⑥ 自动备份 `verify` ok；⑦ `health/daily` 的 `stall` 块状态。
 3. 若又是 `skipped`，必须能逐只解释被排除的基金（§5.1 要求），不能只看总数。
+
+## 21. Stage 6.9（2026-12-10 17:55 → 19:40，生产 1.0.7 → 1.0.9 → 1.0.10）
+
+### 21.1 时间线（全部为实际发生时间）
+
+| 时间 | 动作 | 结果 |
+| --- | --- | --- |
+| 17:55 | 开工取证：Git HEAD / 镜像 / schema / gen97 / 表清单 | `7b4d739`、`1.0.7`、0058、gen97，工作树干净 |
+| 18:29 | `docker stop fundana-scheduler`（维护窗口开始） | 停写，无并发写入 |
+| 18:29–18:59 | 状态包 `backups/20261210T182952-pre-1.0.8` | 8,292,167,680 B，`valid: true`、`quick_check: ok`，**不含 raw**（代码级变更，无 schema 迁移） |
+| 18:59 | manifest 校验（F-58 首次实测） | `published_nav_as_of` / `db_latest_nav_date` 均 2026-12-09，`nav_as_of_source=published`，schema 0058，gen 97 |
+| 19:05 | 部署 **1.0.9**（`sha256:16953768…`，提交 `304f122`） | 双容器 healthy；`healthz` / `meta/boards` / `screen/thresholds` / `rankings` / `publications/current` 全 200 |
+| 19:18 | 构建 **1.0.10**（`sha256:fade9200…`，提交 `8fc5832`） | 镜像内 1,451 tests OK / 12 skipped / 144.6 s；138 个 .py 与工作树 sha256 全等 |
+| 19:24 | 部署 1.0.10 | 双容器 healthy；`/api/v1/meta/multisource` 200 |
+| 19:30–19:36 | 多源 dry-run（TX 40 只 / DJ 10 只） | TX inserted 0；DJ inserted 2（2025-12-30）；均写 `fusion_event(dry_run=1)` |
+| 21:30 | 1.0.10 首个自动窗口 | **PENDING**（本记录截止 19:40） |
+
+### 21.2 部署前保护与回退能力
+
+- **恢复点**：`pre-1.0.8`（schema 0058 = 当前 schema），有效且已校验。本轮 1.0.9 / 1.0.10 均**无 schema 变更**，故不需要新的迁移前恢复点；这符合 §14.2「备份成功后发生重大数据变化才需重新评估恢复点」——本轮没有重大数据变化（多源为 dry-run，未写 canonical 净值）。
+- **回退镜像**：1.0.7（上一生产版本）、1.0.6、1.0.5、1.0.2 全部保留；`.env.bak-1.0.9` 保留了切 1.0.10 前的配置。
+- **未做的事（明确记录）**：没有为新 schema 复证恢复链路（本轮无新 schema）；没有把 16:27 的事故后保护点当作迁移前恢复点。
+
+### 21.3 迁移守卫的实际行为（§14）
+
+1.0.10 启动时 `prepare_schema(cfg)` 读 `pending_migrations` = 空（已 0058）→ 直接放行，未触发 `SystemExit(3)`。这意味着**正常部署链路没有被新守卫误伤**，这是必须验证的一条：守卫只在"有未应用迁移且未显式授权"时拦截。
+
+若下一轮引入 0059，启动流程必须改为：`docker compose run --rm api python -m fundana migrate` → 验证 → 再 `up -d`。**不允许**靠设 `FUNDANA_AUTO_MIGRATE=1` 让 serve 自动迁移绕过维护窗口。
+
+### 21.4 12-10 21:30 观察要点（1.0.10 首个自动窗口，19:40 仍 PENDING）
+
+1. 预期：若 12-10 净值多数已披露 → 到期覆盖率 ≥ 97%、全量 ≥ 88% → 自动发布 gen98（无 force）。
+2. 必须确认：① `trigger=auto`；② `daily_lock.released_at` 非空；③ 心跳连续（`run_with_beat`，无 5 分钟以上空档）；④ publication `nav_as_of` 前进到 12-10 或 12-09，**不得回退**；⑤ `publish_verify` ok；⑥ 自动备份 `verify` ok；⑦ `health/daily` 的 `stall` 块状态；⑧ `coverage.due_basis_mix` 里 `carryover_missed` 是否按预期出现（F-60 首次进入生产链路）。
+3. 若又是 `skipped`，必须能逐只解释被排除的基金（§5.1），不能只看总数。
+4. `multi_source` stage 应出现且 `status=ok`（两源均 `enabled=False`，预期"零请求、零写入"）。
+
+### 21.5 本轮不改变验收计数
+
+- **1.0.7 连续合格交易日 0/3**（17:14 的 gen97 是手动发布，不计入）。
+- **1.0.10 自 19:24 起重新起算，当前 0/3**。
+- 12-12 周六不计交易日；12-14 是否交易日按真实日历确认，不无故遗漏。
+- 旧 rc13 的失败记录（12-09 21:30 失败、12-10 07:30 漏跑）**永久保留**，不因版本升级而重写。
+
