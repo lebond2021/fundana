@@ -225,6 +225,8 @@ def build(conn, cfg, run_id: str, business_date: str, types=None,
     except Exception as exc:                              # noqa: BLE001 - 判定失败即不放行
         policy = {"qualified": False, "blocked_by": ["decide_failed"],
                   "reason": "%s: %s" % (type(exc).__name__, exc)}
+    # §8.4：模式写进快照，发布侧才能在同一档政策下判定，而不是各读各的。
+    policy["mode"] = coverage_policy.mode_from_config(cfg)
     report["coverage_policy"] = policy
     if nav_as_of is None and policy.get("qualified") and policy.get("target_date"):
         nav_as_of = str(policy["target_date"])[:10]
@@ -281,6 +283,7 @@ def build(conn, cfg, run_id: str, business_date: str, types=None,
         "new_fund_backfill_pct": report["new_funds"]["backfill_pct"],
         "coverage_report": report,
         "coverage_policy": policy,
+        "coverage_policy_mode": policy.get("mode"),
         "effective_basis": effective_basis,
         "coverage_conflicts": report["conflicts"],
         "universe_hash": scope["universe_hash"],

@@ -17,6 +17,11 @@ universe:
   # 否则 resolve() 会直接报错，而不是产出一份空榜。
   types: [bond]
 collect:
+  # 覆盖率政策模式（Stage 6.10 §8.4）：legacy 只认旧 90% 全量线（对照）；
+  # active_pilot 只认双门禁（到期 97% + 全量 88% + 日期异常 <=5%）；formal 要求
+  # 两条同时通过。试点档下旧线只是读数：旧线通过但到期线不足时**不发布**，
+  # 避免旧规则绕开到达到期保护线。
+  coverage_policy_mode: active_pilot
   # B1 快照只覆盖当日/前一交易日；跨多日停机时中间交易日的缺口，只对最近一次
   # 成功筛选的 base_pass 候选做逐只 pzd 回补，避免全市场 8k 只重拉。
   nav_backfill_max_funds: 200

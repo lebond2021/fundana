@@ -754,6 +754,25 @@ def cmd_publish(args: argparse.Namespace) -> int:
         lease.__exit__(None, None, None)
 
 
+def _manual_publish_gate(conn, cfg, run_id: str) -> dict:
+    """手工发布的覆盖率判定：读该 screen_run 的 run_context 快照，不重算当日数据。"""
+    from . import coverage_policy
+    mode = coverage_policy.mode_from_config(cfg)
+    pools = {}
+    try:
+        row = conn.execute(
+            "SELECT pools_json FROM run_context_v2 WHERE run_id=? ORDER BY created_at DESC LIMIT 1",
+            (run_id,)).fetchone()
+        if row and row["pools_json"]:
+            pools = json.loads(row["pools_json"]) or {}
+    except Exception as exc:                              # noqa: BLE001 - 缺表/坏 JSON
+        return {"mode": mode, "allowed": False, "blocked_by": ["context_unreadable"],
+                "error": "%s: %s" % (type(exc).__name__, exc)}
+    gate = coverage_policy.gate_from_pools(pools, mode)
+    gate["run_id"] = run_id
+    return gate
+
+
 def _cmd_publish(args: argparse.Namespace, cfg, conn, lease=None) -> int:
     from . import publish
     run_id = args.run_id
@@ -773,6 +792,15 @@ def _cmd_publish(args: argparse.Namespace, cfg, conn, lease=None) -> int:
             print(f"[FAIL] screen_run {run_id} 已是当前发布（generation {cur['generation']}）；"
                   "如确需重发，请加 --allow-republish")
             return 1
+    # §8.4：手工发布不得绕过覆盖率政策。判定与日更同一个函数（coverage_policy
+    # .gate_from_pools），mode 取配置；未通过时拒绝发布并给出阻断项，不提供
+    # "跳过门禁"的开关——数据不够就等下一次披露。
+    _gate_block = _manual_publish_gate(conn, cfg, run_id)
+    if not _gate_block.get("allowed"):
+        print("[FAIL] 覆盖率门禁未通过，拒绝手工发布：mode=%s，阻断项 %s"
+              % (_gate_block.get("mode"), ",".join(_gate_block.get("blocked_by") or []) or "unknown"))
+        print(json.dumps(_gate_block, ensure_ascii=False, indent=2))
+        return 1
     built = publish.build(conn, cfg, run_id)
     try:
         if lease is not None:

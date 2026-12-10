@@ -89,17 +89,30 @@ def _ctx(*, legacy_qualified: bool, policy_qualified: bool, blocked_by=()) -> di
 
 class GateMatrixTest(unittest.TestCase):
     def test_1_legacy_pass_policy_fail(self):
-        """旧线过、到期线不过：按旧线发布，但把到期读数一起记下来。"""
+        """旧线过、到期线不过：试点档不放行（§8.4），旧线只是读数。
+
+        这是 Stage 6.10 修正的核心反例：旧实现 `legacy or policy` 会让 95% 全量
+        覆盖、90% 到期覆盖的一天照样发布，等于用旧规则绕开到达到期保护线。
+        """
         rows = _daily_rows(95, 5)
         rep = coverage_policy.summarize(rows, AS_OF, AS_OF)
         self.assertTrue(rep["legacy_coverage_90"]["pass"])
         self.assertIn(coverage_policy.BLOCK_DUE, rep["blocked_by"])
-        got = daily.publish_gate(_ctx(legacy_qualified=True, policy_qualified=False,
-                                      blocked_by=rep["blocked_by"]))
-        self.assertTrue(got["allowed"])
+        ctx = _ctx(legacy_qualified=True, policy_qualified=False,
+                   blocked_by=rep["blocked_by"])
+        got = daily.publish_gate(ctx)                       # 默认 active_pilot
+        self.assertFalse(got["allowed"])
+        self.assertEqual(got["mode"], coverage_policy.MODE_PILOT)
         self.assertTrue(got["legacy_qualified"])
         self.assertFalse(got["policy_qualified"])
-        self.assertEqual(got["policy_blocked_by"], [coverage_policy.BLOCK_DUE])
+        self.assertIn("legacy_pass_not_accepted_in_pilot", got["blocked_by"])
+        self.assertIn(coverage_policy.BLOCK_DUE, got["blocked_by"])
+        # 显式 legacy 档才承认旧线（仅作对照，不允许在试点里静默生效）
+        legacy = daily.publish_gate(ctx, mode=coverage_policy.MODE_LEGACY)
+        self.assertTrue(legacy["allowed"])
+        self.assertEqual(legacy["mode"], coverage_policy.MODE_LEGACY)
+        # formal 档要求两条同时通过
+        self.assertFalse(daily.publish_gate(ctx, mode=coverage_policy.MODE_FORMAL)["allowed"])
 
     def test_2_policy_pass_legacy_fail(self):
         """旧线不过、到期线过：走试点双门禁，不改阈值。"""

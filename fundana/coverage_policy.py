@@ -75,6 +75,101 @@ BLOCK_DUE = "due_coverage_below_97"
 BLOCK_DATE = "date_anomaly_above_5pct"
 BLOCK_EMPTY = "empty_universe"
 
+# 政策模式（Stage 6.10 §8.4）：三档必须能被显式区分，任何一档都不能靠"另一档
+# 恰好通过"静默放行。
+#   legacy       只认旧 90% 全量线（历史行为，对照用，不代表受控试点）
+#   active_pilot 只认双门禁（到期 97% + 全量 88% + 日期异常 5%）。旧 90% 在这里
+#                是**读数**不是资格：旧线通过但到期线不足 → 仍不放行（这正是
+#                §8.4 禁止的"旧规则绕过到期保护线"）。默认档。
+#   formal       永久正式政策：旧线与双门禁必须同时通过（转正后启用）。
+MODE_LEGACY = "legacy"
+MODE_PILOT = "active_pilot"
+MODE_FORMAL = "formal"
+MODES = (MODE_LEGACY, MODE_PILOT, MODE_FORMAL)
+DEFAULT_MODE = MODE_PILOT
+
+
+def normalize_mode(value: Any) -> str:
+    """把配置/上下文里的模式写法收敛到三档；未知值按默认档处理并如实回报。"""
+    v = str(value or "").strip().lower()
+    if v in MODES:
+        return v
+    if v in ("pilot", "activepilot", "active-pilot"):
+        return MODE_PILOT
+    if v in ("strict", "permanent"):
+        return MODE_FORMAL
+    return DEFAULT_MODE
+
+
+def mode_from_config(cfg) -> str:
+    """配置入口只有一个：collect.coverage_policy_mode（缺省 active_pilot）。"""
+    try:
+        return normalize_mode(cfg.get("collect", "coverage_policy_mode",
+                                      default=DEFAULT_MODE))
+    except Exception:                                     # noqa: BLE001 - 配置缺失
+        return DEFAULT_MODE
+
+
+def gate_decision(mode: str, *, legacy_qualified: bool | None,
+                  policy: dict[str, Any] | None) -> dict[str, Any]:
+    """发布资格的唯一判定函数（纯函数，daily 与手工发布共用）。
+
+    返回值里的 allowed 只由 mode 决定，调用方不得再对 allowed 做"或"运算：
+    §8.4 的缺陷就是 daily 与 publish 各自写了一次 legacy_ok or policy_ok。
+    """
+    mode = normalize_mode(mode)
+    pol = policy or {}
+    policy_ok = bool(pol.get("qualified"))
+    legacy_ok = bool(legacy_qualified)
+    pol_blocked = [str(x) for x in (pol.get("blocked_by") or [])]
+    out: dict[str, Any] = {
+        "mode": mode,
+        "allowed": False,
+        "legacy_qualified": legacy_ok,
+        "legacy_known": legacy_qualified is not None,
+        "policy_qualified": policy_ok,
+        "policy_blocked_by": pol_blocked,
+        "policy_target_date": pol.get("target_date"),
+        "blocked_by": [],
+        "notes": [],
+    }
+    if mode == MODE_LEGACY:
+        out["allowed"] = legacy_ok
+        if not legacy_ok:
+            out["blocked_by"] = ["legacy_below_90"]
+            if not out["legacy_known"]:
+                out["notes"].append("legacy_readout_missing")
+    elif mode == MODE_PILOT:
+        out["allowed"] = policy_ok
+        if not policy_ok:
+            out["blocked_by"] = pol_blocked or ["policy_unqualified"]
+            if legacy_ok:
+                # 旧线通过而到期线不足：明确记录"旧线不构成放行理由"。
+                out["blocked_by"] = list(dict.fromkeys(out["blocked_by"] + ["legacy_pass_not_accepted_in_pilot"]))
+        elif legacy_ok:
+            out["notes"].append("legacy_also_passed")
+        else:
+            out["notes"].append("legacy_failed_pilot_admits")
+    else:                                                 # formal
+        out["allowed"] = bool(legacy_ok and policy_ok)
+        if not out["allowed"]:
+            if not legacy_ok:
+                out["blocked_by"].append("legacy_below_90")
+            if not policy_ok:
+                out["blocked_by"] = list(dict.fromkeys(
+                    out["blocked_by"] + (pol_blocked or ["policy_unqualified"])))
+    out["blocked_by"] = [b for b in out["blocked_by"] if b]
+    return out
+
+
+def gate_from_pools(pools: dict[str, Any] | None, mode: str = DEFAULT_MODE) -> dict[str, Any]:
+    """从 run_context 的 pools 快照还原一次发布判定（手工发布路径复用）。"""
+    pools = pools or {}
+    sd = pools.get("should_disclose") or {}
+    legacy = sd.get("publish_qualified")
+    return gate_decision(mode, legacy_qualified=(None if legacy is None else bool(legacy)),
+                         policy=pools.get("coverage_policy") or {})
+
 # 到期口径的分类规则（写死，调用方不能改）：
 #   daily / weekly  按日历（周末、非披露星期几 → 不计入）
 #   irregular       无稳定节奏，无法证明"今天不该披露" → 计入（保守）

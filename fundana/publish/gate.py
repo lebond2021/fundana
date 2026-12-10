@@ -399,6 +399,7 @@ def coverage_policy_check(ctx: dict[str, Any] | None) -> dict[str, Any]:
         return _check("coverage_policy", "block", "not_applicable",
                       "本轮快照无覆盖率策略段（历史 run），按旧 90% 口径判定", {})
     ev = {"policy_version": pol.get("policy_version"),
+          "mode": pol.get("mode"),
           "target_date": pol.get("target_date"),
           "due": {"num": pol.get("verified_due_covered"),
                   "den": pol.get("due_universe_size"),
@@ -421,6 +422,15 @@ def coverage_policy_check(ctx: dict[str, Any] | None) -> dict[str, Any]:
                          100.0 * due_n / due_d if due_d else 0.0,
                          full.get("num"), full.get("den"), full.get("pct") or 0.0,
                          (pol.get("legacy_coverage_90") or {}).get("pct")), ev)
+    # 试点档（active_pilot）下旧 90% 线只是读数：旧线通过而双门禁未过时，
+    # 这次发布本身就不该成立（§8.4）。历史 run 仍按只读事实报 warn，不改旧结论。
+    legacy = pol.get("legacy_coverage_90") or {}
+    if str(pol.get("mode") or "") == "active_pilot" and legacy.get("pass"):
+        ev["legacy_pass_not_accepted_in_pilot"] = True
+        return _check("coverage_policy", "block", "warn",
+                      "试点档下旧 90%% 线通过（%s%%）但双门禁未通过（%s）：%s"
+                      % (legacy.get("pct"), pol.get("target_date"),
+                         pol.get("reason") or ",".join(pol.get("blocked_by") or [])), ev)
     return _check("coverage_policy", "block", "warn",
                   "双门禁未通过（%s）：%s"
                   % (pol.get("target_date"),

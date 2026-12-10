@@ -305,3 +305,83 @@ class MetricEndDateReadTest(unittest.TestCase):
         self.assertIsNone(cands[0]["metric_end_date"])
         self.assertEqual(cands[0]["metric_end_date_reason"], "metric_row_without_end_date")
         self.assertIsNone(cands[0]["metric_stale_days"])
+
+# ── §6.3（Stage 6.10）：未证实拆分不得构造 0 收益 ──────────────────────────
+from fundana.metrics.window import (  # noqa: E402
+    NavRow, effective_returns, reconstruct_return, split_kind, split_ratio)
+
+
+def _row(d, unit, acc, g=None):
+    return NavRow(nav_date=d, unit_nav=unit, acc_nav=acc, growth_pct=g)
+
+
+class UnprovenSplitTest(unittest.TestCase):
+    """clean 拆分按 0 收益；unproven 拆分该区间不可确认，必须丢弃而不是记 0。"""
+
+    def test_clean_split_returns_zero(self):
+        prev = _row("2026-12-01", 1.0000, 1.2000)
+        cur = _row("2026-12-02", 0.5000, 0.6000)     # 1 拆 2：单位与累计同比
+        self.assertEqual(split_kind(split_ratio(cur, prev)), "clean")
+        self.assertEqual(reconstruct_return(cur, prev), 0.0)
+
+    def test_unproven_split_returns_none(self):
+        prev = _row("2026-12-01", 1.0000, 1.2000)
+        cur = _row("2026-12-02", 0.7000, 0.8400)     # 同比例 ×0.7，不是标准因子
+        self.assertEqual(split_kind(split_ratio(cur, prev)), "unproven")
+        self.assertIsNone(reconstruct_return(cur, prev))
+
+    def test_unproven_split_observation_is_dropped_not_zeroed(self):
+        rows = [
+            _row("2026-12-01", 1.0000, 1.0000, 0.0),
+            _row("2026-12-02", 1.0100, 1.0100, 1.0),
+            _row("2026-12-03", 0.7070, 0.7070, 0.0),   # 未证实同比例跳变，供应商给 0.00%
+            _row("2026-12-04", 0.7141, 0.7141, 1.0),
+        ]
+        rets, recon = effective_returns(rows)
+        self.assertEqual(len(rets), 2, "只有两个可确认区间进入序列")
+        self.assertNotIn(0.0, [round(x, 10) for x in rets[1:]], "不得把可疑跳变记成 0%")
+        self.assertAlmostEqual(rets[1], 0.01, places=6, msg="跳变后的正常日按新净值水平还原")
+        self.assertEqual(recon, 0)
+
+    def test_clean_split_zero_is_kept(self):
+        rows = [
+            _row("2026-12-01", 1.0000, 1.0000, 0.0),
+            _row("2026-12-02", 0.5000, 0.5000, 0.0),   # 1 拆 2，供应商 0.00% 正确
+            _row("2026-12-03", 0.5050, 0.5050, 1.0),
+        ]
+        rets, _ = effective_returns(rows)
+        self.assertEqual(len(rets), 2)
+        self.assertEqual(rets[0], 0.0)
+        self.assertAlmostEqual(rets[1], 0.01, places=6)
+
+class PolicyModeSnapshotTest(unittest.TestCase):
+    """§8.4：手工发布读 run_context 快照时，同样按 mode 判定，不认"另一条线"。"""
+
+    def _pools(self, legacy, policy_qualified, blocked=("due_coverage_below_97",)):
+        return {"should_disclose": {"publish_qualified": legacy, "publish_coverage_pct": 89.9},
+                "coverage_policy": {"qualified": policy_qualified,
+                                    "blocked_by": list(blocked),
+                                    "target_date": "2026-12-09",
+                                    "mode": "active_pilot"}}
+
+    def test_snapshot_pilot_blocks_legacy_pass(self):
+        from fundana import coverage_policy
+        g = coverage_policy.gate_from_pools(self._pools(True, False))
+        self.assertFalse(g["allowed"])
+        self.assertEqual(g["mode"], "active_pilot")
+        self.assertIn("legacy_pass_not_accepted_in_pilot", g["blocked_by"])
+
+    def test_snapshot_pilot_allows_dual_pass(self):
+        from fundana import coverage_policy
+        g = coverage_policy.gate_from_pools(self._pools(False, True))
+        self.assertTrue(g["allowed"])
+        self.assertIn("legacy_failed_pilot_admits", g["notes"])
+
+    def test_snapshot_without_legacy_readout_is_unknown_not_pass(self):
+        from fundana import coverage_policy
+        pools = self._pools(True, True)
+        pools["should_disclose"].pop("publish_qualified")
+        g = coverage_policy.gate_from_pools(pools, coverage_policy.MODE_LEGACY)
+        self.assertFalse(g["allowed"])
+        self.assertFalse(g["legacy_known"])
+        self.assertIn("legacy_below_90", g["blocked_by"])

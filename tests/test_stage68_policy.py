@@ -150,18 +150,25 @@ class GateReadsPolicyTest(unittest.TestCase):
 
 
 class PublishGateTest(unittest.TestCase):
-    """daily 的发布资格：旧 90% 线与 D-56 双门禁取或，两者都不达标才等待。"""
+    """daily 的发布资格：Stage 6.10 §8.4 起由 policy mode 单独决定。
+
+    legacy 档只认旧 90% 线；active_pilot 只认双门禁（旧线降级为读数）；
+    formal 要求两条同时通过。任何一档都不允许"另一条线恰好通过"就放行。
+    """
 
     def _ctx(self, legacy, policy):
         return {"coverage_report": {"should_disclose": {
             "publish_qualified": legacy, "publish_coverage_pct": 89.44}},
             "coverage_policy": policy}
 
-    def test_legacy_pass_still_publishes(self):
-        from fundana import daily
-        out = daily.publish_gate(self._ctx(True, {"qualified": False}))
-        self.assertTrue(out["allowed"])
+    def test_legacy_pass_is_only_a_readout_in_pilot(self):
+        from fundana import coverage_policy, daily
+        ctx = self._ctx(True, {"qualified": False, "blocked_by": ["due_coverage_below_97"]})
+        out = daily.publish_gate(ctx)
+        self.assertFalse(out["allowed"])
         self.assertTrue(out["legacy_qualified"])
+        self.assertIn("legacy_pass_not_accepted_in_pilot", out["blocked_by"])
+        self.assertTrue(daily.publish_gate(ctx, mode=coverage_policy.MODE_LEGACY)["allowed"])
 
     def test_policy_rescues_legacy_failure(self):
         from fundana import daily
@@ -170,6 +177,7 @@ class PublishGateTest(unittest.TestCase):
         self.assertTrue(out["allowed"])
         self.assertFalse(out["legacy_qualified"])
         self.assertTrue(out["policy_qualified"])
+        self.assertIn("legacy_failed_pilot_admits", out["notes"])
 
     def test_both_failing_keeps_waiting(self):
         from fundana import daily
@@ -178,12 +186,27 @@ class PublishGateTest(unittest.TestCase):
         self.assertFalse(out["allowed"])
         self.assertEqual(out["policy_blocked_by"], ["full_coverage_below_88"])
 
-    def test_missing_policy_section_falls_back_to_legacy(self):
-        from fundana import daily
-        out = daily.publish_gate({"coverage_report": {"should_disclose": {
-            "publish_qualified": True}}})
-        self.assertTrue(out["allowed"])
+    def test_formal_requires_both_lines(self):
+        from fundana import coverage_policy, daily
+        ok = daily.publish_gate(self._ctx(True, {"qualified": True}),
+                                mode=coverage_policy.MODE_FORMAL)
+        self.assertTrue(ok["allowed"])
+        half = daily.publish_gate(self._ctx(True, {"qualified": False}),
+                                  mode=coverage_policy.MODE_FORMAL)
+        self.assertFalse(half["allowed"])
+        self.assertIn("legacy_below_90", daily.publish_gate(
+            self._ctx(False, {"qualified": True}),
+            mode=coverage_policy.MODE_FORMAL)["blocked_by"])
+
+    def test_missing_policy_section_blocks_pilot(self):
+        """历史 run 没有 policy 段：试点档无法证明到期线达标 → 不放行。"""
+        from fundana import coverage_policy, daily
+        ctx = {"coverage_report": {"should_disclose": {"publish_qualified": True}}}
+        out = daily.publish_gate(ctx)
+        self.assertFalse(out["allowed"])
         self.assertFalse(out["policy_qualified"])
+        self.assertTrue(daily.publish_gate(
+            ctx, mode=coverage_policy.MODE_LEGACY)["allowed"])
 
 
 if __name__ == "__main__":

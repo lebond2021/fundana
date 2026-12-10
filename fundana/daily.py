@@ -14,8 +14,8 @@ import time
 from datetime import date, timedelta
 from typing import Any
 
-from . import (collect, db, factors as factors_mod, freshness, fundtypes, lock as lock_mod,
-               maintenance, multisource, navresolve, ops_health, publish,
+from . import (collect, coverage_policy, db, factors as factors_mod, freshness, fundtypes,
+               lock as lock_mod, maintenance, multisource, navresolve, ops_health, publish,
                quality as quality_mod, runcontext, tracker)
 from .fetch.http import Fetcher
 from .fuse import run_fuse
@@ -211,23 +211,27 @@ def _same_day_revision_count(conn, as_of) -> int:
 PENDING_DISCLOSURE_FLOOR = 0.50
 
 
-def publish_gate(ctx: dict[str, Any]) -> dict[str, Any]:
-    """发布资格 = 旧 90% 全量线 或 coverage_policy 双门禁（D-56 试点）。
+def publish_gate(ctx: dict[str, Any], *, mode: str | None = None) -> dict[str, Any]:
+    """发布资格：唯一判定入口（Stage 6.10 §8.4 起分 legacy / active_pilot / formal）。
 
-    两者取"或"：旧线达标按旧线发布（兼容历史行为）；旧线不达标但到期线
-    97% + 全量 88% 达标时允许发布，并在 detail 里同时留两套读数。
-    都不达标 → 不是"降门槛"，而是原地等待披露完成。
+    旧实现是 `legacy_ok or policy_ok`——旧 90% 线一旦通过，到期 97% 线不足也照样
+    放行，等于让旧规则绕过受控试点的到期保护线。现在 allowed 只由 mode 决定，
+    另一条线降级为读数（同时留在返回值里可复核）：
+
+    * legacy       旧 90% 单独决定
+    * active_pilot 双门禁单独决定（默认档）
+    * formal       两条都要通过
     """
     sd = (ctx.get("coverage_report") or {}).get("should_disclose") or {}
     policy = ctx.get("coverage_policy") or {}
-    legacy_ok = sd.get("publish_qualified") is not False
-    policy_ok = bool(policy.get("qualified"))
-    return {"allowed": bool(legacy_ok or policy_ok),
-            "legacy_qualified": legacy_ok,
-            "policy_qualified": policy_ok,
-            "policy_blocked_by": policy.get("blocked_by"),
+    legacy = sd.get("publish_qualified")
+    m = str(mode or ctx.get("coverage_policy_mode") or policy.get("mode")
+            or coverage_policy.normalize_mode(None))
+    gate = coverage_policy.gate_decision(
+        m, legacy_qualified=(None if legacy is None else bool(legacy)), policy=policy)
+    return {**gate,
             "legacy_coverage_pct": sd.get("publish_coverage_pct"),
-            "policy_target_date": policy.get("target_date")}
+            "legacy_min_pct": round(100.0 * coverage_policy.LEGACY_MIN, 2)}
 
 
 def pending_disclosure_decision(ctx: dict[str, Any], snap: dict[str, Any],
@@ -505,17 +509,21 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
     # D-56（Stage 6.8）：旧 90% 全量线在非周五结构性不可达（12-09 89.44%），
     # 但到期覆盖率 99.36%。coverage_policy 双门禁（到期 97% + 全量 88%）通过时
     # 视为发布资格成立；两条都不通过时仍按等待披露处理，不降门槛。
-    _gate = publish_gate(ctx)
+    _gate = publish_gate(ctx, mode=coverage_policy.mode_from_config(cfg))
     _policy_ok = _gate["policy_qualified"]
-    if as_of and _sd and _sd.get("publish_qualified") is False and not _policy_ok:
+    if as_of and _sd and not _gate["allowed"]:
         detail = {"reason": "coverage_below_publish_threshold", "nav_date": nav_date,
                   "candidate_nav_as_of": as_of, "context_id": ctx.get("context_id"),
                   "min_coverage_pct": ctx.get("min_coverage_pct"),
                   "candidate_coverage_pct": _sd.get("publish_coverage_pct"),
                   "candidate_coverage_pct_eligible": _sd.get("effective_coverage_pct_eligible"),
                   "universe": ctx.get("universe"),
+                  "coverage_policy_mode": _gate.get("mode"),
+                  "coverage_gate_allowed": _gate.get("allowed"),
+                  "legacy_qualified": _gate.get("legacy_qualified"),
                   "coverage_policy_qualified": _policy_ok,
                   "coverage_policy_blocked_by": _gate.get("policy_blocked_by"),
+                  "coverage_gate_blocked_by": _gate.get("blocked_by"),
                   "published_nav_as_of": published_nav}
         stages.append({"stage": "deferred_pending_disclosure", "ok": True, **detail})
         db.finish_run(conn, run_id, "skipped",

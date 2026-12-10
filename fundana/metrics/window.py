@@ -241,9 +241,12 @@ def reconstruct_return(cur: NavRow, prev: NavRow | None) -> float | None:
         return None
     sp = split_ratio(cur, prev)
     if sp is not None and abs(sp - 1.0) > 0.05:
-        # 份额拆分/折算：不构成收益，也没有真实亏损。比例不像标准因子时仍然记 0
-        # （保守），但 split_stats 会把它记成 unproven 并进入 undefined_reasons，
-        # 不让"看起来平滑"掩盖一次可疑跳变。
+        # 份额拆分/折算：不构成收益，也没有真实亏损。
+        # §6.3（Stage 6.10）：只有比例落在标准因子集合里（clean）才记 0 收益；
+        # 比例可疑（unproven）说明这可能是数据修订或未知公司行为，经济收益不可确认，
+        # 返回 None 让调用方丢弃该区间（进入 dropped_obs），不得构造 0.00% 收益。
+        if split_kind(sp) != "clean":
+            return None
         return 0.0
     d_nav = cur.unit_nav - prev.unit_nav
     # 分红判定必须看"差额"而不是"比率"：acc = nav + 累计分红，所以正常日的 Δacc == Δnav，
@@ -280,6 +283,14 @@ def _return_series(rows: Sequence[NavRow], anchor: NavRow | None = None
     for r in rows:
         g = r.growth_pct
         pseudo_zero = False
+        if prev is not None and r.unit_nav and prev.unit_nav:
+            _sp = split_ratio(r, prev)
+            if _sp is not None and abs(_sp - 1.0) > 0.05 and split_kind(_sp) != "clean":
+                # 未证实的同比例跳变：这一区间的经济收益无法确认（§6.3）。
+                # 丢弃该观测但推进 prev，避免把可疑跳变记成 0% 或让后续观测跨缺口重算。
+                dropped += 1
+                prev = r
+                continue
         if g is not None and abs(g) < 1e-12 and prev is not None and r.unit_nav and prev.unit_nav:
             # growth==0 且净值变了 = 伪零（周更基金在非披露日返回 0），但**拆分日例外**：
             # 拆分时供应商给的 0.00% 是对的，净值腰斩不是亏损。split_ratio 用"单位与累计
