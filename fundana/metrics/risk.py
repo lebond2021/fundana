@@ -73,6 +73,10 @@ def compute(returns: Sequence[float], span_days: int, *, risk_free_rate: float, 
         "sharpe": None, "sharpe_t": None, "sortino": None, "calmar_dec": None,
         "var95_dec": None, "cvar5_dec": None, "raw_sharpe": None, "raw_sortino": None,
         "raw_calmar": None, "sharpe_cap_hit": 0, "sortino_cap_hit": 0, "calmar_cap_hit": 0,
+        # F-47（Stage 6.8）：把"用于复现公式的中间量"一并落库，避免事后只能靠读代码
+        # 猜当年用的是哪种频率/ MAR 换算。freq = 年化用的观测频率，mar_per = 每期目标收益，
+        # downside_dev_dec = 每期下行偏差的年化值（sortino 的分母）。
+        "freq": None, "mar_per": None, "mar_annual": None, "downside_dev_dec": None,
     }
     if n == 0 or span_days <= 0:
         out["undefined_reasons"] = ["empty_window" if n == 0 else "non_positive_span"]
@@ -94,6 +98,7 @@ def compute(returns: Sequence[float], span_days: int, *, risk_free_rate: float, 
     out["annual_dec"] = annual
 
     freq = max(1.0, min(float(trading_days), n / years)) if years > 0 else 1.0
+    out["freq"] = freq
     mean_r = _mean(returns)
     std_r = _stdev(returns)
     vol = std_r * math.sqrt(freq)
@@ -127,15 +132,22 @@ def compute(returns: Sequence[float], span_days: int, *, risk_free_rate: float, 
     else:
         reasons.append("sharpe_undefined")
 
-    mar_per = mar / freq
+    # F-47 §7.1：MAR 是"最低可接受年化收益"，必须与分母同源。
+    # 旧实现分母用 MAR、分子用 (annual - rf)，两个门槛混用：MAR=0 时分子扣 rf、
+    # 分母却按 0 判下行，sortino 既不是"相对无风险"也不是"相对资本保全"。
+    # 现在统一：分子 = annual - MAR，分母 = 每期收益对 MAR 的下行偏差（年化）。
+    # MAR 的年化值按观测频率做复利换算 (1+mar)^(1/freq)-1：annual 用的是
+    # wealth^(365.25/D)-1 的几何年化，每期目标收益必须是与之一致的复利等价量。
+    # 直接用 mar/freq 属单利折算（1.64% 日频差约 0.8%），与年度几何口径不同源，
+    # 会让 sortino 在 rf/mar 较高时偏松且不可复现。换算方式随公式契约版本固定。
+    mar_per = ((1.0 + mar) ** (1.0 / freq) - 1.0) if mar > -1.0 else mar / freq
     downs = [min(r - mar_per, 0.0) for r in returns]
     downside_dev = math.sqrt(sum(d * d for d in downs) / n) * math.sqrt(freq)
+    out["mar_annual"] = mar
+    out["mar_per"] = mar_per
+    out["downside_dev_dec"] = downside_dev
     if downside_dev > 0 and annual is not None:
-        # P1-7：分子改回 (annual - rf)，与 sharpe 同口径。原先用 MAR(=0) 当分子，
-        # 等于要求"年化绝对收益"补偿下行波动，与 sharpe 的分母/分子口径不一致，
-        # 低波动债基的 sortino 会被系统性放大（rf 1.64% 直接加在分子上）。
-        # MAR 仍只用于下行偏差的阈值定义（下行=跌破目标收益）。
-        raw_sortino = (annual - risk_free_rate) / downside_dev
+        raw_sortino = (annual - mar) / downside_dev
         out["raw_sortino"] = raw_sortino
         capped, hit = _cap(raw_sortino, caps["sortino"])
         out["sortino"] = capped

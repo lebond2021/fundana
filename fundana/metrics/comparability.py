@@ -23,7 +23,8 @@ from .. import db
 from .contract import FORMULA_CONTRACT
 
 AMORTIZED_NAME_RE = re.compile(r"(?:87|88)\s*个月|摊余")
-COMPARABILITY_FLAGS = ("amortized_cost", "zero_risk", "sparse_nav", "stale_nav")
+COMPARABILITY_FLAGS = ("amortized_cost", "zero_risk", "sparse_nav", "stale_nav",
+                      "return_proxy")
 MAX_NAV_AGE_DAYS = 10
 SPARSE_GAP_DAYS = 3.0
 # vol_dec 是小数口径（0.02 = 2%），不是百分数：这里 0.01 表示 1% 年化波动，
@@ -57,7 +58,8 @@ def _age_days(nav_last_date: str | None, as_of: str) -> int | None:
 
 def classify(*, name: str | None, lockup_type: str | None,
              mdd_dec: Any, vol_dec: Any, median_gap_days: Any, p75_gap_days: Any,
-             nav_last_date: str | None, as_of: str) -> list[str]:
+             nav_last_date: str | None, as_of: str,
+             basis_quality: str | None = None) -> list[str]:
     """返回该基金 1 年指标的不可比旗标（可能为空）。"""
     flags: list[str] = []
     name = name or ""
@@ -85,6 +87,12 @@ def classify(*, name: str | None, lockup_type: str | None,
     if age is not None and age > MAX_NAV_AGE_DAYS:
         flags.append("stale_nav")
 
+    # F-46 §6.5：收益口径是价格代理（单位净值环比、不含分红与拆分）时，
+    # 它的收益/波动/回撤与总收益序列不可比。旧实现完全不记录口径，价格代理
+    # 基金照样进分位母体 —— 分红被当成亏损，回撤虚高、收益虚低。
+    if (basis_quality or "") == "proxy_price":
+        flags.append("return_proxy")
+
     # 去重且按固定顺序输出，便于测试与前端稳定展示。
     return [f for f in COMPARABILITY_FLAGS if f in flags]
 
@@ -92,9 +100,13 @@ def classify(*, name: str | None, lockup_type: str | None,
 def refresh(conn: sqlite3.Connection, as_of: str,
             formula_contract: str = FORMULA_CONTRACT) -> dict[str, Any]:
     """重算 365 天指标的不可比旗标，写入快照表。返回计数摘要。"""
+    # 迁移 0056 之前没有 basis_quality 列：缺列时按"口径未知"处理，不误标 return_proxy。
+    have_basis = any(r[1] == "basis_quality"
+                     for r in conn.execute("PRAGMA table_info(fund_metric)").fetchall())
+    basis_col = "m.basis_quality" if have_basis else "NULL AS basis_quality"
     rows = conn.execute(
         "SELECT m.fcode, m.mdd_dec, m.vol_dec, m.median_gap_days, m.p75_gap_days,"
-        "       f.name, h.lockup_type, c.nav_last_date"
+        "       f.name, h.lockup_type, c.nav_last_date, " + basis_col +
         " FROM fund_metric m"
         " JOIN fund f ON f.fcode=m.fcode"
         " LEFT JOIN fund_holding_policy h ON h.fcode=m.fcode"
@@ -110,7 +122,8 @@ def refresh(conn: sqlite3.Connection, as_of: str,
                          mdd_dec=r["mdd_dec"], vol_dec=r["vol_dec"],
                          median_gap_days=r["median_gap_days"],
                          p75_gap_days=r["p75_gap_days"],
-                         nav_last_date=r["nav_last_date"], as_of=as_of)
+                         nav_last_date=r["nav_last_date"], as_of=as_of,
+                         basis_quality=r["basis_quality"])
         for flag in flags:
             counts[flag] += 1
         records.append((r["fcode"], 365, formula_contract, as_of,

@@ -377,6 +377,56 @@ def dsr_skill_check(cfg) -> dict[str, Any]:
                   {"dsr": float(dsr), "threshold": dsr_min})
 
 
+def coverage_policy_check(ctx: dict[str, Any] | None) -> dict[str, Any]:
+    """覆盖率双门禁（Stage 6.8 D-56 试点）：到期应披露 >=97% 且全量 >=88%。
+
+    只读本轮快照：历史 run 没有 policy 段就明确 not_applicable，不用今天的数据
+    补一份"当时的结论"。比率一律带 num/den，避免只给百分比无法复核。
+    判定给 warn 而非 block：策略仍在试点，放行与否由 run_context 的
+    effective_basis 决定——policy 不通过时根本不会产生 nav_as_of。
+    """
+    pol: dict[str, Any] = {}
+    err = None
+    if ctx:
+        try:
+            pol = (json.loads(ctx.get("pools_json") or "{}") or {}).get("coverage_policy") or {}
+        except (TypeError, ValueError) as exc:
+            err = str(exc)
+    if err:
+        return _check("coverage_policy", "block", "warn",
+                      "本轮快照的覆盖率策略段无法解析：%s" % err, {})
+    if not pol:
+        return _check("coverage_policy", "block", "not_applicable",
+                      "本轮快照无覆盖率策略段（历史 run），按旧 90% 口径判定", {})
+    ev = {"policy_version": pol.get("policy_version"),
+          "target_date": pol.get("target_date"),
+          "due": {"num": pol.get("verified_due_covered"),
+                  "den": pol.get("due_universe_size"),
+                  "threshold_pct": 100.0 * float(pol.get("due_threshold") or 0.97)},
+          "full": pol.get("exact_date_coverage"),
+          "full_threshold_pct": 100.0 * float(pol.get("full_threshold") or 0.88),
+          "legacy_90": pol.get("legacy_coverage_90"),
+          "blocked_by": pol.get("blocked_by"),
+          "unknown_schedule_count": pol.get("unknown_schedule_count"),
+          "effective_basis": (ctx or {}).get("effective_basis"),
+          "candidates": pol.get("candidates")}
+    if pol.get("qualified"):
+        due_n = pol.get("verified_due_covered") or 0
+        due_d = pol.get("due_universe_size") or 0
+        full = pol.get("exact_date_coverage") or {}
+        return _check("coverage_policy", "block", "pass",
+                      "双门禁通过（%s）：到期 %d/%d = %.2f%%（线 97.00%%）、"
+                      "全量 %s/%s = %.2f%%（线 88.00%%）；旧 90%% 线读数 %s%%（仅对照）"
+                      % (pol.get("target_date"), due_n, due_d,
+                         100.0 * due_n / due_d if due_d else 0.0,
+                         full.get("num"), full.get("den"), full.get("pct") or 0.0,
+                         (pol.get("legacy_coverage_90") or {}).get("pct")), ev)
+    return _check("coverage_policy", "block", "warn",
+                  "双门禁未通过（%s）：%s"
+                  % (pol.get("target_date"),
+                     pol.get("reason") or ",".join(pol.get("blocked_by") or [])), ev)
+
+
 def evaluate(conn, cfg, run_id: str, built: dict[str, Any]) -> dict[str, Any]:
     gcfg = (cfg.get("gate", default={}) or {})
     mode = str(gcfg.get("mode", "strict"))
@@ -813,15 +863,17 @@ def evaluate(conn, cfg, run_id: str, built: dict[str, Any]) -> dict[str, Any]:
         backfill = ctx.get("new_fund_backfill_pct")
         conflicts = []
         cur_pct = None
+        pools: dict = {}
         try:
-            pools = json.loads(ctx.get("pools_json") or "{}")
+            pools = json.loads(ctx.get("pools_json") or "{}") or {}
             conflicts = list(pools.get("conflicts") or [])
             cur_pct = ((pools.get("should_disclose") or {}).get("current_coverage_pct"))
         except (TypeError, ValueError):
             conflicts = []
         # 发布点达标不等于今天的数据齐了：当天覆盖跌破门槛要单独告警，
         # 否则"有效日 12-04 覆盖 100%"会把 12-07 只到 80% 这件事盖掉。
-        if cur_pct is not None and cur_pct < 100.0 * cov_min:
+        if (cur_pct is not None and cur_pct < 100.0 * cov_min
+                and not (pools.get("coverage_policy") or {}).get("qualified")):
             conflicts.append("current_coverage_gap: 业务日当天应披露池覆盖 %.2f%% < %.0f%%"
                              % (cur_pct, 100.0 * cov_min))
         evidence = {"business_date": biz, "nav_as_of": nav_as_of,
@@ -845,9 +897,12 @@ def evaluate(conn, cfg, run_id: str, built: dict[str, Any]) -> dict[str, Any]:
                                  % (nav_eff, run["nav_as_of"]))
         if metric_as_of and nav_eff and metric_as_of < nav_eff:
             block_reasons.append("指标截止 %s 早于净值日 %s" % (metric_as_of, nav_eff))
+        # Stage 6.8 D-56 试点：双门禁（到期 97% / 全量 88%）通过时，不再用旧
+        # 90% 全量线判 warn——两条线都报数，旧线读数留在 evidence 里可对照。
+        policy_ok = bool((pools.get("coverage_policy") or {}).get("qualified"))
         # 门槛只对"应披露池"生效：达标口径之外的池子单独展示，不拿来互相顶替。
         short = None
-        if cov is not None and cov < 100.0 * cov_min:
+        if cov is not None and cov < 100.0 * cov_min and not policy_ok:
             short = ("应披露池覆盖 %.2f%% < 门槛 %.0f%%（应披露 %s 只 / 已覆盖 / 筛选池 %s 只"
                      " / 监控池 %s 只 / 生命周期未知 %s 只）"
                      % (cov, 100.0 * cov_min, should, screen_pool, monitor_pool, unknown_n))
@@ -914,6 +969,8 @@ def evaluate(conn, cfg, run_id: str, built: dict[str, Any]) -> dict[str, Any]:
                                  "（覆盖 %.2f%%）/ 指标 %s（当前 %.2f%%）"
                                  % (nav.get("effective_date"), nav.get("effective_coverage_pct") or 0.0,
                                     metric_as_of, current_pct or 0.0), evidence))
+
+    checks.append(coverage_policy_check(ctx))
 
     # 12a 指标 PIT 来源：只承认 as_of 当天的快照。历史日拿"今天重算"的数去筛，
     # 就是典型的未来函数，必须拦下；当前交易日没有快照才允许降级（此时重算

@@ -32,6 +32,15 @@ class Window:
     anchor_row: "NavRow | None" = None
     reconstructed_rows: int = 0
     reasons: list[str] = field(default_factory=list)
+    # F-46（Stage 6.8）：收益序列的真实起点，以及"无法还原而被丢弃"的观测数。
+    # span_days 用的是窗口边界锚点；一旦没有锚点，它就退化成"首行→末行"，
+    # 而收益序列可能含首行相对窗口外基期的涨幅 —— 分子描述的区间比 D 长，
+    # 年化会被系统性放大。return_span_days 只覆盖真正进入收益序列的那一段。
+    base_date: str | None = None
+    dropped_obs: int = 0
+    # F-46：收益序列每一行对应的观测日（与 returns 等长）。丢弃观测后 returns 会比
+    # rows 短，任何"按下标对齐 rows"的代码都必须改用这份日期清单。
+    return_dates: list[str] = field(default_factory=list)
 
     @property
     def n(self) -> int:
@@ -40,6 +49,14 @@ class Window:
     @property
     def span_days(self) -> int:
         first = self.anchor_date or self.rows[0].nav_date
+        return (date.fromisoformat(self.rows[-1].nav_date) - date.fromisoformat(first)).days
+
+    @property
+    def return_span_days(self) -> int:
+        """收益序列真实跨度：首个收益的基期日 -> 最后一个观测日。"""
+        if not self.rows:
+            return 0
+        first = self.base_date or self.anchor_date or self.rows[0].nav_date
         return (date.fromisoformat(self.rows[-1].nav_date) - date.fromisoformat(first)).days
 
 
@@ -111,7 +128,7 @@ def build_window(series: Sequence[NavRow], period_days: int, as_of: str,
         median = float(ordered[mid]) if len(ordered) % 2 else (ordered[mid - 1] + ordered[mid]) / 2.0
         w.median_gap_days = median
         # p75（最近秩）：混合披露（开放期日更、封闭期周更）的中位数会落在 1 天，
-        # 但 p75 仍能反映"每 4 次观测里至少有 1 次间隔 ≥ N 天"，比中位数稳健。
+        # 但 p75 仍能反映"每 4 次观测里至少有 1 次间隔 >= N 天"，比中位数稳健。
         idx = max(0, min(len(ordered) - 1, -(-len(ordered) * 3 // 4) - 1))
         w.p75_gap_days = float(ordered[idx])
     w.min_points_used = _effective_min_points(period_days, w.p75_gap_days)
@@ -131,6 +148,25 @@ def _effective_min_points(period_days: int, cadence_gap_days: float | None) -> i
     return min(base, cadence_need)
 
 
+def split_ratio(cur: NavRow, prev: NavRow | None) -> float | None:
+    """份额拆分/折算的比例：单位净值与累计净值**同比例**跳变时返回该比例。
+
+    F-46 §6.4：拆分（1 份拆 2 份、份额折算）会让单位净值一夜腰斩，但投资者
+    没有亏损：单位净值与累计净值同比例下降，差额 Δacc-Δnav 也不为 0（不能用
+    分红判定）。这里用"两个字段的环比相等"作为拆分签名；分红日只有单位净值
+    下跌、累计净值不跌，两者比例不同，因此不会被误判。
+    """
+    if prev is None or not cur.unit_nav or not prev.unit_nav:
+        return None
+    if not cur.acc_nav or not prev.acc_nav:
+        return None
+    su = cur.unit_nav / prev.unit_nav
+    sa = cur.acc_nav / prev.acc_nav
+    if abs(su - sa) <= 1e-6 * max(1.0, abs(sa)):
+        return su
+    return None
+
+
 def reconstruct_return(cur: NavRow, prev: NavRow | None) -> float | None:
     """用净值环比还原一步收益（用于伪零/缺失的 growth_pct）。
 
@@ -143,6 +179,9 @@ def reconstruct_return(cur: NavRow, prev: NavRow | None) -> float | None:
         if cur.acc_nav and prev.acc_nav:
             return cur.acc_nav / prev.acc_nav - 1.0
         return None
+    sp = split_ratio(cur, prev)
+    if sp is not None and abs(sp - 1.0) > 0.05:
+        return 0.0          # 份额拆分/折算：不构成收益，也没有真实亏损
     d_nav = cur.unit_nav - prev.unit_nav
     # 分红判定必须看"差额"而不是"比率"：acc = nav + 累计分红，所以正常日的 Δacc == Δnav，
     # 只有除息日 Δacc - Δnav == 每份分红 D。用比率比较会把所有下跌日都误判为分红（首版 bug）。
@@ -153,29 +192,93 @@ def reconstruct_return(cur: NavRow, prev: NavRow | None) -> float | None:
     return d_nav / prev.unit_nav
 
 
-def effective_returns(rows: Sequence[NavRow], anchor: NavRow | None = None) -> tuple[list[float], int]:
-    """逐观测的有效收益序列（小数），返回 (returns, 还原行数)。
+def _return_series(rows: Sequence[NavRow], anchor: NavRow | None = None
+                   ) -> tuple[list[float], list[str], str | None, int, int]:
+    """逐观测的有效收益序列（小数）-> (returns, base_date, 还原行数, 丢弃行数)。
 
-    growth_pct 缺失或为"伪零"（growth==0 但净值相对上一观测变动 >1e-6）时，用净值环比还原。
+    F-46（Stage 6.8）三条硬规则：
+
+    1) 禁止零补齐。旧实现 (g or 0.0)/100 把"没有日增长率"变成 0.00% 收益，
+       缺失越多序列越平滑：波动被压低、下行样本变少、Sharpe/Calmar 被抬高，
+       等于"数据质量越差得分越高"。现在还原不出来就丢弃该观测并计数。
+    2) 跨缺口用净值水平还原。丢弃一行时不推进 prev，下一次观测按
+       reconstruct_return 用净值/累计净值差还原整段收益（多日累计收益），
+       而不是拆成若干假的单日收益。
+    3) 没有基期就不计收益。首行之前没有任何观测时（无 anchor），该行的
+       growth_pct 相对的是窗口外基期，纳入会让收益区间长于可度量的 D；
+       丢弃并把它当作后续观测的基期水平。
     """
     out: list[float] = []
+    dates: list[str] = []
     prev = anchor
+    base = anchor.nav_date if anchor is not None else None
     recon = 0
+    dropped = 0
     for r in rows:
         g = r.growth_pct
         pseudo_zero = False
         if g is not None and abs(g) < 1e-12 and prev is not None and r.unit_nav and prev.unit_nav:
-            pseudo_zero = abs(r.unit_nav / prev.unit_nav - 1.0) > 1e-6
+            # growth==0 且净值变了 = 伪零（周更基金在非披露日返回 0），但**拆分日例外**：
+            # 拆分时供应商给的 0.00% 是对的，净值腰斩不是亏损。split_ratio 用"单位与累计
+            # 同比例跳变"识别拆分，避免把 1 拆 2 记成 -50%。
+            sp = split_ratio(r, prev)
+            is_split = sp is not None and abs(sp - 1.0) > 0.05
+            pseudo_zero = (not is_split) and abs(r.unit_nav / prev.unit_nav - 1.0) > 1e-6
         if g is None or pseudo_zero:
             rec = reconstruct_return(r, prev)
-            if rec is not None:
-                out.append(rec)
-                recon += 1
-                prev = r
+            if rec is None:
+                dropped += 1
+                if prev is None:
+                    prev = r          # 保留净值水平，供下一次观测跨缺口还原
                 continue
-        out.append((g or 0.0) / 100.0)
+            if base is None and prev is not None:
+                base = prev.nav_date
+            out.append(rec)
+            dates.append(r.nav_date)
+            recon += 1
+            prev = r
+            continue
+        if prev is None:
+            dropped += 1
+            prev = r
+            continue
+        if base is None:
+            base = prev.nav_date      # 首个可度量收益的基期
+        out.append(g / 100.0)
+        dates.append(r.nav_date)
         prev = r
+    return out, dates, base, recon, dropped
+
+
+def effective_returns(rows: Sequence[NavRow], anchor: NavRow | None = None) -> tuple[list[float], int]:
+    """逐观测的有效收益序列（小数），返回 (returns, 还原行数)。语义见 _return_series。"""
+    out, _dates, _base, recon, _dropped = _return_series(rows, anchor)
     return out, recon
+
+
+def effective_series(rows: Sequence[NavRow], anchor: NavRow | None = None
+                     ) -> tuple[list[str], list[float], int]:
+    """与 effective_returns 同口径，但额外返回每笔收益的观测日 -> (dates, returns, recon)。
+
+    需要"按日期"而不是"按下标"对齐观测的调用方（尾部指标的自然月/滚动窗口）用这个。
+    """
+    out, dates, _base, recon, _dropped = _return_series(rows, anchor)
+    return dates, out, recon
+
+
+# F-46 §6.5：收益口径的证据等级。价格代理（单位净值差）不含分红与拆分，
+# 不能与总收益序列混进同一分位母体，只能作观察口径。
+BASIS_QUALITY = {
+    "daily_growth_pct": "primary",
+    "accum_proxy": "proxy_accum",
+    "price_return_proxy": "proxy_price",
+    "none": "none",
+}
+
+
+def basis_quality(basis: str) -> str:
+    """收益口径 -> 证据等级（primary / proxy_accum / proxy_price / none）。"""
+    return BASIS_QUALITY.get(basis, "none")
 
 
 def resolve_returns(window: Window, anchor: NavRow | None = None) -> tuple[list[float], str, int]:
@@ -190,11 +293,16 @@ def resolve_returns(window: Window, anchor: NavRow | None = None) -> tuple[list[
         return [], "none", 0
     growth_ok = sum(1 for r in window.rows if r.growth_pct is not None)
     if growth_ok >= max(1, int(len(window.rows) * 0.9)):
-        returns, recon = effective_returns(window.rows, anchor or window.anchor_row)
+        returns, dates, base, recon, dropped = _return_series(
+            window.rows, anchor or window.anchor_row)
         window.reconstructed_rows = recon
-        return returns, "daily_growth_pct", 0
+        window.base_date = base
+        window.dropped_obs = dropped
+        window.return_dates = dates
+        if returns:
+            return returns, "daily_growth_pct", 0
 
-    # accum_nav 代理：用累计净值差分（不含分红复利，属代理口径）
+    # accum_nav 代理：用累计净值差分（含分红，但不含分红再投资复利，属代理口径）
     acc_ok = sum(1 for r in window.rows if r.acc_nav)
     if acc_ok >= max(2, int(len(window.rows) * 0.9)):
         returns = _diff_returns(window, "acc_nav")
@@ -207,16 +315,36 @@ def resolve_returns(window: Window, anchor: NavRow | None = None) -> tuple[list[
 
 
 def _diff_returns(window: Window, field_name: str) -> list[float]:
+    """净值差收益。F-46：缺失行不补 0，跨缺口按水平差还原整段收益。
+
+    旧实现把"缺行"与"上一值为 0"都记成 0.00% 收益，导致稀疏披露基金的
+    波动被系统性抹平、回撤被低估。
+    """
     out: list[float] = []
+    dates: list[str] = []
     prev: float | None = None
+    prev_row: NavRow | None = None
+    base: str | None = None
+    dropped = 0
     for r in window.rows:
         cur = getattr(r, field_name)
-        if cur is None:
-            out.append(0.0)
+        if not cur or cur <= 0:
+            dropped += 1
             continue
-        if prev is None or prev == 0:
-            out.append(0.0)
+        if prev is None:
+            prev = cur
+            prev_row = r
+            base = r.nav_date
+            continue
+        sp = split_ratio(r, prev_row)
+        if sp is not None and abs(sp - 1.0) > 0.05:
+            out.append(0.0)      # 拆分/折算：差价为 0 收益，不能记成 -50%
         else:
             out.append(cur / prev - 1.0)
+        dates.append(r.nav_date)
         prev = cur
-    return out if out else []
+        prev_row = r
+    window.base_date = base
+    window.dropped_obs = max(window.dropped_obs, dropped)
+    window.return_dates = dates
+    return out

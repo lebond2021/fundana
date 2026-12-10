@@ -1,7 +1,9 @@
 """指标契约：公式版本、周期定义、rf 与封顶。任何改变数值的修改都必须升版。"""
 from __future__ import annotations
 
-FORMULA_CONTRACT = "fundana-risk-2026.11.6"
+# F-46/F-47（Stage 6.8）改了收益还原链与 sortino 口径，数值会变，必须升版：
+# 新旧指标不得混进同一分位母体，冻结阈值与 publication 都要能追到契约版本。
+FORMULA_CONTRACT = "fundana-risk-2026.12.1"
 STANDARD_METRIC_CLAIM = False
 
 # 周期（自然日）→ 契约键
@@ -23,17 +25,24 @@ CAPS = {"sharpe": 5.0, "sortino": 10.0, "calmar": 20.0}
 
 CONTRACT_NOTES = {
     "return_basis": "daily_growth_pct(首选) > accum_nav(accum_proxy) > unit_nav(price_return_proxy)",
-    "annualization": "annual = wealth**(365.25/D) - 1，D 为窗口边界锚点至末点的自然日",
+    "annualization": "annual = wealth**(365.25/D) - 1；D = 首个收益的基期日到末观测的自然日"
+                     "（window.return_span_days，无收益时退回 span_days）。与分子区间必须同源",
     "volatility": "sample_std(ddof=1) * sqrt(freq)，freq = max(1, min(252, n/Y))",
     "sharpe": "(annual - rf) / vol；同时存 sharpe_t = (mean/std)*sqrt(n)",
-    "sortino": "(annual - rf) / downside_dev，下行偏差阈值仍用 MAR；零下行 → NULL(zero_downside)，"
-               "不再回退 vol*0.1（2026.11.6 起分子由 annual-MAR 改为 annual-rf，与 sharpe 同口径）",
+    "sortino": "(annual - MAR) / downside_dev；downside_dev = sqrt(mean(min(r - mar_per, 0)^2)) * sqrt(freq)，"
+               "mar_per = (1+MAR)^(1/freq) - 1（复利折算，2026.12.1 起）。"
+               "分子分母同用 MAR，rf 只用于 sharpe。零下行 → NULL(zero_downside)，不回退 vol*0.1",
+    "return_series": "禁止零补齐：growth 缺失且无法用净值/累计净值还原的观测直接丢弃并计 dropped_obs；"
+                     "跨缺口按净值水平差还原整段收益，不拆成假的单日收益；首行无基期时不计收益",
     "max_gap": "窗口内最大观测间隔上限 = min(period//3 且 7~45, config risk.max_gap_days)；"
                "配置只能收紧不能放宽（放宽会把停牌/长假定为连续序列）",
     "calmar": "annual / mdd；单一版本，不再使用 (ret-rf)/max(mdd, 风格地板)",
     "drawdown": "peak 含初始财富 1.0；max_drawdown_duration 单位=净值观测数",
     "var": "VaR95/VaR99 = 日收益 5%/1% 分位（线性插值）；CVaR5 = 收益 <= VaR95 的均值",
     "caps": "显示层封顶 ±5/±10/±20，raw_* 与 *_cap_hit 同存",
+    "mar_source": "config risk.mar（年化最低可接受收益，默认 0 = 资本保全）；risk_free_rate 只服务 sharpe",
+    "zero_drawdown": "mdd == 0 属合法但不可比形态：calmar 为 NULL 且 reason=zero_drawdown，"
+                     "筛选层按 not_applicable 处理（不判 missing、不因零分母判差；可比性另有 zero_risk 旗标）",
     "min_points": "max(floor, ceil(0.8*252*days/365))；观测间隔 p75 > 3 天时改按 ceil(0.8*days/p75_gap)（只放宽不收紧）",
     "growth_reconstruction": "growth_pct 为 0 但单位净值相对上一观测变动 >1e-6 时判为伪零，改用 nav 环比（累计净值口径更接近时优先 acc）",
     "daily_win_rates": "positive=上涨日占比；flat=0.00%持平日占比；non_negative=(上涨+持平)日占比。低波动债基的 0.00% 日不是亏损日，门槛与打分使用 non_negative，positive 仅展示。",

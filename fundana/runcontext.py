@@ -21,7 +21,7 @@ import json
 from datetime import date, timedelta
 from typing import Any, Iterable
 
-from . import db, fundtypes, universe
+from . import coverage_policy, db, fundtypes, universe
 
 DEFAULT_GRACE_DAYS = 90
 DEFAULT_MAX_STALE_DAYS = 365
@@ -211,6 +211,32 @@ def build(conn, cfg, run_id: str, business_date: str, types=None,
     nav_as_of = sd["effective_date"]
     coverage_pct = sd["coverage_pct"]
     covered = sd["covered"]
+    # Stage 6.8 D-56：旧 90% 全量门禁选不出有效日时，用"到期 97% + 全量 88%"
+    # 双门禁对最新候选日再判一次。只在这一处接管，且不倒退日期（F-37）：
+    # policy 不通过就保持 nav_as_of=None，交给 daily 走等待披露分支。
+    effective_basis = "legacy_90" if nav_as_of else None
+    policy: dict[str, Any] = {}
+    try:
+        policy = coverage_policy.decide(
+            conn, cfg, report, business_date, types=types, not_before=not_before,
+            date_anomaly_pct=report.get("date_anomaly_pct"),
+            date_anomaly_num=report.get("date_anomaly_num"),
+            date_anomaly_den=report.get("date_anomaly_den"))
+    except Exception as exc:                              # noqa: BLE001 - 判定失败即不放行
+        policy = {"qualified": False, "blocked_by": ["decide_failed"],
+                  "reason": "%s: %s" % (type(exc).__name__, exc)}
+    report["coverage_policy"] = policy
+    if nav_as_of is None and policy.get("qualified") and policy.get("target_date"):
+        nav_as_of = str(policy["target_date"])[:10]
+        exact = policy.get("exact_date_coverage") or {}
+        covered = int(exact.get("num") or 0)
+        coverage_pct = exact.get("pct")
+        sd["effective_date"] = nav_as_of
+        sd["effective_coverage_pct"] = coverage_pct
+        sd["effective_basis"] = "coverage_policy"
+        effective_basis = "coverage_policy"
+    elif nav_as_of is not None:
+        sd["effective_basis"] = "legacy_90"
     now = db.now_iso()
     if _has_table(conn, CONTEXT_V2):
         cols = ["context_id", "run_id", "screen_run_id", "business_date", "nav_as_of",
@@ -254,6 +280,8 @@ def build(conn, cfg, run_id: str, business_date: str, types=None,
         "stale_size": scope["stale_size"],
         "new_fund_backfill_pct": report["new_funds"]["backfill_pct"],
         "coverage_report": report,
+        "coverage_policy": policy,
+        "effective_basis": effective_basis,
         "coverage_conflicts": report["conflicts"],
         "universe_hash": scope["universe_hash"],
         "covered_on_as_of": covered, "coverage_pct": coverage_pct,

@@ -8,9 +8,11 @@ from fundana.metrics import tail
 from fundana.metrics.window import NavRow
 
 
-def _eff(rows: list[NavRow]) -> list[float]:
-    from fundana.metrics.window import effective_returns
-    return effective_returns(rows)[0]
+def _pairs(rows: list[NavRow]) -> list[tuple[str, float]]:
+    """F-46：收益序列可能短于 rows，必须用观测日对齐。"""
+    from fundana.metrics.window import effective_series
+    dates, vals, _recon = effective_series(rows)
+    return list(zip(dates, vals))
 
 
 def _rows(n: int, start: str = "2023-01-01", growth: float = 0.05,
@@ -26,7 +28,7 @@ def _rows(n: int, start: str = "2023-01-01", growth: float = 0.05,
 class RollingWorstTest(unittest.TestCase):
     def test_worst_window_includes_crash(self) -> None:
         rows = _rows(120, growth=0.1, overrides={60: -10.0})
-        res = tail.rolling_worst(rows, _eff(rows), 30, tail_start="2023-01-01")
+        res = tail.rolling_worst(_pairs(rows), 30, tail_start="2023-01-01")
         self.assertIsNotNone(res)
         self.assertLess(res["pct"], -7.0)
         self.assertGreaterEqual(res["end"], rows[60].nav_date)
@@ -34,14 +36,14 @@ class RollingWorstTest(unittest.TestCase):
     def test_missing_growth_skips_window(self) -> None:
         rows = _rows(120, growth=0.1)
         rows[60].growth_pct = None
-        res = tail.rolling_worst(rows, _eff(rows), 30, tail_start="2023-01-01")
+        res = tail.rolling_worst(_pairs(rows), 30, tail_start="2023-01-01")
         # 崩溃日缺失且净值不动 -> 该步还原为 0（不是把真实跌幅当 0）
         self.assertIsNotNone(res)
         self.assertGreater(res["pct"], -1.0)
 
     def test_insufficient_rows_returns_none(self) -> None:
         rows = _rows(10)
-        self.assertIsNone(tail.rolling_worst(rows, _eff(rows), 90, tail_start="2023-01-01"))
+        self.assertIsNone(tail.rolling_worst(_pairs(rows), 90, tail_start="2023-01-01"))
 
 
 class MonthlyTest(unittest.TestCase):
@@ -49,13 +51,13 @@ class MonthlyTest(unittest.TestCase):
         jan = [NavRow(f"2024-01-{d:02d}", 1, 1, 0.1) for d in range(1, 21)]
         feb = [NavRow(f"2024-02-{d:02d}", 1, 1, -0.1) for d in range(1, 21)]
         rows = jan + feb
-        ratio, total, positive = tail.monthly_positive(rows, _eff(rows), tail_start="2023-12-31")
+        ratio, total, positive = tail.monthly_positive(_pairs(rows), tail_start="2023-12-31")
         self.assertEqual((total, positive), (2, 1))
         self.assertAlmostEqual(ratio, 50.0)
 
     def test_partial_month_excluded(self) -> None:
         rows = [NavRow(f"2024-01-{d:02d}", 1, 1, 0.1) for d in range(1, 6)]
-        ratio, total, _ = tail.monthly_positive(rows, _eff(rows), tail_start="2023-12-31")
+        ratio, total, _ = tail.monthly_positive(_pairs(rows), tail_start="2023-12-31")
         self.assertIsNone(ratio)
         self.assertEqual(total, 0)
 

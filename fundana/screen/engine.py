@@ -526,6 +526,15 @@ def scale_pit_check(cand: Candidate) -> dict[str, Any]:
             "reason": None if ok else "not_pit"}
 
 
+def _zero_drawdown(cand: Candidate) -> bool:
+    """1 年 MDD 恰为 0（比较容差 1e-12，与 comparability._is_zero 同口径）。"""
+    mdd = _m(cand, 365, "mdd_dec")
+    try:
+        return mdd is not None and abs(float(mdd)) < 1e-12
+    except (TypeError, ValueError):
+        return False
+
+
 def fixed_checks(cand: Candidate, scores: dict[str, Any]) -> dict[str, dict[str, Any]]:
     annual = _m(cand, 365, "annual_dec")
     # v2：删除 scale 项——规模已由 L5（按成立年限分层 + 短债 1.5 亿）单点决定，
@@ -554,6 +563,15 @@ def fixed_checks(cand: Candidate, scores: dict[str, Any]) -> dict[str, dict[str,
         else:
             c["pass"] = c["value"] <= c["max"]
             c["reason"] = None if c["pass"] else "above_max"
+    # F-47 §7.3：mdd == 0 是**合法但不可比**的形态（净值单调、或数据被平滑）。
+    # 旧实现把 calmar 的 None 一律判 missing → pass=False，等于用"零分母"判基金质量差。
+    # 这里改为 not_applicable：不计失败，也不给无穷大高分；真正的零风险/摊余成本
+    # 已被 comparability 的 zero_risk / amortized_cost 拦住。
+    cal = checks.get("calmar") or {}
+    if cal.get("value") is None and cal.get("reason") == "missing" and _zero_drawdown(cand):
+        cal["pass"] = True
+        cal["reason"] = "not_applicable_zero_drawdown"
+        cal["not_applicable"] = True
     return checks
 
 
@@ -760,7 +778,13 @@ def dynamic_thresholds(mother: list[Candidate], scores: dict[str, dict[str, Any]
     * 维度去掉 mdd/vol（与 calmar/vol 相关 0.62–0.89，且固定线已覆盖），保留 6 项；
     * 每条线同时给出 exit 档（enter ∓ DYNAMIC_HYSTERESIS），供已上榜者保留席位。
     """
-    out: dict[str, Any] = {"by_style": {}, "global": None, "note": "winsor 5%-95% 仅用于估阈值"}
+    out: dict[str, Any] = {"by_style": {}, "global": None, "note": "winsor 5%-95% 仅用于估阈值",
+                           "params": {"winsor": list(WINSOR_RANGE),
+                                      "quantiles": dict(T.DYNAMIC_QUANTILES),
+                                      "min_style_n": T.DYNAMIC_MIN_STYLE_N,
+                                      "hysteresis": T.DYNAMIC_HYSTERESIS,
+                                      "fixed": {"composite_min": T.FIXED["composite_min"]},
+                                      "mother_n": len(mother)}}
     groups: dict[str, list[Candidate]] = {}
     for c in mother:
         groups.setdefault(c["style_code"], []).append(c)
@@ -774,31 +798,49 @@ def dynamic_thresholds(mother: list[Candidate], scores: dict[str, dict[str, Any]
             vs = vals(key)
             if not vs:
                 return None
-            return round(scoring.quantile(scoring.winsorize(vs), qq), 6)
+            return round(scoring.quantile(
+                scoring.winsorize(vs, WINSOR_RANGE[0], WINSOR_RANGE[1]), qq), 6)
 
         comp_vals = [scores[c["fcode"]]["composite"] for c in members]
         # P0-3：综合分阈值改在**完整可投域**上取无条件 q70，再与固定线 62 取 max。
         # 旧实现先筛 >=58 再取 q70，是"条件分位"：q70 被 58 锚死，池子结构一变
         # 通过率就漂移，且 L7 名义 7 维实际只剩 composite 一维。无条件 q70 若低于
         # 固定线，说明动态线没有额外选择性，必须显式记 dynamic_inactive，而不是假装它在工作。
-        comp_q = round(scoring.quantile(scoring.winsorize(comp_vals),
-                                       T.DYNAMIC_QUANTILES["composite"]), 4) if comp_vals else None
+        comp_q = round(scoring.quantile(
+            scoring.winsorize(comp_vals, WINSOR_RANGE[0], WINSOR_RANGE[1]),
+            T.DYNAMIC_QUANTILES["composite"]), 4) if comp_vals else None
         floor = T.style_floor(label if label in T.STYLE_FLOORS else "DEFAULT")
         annual_q = q("annual_1y", T.DYNAMIC_QUANTILES["annual_1y"])
+        # F-48：把每条分位线的"原始估计值"一起留下。过去只写生效值，
+        # 事后无法回答"这条线是分位算出来的还是固定底线顶住的"，
+        # 也无法复现 max(FIXED, q) 的取舍。quantile_raw 与 effective 值成对保存。
+        quantile_raw = {
+            "composite": comp_q,
+            "annual_1y": annual_q,
+            "sharpe_1y": q("sharpe", T.DYNAMIC_QUANTILES["sharpe_1y"]),
+            "sortino_1y": q("sortino", T.DYNAMIC_QUANTILES["sortino_1y"]),
+            "calmar_1y": q("calmar", T.DYNAMIC_QUANTILES["calmar_1y"]),
+            "non_negative_1y": q("non_negative", T.DYNAMIC_QUANTILES["non_negative_1y"]),
+            "fee": q("fee", T.DYNAMIC_QUANTILES["fee"]),
+        }
         th = {
             "n": len(members),
             "composite_min": None if comp_q is None else max(T.FIXED["composite_min"], comp_q),
             "annual_min_pct": None if annual_q is None else max(floor["annual"], annual_q * 100),
-            "sharpe_min": _max_or_none(floor["sharpe"], q("sharpe", T.DYNAMIC_QUANTILES["sharpe_1y"])),
-            "sortino_min": _max_or_none(floor["sortino"], q("sortino", T.DYNAMIC_QUANTILES["sortino_1y"])),
-            "calmar_min": _max_or_none(floor["calmar"], q("calmar", T.DYNAMIC_QUANTILES["calmar_1y"])),
+            "sharpe_min": _max_or_none(floor["sharpe"], quantile_raw["sharpe_1y"]),
+            "sortino_min": _max_or_none(floor["sortino"], quantile_raw["sortino_1y"]),
+            "calmar_min": _max_or_none(floor["calmar"], quantile_raw["calmar_1y"]),
             "non_negative_min_pct": _max_or_none(floor["non_negative"],
-                                                    q("non_negative", T.DYNAMIC_QUANTILES["non_negative_1y"])),
-            "fee_max_pct": _min_or_none(floor["fee"], q("fee", T.DYNAMIC_QUANTILES["fee"])),
+                                                    quantile_raw["non_negative_1y"]),
+            "fee_max_pct": _min_or_none(floor["fee"], quantile_raw["fee"]),
             "composite_q70_raw": comp_q,
             "composite_floor": T.FIXED["composite_min"],
             "dynamic_inactive": bool(comp_q is not None and comp_q < T.FIXED["composite_min"]),
             "style_floor": floor,
+            "mother_n": len(members),
+            "quantile_raw": quantile_raw,
+            "winsor": list(WINSOR_RANGE),
+            "quantiles": dict(T.DYNAMIC_QUANTILES),
         }
         return with_band(th)
 
@@ -998,6 +1040,8 @@ def data_quality(cand: Candidate, scores: dict[str, Any] | None = None) -> tuple
 
 
 # ── 批次冻结（ADR-050）：同一 batch 内所有 run 共用一套分位阈值 ──────────
+# F-48：winsor 区间必须可复现，不能只写一句"5%-95%"在代码注释里。
+WINSOR_RANGE = (0.05, 0.95)
 _QUANTILE_BY_KEY = {
     "composite_min": "composite", "annual_min_pct": "annual_1y", "sharpe_min": "sharpe_1y",
     "sortino_min": "sortino_1y", "calmar_min": "calmar_1y",
@@ -1051,8 +1095,54 @@ def freeze_thresholds(conn, batch_id: str, dyn: dict[str, Any], anchor_date: str
     conn.executemany(
         "INSERT INTO screen_threshold(batch_id, scope, metric, enter_value, exit_value, n,"
         " quantile, created_at) VALUES(?,?,?,?,?,?,?,?)", rows)
+    _freeze_threshold_meta(conn, batch_id, dyn, now)
     conn.commit()
     return len(rows)
+
+
+THRESHOLD_META_KEYS = ("n", "mother_n", "composite_q70_raw", "composite_floor",
+                       "dynamic_inactive", "style_floor", "quantile_raw", "quantiles",
+                       "winsor", "params")
+
+
+def _freeze_threshold_meta(conn, batch_id: str, dyn: dict[str, Any], now: str) -> int:
+    """F-48：把估计过程的原始证据逐 scope 落库（只增不改，按 batch 覆盖写）。
+
+    表不存在时静默跳过——迁移前的老库仍能跑，只是 dynamic_binding 里
+    元数据继续为空，不会被伪造成"有值"。
+    """
+    if not _has_table(conn, "screen_threshold_meta"):
+        return 0
+    params = dyn.get("params") or {}
+    scopes: list[tuple[str, dict[str, Any]]] = [("global", dyn.get("global") or {})]
+    scopes += [(k, v) for k, v in (dyn.get("by_style") or {}).items()
+               if not v.get("fallback")]
+    rows = []
+    for scope, th in scopes:
+        for key in THRESHOLD_META_KEYS:
+            if key == "params":
+                value = params or None
+            else:
+                value = th.get(key)
+            if value is None:
+                continue
+            rows.append((batch_id, scope, key,
+                         json.dumps(value, ensure_ascii=False, sort_keys=True), now))
+    conn.execute("DELETE FROM screen_threshold_meta WHERE batch_id=?", (batch_id,))
+    if rows:
+        conn.executemany(
+            "INSERT INTO screen_threshold_meta(batch_id, scope, key, value_json, created_at)"
+            " VALUES(?,?,?,?,?)", rows)
+    return len(rows)
+
+
+def _has_table(conn, table: str) -> bool:
+    try:
+        row = conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name=?",
+                           (table,)).fetchone()
+    except Exception:                                        # noqa: BLE001
+        return False
+    return row is not None
 
 
 # 阈值字段分三类，判"能不能用"时不能混在一起看（B1 / F-07）：
@@ -1068,6 +1158,25 @@ REQUIRED_THRESHOLD_KEYS = (
 METADATA_THRESHOLD_KEYS = ("n", "composite_q70_raw", "composite_floor",
                            "dynamic_inactive", "style_floor")
 OPTIONAL_THRESHOLD_KEYS: tuple[str, ...] = ()
+
+
+def threshold_evidence(conn, batch_id: str | None) -> dict[str, Any]:
+    """按批次读回阈值证据（F-48）。只读，供 API / 复盘 / 报告使用。
+
+    返回的 scopes 里同时有生效值（composite_min 等）与原始估计值
+    （quantile_raw / composite_q70_raw / style_floor），并附 availability，
+    让"为什么这条线是 62 而不是 q70"可以直接用数据回答。
+    """
+    frozen = load_frozen(conn, batch_id) if batch_id else None
+    if not frozen:
+        return {"batch_id": batch_id, "available": False, "scopes": {},
+                "availability": threshold_availability(None)}
+    scopes = {"global": dict(frozen.get("global") or {})}
+    for scope, th in (frozen.get("by_style") or {}).items():
+        scopes[scope] = dict(th)
+    return {"batch_id": batch_id, "available": True, "scopes": scopes,
+            "params": frozen.get("params") or {},
+            "availability": threshold_availability(frozen)}
 
 
 def threshold_availability(dyn: dict[str, Any] | None) -> dict[str, Any]:
@@ -1212,7 +1321,41 @@ def load_frozen(conn, batch_id: str | None,
     if not any(v is not None for k, v in glob.items()
                if k != "n" and not k.endswith("_exit")):
         return None
-    return {"global": glob, "by_style": by_style, "frozen": True}
+    meta = _load_threshold_meta(conn, batch_id)
+    for scope, values in meta.items():
+        target = glob if scope == "global" else by_style.get(scope)
+        if target is None:
+            continue
+        for key, value in values.items():
+            if key == "params":
+                continue
+            target[key] = value
+    return {"global": glob, "by_style": by_style, "frozen": True,
+            "meta": meta, "params": (meta.get("global") or {}).get("params")}
+
+
+def _load_threshold_meta(conn, batch_id: str) -> dict[str, dict[str, Any]]:
+    """F-48：读回冻结时保存的估计证据（q70/floor/winsor/母体规模等）。
+
+    老库没有这张表 → 返回空 dict，调用方保持"元数据未知"，
+    不把缺失当成 false（这正是缺陷原来的表现）。
+    """
+    if not batch_id or not _has_table(conn, "screen_threshold_meta"):
+        return {}
+    out: dict[str, dict[str, Any]] = {}
+    try:
+        rows = conn.execute(
+            "SELECT scope, key, value_json FROM screen_threshold_meta WHERE batch_id=?",
+            (batch_id,)).fetchall()
+    except Exception:                                        # noqa: BLE001
+        return {}
+    for r in rows:
+        try:
+            value = json.loads(r["value_json"]) if r["value_json"] is not None else None
+        except (TypeError, ValueError):
+            value = r["value_json"]
+        out.setdefault(r["scope"], {})[r["key"]] = value
+    return out
 
 
 def _previous_business_run(conn, run_id: str, business_date: str | None) -> str | None:
@@ -1629,6 +1772,18 @@ def run_screen(conn, cfg, run_id: str, business_date: str, formula_contract: str
         "styles_dynamic_inactive": sorted(
             k for k, v in dyn.get("by_style", {}).items()
             if not v.get("fallback") and v.get("dynamic_inactive")),
+        # F-48：阈值来源必须能按 batch 复现——参数、每个 scope 的原始分位值、
+        # 母体规模与生效值一起落盘，事后不必再猜"这条线是分位还是固定底线"。
+        "params": dyn.get("params") or (dyn.get("meta") or {}).get("global", {}).get("params"),
+        "mother_n": (dyn.get("global") or {}).get("mother_n"),
+        "winsor": (dyn.get("global") or {}).get("winsor"),
+        "quantile_raw": (dyn.get("global") or {}).get("quantile_raw"),
+        "by_scope_meta": {
+            scope: {k: v for k, v in (th or {}).items() if k in THRESHOLD_META_KEYS}
+            for scope, th in ([("global", dyn.get("global") or {})]
+                              + [(k, v) for k, v in (dyn.get("by_style") or {}).items()
+                                 if not v.get("fallback")])
+        },
     }
 
     # L2/L3 质量扫描（ADR-051/053）：合格但当期买不到（L2）/持有期受限（L3）者

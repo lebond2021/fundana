@@ -48,6 +48,70 @@ def _empty_meta(as_of: str, mode: str) -> dict[str, Any]:
             "snapshot_rows": 0, "daily_rows": 0, "reason": "no_metric_rows"}
 
 
+# F-57：日快照列不全（历史行没有 positive/flat、早期只写 3 个周期）时，允许用
+# fund_metric 的最新一期按 (fcode, period) 补齐。补出来的值仍受 end_date<=as_of 约束，
+# 但不能冒充"当时落盘的快照"——meta 里单列 filled_rows/filled_fields。
+FILL_FIELDS = ("positive_ratio_pct", "flat_ratio_pct")
+
+
+def _latest_index(conn, as_of: str, formula_contract: str
+                  ) -> tuple[dict[str, dict[int, dict[str, Any]]], int, int]:
+    """fund_metric 按 (fcode, period) 索引，只保留 end_date<=as_of；返回 (map, lookahead_rows, lookahead_codes)。"""
+    metrics: dict[str, dict[int, dict[str, Any]]] = {}
+    lookahead_rows = 0
+    lookahead_codes: set[str] = set()
+    if not _has_table(conn, LATEST_TABLE):
+        return metrics, 0, 0
+    for r in conn.execute("SELECT * FROM " + LATEST_TABLE + " WHERE formula_contract=?",
+                          (formula_contract,)):
+        d = dict(r)
+        end = str(d.get("end_date") or "")[:10]
+        if end and end > as_of:
+            lookahead_rows += 1
+            lookahead_codes.add(d["fcode"])
+            continue
+        metrics.setdefault(d["fcode"], {})[d["period_days"]] = d
+    return metrics, lookahead_rows, len(lookahead_codes)
+
+
+def _fill_from_latest(conn, as_of: str, formula_contract: str,
+                      metrics: dict[str, dict[int, dict[str, Any]]]) -> dict[str, int]:
+    """给 as_of 快照里"该基金已有记录、但缺周期或缺列"的位置补数。
+
+    只补已经在快照里的基金，不把整只缺席的基金搬进来 —— 那等于用最新一期冒充快照。
+    """
+    out = {"filled_rows": 0, "filled_codes": 0, "filled_fields": 0}
+    if not metrics:
+        return out
+    latest, _rows, _codes = _latest_index(conn, as_of, formula_contract)
+    codes: set[str] = set()
+    for code, periods in metrics.items():
+        src = latest.get(code)
+        if not src:
+            continue
+        for period, row in list(periods.items()):
+            ref = src.get(period)
+            if ref is None:
+                continue
+            filled = False
+            for field in FILL_FIELDS:
+                if row.get(field) is None and ref.get(field) is not None:
+                    row[field] = ref[field]
+                    out["filled_fields"] += 1
+                    filled = True
+            if filled:
+                out["filled_rows"] += 1
+                codes.add(code)
+            # 缺整个周期（早期日快照只写 3 个窗口）：整行补齐，仍受 end_date<=as_of 约束。
+        for period, ref in src.items():
+            if period not in periods:
+                periods[period] = dict(ref)
+                out["filled_rows"] += 1
+                codes.add(code)
+    out["filled_codes"] = len(codes)
+    return out
+
+
 def load_as_of(conn, as_of: str, formula_contract: str) -> tuple[dict[str, dict[int, dict[str, Any]]], dict[str, Any]]:
     """读 as_of 当天的真实快照。snapshot 优先于 daily（前者专为 PIT 审计生成）。"""
     as_of = str(as_of)[:10]
@@ -69,10 +133,15 @@ def load_as_of(conn, as_of: str, formula_contract: str) -> tuple[dict[str, dict[
             metrics.setdefault(d.pop("fcode"), {})[d.pop("period_days")] = d
         meta["snapshot_rows"] = len(rows)
     if not metrics and _has_table(conn, DAILY_TABLE):
+        cols = _columns(conn, DAILY_TABLE)
+        extra = ""
+        for name in FILL_FIELDS:
+            if name in cols:
+                extra += ", " + name
         rows = conn.execute(
             "SELECT fcode, period_days, n_obs, years, total_return_pct, annual_dec, vol_dec,"
             " sharpe, sortino, calmar_dec, mdd_dec, non_negative_ratio_pct, fee_pct,"
-            " undefined, computed_at FROM " + DAILY_TABLE +
+            " undefined, computed_at" + extra + " FROM " + DAILY_TABLE +
             " WHERE as_of=? AND formula_contract=? AND COALESCE(undefined,0)=0",
             (as_of, formula_contract)).fetchall()
         for r in rows:
@@ -81,10 +150,11 @@ def load_as_of(conn, as_of: str, formula_contract: str) -> tuple[dict[str, dict[
         meta["daily_rows"] = len(rows)
     if metrics:
         meta["source"] = SOURCE_SNAPSHOT if meta["snapshot_rows"] else SOURCE_DAILY
+        meta.update(_fill_from_latest(conn, as_of, formula_contract, metrics))
         meta["rows"] = sum(len(v) for v in metrics.values())
         meta["codes"] = len(metrics)
         meta["degraded"] = False
-        meta["reason"] = "as_of_snapshot"
+        meta["reason"] = "as_of_snapshot" if not meta.get("filled_rows") else "as_of_snapshot_filled"
     return metrics, meta
 
 
@@ -94,24 +164,11 @@ def load_latest(conn, as_of: str, formula_contract: str) -> tuple[dict[str, dict
     meta = _empty_meta(as_of, "recomputed")
     meta["source"] = SOURCE_RECOMPUTED
     meta["reason"] = "latest_table_only"
-    if not _has_table(conn, LATEST_TABLE):
-        return {}, meta
-    metrics: dict[str, dict[int, dict[str, Any]]] = {}
-    lookahead_rows = 0
-    lookahead_codes: set[str] = set()
-    for r in conn.execute("SELECT * FROM " + LATEST_TABLE + " WHERE formula_contract=?",
-                          (formula_contract,)):
-        d = dict(r)
-        end = str(d.get("end_date") or "")[:10]
-        if end and end > as_of:
-            lookahead_rows += 1
-            lookahead_codes.add(d["fcode"])
-            continue
-        metrics.setdefault(d["fcode"], {})[d["period_days"]] = d
+    metrics, lookahead_rows, lookahead_codes = _latest_index(conn, as_of, formula_contract)
     meta["rows"] = sum(len(v) for v in metrics.values())
     meta["codes"] = len(metrics)
     meta["lookahead_rows"] = lookahead_rows
-    meta["lookahead_codes"] = len(lookahead_codes)
+    meta["lookahead_codes"] = lookahead_codes
     meta["degraded"] = True
     return metrics, meta
 

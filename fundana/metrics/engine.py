@@ -10,7 +10,21 @@ from . import contract, risk, window as window_mod
 
 # P1-7：日快照只落打分/门禁真正用到的三个周期（1y/3y 是评分主干，3m 看短期拐点）。
 # 全周期落盘会把体积放大到 3 倍而边际信息很低。
-DAILY_PERIODS = (90, 365, 1095)
+# F-57（Stage 6.8）：日快照必须覆盖打分用到的全部周期。旧实现只写 90/365/1095，
+# 而正式榜要 30(1m)/180(6m)/730(2y)/1825(5y) —— 长期核心榜因 has_5y_annual 恒 False
+# 连续多轮产出 0 只，被误读成"没有符合条件的基金"。周期扩容后每只基金 7 行/日，
+# 体积约为原来的 2.3 倍（仍远小于净值表）。
+DAILY_PERIODS = (30, 90, 180, 365, 730, 1095, 1825)
+
+
+def _has_columns(conn, table: str, names: tuple[str, ...]) -> bool:
+    """表存在且目标列齐全（迁移未跑/测试桩自建 schema 时返回 False）。"""
+    try:
+        rows = conn.execute("PRAGMA table_info(%s)" % table).fetchall()
+    except Exception:  # noqa: BLE001
+        return False
+    have = {r[1] for r in rows}
+    return bool(have) and all(n in have for n in names)
 
 
 def _has_table(conn, name: str) -> bool:
@@ -72,6 +86,11 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
     contract_id = cfg.get("risk", "formula_contract", default=contract.FORMULA_CONTRACT)
     gap_cap = int(cfg.get("risk", "max_gap_days", default=0) or 0)
     daily_ok = (not dry_run) and _has_table(conn, "fund_metric_daily")
+    # 迁移 0056 新增的收益口径列：老库/测试桩可能还没有，写入端按存在性降级。
+    has_basis_cols = _has_columns(conn, "fund_metric",
+                                  ("return_basis", "basis_quality", "return_span_days", "dropped_obs"))
+    has_basis_daily_cols = daily_ok and _has_columns(
+        conn, "fund_metric_daily", ("return_basis", "basis_quality"))
     fee_pct = None
     if daily_ok:
         try:
@@ -113,7 +132,11 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
                 "raw_calmar": None, "sharpe_cap_hit": 0, "sortino_cap_hit": 0, "calmar_cap_hit": 0,
             }
         else:
-            metrics = risk.compute(returns, win.span_days, risk_free_rate=rf, mar=mar,
+            # F-47 §7.2：年化跨度必须与收益序列同源。旧实现用 win.span_days（窗口边界锚点
+            # 到末点），而收益序列可能从更晚的基期开始（无锚点、或首行被丢弃），分子区间
+            # 比 D 长 → 年化被放大。return_span_days 只覆盖真正进入序列的那一段。
+            span = win.return_span_days or win.span_days
+            metrics = risk.compute(returns, span, risk_free_rate=rf, mar=mar,
                                    period_days=period_days, trading_days=trading_days, caps=caps)
             metrics["median_gap_days"] = win.median_gap_days
             metrics["p75_gap_days"] = win.p75_gap_days
@@ -126,52 +149,58 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
             reasons.append(f"proxy_rows:{proxy_rows}")
         if win.reconstructed_rows:
             reasons.append(f"growth_reconstructed:{win.reconstructed_rows}")
+        # F-46：被丢弃的观测数必须显式记录。它同时是"数据不可比"的证据：
+        # 丢弃越多，指标越依赖剩余观测，不能与完整序列同等对待。
+        if win.dropped_obs:
+            reasons.append(f"dropped_obs:{win.dropped_obs}")
+        if basis == "price_return_proxy":
+            reasons.append("return_basis_price_proxy")
         undefined.extend(reasons)
         if dry_run:
             dry[period_days] = {**metrics, "undefined_reasons": reasons, "basis": basis,
                                 "start_date": win.rows[0].nav_date if win.rows else None,
                                 "end_date": win.rows[-1].nav_date if win.rows else None}
             continue
-        conn.execute(
-            "INSERT INTO fund_metric(fcode, period_days, formula_contract, nav_sig, start_date, end_date,"
-            " n_obs, years, total_return_pct, annual_dec, vol_dec, positive_ratio_pct,"
-            " flat_ratio_pct, non_negative_ratio_pct, mdd_dec,"
-            " dd_duration_obs, sharpe, sharpe_t, sortino, calmar_dec, var95_dec, cvar5_dec, raw_sharpe,"
-            " raw_sortino, raw_calmar, sharpe_cap_hit, sortino_cap_hit, calmar_cap_hit,"
-            " undefined_reasons_json, computed_at, median_gap_days, min_points_used, p75_gap_days)"
-            " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
-            " ON CONFLICT(fcode, period_days, formula_contract) DO UPDATE SET nav_sig=excluded.nav_sig,"
-            " start_date=excluded.start_date, end_date=excluded.end_date, n_obs=excluded.n_obs,"
-            " years=excluded.years, total_return_pct=excluded.total_return_pct,"
-            " annual_dec=excluded.annual_dec, vol_dec=excluded.vol_dec,"
-            " positive_ratio_pct=excluded.positive_ratio_pct,"
-            " flat_ratio_pct=excluded.flat_ratio_pct,"
-            " non_negative_ratio_pct=excluded.non_negative_ratio_pct, mdd_dec=excluded.mdd_dec,"
-            " dd_duration_obs=excluded.dd_duration_obs, sharpe=excluded.sharpe, sharpe_t=excluded.sharpe_t,"
-            " sortino=excluded.sortino, calmar_dec=excluded.calmar_dec, var95_dec=excluded.var95_dec,"
-            " cvar5_dec=excluded.cvar5_dec, raw_sharpe=excluded.raw_sharpe,"
-            " raw_sortino=excluded.raw_sortino, raw_calmar=excluded.raw_calmar,"
-            " sharpe_cap_hit=excluded.sharpe_cap_hit, sortino_cap_hit=excluded.sortino_cap_hit,"
-            " calmar_cap_hit=excluded.calmar_cap_hit,"
-            " undefined_reasons_json=excluded.undefined_reasons_json, computed_at=excluded.computed_at,"
-            " median_gap_days=excluded.median_gap_days, min_points_used=excluded.min_points_used,"
-            " p75_gap_days=excluded.p75_gap_days",
-            (fcode, period_days, contract_id, sig, win.rows[0].nav_date if win.rows else None,
-             win.rows[-1].nav_date if win.rows else None, metrics.get("n_obs", 0), metrics.get("years"),
-             metrics.get("total_return_pct"), metrics.get("annual_dec"), metrics.get("vol_dec"),
-             metrics.get("positive_ratio_pct"), metrics.get("flat_ratio_pct"),
-             metrics.get("non_negative_ratio_pct"), metrics.get("mdd_dec"), metrics.get("dd_duration_obs"),
-             metrics.get("sharpe"), metrics.get("sharpe_t"), metrics.get("sortino"),
-             metrics.get("calmar_dec"), metrics.get("var95_dec"), metrics.get("cvar5_dec"),
-             metrics.get("raw_sharpe"), metrics.get("raw_sortino"), metrics.get("raw_calmar"),
-             metrics.get("sharpe_cap_hit", 0), metrics.get("sortino_cap_hit", 0),
-             metrics.get("calmar_cap_hit", 0),
-             json.dumps(reasons, ensure_ascii=False), db.now_iso(),
-             metrics.get("median_gap_days"), metrics.get("min_points_used"),
-             metrics.get("p75_gap_days")))
+        # F-46 §6.5：口径与证据等级随指标一起落库（迁移 0056）。旧库/测试桩没有这些列
+        # 时退回旧列清单，不因为缺列把整轮指标算崩。
+        basis_meta = {"return_basis": basis, "basis_quality": window_mod.basis_quality(basis),
+                      "return_span_days": win.return_span_days or None,
+                      "dropped_obs": int(win.dropped_obs or 0)}
+        cols = ["fcode", "period_days", "formula_contract", "nav_sig", "start_date", "end_date",
+                "n_obs", "years", "total_return_pct", "annual_dec", "vol_dec",
+                "positive_ratio_pct", "flat_ratio_pct", "non_negative_ratio_pct", "mdd_dec",
+                "dd_duration_obs", "sharpe", "sharpe_t", "sortino", "calmar_dec", "var95_dec",
+                "cvar5_dec", "raw_sharpe", "raw_sortino", "raw_calmar", "sharpe_cap_hit",
+                "sortino_cap_hit", "calmar_cap_hit", "undefined_reasons_json", "computed_at",
+                "median_gap_days", "min_points_used", "p75_gap_days"]
+        vals: list[Any] = [
+            fcode, period_days, contract_id, sig,
+            win.rows[0].nav_date if win.rows else None,
+            win.rows[-1].nav_date if win.rows else None, metrics.get("n_obs", 0), metrics.get("years"),
+            metrics.get("total_return_pct"), metrics.get("annual_dec"), metrics.get("vol_dec"),
+            metrics.get("positive_ratio_pct"), metrics.get("flat_ratio_pct"),
+            metrics.get("non_negative_ratio_pct"), metrics.get("mdd_dec"),
+            metrics.get("dd_duration_obs"), metrics.get("sharpe"), metrics.get("sharpe_t"),
+            metrics.get("sortino"), metrics.get("calmar_dec"), metrics.get("var95_dec"),
+            metrics.get("cvar5_dec"), metrics.get("raw_sharpe"), metrics.get("raw_sortino"),
+            metrics.get("raw_calmar"), metrics.get("sharpe_cap_hit", 0),
+            metrics.get("sortino_cap_hit", 0), metrics.get("calmar_cap_hit", 0),
+            json.dumps(reasons, ensure_ascii=False), db.now_iso(),
+            metrics.get("median_gap_days"), metrics.get("min_points_used"),
+            metrics.get("p75_gap_days")]
+        if has_basis_cols:
+            cols += list(basis_meta)
+            vals += [basis_meta[k] for k in basis_meta]
+        sql = ("INSERT INTO fund_metric(%s) VALUES(%s)"
+               " ON CONFLICT(fcode, period_days, formula_contract) DO UPDATE SET %s"
+               % (",".join(cols), ",".join("?" * len(cols)),
+                  ",".join("%s=excluded.%s" % (c, c) for c in cols
+                           if c not in ("fcode", "period_days", "formula_contract"))))
+        conn.execute(sql, tuple(vals))
         if daily_ok and period_days in DAILY_PERIODS:
             _write_daily(conn, fcode, as_of, period_days, contract_id, metrics, fee_pct,
-                         undefined=bool(fatal or not returns))
+                         undefined=bool(fatal or not returns),
+                         basis_meta=basis_meta if has_basis_daily_cols else None)
         written += 1
     if dry_run:
         return {"fcode": fcode, "ok": True, "periods": len(dry), "dry": dry,
@@ -184,24 +213,32 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
 
 
 def _write_daily(conn, fcode: str, as_of: str, period_days: int, contract_id: str,
-                 metrics: dict[str, Any], fee_pct: float | None, *, undefined: bool) -> None:
+                 metrics: dict[str, Any], fee_pct: float | None, *, undefined: bool,
+                 basis_meta: dict[str, Any] | None = None) -> None:
     """写一行指标日快照（P1-7）。undefined=1 表示该窗口无效（不得当 0 参与统计）。"""
-    conn.execute(
-        "INSERT INTO fund_metric_daily(fcode, as_of, period_days, formula_contract, n_obs, years,"
-        " total_return_pct, annual_dec, vol_dec, sharpe, sortino, calmar_dec, mdd_dec,"
-        " non_negative_ratio_pct, fee_pct, undefined, computed_at)"
-        " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
-        " ON CONFLICT(fcode, as_of, period_days, formula_contract) DO UPDATE SET"
-        " n_obs=excluded.n_obs, years=excluded.years, total_return_pct=excluded.total_return_pct,"
-        " annual_dec=excluded.annual_dec, vol_dec=excluded.vol_dec, sharpe=excluded.sharpe,"
-        " sortino=excluded.sortino, calmar_dec=excluded.calmar_dec, mdd_dec=excluded.mdd_dec,"
-        " non_negative_ratio_pct=excluded.non_negative_ratio_pct, fee_pct=excluded.fee_pct,"
-        " undefined=excluded.undefined, computed_at=excluded.computed_at",
-        (fcode, as_of, period_days, contract_id, metrics.get("n_obs"), metrics.get("years"),
-         metrics.get("total_return_pct"), metrics.get("annual_dec"), metrics.get("vol_dec"),
-         metrics.get("sharpe"), metrics.get("sortino"), metrics.get("calmar_dec"),
-         metrics.get("mdd_dec"), metrics.get("non_negative_ratio_pct"), fee_pct,
-         1 if undefined else 0, db.now_iso()))
+    cols = ["fcode", "as_of", "period_days", "formula_contract", "n_obs", "years",
+            "total_return_pct", "annual_dec", "vol_dec", "sharpe", "sortino", "calmar_dec",
+            "mdd_dec", "non_negative_ratio_pct", "fee_pct", "undefined", "computed_at"]
+    vals: list[Any] = [
+        fcode, as_of, period_days, contract_id, metrics.get("n_obs"), metrics.get("years"),
+        metrics.get("total_return_pct"), metrics.get("annual_dec"), metrics.get("vol_dec"),
+        metrics.get("sharpe"), metrics.get("sortino"), metrics.get("calmar_dec"),
+        metrics.get("mdd_dec"), metrics.get("non_negative_ratio_pct"), fee_pct,
+        1 if undefined else 0, db.now_iso()]
+    # F-57：日快照必须自带门禁要用的正收益/平盘比例，否则 PIT 读取层只能拿 NULL，
+    # 增强债榜会全池 positive:missing。旧库无列时跳过，不因为缺列把整轮指标算崩。
+    if _has_columns(conn, "fund_metric_daily", ("positive_ratio_pct", "flat_ratio_pct")):
+        cols += ["positive_ratio_pct", "flat_ratio_pct"]
+        vals += [metrics.get("positive_ratio_pct"), metrics.get("flat_ratio_pct")]
+    if basis_meta:
+        cols += ["return_basis", "basis_quality"]
+        vals += [basis_meta.get("return_basis"), basis_meta.get("basis_quality")]
+    sql = ("INSERT INTO fund_metric_daily(%s) VALUES(%s)"
+           " ON CONFLICT(fcode, as_of, period_days, formula_contract) DO UPDATE SET %s"
+           % (",".join(cols), ",".join("?" * len(cols)),
+              ",".join("%s=excluded.%s" % (c, c) for c in cols
+                       if c not in ("fcode", "as_of", "period_days", "formula_contract"))))
+    conn.execute(sql, tuple(vals))
 
 
 def market_as_of(conn, types=None) -> str | None:

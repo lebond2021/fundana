@@ -33,12 +33,15 @@ fetch:
   retry_backoff_s: [1, 4, 9]
   raw_retention_days: 30
 risk:
-  # 2026.11.6：sortino 分子由 (annual - MAR) 改为 (annual - rf)，与 sharpe 同口径；
-  # max_gap_days 由此版本起真正作用于指标窗口（此前只写在配置里，代码用 period//3）。
-  formula_contract: fundana-risk-2026.11.6
+  # 2026.12.1（F-46/F-47）：收益序列不再零补齐、跨缺口按净值水平还原、年化改用真实收益跨度；
+  # sortino 统一为 (annual - MAR) / downside_dev(MAR)，MAR 按复利折算到每期。数值会变，
+  # 因此新契约的指标不与 2026.11.6 的旧指标混进同一分位母体。
+  formula_contract: fundana-risk-2026.12.1
   risk_free_rate: 0.0164
   risk_free_source: chinabond_10y
   risk_free_observed_at: "2026-10-25"
+  # mar = 最低可接受年化收益（0 = 资本保全）。它同时进入 sortino 的分子与下行偏差阈值；
+  # risk_free_rate 只用于 sharpe。改这里等于改指标口径，必须同步升 formula_contract。
   mar: 0.0
   trading_days_per_year: 252
   annualization_basis: 365.25

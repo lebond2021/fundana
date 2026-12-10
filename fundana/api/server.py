@@ -41,7 +41,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
-from .. import db, factors as factors_mod, freshness, fundtypes, quality as quality_mod
+from .. import (db, factors as factors_mod, freshness, fundtypes, quality as quality_mod,
+               strategy_evidence)
 from ..audit import exposure as exposure_mod
 from ..publish.verify import verify as verify_publication
 from ..publish import PublicationError, current_revision
@@ -287,6 +288,17 @@ class Handler(BaseHTTPRequestHandler):
             self._coverage()
         elif path == "/api/v1/rankings":
             self._rankings(qs)
+        elif path == "/api/v1/strategy/evidence":
+            self._strategy_evidence()
+        elif path == "/api/v1/screen/thresholds":
+            self._threshold_evidence(qs)
+        elif path == "/api/v1/meta/boards":
+            from .. import board_catalog
+            board = (qs.get("board") or [""])[0].strip() or None
+            self._json(200, True, board_catalog.catalog(board),
+                       meta={"total": len(board_catalog.BOARDS),
+                             "note": "榜单契约：目标/风险定位/持有期/排序键/父子关系；"
+                                     "不构成投资建议"})
         elif path == "/api/v1/locked":
             self._locked(qs)
         elif path.startswith("/api/v1/funds/") and path.endswith("/rank-history"):
@@ -383,7 +395,11 @@ class Handler(BaseHTTPRequestHandler):
                 state = json.loads(state_path.read_text(encoding="utf-8"))
                 manifest["generation"] = state.get("generation")
                 manifest["committed_at"] = state.get("committed_at")
-            self._json(200, True, manifest, meta={"revision": str(rev)})
+            conn = db.connect(self.cfg)
+            self._json(200, True, manifest,
+                       meta={"revision": str(rev),
+                             "strategy": strategy_evidence.snapshot(
+                                 conn, formula_contract=self._contract())})
         except PublicationError as exc:
             self._json(503, False, error={"code": "publication_unavailable", "message": str(exc)})
 
@@ -597,6 +613,29 @@ class Handler(BaseHTTPRequestHandler):
             return
         self._json(200, True, data["rows"],
                    meta={**data["meta"], "total": data["total"], "research_only": True})
+
+    def _threshold_evidence(self, qs=None) -> None:
+        """F-48：按批次读回阈值证据（原始分位值 / 固定底线 / 母体规模 / winsor）。"""
+        from ..screen import engine as screen_engine
+        qs = qs or {}
+        conn = db.connect(self.cfg)
+        batch_id = (qs.get("batch_id") or [""])[0].strip()
+        if not batch_id:
+            row = conn.execute(
+                "SELECT batch_id FROM screen_batch ORDER BY frozen_at DESC LIMIT 1").fetchone()
+            batch_id = row["batch_id"] if row else None
+        if not batch_id:
+            self._json(404, False, error={"code": "no_frozen_batch",
+                                           "message": "尚无冻结批次"})
+            return
+        data = screen_engine.threshold_evidence(conn, batch_id)
+        self._json(200, True, data)
+
+    def _strategy_evidence(self) -> None:
+        """策略证据（F-50）：把工程有效与研究有效分开，research_only 显式可见。"""
+        conn = db.connect(self.cfg)
+        self._json(200, True, strategy_evidence.snapshot(
+            conn, formula_contract=self._contract()))
 
     def _contract(self) -> str:
         """当前指标契约。fund_metric 按 (fcode, period_days, formula_contract) 存多版本，
@@ -946,7 +985,9 @@ class Handler(BaseHTTPRequestHandler):
                          "freshness_status": fresh.get("status"),
                          "freshness_warnings": fresh.get("warnings"),
                          "sort": sort_key, "order": order,
-                         "sort_spec": [{"key": k, "order": o} for k, o in spec]})
+                         "sort_spec": [{"key": k, "order": o} for k, o in spec],
+                         "strategy": strategy_evidence.snapshot(
+                             conn, formula_contract=contract)})
 
 
     # ── 长期跟踪榜 ─────────────────────────────────────────

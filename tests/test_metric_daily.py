@@ -74,7 +74,13 @@ class MetricDailyTest(unittest.TestCase):
             "SELECT period_days, annual_dec, sharpe, undefined FROM fund_metric_daily"
             " WHERE fcode=? AND as_of=? ORDER BY period_days", ("000003", as_of)).fetchall()
         self.assertEqual([r["period_days"] for r in rows], list(DAILY_PERIODS))
-        self.assertEqual([r["undefined"] for r in rows], [0, 0, 0])
+        # 800 天序列：30–1095 窗口都可算，1825 窗口点数不足必须如实标 undefined，
+        # 不能用零补齐或旧值兜底（F-46/F-57）。
+        by_period = {r["period_days"]: r["undefined"] for r in rows}
+        for period in DAILY_PERIODS:
+            if period <= 1095:
+                self.assertEqual(by_period[period], 0, "period %s 不应 undefined" % period)
+        self.assertEqual(by_period[1825], 1)
         self.assertIsNotNone(rows[1]["annual_dec"])
         # 重复计算不新增行（PK 去重），值保持
         compute_fund(self.conn, self.cfg, "000003", as_of)
@@ -98,22 +104,36 @@ class MetricDailyTest(unittest.TestCase):
 
 
 class SortinoTest(unittest.TestCase):
-    def test_numerator_uses_risk_free_rate(self):
-        rets = [0.001] * 200 + [-0.002] * 50
-        rf = 0.0164
-        out = risk.compute(rets, 365, risk_free_rate=rf, mar=0.0, period_days=365,
-                           trading_days=252, caps=contract.CAPS)
-        annual = out["annual_dec"]
-        # risk.compute 的 freq 是 n/years 再夹到 [1, trading_days]，不是固定 252；
-        # 这里按同一口径复算，否则会差一个 sqrt(252/freq) 的比例。
-        freq = max(1.0, min(252.0, len(rets) / out["years"]))
-        downs = [min(r - 0.0 / freq, 0.0) for r in rets]
+    """F-47 §7.1：分子与分母必须同用 MAR（旧实现分子扣 rf、分母按 MAR，两个门槛混用）。"""
+
+    def _dd(self, rets, out, mar):
         import math
-        dd = math.sqrt(sum(d * d for d in downs) / len(rets)) * math.sqrt(freq)
-        expected = (annual - rf) / dd
-        self.assertAlmostEqual(out["raw_sortino"], expected, places=6)
-        # 与旧口径（annual - MAR）必须不同，防止回退
-        self.assertNotAlmostEqual(out["raw_sortino"], annual / dd, places=6)
+        freq = max(1.0, min(252.0, len(rets) / out["years"]))
+        mar_per = (1.0 + mar) ** (1.0 / freq) - 1.0
+        downs = [min(r - mar_per, 0.0) for r in rets]
+        return math.sqrt(sum(d * d for d in downs) / len(rets)) * math.sqrt(freq), freq
+
+    def test_mar_zero_keeps_positive_returns_out_of_downside(self):
+        rets = [0.001] * 200 + [-0.002] * 50
+        out = risk.compute(rets, 365, risk_free_rate=0.0164, mar=0.0, period_days=365,
+                           trading_days=252, caps=contract.CAPS)
+        dd, _freq = self._dd(rets, out, 0.0)
+        self.assertAlmostEqual(out["raw_sortino"], out["annual_dec"] / dd, places=6)
+        self.assertEqual(out["mar_per"], 0.0)
+        # 旧口径（分子扣 rf、分母按 0）必须不同：口径已变，不能静默回退
+        self.assertNotAlmostEqual(out["raw_sortino"],
+                                  (out["annual_dec"] - 0.0164) / dd, places=6)
+
+    def test_mar_nonzero_is_compounded_per_period(self):
+        rets = [0.001] * 200 + [-0.002] * 50
+        mar = 0.02
+        out = risk.compute(rets, 365, risk_free_rate=0.0164, mar=mar, period_days=365,
+                           trading_days=252, caps=contract.CAPS)
+        dd, freq = self._dd(rets, out, mar)
+        self.assertAlmostEqual(out["mar_per"], (1.0 + mar) ** (1.0 / freq) - 1.0, places=15)
+        self.assertAlmostEqual(out["raw_sortino"], (out["annual_dec"] - mar) / dd, places=6)
+        # 单利折算 mar/freq 与复利口径不同源，必须能区分
+        self.assertGreater(abs(out["mar_per"] - mar / freq), 0.0)
 
 
 class MaxGapConfigTest(unittest.TestCase):

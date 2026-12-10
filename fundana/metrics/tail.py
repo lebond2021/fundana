@@ -49,7 +49,7 @@ def _null(reasons: list[str]) -> dict[str, Any]:
     }
 
 
-def rolling_worst(rows: Sequence[window_mod.NavRow], eff: Sequence[float], window_days: int, *,
+def rolling_worst(pairs: Sequence[tuple[str, float]], window_days: int, *,
                   tail_start: str, tolerance_days: int = ROLLING_TOLERANCE_DAYS
                   ) -> dict[str, Any] | None:
     """最差滚动 window_days 收益：按自然日锚点，边界误差超过 tolerance 的窗口不参与。
@@ -57,13 +57,14 @@ def rolling_worst(rows: Sequence[window_mod.NavRow], eff: Sequence[float], windo
     只统计结束日落在 (tail_start, 最后观测] 的已实现窗口；起点允许早于 tail_start
     最多 tolerance 天（作为边界锚点），不允许把缺口当连续收益滚过去。
     """
-    if not rows:
+    if not pairs:
         return None
-    dates = [r.nav_date for r in rows]
+    dates = [d for d, _v in pairs]
+    vals = [v for _d, v in pairs]
     tail_dt = date.fromisoformat(tail_start)
     best: dict[str, Any] | None = None
-    for i, end_row in enumerate(rows):
-        end_dt = date.fromisoformat(end_row.nav_date)
+    for i, (end_date, _end_v) in enumerate(pairs):
+        end_dt = date.fromisoformat(end_date)
         if end_dt <= tail_dt:
             continue
         target = (end_dt - timedelta(days=window_days)).isoformat()
@@ -75,20 +76,24 @@ def rolling_worst(rows: Sequence[window_mod.NavRow], eff: Sequence[float], windo
             continue
         if start_dt < tail_dt - timedelta(days=tolerance_days):
             continue
-        pct = (_compound(eff[j + 1:i + 1]) - 1.0) * 100.0
+        pct = (_compound(vals[j + 1:i + 1]) - 1.0) * 100.0
         if best is None or pct < best["pct"]:
-            best = {"pct": pct, "start": dates[j], "end": end_row.nav_date}
+            best = {"pct": pct, "start": dates[j], "end": end_date}
     return best
 
 
-def monthly_positive(rows: Sequence[window_mod.NavRow], eff: Sequence[float], *, tail_start: str,
+def monthly_positive(pairs: Sequence[tuple[str, float]], *, tail_start: str,
                      min_month_obs: int = MIN_MONTH_OBS) -> tuple[float | None, int, int]:
-    """自然月正收益比例（%）。只计入观测数 >= min_month_obs 的月份。"""
+    """自然月正收益比例（%）。只计入观测数 >= min_month_obs 的月份。
+
+    F-46：按"每笔收益的观测日"分桶，而不是按下标对齐 rows —— 丢弃观测后
+    两者长度不同，旧写法会把月末收益算进下一个月（甚至越界）。
+    """
     buckets: dict[str, list[float]] = {}
-    for idx, r in enumerate(rows):
-        if r.nav_date <= tail_start:
+    for d, v in pairs:
+        if d <= tail_start:
             continue
-        buckets.setdefault(r.nav_date[:7], []).append(eff[idx])
+        buckets.setdefault(d[:7], []).append(v)
     total = 0
     positive = 0
     for growths in buckets.values():
@@ -141,7 +146,9 @@ def compute(series: Sequence[window_mod.NavRow], as_of: str, *,
     if not returns:
         return _null(["no_returns"])
     # 全序列的有效收益（含伪零还原，ADR-051）；滚动窗口与自然月都用它，避免另造口径。
-    eff, recon = window_mod.effective_returns(series)
+    # F-46：返回序列可能短于 series（无法还原的观测被丢弃），因此必须用"观测日"对齐。
+    eff_dates, eff, recon = window_mod.effective_series(series)
+    pairs_all = list(zip(eff_dates, eff))
     reasons = list(win.reasons)
     if basis not in ("daily_growth_pct", "none"):
         reasons.append(f"return_basis:{basis}")
@@ -150,29 +157,32 @@ def compute(series: Sequence[window_mod.NavRow], as_of: str, *,
     if recon:
         reasons.append(f"growth_reconstructed:{recon}")
 
+    if win.dropped_obs:
+        reasons.append(f"dropped_obs:{win.dropped_obs}")
     mdd, _ = risk.drawdown_stats(returns)
     tail_start = win.start_date
-    r90 = rolling_worst(series, eff, 90, tail_start=tail_start)
-    r180 = rolling_worst(series, eff, 180, tail_start=tail_start)
+    r90 = rolling_worst(pairs_all, 90, tail_start=tail_start)
+    r180 = rolling_worst(pairs_all, 180, tail_start=tail_start)
     cvar = _cvar(returns)
     if cvar is None:
         reasons.append(f"cvar_insufficient_observations:{len(returns)}<{CVAR_MIN_OBS}")
 
-    base_idx = len(series) - len(win.rows)
-    win_eff = eff[base_idx:] if base_idx >= 0 else eff
-    worst_day_idx = min(range(len(win_eff)), key=lambda k: win_eff[k]) if win_eff else None
-    worst_day = win.rows[worst_day_idx] if worst_day_idx is not None else None
+    # 窗口内（观测日 > 窗口起点）的收益对；用日期筛选，避免"丢弃观测后下标错位"。
+    win_pairs = [(d, v) for d, v in pairs_all if d > tail_start]
+    worst_day_idx = min(range(len(win_pairs)), key=lambda k: win_pairs[k][1]) if win_pairs else None
+    worst_day_date = win_pairs[worst_day_idx][0] if worst_day_idx is not None else None
+    worst_day_pct = win_pairs[worst_day_idx][1] * 100.0 if worst_day_idx is not None else None
 
     worst_week_pct = None
     worst_week_end = None
-    for i in range(len(win_eff) - WEEK_OBS, -1, -1):
-        chunk = win_eff[i:i + WEEK_OBS]
+    for i in range(len(win_pairs) - WEEK_OBS, -1, -1):
+        chunk = [v for _d, v in win_pairs[i:i + WEEK_OBS]]
         pct = (_compound(chunk) - 1.0) * 100.0
         if worst_week_pct is None or pct < worst_week_pct:
             worst_week_pct = pct
-            worst_week_end = win.rows[i + WEEK_OBS - 1].nav_date
+            worst_week_end = win_pairs[i + WEEK_OBS - 1][0]
 
-    month_ratio, months_total, months_positive = monthly_positive(win.rows, eff[base_idx:] if base_idx >= 0 else eff, tail_start=tail_start)
+    month_ratio, months_total, months_positive = monthly_positive(win_pairs, tail_start=tail_start)
     longest, ongoing, _ = underwater_stats(returns)
 
     values = {
@@ -180,7 +190,7 @@ def compute(series: Sequence[window_mod.NavRow], as_of: str, *,
         "rolling_90d": r90["pct"] if r90 else None,
         "rolling_180d": r180["pct"] if r180 else None,
         "cvar5": cvar,
-        "worst_day": (win_eff[worst_day_idx] * 100.0) if worst_day_idx is not None else None,
+        "worst_day": worst_day_pct,
         "worst_week": worst_week_pct,
         "positive_month_ratio": month_ratio,
         "underwater": longest if returns else None,
@@ -203,8 +213,8 @@ def compute(series: Sequence[window_mod.NavRow], as_of: str, *,
         "worst_rolling180d_start": r180["start"] if r180 else None,
         "worst_rolling180d_end": r180["end"] if r180 else None,
         "cvar5_dec": cvar,
-        "worst_day_pct": worst_day.growth_pct if worst_day else None,
-        "worst_day_date": worst_day.nav_date if worst_day else None,
+        "worst_day_pct": worst_day_pct,
+        "worst_day_date": worst_day_date,
         "worst_week_pct": worst_week_pct,
         "worst_week_end_date": worst_week_end,
         "positive_month_ratio_pct": month_ratio,

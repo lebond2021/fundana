@@ -833,8 +833,11 @@ def cmd_repair_metrics(args: argparse.Namespace) -> int:
             print("必须给 --as-of（应等于当前已发布 publication 的 nav_as_of）")
             return 2
         codes = [c.strip() for c in (args.codes or "").split(",") if c.strip()] or None
+        contracts = [c.strip() for c in (getattr(args, "contract", None) or "").split(",")
+                     if c.strip()] or None
         out = consistency.rebuild(conn, cfg, as_of=as_of, codes=codes,
-                                  limit=args.limit, dry_run=args.dry_run)
+                                  limit=args.limit, dry_run=args.dry_run,
+                                  contracts=contracts)
         print(json.dumps(out, ensure_ascii=False, indent=2))
         return 0 if not out["failed"] else 1
     finally:
@@ -1830,6 +1833,8 @@ def build_parser() -> argparse.ArgumentParser:
     rm.add_argument("--codes", default=None, help="逗号分隔，默认全库")
     rm.add_argument("--limit", type=int, default=None)
     rm.add_argument("--dry-run", action="store_true")
+    rm.add_argument("--contract", default=None,
+                    help="只归档并重建这些公式契约的行（默认全部）；换契约时用它保留旧版历史")
     rm.set_defaults(func=cmd_repair_metrics)
 
     rpb = sub.add_parser("republish", help="向前重发（唯一被承认的发布恢复动作，F-14）")

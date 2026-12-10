@@ -120,6 +120,11 @@ INTERNAL_COLUMNS = {
         "median_gap_days": "采样间隔中位数", "min_points_used": "最少点数门槛",
         "cvar5_dec": "周期级 CVaR；页面展示的是 3 年尾部 CVaR（cvar5）",
         "p75_gap_days": "采样间隔 p75",
+        # F-46（Stage 6.8）：收益还原链的证据列，不单独上页面，但必须可追溯。
+        "return_basis": "收益口径：daily_growth_pct / accum_proxy / price_return_proxy",
+        "basis_quality": "收益证据等级：primary / proxy_accum / proxy_price / none",
+        "return_span_days": "收益序列真实跨度（年化分母）；与窗口 span 可能不同",
+        "dropped_obs": "无法还原而被丢弃的观测数（禁止零补齐的留痕）",
     },
     "fund_tail_metric": {
         "fcode": "主键", "window_days": "窗口", "formula_contract": "口径版本",

@@ -153,7 +153,8 @@ def sweep(conn, cfg, *, as_of: str | None, codes: Iterable[str] | None = None,
 
 def rebuild(conn, cfg, *, as_of: str, codes: list[str] | None = None,
             archive_reason: str = "basis_reset", limit: int | None = None,
-            dry_run: bool = False) -> dict[str, Any]:
+            dry_run: bool = False,
+            contracts: list[str] | None = None) -> dict[str, Any]:
     """按给定 as_of 整体重建当前指标（P0-3）。
 
     场景：生产 2026-12-09 21:30 事故把当前指标表从 12-08 basis 改成了 12-04
@@ -182,6 +183,11 @@ def rebuild(conn, cfg, *, as_of: str, codes: list[str] | None = None,
         existing = [dict(r) for r in conn.execute(
             "SELECT fcode, period_days, formula_contract FROM fund_metric"
             " WHERE fcode IN (%s)" % placeholders, chunk)]
+        if contracts:
+            # 换公式契约时只归档"要重建的那一版"，旧契约行留在原表供历史
+            # publication / 旧榜单复盘使用。默认 None 保持旧行为（整体重建）。
+            keep = {str(c) for c in contracts}
+            existing = [r for r in existing if str(r.get("formula_contract")) in keep]
         if existing and not dry_run:
             out["archived"] += archive(conn, existing, reason=archive_reason)
         for code in chunk:
