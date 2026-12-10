@@ -30,6 +30,17 @@ collect:
   # 避免中间交易日的缺口只靠日志暴露、永远静默。
   gap_queue_max: 500        # 单轮消费上限（只重试队列里最老的缺口）
   gap_max_attempts: 5       # 单条缺口重试上限，超过即放弃但保留记录供健康页查看
+multi_source:
+  # D-60（Stage 6.10 §13.1）：备用源默认关闭。dj_nav 先以 dry_run 验证配置/预算/
+  # 隔离/幂等，取得真实交易日证据后再切 dry_run: false；tx_nav 保持备用观察。
+  dj_nav:
+    enabled: true
+    dry_run: true
+    limit: 10
+  tx_nav:
+    enabled: false
+    dry_run: true
+    limit: 40
 fetch:
   user_agent: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
   max_qps_per_host: 2
