@@ -149,5 +149,42 @@ class GateReadsPolicyTest(unittest.TestCase):
         self.assertIn("due_coverage_below_97", res["evidence"]["blocked_by"])
 
 
+class PublishGateTest(unittest.TestCase):
+    """daily 的发布资格：旧 90% 线与 D-56 双门禁取或，两者都不达标才等待。"""
+
+    def _ctx(self, legacy, policy):
+        return {"coverage_report": {"should_disclose": {
+            "publish_qualified": legacy, "publish_coverage_pct": 89.44}},
+            "coverage_policy": policy}
+
+    def test_legacy_pass_still_publishes(self):
+        from fundana import daily
+        out = daily.publish_gate(self._ctx(True, {"qualified": False}))
+        self.assertTrue(out["allowed"])
+        self.assertTrue(out["legacy_qualified"])
+
+    def test_policy_rescues_legacy_failure(self):
+        from fundana import daily
+        out = daily.publish_gate(self._ctx(False, {"qualified": True,
+                                                  "target_date": "2026-12-09"}))
+        self.assertTrue(out["allowed"])
+        self.assertFalse(out["legacy_qualified"])
+        self.assertTrue(out["policy_qualified"])
+
+    def test_both_failing_keeps_waiting(self):
+        from fundana import daily
+        out = daily.publish_gate(self._ctx(False, {"qualified": False,
+                                                  "blocked_by": ["full_coverage_below_88"]}))
+        self.assertFalse(out["allowed"])
+        self.assertEqual(out["policy_blocked_by"], ["full_coverage_below_88"])
+
+    def test_missing_policy_section_falls_back_to_legacy(self):
+        from fundana import daily
+        out = daily.publish_gate({"coverage_report": {"should_disclose": {
+            "publish_qualified": True}}})
+        self.assertTrue(out["allowed"])
+        self.assertFalse(out["policy_qualified"])
+
+
 if __name__ == "__main__":
     unittest.main()

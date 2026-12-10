@@ -211,6 +211,25 @@ def _same_day_revision_count(conn, as_of) -> int:
 PENDING_DISCLOSURE_FLOOR = 0.50
 
 
+def publish_gate(ctx: dict[str, Any]) -> dict[str, Any]:
+    """发布资格 = 旧 90% 全量线 或 coverage_policy 双门禁（D-56 试点）。
+
+    两者取"或"：旧线达标按旧线发布（兼容历史行为）；旧线不达标但到期线
+    97% + 全量 88% 达标时允许发布，并在 detail 里同时留两套读数。
+    都不达标 → 不是"降门槛"，而是原地等待披露完成。
+    """
+    sd = (ctx.get("coverage_report") or {}).get("should_disclose") or {}
+    policy = ctx.get("coverage_policy") or {}
+    legacy_ok = sd.get("publish_qualified") is not False
+    policy_ok = bool(policy.get("qualified"))
+    return {"allowed": bool(legacy_ok or policy_ok),
+            "legacy_qualified": legacy_ok,
+            "policy_qualified": policy_ok,
+            "policy_blocked_by": policy.get("blocked_by"),
+            "legacy_coverage_pct": sd.get("publish_coverage_pct"),
+            "policy_target_date": policy.get("target_date")}
+
+
 def pending_disclosure_decision(ctx: dict[str, Any], snap: dict[str, Any],
                                published_nav: str | None,
                                *, floor: float | None = None) -> dict[str, Any]:
@@ -470,13 +489,20 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
     # P0-1：选日合格 ≠ 允许发布。选日分母是 eligible（F-37），发布门槛认
     # 应披露池全量；两者不一致时安全等待披露，不拿口径把 90% 做上去。
     _sd = (ctx.get("coverage_report") or {}).get("should_disclose") or {}
-    if as_of and _sd and _sd.get("publish_qualified") is False:
+    # D-56（Stage 6.8）：旧 90% 全量线在非周五结构性不可达（12-09 89.44%），
+    # 但到期覆盖率 99.36%。coverage_policy 双门禁（到期 97% + 全量 88%）通过时
+    # 视为发布资格成立；两条都不通过时仍按等待披露处理，不降门槛。
+    _gate = publish_gate(ctx)
+    _policy_ok = _gate["policy_qualified"]
+    if as_of and _sd and _sd.get("publish_qualified") is False and not _policy_ok:
         detail = {"reason": "coverage_below_publish_threshold", "nav_date": nav_date,
                   "candidate_nav_as_of": as_of, "context_id": ctx.get("context_id"),
                   "min_coverage_pct": ctx.get("min_coverage_pct"),
                   "candidate_coverage_pct": _sd.get("publish_coverage_pct"),
                   "candidate_coverage_pct_eligible": _sd.get("effective_coverage_pct_eligible"),
                   "universe": ctx.get("universe"),
+                  "coverage_policy_qualified": _policy_ok,
+                  "coverage_policy_blocked_by": _gate.get("policy_blocked_by"),
                   "published_nav_as_of": published_nav}
         stages.append({"stage": "deferred_pending_disclosure", "ok": True, **detail})
         db.finish_run(conn, run_id, "skipped",
