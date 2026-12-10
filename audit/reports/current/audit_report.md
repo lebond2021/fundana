@@ -637,4 +637,4 @@ Stage 6.5 及更早证据保留在 git 提交 `3ceb521` 的同一文件中（本
 | Coverage Policy | **ACTIVE（试点）** | `coverage-policy-2026.12.1` 经 D-56 授权，生产 gen97 按双门禁发布；旧 90% 读数保留对照。**适用边界：到期分母不含 weekly 466 只（F-60）** |
 | Source Integration | **PARTIAL** | DJ-03 509 行、TX-01 1 只已入 canonical 并有 fusion_event；EID 仅证据渠道；自动常态化未开 |
 | Production | **1.0.7 运行中** | `sha256:7a72ea02…`、schema 0058、gen97、双容器 healthy、verify ok；连续交易日 0 / 3 |
-| Git | **COMMITTED / PUSHED** | `b3b9924` + `6bf5f40` 已推送 `lebond2021/fundana.git`；GitHub Actions NOT_USED |
+| Git | **COMMITTED / PUSHED** | 代码 `b3b9924` + `6bf5f40`；报告 `d6eaf9b` + `4622e2e` + `b11a6f1`（HEAD，远端 main 同 SHA）；GitHub Actions NOT_USED |
