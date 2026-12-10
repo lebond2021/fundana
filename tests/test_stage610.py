@@ -385,3 +385,29 @@ class PolicyModeSnapshotTest(unittest.TestCase):
         self.assertFalse(g["allowed"])
         self.assertFalse(g["legacy_known"])
         self.assertIn("legacy_below_90", g["blocked_by"])
+
+class BoardQuotaTest(unittest.TestCase):
+    """§11.1 / D-69：双榜配额口径。coupled 复现 Gen97 的 56 -> 33 耦合。"""
+
+    @staticmethod
+    def _counts(s, e, mode="coupled", st=50, en=20):
+        from fundana.screen import engine as E
+        return E._formal_board_counts(s, e, 320, 0.25, mode=mode,
+                                      stable_target=st, enhanced_target=en)
+
+    def test_coupled_reproduces_gen97_coupling(self):
+        self.assertEqual(self._counts(56, 11), (33, 11))
+
+    def test_independent_decouples_stable_from_enhanced(self):
+        self.assertEqual(self._counts(56, 11, mode="independent"), (50, 11))
+
+    def test_independent_caps_enhanced_on_its_own_target(self):
+        self.assertEqual(self._counts(40, 60, mode="independent"), (40, 20))
+
+    def test_independent_never_backfills_short_board(self):
+        # 合格数不足时不补位、不降门槛 —— 上限只表示展示预算。
+        self.assertEqual(self._counts(10, 3, mode="independent"), (10, 3))
+
+    def test_production_mode_stays_coupled(self):
+        from fundana.screen import thresholds as T
+        self.assertEqual(T.FORMAL_BOARD_QUOTA_MODE, "coupled")

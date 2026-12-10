@@ -2105,7 +2105,9 @@ def _apply_company_cap(items: list[dict[str, Any]], by_code: dict[str, Candidate
 
 
 def _formal_board_counts(n_stable: int, n_enhanced: int, target: int,
-                         ratio: float) -> tuple[int, int]:
+                         ratio: float, *, mode: str = 'coupled',
+                         stable_target: int | None = None,
+                         enhanced_target: int | None = None) -> tuple[int, int]:
     """正式双榜的前缀截取数量。
 
     目标上限 320，同时要求较小的榜至少占最终发布数的 ratio（默认 25%）。
@@ -2114,6 +2116,17 @@ def _formal_board_counts(n_stable: int, n_enhanced: int, target: int,
     """
     s, e = max(0, int(n_stable)), max(0, int(n_enhanced))
     target = max(0, int(target))
+    mode = (mode or 'coupled').lower()
+    if mode == 'independent':
+        # 独立配额（D-69）：两个榜各自截取，互不牵制；合格数不足不补位、不降门槛。
+        st = max(0, int(stable_target if stable_target is not None else target))
+        en = max(0, int(enhanced_target if enhanced_target is not None else target))
+        ns, ne = min(s, st), min(e, en)
+        if ratio > 0 and ns:
+            floor_s = int(math.ceil(ratio * (ns + ne)))
+            if ns < floor_s and min(s, st) >= floor_s:
+                ns = floor_s
+        return ns, ne
     if target == 0:
         return 0, 0
     if target < 2:
@@ -2470,8 +2483,11 @@ def _rank(decisions: dict[str, dict[str, Any]], scores: dict[str, dict[str, Any]
             break
     boards[T.BOARD_ROOKIE] = rookie_kept
     # 配额：目标上限 + 双榜最小占比。前缀截取，保证排名连续。
-    ns, ne = _formal_board_counts(len(boards[T.BOARD_STABLE]),
-                                  len(boards[T.BOARD_ENHANCED]), target, ratio)
+    ns, ne = _formal_board_counts(
+        len(boards[T.BOARD_STABLE]), len(boards[T.BOARD_ENHANCED]), target, ratio,
+        mode=T.FORMAL_BOARD_QUOTA_MODE,
+        stable_target=T.FORMAL_BOARD_TARGETS.get(T.BOARD_STABLE),
+        enhanced_target=T.FORMAL_BOARD_TARGETS.get(T.BOARD_ENHANCED))
     for board, n in ((T.BOARD_STABLE, ns), (T.BOARD_ENHANCED, ne)):
         items = boards[board]
         for item in items[n:]:

@@ -319,6 +319,13 @@ def risk_capped(weights: dict[str, float]) -> dict[str, float]:
 # screen.group_min_ratio（v1 里这两个配置键是死键，改了不生效）。
 FORMAL_TARGET_MAX = 320
 GROUP_MIN_RATIO = 0.25
+# 双榜配额口径（D-69，Stage 6.10）：
+#   coupled     = 现行前缀截取 + 25% 最小占比；两个榜的数量互相牵制
+#                 （增强榜只有 11 只时稳健榜被压到 44 以内，Gen97 56 -> 33）。
+#   independent = 各榜独立展示上限，只影响展示数量，不改变资格与排序。
+# 生产保持 coupled，independent 只用于影子回放与影响分析，切换需用户裁决。
+FORMAL_BOARD_QUOTA_MODE = "coupled"
+FORMAL_BOARD_TARGETS = {}  # 独立模式下按 board 给上限；空表示沿用 target
 
 # ── 榜单结构（ADR-051 / ADR-053）────────────────────────────
 BOARD_STABLE = "bond_stable"
