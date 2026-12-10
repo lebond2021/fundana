@@ -506,6 +506,27 @@ class FamilyConsistencyTest(unittest.TestCase):
             ("C::测试债券",))}
         self.assertEqual(got, {"100001": 1, "100002": 0})   # A 类经常性 0.40 < C 类 0.80
 
+    def test_missing_family_row_is_backfilled_not_dropped(self):
+        self._seed()
+        self.conn.execute(
+            "INSERT INTO fund(fcode,name,type_group,fund_status,last_seen_date,identity_status)"
+            " VALUES(?,?,?,?,?,?)", ("100003", "测试债券E", "bond", "active", "2026-12-09", "ok"))
+        self.conn.execute(
+            "INSERT INTO fund_share_class(fcode,family_id,class_letter,is_primary)"
+            " VALUES(?,?,?,?)", ("100003", "C::无家族记录", "E", 1))
+        self.conn.commit()
+        got = self.identity.repair_family_consistency(self.conn)
+        self.conn.commit()
+        self.assertEqual(got["families_backfilled"], 1)
+        row = self.conn.execute(
+            "SELECT canonical_name, member_count, evidence_json FROM fund_family"
+            " WHERE family_id=?", ("C::无家族记录",)).fetchone()
+        self.assertIsNotNone(row)                       # 份额关系保留，家族骨架被补齐
+        self.assertEqual(row["member_count"], 1)
+        self.assertIn("backfilled_from_share_class", row["evidence_json"])
+        again = self.identity.repair_family_consistency(self.conn)
+        self.assertEqual(again["families_backfilled"], 0)   # 幂等
+
     def test_repair_is_idempotent(self):
         self._seed()
         self.identity.repair_family_consistency(self.conn)

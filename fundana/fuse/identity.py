@@ -180,12 +180,36 @@ def repair_family_consistency(conn) -> dict[str, int]:
     """
     orphan_classes = conn.execute(
         "DELETE FROM fund_share_class WHERE fcode NOT IN (SELECT fcode FROM fund)").rowcount or 0
+    # 反向缺口：份额行指向的 family_id 在 fund_family 无记录（F-62 残留 445 个）。
+    # 只补齐家族骨架（名称取成员 full_name 去掉份额后缀），不新建任何份额关系。
+    backfilled = 0
+    missing = conn.execute(
+        "SELECT DISTINCT s.family_id FROM fund_share_class s"
+        " WHERE s.family_id IS NOT NULL AND s.family_id NOT IN"
+        " (SELECT family_id FROM fund_family) ORDER BY s.family_id").fetchall()
+    for row in missing:
+        fid = row["family_id"]
+        prof = conn.execute(
+            "SELECT p.full_name FROM fund_share_class s"
+            " LEFT JOIN fund_profile p ON p.fcode=s.fcode"
+            " WHERE s.family_id=? AND p.full_name IS NOT NULL"
+            " ORDER BY s.fcode LIMIT 1", (fid,)).fetchone()
+        name = (prof["full_name"] if prof and prof["full_name"] else fid)
+        conn.execute(
+            "INSERT INTO fund_family(family_id, canonical_name, company_name, member_count,"
+            " evidence_json, created_at) VALUES(?,?,?,?,?,?)",
+            (fid, name, None, 0,
+             json.dumps({"method": "backfilled_from_share_class",
+                         "reason": "share_class_family_missing"}, ensure_ascii=False),
+             db.now_iso()))
+        backfilled += 1
     empty_families = conn.execute(
         "DELETE FROM fund_family WHERE family_id NOT IN"
         " (SELECT DISTINCT family_id FROM fund_share_class WHERE family_id IS NOT NULL)").rowcount or 0
     # member_count 与 evidence_json 同步为实测值（evidence 里保留成员清单便于审计）
     fams = conn.execute(
-        "SELECT family_id, canonical_name, company_name FROM fund_family").fetchall()
+        "SELECT family_id, canonical_name, company_name, evidence_json"
+        " FROM fund_family").fetchall()
     recount = 0
     for f in fams:
         members = [r["fcode"] for r in conn.execute(
@@ -193,6 +217,14 @@ def repair_family_consistency(conn) -> dict[str, int]:
             (f["family_id"],)).fetchall()]
         evidence = {"method": "company+name_without_class", "members": members,
                     "member_count_source": "fund_share_class"}
+        # 补齐来的家族保留来源标记，避免 recount 把"证据不足"洗成"公司+名称推导"
+        try:
+            old = json.loads(f["evidence_json"]) if f["evidence_json"] else {}
+        except (TypeError, ValueError):
+            old = {}
+        if isinstance(old, dict) and old.get("method") == "backfilled_from_share_class":
+            evidence["method"] = "backfilled_from_share_class"
+            evidence["backfilled_from_share_class"] = True
         conn.execute(
             "UPDATE fund_family SET member_count=?, evidence_json=? WHERE family_id=?",
             (len(members), json.dumps(evidence, ensure_ascii=False), f["family_id"]))
@@ -218,4 +250,5 @@ def repair_family_consistency(conn) -> dict[str, int]:
                              (want, r["fcode"]))
                 primary_changed += 1
     return {"orphan_share_classes": orphan_classes, "empty_families": empty_families,
+            "families_backfilled": backfilled,
             "families_recounted": recount, "primary_flags_changed": primary_changed}
