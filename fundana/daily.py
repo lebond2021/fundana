@@ -15,7 +15,8 @@ from datetime import date, timedelta
 from typing import Any
 
 from . import (collect, db, factors as factors_mod, freshness, fundtypes, lock as lock_mod,
-               maintenance, ops_health, publish, quality as quality_mod, runcontext, tracker)
+               maintenance, navresolve, ops_health, publish, quality as quality_mod,
+               runcontext, tracker)
 from .fetch.http import Fetcher
 from .fuse import run_fuse
 from .metrics import consistency as metrics_consistency
@@ -261,9 +262,9 @@ def pending_disclosure_decision(ctx: dict[str, Any], snap: dict[str, Any],
         # 没有任何 ≥ 已发布日期的新数据：不是"退到更旧日期"的理由，是等数据。
         detail["blocked_by"] = "no_candidate_at_or_after_published"
         return {"defer": True, **detail}
-    cov_pct = cand.get("coverage_pct_eligible")
-    if cov_pct is None:
-        cov_pct = cand.get("coverage_pct")
+    # P0-1：等待披露的判据必须与选日同源——全量应披露池。eligible 只写进
+    # detail 供诊断，不能再用它把"未达 90%"解释成"已达标"。
+    cov_pct = cand.get("coverage_pct")
     cov = float(cov_pct or 0) / 100.0
     if cov < floor:
         # 连一半都不到：这是真实的数据故障，不是"披露还没完成"。
@@ -371,6 +372,22 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
             f"{snap.get('verdict_reason')}），本轮延后不写：{snap.get('deferred_rows')} 行")
         return {"status": "controlled_skip", "run_id": run_id, "nav_date": nav_date,
                 "reason": "unverified_snapshot_label", "stages": stages}
+    # P0-2：未证实的平盘行只算观测。这里用带供应商日期的来源逐批复核，
+    # 命中（同日 + 同值）才升级为 provider_dated；失败不阻断，未证实行继续
+    # 留在库里并由门禁/缺口队列处理。
+    if cfg.get("collect", "resolve_unproven", default=True):
+        try:
+            rv = navresolve.confirm(conn, fetcher, nav_date,
+                                    max_codes=int(cfg.get("collect", "resolve_unproven_max",
+                                                          default=3000)))
+            stages.append({"stage": "nav_resolve", "ok": rv.get("ok"), "detail": rv})
+            if rv.get("candidates"):
+                say("未证实净值复核：候选 %d / 命中 %d / 日期不符 %d / 数值不符 %d"
+                    % (rv["candidates"], rv["resolved"], rv["date_mismatch"],
+                       rv["value_mismatch"]))
+        except Exception as exc:                                  # noqa: BLE001
+            stages.append({"stage": "nav_resolve", "ok": False, "error": str(exc)[:200]})
+
     # B1 的 showday 只有两日：短停机由 showday[1] 补前一交易日，跨多日停机时
     # 中间日仍缺失。这里只对候选池逐只回补，不阻断主流程；缺口本身会继续
     # 通过 data_quality/门禁暴露，不会被当成完整历史。

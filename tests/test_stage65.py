@@ -161,8 +161,8 @@ class PendingDisclosureTest(unittest.TestCase):
         self.assertAlmostEqual(PENDING_DISCLOSURE_FLOOR, 0.50)
 
     def test_qualified_date_means_no_deferral(self):
-        # 真实事故重放形态：应披露全量分母 88.17%，但选日用的"有净值历史成员"
-        # 分母达标（90.42%）→ 12-09 是合法有效日，没有"等待披露"这回事。
+        # 只验证"日期已判定合格 → 不再走等待披露"这一分支。日期本身合格与否
+        # 由 universe 用**应披露池全量**分母决定（P0-1），eligible 只做诊断。
         by_date = [{"date": "2026-12-09", "funds": 7708, "coverage_pct": 88.17,
                     "eligible": 8525, "coverage_pct_eligible": 90.42}]
         res = pending_disclosure_decision(
@@ -172,14 +172,21 @@ class PendingDisclosureTest(unittest.TestCase):
         self.assertEqual(res["blocked_by"], "no_deferral_needed")
         self.assertEqual(res["effective_date"], "2026-12-09")
 
-    def test_eligible_denominator_decides_the_floor(self):
-        # 全量分母看起来还行（88%），eligible 分母只有 45% → 这是真实数据故障。
-        by_date = [{"date": "2026-12-09", "funds": 4000, "coverage_pct": 88.0,
-                    "eligible": 8888, "coverage_pct_eligible": 45.0}]
+    def test_full_pool_denominator_decides_the_floor(self):
+        # P0-1：判定同源用应披露池全量。全量 88%（eligible 90.4%）仍算"未披露完"，
+        # 只等待、不放行；全量跌到 45% 才是真实数据故障。
+        by_date = [{"date": "2026-12-09", "funds": 7708, "coverage_pct": 88.0,
+                    "eligible": 8525, "coverage_pct_eligible": 90.42}]
         res = pending_disclosure_decision(_ctx(by_date), self.SNAP_OK, "2026-12-08")
+        self.assertTrue(res["defer"])
+        self.assertEqual(res["blocked_by"], "coverage_below_publish_threshold")
+        self.assertAlmostEqual(res["candidate_coverage_pct"], 88.0, places=2)
+
+        low = [{"date": "2026-12-09", "funds": 4000, "coverage_pct": 45.0,
+                "eligible": 8888, "coverage_pct_eligible": 45.0}]
+        res = pending_disclosure_decision(_ctx(low), self.SNAP_OK, "2026-12-08")
         self.assertFalse(res["defer"])
         self.assertEqual(res["blocked_by"], "coverage_below_pending_floor")
-        self.assertEqual(res["candidate_coverage_pct_eligible"], 45.0)
 
 
 class RowDateEvidenceTest(Stage65Base):

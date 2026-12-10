@@ -150,3 +150,52 @@ def sweep(conn, cfg, *, as_of: str | None, codes: Iterable[str] | None = None,
         by_reason[r["reason"]] = by_reason.get(r["reason"], 0) + 1
     res = repair(conn, cfg, rows, as_of=as_of)
     return {"stale": len(rows), "by_reason": by_reason, **res}
+
+def rebuild(conn, cfg, *, as_of: str, codes: list[str] | None = None,
+            archive_reason: str = "basis_reset", limit: int | None = None,
+            dry_run: bool = False) -> dict[str, Any]:
+    """按给定 as_of 整体重建当前指标（P0-3）。
+
+    场景：生产 2026-12-09 21:30 事故把当前指标表从 12-08 basis 改成了 12-04
+    basis（74,331 行，其中 69,975 个新键、3,041 个键的业务值被改）。部署新代码
+    只能阻止再次发生，不能自动把旧污染修回来——必须显式重建。
+
+    做法：把要重建的基金当前指标整行搬进 fund_metric_invalid（保留历史证据），
+    再按 as_of 重算。算不出来的基金就让指标不存在（筛选会如实少人），
+    不用旧值兜底。
+    """
+    from . import engine as engine_mod
+
+    if codes is None:
+        rows = conn.execute(
+            "SELECT DISTINCT fcode FROM fund_metric ORDER BY fcode").fetchall()
+        codes = [r[0] for r in rows]
+    if limit:
+        codes = codes[:int(limit)]
+    out = {"as_of": as_of, "codes": len(codes), "archived": 0, "recomputed": 0,
+           "failed": 0, "no_nav": 0, "dry_run": bool(dry_run), "failures": []}
+    if not codes:
+        return out
+    for i in range(0, len(codes), 200):
+        chunk = codes[i:i + 200]
+        placeholders = ",".join("?" * len(chunk))
+        existing = [dict(r) for r in conn.execute(
+            "SELECT fcode, period_days, formula_contract FROM fund_metric"
+            " WHERE fcode IN (%s)" % placeholders, chunk)]
+        if existing and not dry_run:
+            out["archived"] += archive(conn, existing, reason=archive_reason)
+        for code in chunk:
+            try:
+                res = engine_mod.compute_fund(conn, cfg, code, as_of, dry_run=dry_run)
+            except Exception as exc:                              # noqa: BLE001
+                out["failed"] += 1
+                if len(out["failures"]) < 20:
+                    out["failures"].append({"fcode": code, "error": str(exc)[:160]})
+                continue
+            if res.get("ok"):
+                out["recomputed"] += 1
+            else:
+                out["no_nav"] += 1
+        if not dry_run:
+            conn.commit()
+    return out

@@ -804,7 +804,14 @@ def collect_nav_snapshot(fetcher: Fetcher, business_date: str,
         payload.append(row_t + (evidence,) if has_evidence else row_t)
     ev_col = ", date_evidence" if has_evidence else ""
     ev_ph = ",?" if has_evidence else ""
-    ev_update = ", date_evidence=excluded.date_evidence" if has_evidence else ""
+    # P0-2：同一 (fcode, nav_date) 重跑时，弱证据不得覆盖强证据。
+    # 例如先由融合层写入 provider_dated，再跑一次 B1 快照得到 flat_unproven，
+    # 若直接 excluded 覆盖，就把"有供应商日期"降级成"未证实"。
+    ev_update = (", date_evidence=CASE"
+                 " WHEN fund_nav_daily.date_evidence IN ('provider_dated','prev_pair','change')"
+                 "  AND excluded.date_evidence IN ('flat_unproven','unproven_no_reference')"
+                 " THEN fund_nav_daily.date_evidence"
+                 " ELSE excluded.date_evidence END") if has_evidence else ""
     conn.executemany(
         "INSERT INTO fund_nav_daily(fcode, nav_date, unit_nav, acc_nav, growth_pct, nav_source,"
         " raw_sha256, revision_no" + ev_col + ") VALUES(?,?,?,?,?,?,?,?" + ev_ph + ")"

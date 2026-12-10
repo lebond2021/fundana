@@ -796,6 +796,48 @@ def _cmd_publish(args: argparse.Namespace, cfg, conn, lease=None) -> int:
     return 0
 
 
+def cmd_resolve_nav(args: argparse.Namespace) -> int:
+    """复核某日未证实的净值行（P0-2）。默认取库内最新净值日。"""
+    from . import db as db_mod, navresolve
+    from .fetch.http import Fetcher
+    cfg = load_config()
+    conn = db_mod.connect(cfg)
+    try:
+        nav_date = args.date or conn.execute(
+            "SELECT MAX(nav_date) FROM fund_nav_daily").fetchone()[0]
+        if not nav_date:
+            print("库里没有净值行")
+            return 2
+        fetcher = Fetcher(cfg, conn, "resolve-%s" % nav_date)
+        out = navresolve.confirm(conn, fetcher, nav_date, limit=args.limit,
+                                 max_codes=args.max_codes or 3000,
+                                 dry_run=args.dry_run)
+        print(json.dumps(out, ensure_ascii=False, indent=2))
+        return 0 if out.get("ok") else 1
+    finally:
+        conn.close()
+
+
+def cmd_repair_metrics(args: argparse.Namespace) -> int:
+    """按指定 as_of 整体重建当前指标（P0-3）：先归档、再重算。"""
+    from . import db as db_mod
+    from .metrics import consistency
+    cfg = load_config()
+    conn = db_mod.connect(cfg)
+    try:
+        as_of = args.as_of
+        if not as_of:
+            print("必须给 --as-of（应等于当前已发布 publication 的 nav_as_of）")
+            return 2
+        codes = [c.strip() for c in (args.codes or "").split(",") if c.strip()] or None
+        out = consistency.rebuild(conn, cfg, as_of=as_of, codes=codes,
+                                  limit=args.limit, dry_run=args.dry_run)
+        print(json.dumps(out, ensure_ascii=False, indent=2))
+        return 0 if not out["failed"] else 1
+    finally:
+        conn.close()
+
+
 def cmd_verify(args: argparse.Namespace) -> int:
     from . import publish
     cfg = load_config()
@@ -1696,6 +1738,19 @@ def build_parser() -> argparse.ArgumentParser:
     bk.add_argument("--protect", default=None, metavar="DIR",
                     help="给已有备份加 PROTECTED 标记（日常 prune 永不删除）")
     bk.set_defaults(func=cmd_backup)
+    rn = sub.add_parser("resolve-nav", help="复核未证实的净值行（P0-2）")
+    rn.add_argument("--date", default=None, help="默认取库内最新净值日")
+    rn.add_argument("--limit", type=int, default=None, help="只处理前 N 只")
+    rn.add_argument("--max-codes", type=int, default=3000)
+    rn.add_argument("--dry-run", action="store_true")
+    rn.set_defaults(func=cmd_resolve_nav)
+
+    rm = sub.add_parser("repair-metrics", help="按 as_of 整体重建当前指标（P0-3）")
+    rm.add_argument("--as-of", default=None, help="应等于当前已发布 publication 的 nav_as_of")
+    rm.add_argument("--codes", default=None, help="逗号分隔，默认全库")
+    rm.add_argument("--limit", type=int, default=None)
+    rm.add_argument("--dry-run", action="store_true")
+    rm.set_defaults(func=cmd_repair_metrics)
 
     rpb = sub.add_parser("republish", help="向前重发（唯一被承认的发布恢复动作，F-14）")
     rpb.add_argument("--run-id", required=True)

@@ -19,10 +19,29 @@ def _has_table(conn, name: str) -> bool:
     return row is not None
 
 
+UNPROVEN_EVIDENCE = ("flat_unproven", "unproven_no_reference")
+
+
+def _has_evidence_col(conn) -> bool:
+    try:
+        return any(r[1] == "date_evidence"
+                   for r in conn.execute("PRAGMA table_info(fund_nav_daily)"))
+    except Exception:
+        return False
+
+
 def load_series(conn, fcode: str, as_of: str) -> list[window_mod.NavRow]:
-    rows = conn.execute(
-        "SELECT nav_date, unit_nav, acc_nav, growth_pct FROM fund_nav_daily"
-        " WHERE fcode=? AND nav_date<=? ORDER BY nav_date", (fcode, as_of)).fetchall()
+    # P0-2：证据不足的最新一日不能当指标终点（那会把"未披露的平盘猜测"
+    # 变成真实收益序列的最后一天）。历史行保持原样：它们已经发布过，剔除
+    # 会改写历史指标，等于用今天的证据标准重写过去。
+    sql = ("SELECT nav_date, unit_nav, acc_nav, growth_pct FROM fund_nav_daily"
+           " WHERE fcode=? AND nav_date<=?")
+    params = [fcode, as_of]
+    if _has_evidence_col(conn):
+        sql += (" AND NOT (nav_date=? AND date_evidence IN"
+                " ('flat_unproven','unproven_no_reference'))")
+        params.append(as_of)
+    rows = conn.execute(sql + " ORDER BY nav_date", params).fetchall()
     return [window_mod.NavRow(r["nav_date"], r["unit_nav"], r["acc_nav"], r["growth_pct"]) for r in rows]
 
 

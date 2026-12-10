@@ -307,7 +307,12 @@ def coverage_report(conn, cfg, business_date: str, types=None,
     # 让有效日随新基金入库不断倒退。
     eligible = sum(1 for m in pools["members"]
                    if m.get("included") and m.get("first_nav_date"))
-    sd_eff = _effective(sd_cov["by_date"], eligible or should, need, not_before=not_before)
+    # Stage 6.6 / P0-1：90% 门槛的作用对象回到"应披露池全量"。
+    # Stage 6.4 曾把选日分母换成 eligible（有净值历史的成员），结果是
+    # 12-09 全量只有 89.42% 也被判成有效日并发布了新榜单——那等于用口径
+    # 把 90% 门禁做上去。eligible 现在只作诊断（coverage_pct_eligible），
+    # 不再决定哪一天够门槛。新基金进池导致的短期下探由 F-42 的"等待披露"兜住。
+    sd_eff = _effective(sd_cov["by_date"], should, need, not_before=not_before)
     # 有效日用的是"有净值历史的成员"分母（eligible），下载/门槛判定必须同源，
     # 否则会出现"有效日=12-09（eligible 口径 90.4%）但覆盖率报 88.17%"的自相矛盾。
     # 两个口径都留在 by_date 里，各自写清分母，谁也别冒充谁。
@@ -317,10 +322,6 @@ def coverage_report(conn, cfg, business_date: str, types=None,
                       for r in sd_cov["by_date"]]
     else:
         sd_by_date = sd_cov["by_date"]
-    if sd_eff is not None and eligible:
-        # 有效日的覆盖要按"日期判定分母"报，否则会出现"有效日=12-08 但覆盖 33%"
-        # 的自相矛盾显示；by_date 明细仍按应披露池全量口径，两处口径各自写清。
-        sd_eff = {**sd_eff, "coverage_pct": round(100.0 * sd_eff["funds"] / eligible, 2)}
     sc_eff = _effective(sc_cov["by_date"], screen_n, need, not_before=not_before)
     mo_eff = _effective(mo_cov["by_date"], monitor_n, need, not_before=not_before)
 
@@ -397,6 +398,10 @@ def coverage_report(conn, cfg, business_date: str, types=None,
             "size": should, "covered": sd_now["funds"] if sd_now else None,
             "coverage_pct": _pct(sd_now), "effective_date": sd_eff["date"] if sd_eff else None,
             "effective_coverage_pct": _pct(sd_eff),
+            # 诊断口径：同一天按 eligible 分母算出来的百分比，不参与门槛判定。
+            "effective_coverage_pct_eligible": next(
+                (r.get("coverage_pct_eligible") for r in sd_by_date
+                 if sd_eff and r["date"] == sd_eff["date"]), None),
             "current_coverage_pct": _pct(sd_cur),
             "current_covered": sd_cur["funds"] if sd_cur else None,
             "by_date": sd_by_date,
