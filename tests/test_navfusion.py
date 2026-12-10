@@ -314,3 +314,64 @@ class StateKeyTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class RawEvidenceTest(unittest.TestCase):
+    """§十二 12.1：DB 里有 raw_object 行不等于文件级证据完整。"""
+
+    class Cfg:
+        pass
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.conn = sqlite3.connect(self.tmp / "t.db")
+        self.conn.row_factory = sqlite3.Row
+        self.conn.execute("CREATE TABLE raw_object (sha256 TEXT PRIMARY KEY)")
+        self.cfg = self.Cfg()
+        self.cfg.raw_dir = self.tmp / "raw"
+        self.cfg.raw_dir.mkdir()
+
+    def tearDown(self):
+        self.conn.close()
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _put(self, body: bytes) -> str:
+        import gzip
+        import hashlib
+        sha = hashlib.sha256(body).hexdigest()
+        self.conn.execute("INSERT INTO raw_object VALUES (?)", (sha,))
+        path = self.cfg.raw_dir / sha[:2] / (sha + ".gz")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(gzip.compress(body, compresslevel=6))
+        self.conn.commit()
+        return sha
+
+    def test_all_levels_pass(self):
+        sha = self._put(b'{"data":1}')
+        out = navfusion.raw_evidence(self.conn, self.cfg, [sha, sha])
+        self.assertTrue(out["ok"])
+        self.assertEqual(out["checked"], 1)      # 去重
+        self.assertEqual(out["hash_ok"], 1)
+
+    def test_file_missing_is_reported(self):
+        sha = self._put(b"abc")
+        (self.cfg.raw_dir / sha[:2] / (sha + ".gz")).unlink()
+        out = navfusion.raw_evidence(self.conn, self.cfg, [sha])
+        self.assertFalse(out["ok"])
+        self.assertEqual(out["file_missing"], 1)
+        self.assertEqual(out["samples"][0]["state"], "file_missing")
+
+    def test_row_missing_is_reported(self):
+        out = navfusion.raw_evidence(self.conn, self.cfg, ["0" * 64])
+        self.assertFalse(out["ok"])
+        self.assertEqual(out["row_missing"], 1)
+
+    def test_hash_mismatch_is_reported(self):
+        sha = self._put(b"payload")
+        import gzip
+        (self.cfg.raw_dir / sha[:2] / (sha + ".gz")).write_bytes(gzip.compress(b"tampered"))
+        out = navfusion.raw_evidence(self.conn, self.cfg, [sha])
+        self.assertFalse(out["ok"])
+        self.assertEqual(out["hash_mismatch"], 1)
+
+    def test_empty_input_is_not_ok(self):
+        self.assertFalse(navfusion.raw_evidence(self.conn, self.cfg, [])["ok"])

@@ -309,3 +309,54 @@ def _latest_nav(conn) -> str:
 def events(conn, *, limit: int = 20) -> list[dict[str, Any]]:
     return [dict(r) for r in conn.execute(
         "SELECT * FROM fusion_event ORDER BY at DESC LIMIT ?", (limit,)).fetchall()]
+
+def raw_evidence(conn, cfg, shas, *, sample_limit: int = 5) -> dict[str, Any]:
+    """核对 raw 证据的**文件级**完整性（§十二 12.1）。
+
+    DB 里有 raw_object 行只说明"当时记录过这个 sha"，不代表文件还在盘上。
+    逐 sha 检查：行存在 → 文件存在 → gzip 解压后 sha256 与文件名一致。
+    """
+    import gzip
+    import hashlib
+
+    seen = set()
+    out = {"checked": 0, "rows_found": 0, "files_found": 0, "hash_ok": 0,
+           "hash_mismatch": 0, "file_missing": 0, "row_missing": 0,
+           "decompress_failed": 0, "samples": []}
+    for sha in shas:
+        if not sha or sha in seen:
+            continue
+        seen.add(sha)
+        out["checked"] += 1
+        row = conn.execute("SELECT sha256 FROM raw_object WHERE sha256=?", (sha,)).fetchone()
+        if row is None:
+            out["row_missing"] += 1
+            if len(out["samples"]) < sample_limit:
+                out["samples"].append({"sha256": sha, "state": "row_missing"})
+            continue
+        out["rows_found"] += 1
+        path = cfg.raw_dir / sha[:2] / (sha + ".gz")
+        if not path.exists():
+            out["file_missing"] += 1
+            if len(out["samples"]) < sample_limit:
+                out["samples"].append({"sha256": sha, "state": "file_missing", "path": str(path)})
+            continue
+        out["files_found"] += 1
+        try:
+            body = gzip.decompress(path.read_bytes())
+        except Exception as exc:  # noqa: BLE001 - 取证要如实记录失败原因
+            out["decompress_failed"] += 1
+            if len(out["samples"]) < sample_limit:
+                out["samples"].append({"sha256": sha, "state": "decompress_failed",
+                                       "error": str(exc)[:120]})
+            continue
+        actual = hashlib.sha256(body).hexdigest()
+        if actual == sha:
+            out["hash_ok"] += 1
+        else:
+            out["hash_mismatch"] += 1
+            if len(out["samples"]) < sample_limit:
+                out["samples"].append({"sha256": sha, "state": "hash_mismatch", "actual": actual})
+    out["ok"] = bool(out["checked"]) and out["file_missing"] == 0 and out["row_missing"] == 0 \
+        and out["hash_mismatch"] == 0 and out["decompress_failed"] == 0
+    return out
