@@ -1,0 +1,76 @@
+{
+  "old_db": "/b/fundana.db",
+  "new_db": "/p/db/fundana.db",
+  "old_tables": 73,
+  "new_tables": 77,
+  "added_tables": [
+    "fund_metric_invalid",
+    "fund_nav_retracted",
+    "fusion_event",
+    "screen_threshold_meta"
+  ],
+  "removed_tables": [],
+  "row_count_diffs": {
+    "daily_lock_event": {
+      "old": 8,
+      "new": 19
+    },
+    "fetch_log": {
+      "old": 105537,
+      "new": 106397
+    },
+    "fund_metric": {
+      "old": 220554,
+      "new": 151092
+    },
+    "fund_metric_daily": {
+      "old": 316629,
+      "new": 376305
+    },
+    "fund_nav_daily": {
+      "old": 10452044,
+      "new": 10452573
+    },
+    "fund_nav_revision": {
+      "old": 2589,
+      "new": 2701
+    },
+    "market_index_daily": {
+      "old": 21183,
+      "new": 21185
+    },
+    "raw_object": {
+      "old": 92925,
+      "new": 93220
+    },
+    "run": {
+      "old": 355,
+      "new": 362
+    },
+    "run_context_v2": {
+      "old": 4,
+      "new": 6
+    },
+    "run_stage": {
+      "old": 667,
+      "new": 692
+    },
+    "schema_migration": {
+      "old": 50,
+      "new": 58
+    },
+    "source_state": {
+      "old": 101206,
+      "new": 101311
+    },
+    "src_pzd_profile": {
+      "old": 9606,
+      "new": 9677
+    },
+    "universe_scope_v2": {
+      "old": 36860,
+      "new": 55290
+    }
+  },
+  "checked_common": 73
+}

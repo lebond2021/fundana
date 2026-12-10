@@ -467,3 +467,54 @@ rc13 **没有** F-37 的 eligible 分母修正：12-09 当日覆盖 7,710 / 8,74
 2. 确认项：① `daily_lock` 是否在 21:40 前 `released_at` 非空；② 心跳 `last_exit` 与 `last_duration_s`；③ 是否出现 `database is locked`；④ 是否重复执行已完成窗口；⑤ 备份是否 `verify` ok。
 3. 若连续 3 个窗口都是 `coverage_below_publish_threshold`，`health/daily` 的 `stall` 块应转 warn —— F-54 的验收点。
 
+
+---
+
+## 20. Stage 6.8（2026-12-10 15:27 → 17:40，生产 1.0.6 → 1.0.7）
+
+### 20.1 时间线
+
+| 时刻 | 事件 | 证据 |
+| --- | --- | --- |
+| 15:27 | 开工只读基线：1.0.5 / schema 0055 / gen96 / nav 12-08 / 12-09 候选 89.42% | `docker inspect`、`publications/current` |
+| 16:19 | 停 api + scheduler；备份命令漏 `--entrypoint python` → 镜像 ENTRYPOINT 起 serve，**0056–0058 在无预先备份、维护窗外自动迁移** | 容器 `optimistic_buck`，已 `docker rm -f` |
+| 16:20–16:26 | `bootstrap --migrate` 复核：无新增迁移（幂等） | 输出「无待应用迁移」 |
+| 16:27–16:53 | 补救保护点 `backups/prod-pre106/20261210T162718-pre-1.0.6`：8,464,351,105 B、schema 0058、gen96、quick_check ok、reports↔DB 一致、卷外 | `backup` 日志 + `verify` ok=true |
+| 16:40 | `repair-metrics --as-of 2026-12-08 --contract fundana-risk-2026.12.1`：recomputed 8,394 / failed 0；旧契约 296,100 行归档 `fund_metric_invalid` | `fund_metric` 契约分布 |
+| 16:50 | 迁移前后比对：表 73 → 77（+4 表、删 0），行数差异全部可解释 | `stage68/migration_diff_result.json` |
+| 17:02 | 1.0.6 上无 force daily `20261210T170855-daily-1cacb2` → `skipped / coverage_below_publish_threshold`（89.44% < 90%） | run 表 + run_context |
+| 17:09 | 该 run 被终止，`daily_lock.released_at=2026-12-09T17:09:12`（fence 11）→ 心跳/释放无泄漏 | lock 表 |
+| 17:12 | 修 `daily.publish_gate()`；构建 `1.0.7-rc1` → 定版 **1.0.7** `sha256:7a72ea02…`（141 文件与工作树全等） | `docker images` + sha 比对 |
+| 17:14 | `compose up -d --no-build api scheduler`（同 ID、healthy、RestartCount 0） | `docker ps` |
+| 17:14–17:18 | 无 force daily `20261210T171416-daily-177d1d` → **success 237.3s**，24/24 阶段 ok | run_stage |
+| 17:18 | **generation 97** `908d533c…`、run `20261210T171730-screen-b1afd9`、context `16af610b…`、nav = metric 12-09 | `publications/current` |
+| 17:19 | `publish_verify` ok / problems []；`verify --db` ok（pointer/state/db 一致，248 文件） | 两条 verify 输出 |
+
+### 20.2 窗口台账（更新）
+
+| # | 窗口 | 结果 |
+| --- | --- | --- |
+| 1 | 12-09 07:30 | 成功（gen96，rc13）—— 第五阶段旧验收 |
+| 2 | 12-09 21:30 | 失败（F-37，rc13）—— 第五阶段旧验收，永久保留 |
+| 3 | 12-10 07:30 | 漏跑（宿主未运行，F-21）→ 08:00 catch-up `skipped / no_new_effective_date`，**不计入** |
+| 4 | 12-10 12:44 | `skipped / coverage_below_publish_threshold`（候选 89.42%，1.0.5 行为） |
+| 5 | 12-10 14:42 | 同上（1.0.5 行为） |
+| 6 | 12-10 17:14 | 成功（手动，无 force）→ gen97（1.0.7 首次发布） |
+| 7 | 12-10 21:30 | **PENDING**（报告截止 17:40） |
+| 8–9 | 12-11 07:30 / 21:30 | PENDING |
+| — | 12-12 | 周六，**不计交易日** |
+
+**1.0.7 连续合格真实交易日：0 / 3**（从新版本首个真实窗口重新起算；旧 rc13 的 1/2 与 0/3 不并入）。
+
+### 20.3 事故记账（INC-20261210-1619）
+
+- 性质：**非计划内生产变更**（操作事故），非代码缺陷；后果 = 结构迁移在维护窗外执行、当时无预先备份。
+- 实际影响：迁移 0056/0057/0058 仅加表/加列 + 建索引，**无行级修改**；容器无端口映射、无外部请求；迁移幂等（事后复核无新增）。
+- 补救：①立即建立含 raw 的保护点并 `verify`；②修复 entrypoint 无条件起 serve 的根因并加单测；③按「计划内 / 非计划内」分别记账。
+- 反向收益：这次事故暴露的入口缺陷若不修，后续任何 `docker run` 运维命令都可能复制同样后果。
+
+### 20.4 12-10 21:30 观察要点（1.0.7 首个自动窗口）
+
+1. 预期：若 12-10 净值多数已披露，`coverage_below_publish_threshold` 不一定出现；若到期覆盖率 ≥ 97% 且全量 ≥ 88%，应自动发布 gen98（无 force）。
+2. 必须确认：① `trigger=auto`；② `daily_lock.released_at` 非空；③ `run_with_beat` 心跳连续（无 5 分钟以上空档）；④ publication `nav_as_of` 前进到 12-10 或 12-09（不得回退）；⑤ `publish_verify` ok；⑥ 自动备份 `verify` ok；⑦ `health/daily` 的 `stall` 块状态。
+3. 若又是 `skipped`，必须能逐只解释被排除的基金（§5.1 要求），不能只看总数。

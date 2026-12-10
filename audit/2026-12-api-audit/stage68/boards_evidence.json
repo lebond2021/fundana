@@ -1,0 +1,935 @@
+{
+  "as_of": "2026-12-08",
+  "run_id": "20261209T073753-screen-a6bbca",
+  "generated_at": "2026-12-10T15:45:00+08:00",
+  "mode": "read-only",
+  "source": {
+    "db": "file:/app/var/db/fundana.db?mode=ro",
+    "containers": [
+      "fundana-api",
+      "fundana-scheduler"
+    ],
+    "note": "生产容器只读探针，未写库、未重启"
+  },
+  "publication": {
+    "generation": 96,
+    "published_count": 56,
+    "nav_metric_as_of": "2026-12-08"
+  },
+  "batch": {
+    "batch_id": "daily-2026-12-08-v11",
+    "prev_batch_id": "daily-2026-12-07-v11",
+    "anchor_business_date": "2026-12-08",
+    "config_hash": "abad5e6704bd73f61e83f1c08fb96bb0a2339076d77bd75fd1cc882292956200",
+    "screen_contract": "screen-bond-v11-2026.12.7",
+    "formula_contract": "fundana-risk-2026.11.6",
+    "frozen_at": "2026-12-08T23:05:44+08:00",
+    "status": "frozen",
+    "baseline_run_id": "20261204T213226-screen-238bb0",
+    "threshold_rows": 42,
+    "freeze_manifest": {
+      "path": "/app/var/freeze/20261209T073753-screen-a6bbca/manifest.json",
+      "inputs_sha256": "99535b624d0406bad2e63ad0bcfa89981a1712090366ee51173cc26b74d05d7f",
+      "pit_sha256": "5d4e3fe56b90a63773c18ba3b15eb9b838578cacde561a56d830fd55b65d3b2a",
+      "rows": 8206,
+      "pit_rows": 8206
+    },
+    "unfrozen_alternative_run": {
+      "run_id": "20261209T213912-screen-4f437f",
+      "nav_as_of": "2026-12-04",
+      "published": false
+    }
+  },
+  "run_stats": {
+    "universe": 8228,
+    "base_pass": 3077,
+    "l9_pass": 105,
+    "published": 56
+  },
+  "boards": [
+    {
+      "id": "bond_stable",
+      "name": "稳健榜",
+      "purpose": "全风格可持有的正式名单，定位为合格的风险过滤器/候选池生成器",
+      "purpose_evidence": [
+        "docs/screening-rules.md:231-235",
+        "fundana/screen/engine.py:2217",
+        "fundana/screen/engine.py:2239",
+        "fundana/screen/thresholds.py:70-85"
+      ],
+      "pool": "L9 通过池 105（家族折叠前）",
+      "hard_gates": [
+        "9 项固定线：composite 62 / annual_1y 2.0 / sharpe 0.8 / calmar 2.8 / non_negative 70 / mdd 0.02 / vol 0.06 / fee 0.90 / 3 年完整",
+        "L8 经理现任 ≥365 天",
+        "L8R 独立风险门",
+        "L5 份额 ≥0.5 亿"
+      ],
+      "risk_constraints": {
+        "mdd_max": 0.02,
+        "vol_max": 0.06,
+        "non_negative_min_pct": 70
+      },
+      "sort_key": "rank_score = 0.85*composite + 0.15*pct(return_6m)  [ADR-062]",
+      "turnover_penalty": "overlap<0.75 时统一扣分，上限 5.0",
+      "holding_period": "6-12 个月",
+      "count": 56,
+      "prev_count": 36,
+      "styles": {
+        "bond_pure": 28,
+        "bond_credit": 8,
+        "bond_short": 16,
+        "bond_rate": 2,
+        "bond_index": 2
+      },
+      "excluded_top5": [
+        {
+          "reason": "composite:below_min",
+          "n": 1997,
+          "scope": "全池关卡"
+        },
+        {
+          "reason": "buyable_confirmed_no",
+          "n": 1302,
+          "scope": "全池关卡"
+        },
+        {
+          "reason": "sharpe:below_min",
+          "n": 1286,
+          "scope": "全池关卡"
+        },
+        {
+          "reason": "annual_1y:below_min",
+          "n": 1204,
+          "scope": "全池关卡"
+        },
+        {
+          "reason": "calmar:below_min",
+          "n": 962,
+          "scope": "全池关卡"
+        }
+      ],
+      "board_level_drops": {
+        "family_rep_lost": 21,
+        "company_cap": 28
+      }
+    },
+    {
+      "id": "bond_enhanced",
+      "name": "增强榜",
+      "purpose": "一级/二级/可转债单独赛道，用同业相对分位替代统一绝对线，避免不同风险敞口横比",
+      "purpose_evidence": [
+        "docs/screening-rules.md:167-178",
+        "fundana/screen/thresholds.py ENHANCED_RELATIVE (ADR-031)"
+      ],
+      "pool": "L6E 875（secondary 452 / convertible 301 / primary 122）",
+      "hard_gates": [
+        "相对准入 7 项至少 5：年化 q60 / calmar q60 / sharpe q50 / positive q45 / mdd q75 / vol q75 / fee q85",
+        "绝对地板（年化 1.0 起、calmar 0.8 起等）",
+        "formal_score >= 55",
+        "严格绝对口径 7 项 >=5 仅作诊断（strict_overlay）"
+      ],
+      "risk_constraints": {
+        "mdd_quantile_cap": 0.75,
+        "vol_quantile_cap": 0.75
+      },
+      "sort_key": "formal_score",
+      "holding_period": "中期（增强久期）",
+      "count": 0,
+      "prev_count": 12,
+      "styles": {},
+      "excluded_top5": [
+        {
+          "reason": "positive:missing",
+          "n": 875,
+          "note": "本轮 metric_json 无 positive_ratio_pct，100% 候选缺该项"
+        },
+        {
+          "reason": "strict_overlay:below_min",
+          "n": 811
+        },
+        {
+          "reason": "sharpe:below_min",
+          "n": 690
+        },
+        {
+          "reason": "calmar:below_min",
+          "n": 681
+        },
+        {
+          "reason": "formal_score:below_min",
+          "n": 586
+        }
+      ]
+    },
+    {
+      "id": "bond_core",
+      "name": "核心榜",
+      "purpose": "正式池按排序分集中展示 50 名，只收稳定风格与足够规模/团队稳定性，不为凑数降级",
+      "purpose_evidence": [
+        "fundana/screen/engine.py:1997-2055",
+        "docs/screening-rules.md:236",
+        "docs/screening-rules.md:250-258"
+      ],
+      "pool": "家族折叠后的正式池",
+      "hard_gates": [
+        "风格属于 pure/short/credit/rate/index（增强 0、转债 0）",
+        "份额 >= 2.0 亿",
+        "现任经理 >= 730 天",
+        "is_full_3y = true"
+      ],
+      "risk_constraints": {
+        "style_caps": {
+          "bond_short": 10,
+          "bond_credit": 6,
+          "bond_rate": 4,
+          "bond_index": 6
+        },
+        "company_cap": 2
+      },
+      "sort_key": "rank_score",
+      "holding_period": "中期",
+      "count": 38,
+      "prev_count": 47,
+      "quota": 50,
+      "styles": {
+        "bond_pure": 21,
+        "bond_credit": 6,
+        "bond_short": 10,
+        "bond_rate": 1
+      },
+      "excluded_top5": [
+        {
+          "reason": "core_manager_tenure <730d",
+          "n": 29,
+          "scope": "L9 池 105 相对 core"
+        },
+        {
+          "reason": "core_share_scale <2亿",
+          "n": 13
+        },
+        {
+          "reason": "core_style_cap / family_cap / company_cap",
+          "n": 25,
+          "note": "short 池 30→10、credit 23→6 溢出为主"
+        },
+        {
+          "reason": "composite:below_min",
+          "n": 1997,
+          "scope": "前置关卡（全池）"
+        },
+        {
+          "reason": "core_style_excluded（增强/转债）",
+          "n": 0,
+          "note": "本轮 L9 池无增强风格"
+        }
+      ]
+    },
+    {
+      "id": "bond_core10",
+      "name": "收益精选10",
+      "purpose": "在核心池上做相关性分散选样，控制组合有效 bet，而非单纯取前 10",
+      "purpose_evidence": [
+        "fundana/screen/engine.py:2057-2121",
+        "fundana/screen/thresholds.py CORE10_*"
+      ],
+      "pool": "家族折叠后的正式候选池（本轮选出 10 只，全部同时出现在 core 内）",
+      "hard_gates": [
+        "core 全部资格",
+        "硬拒 max_corr > 0.85",
+        "风格 cap short<=2 / credit<=2 / rate<=1 / index<=1"
+      ],
+      "risk_constraints": {
+        "corr_penalty": 50,
+        "max_pair_corr": 0.85,
+        "target_effective_bets": 1.8,
+        "effective_bets_actual": 1.582,
+        "status": "downgraded"
+      },
+      "sort_key": "rank_score - 50*max_corr",
+      "holding_period": "中期",
+      "count": 10,
+      "prev_count": 10,
+      "quota": 10,
+      "styles": {
+        "bond_pure": 6,
+        "bond_credit": 2,
+        "bond_short": 2
+      },
+      "excluded_top5": [
+        {
+          "reason": "core10_style_cap",
+          "n": null,
+          "note": "未落库（engine L2063 有留痕设计，无持久化）"
+        },
+        {
+          "reason": "high_corr (>0.85)",
+          "n": null,
+          "note": "未落库"
+        },
+        {
+          "reason": "family_cap",
+          "n": null,
+          "note": "未落库"
+        },
+        {
+          "reason": "company_cap",
+          "n": null,
+          "note": "未落库"
+        },
+        {
+          "reason": "core_share_scale / tenure / not_full_3y",
+          "n": null,
+          "note": "在 core 前置层已过滤"
+        }
+      ],
+      "risk_budget": {
+        "n_funds": 10,
+        "effective_bets": 1.582,
+        "avg_pairwise_corr": 0.5911,
+        "note": "低于目标 1.8：只能作为集中观察组合，不能宣称分散化"
+      }
+    },
+    {
+      "id": "bond_long",
+      "name": "长期核心观察榜",
+      "purpose": "影子榜：用 5 年证据长度选 20 只，不占正式配额，检验长期稳定性",
+      "purpose_evidence": [
+        "fundana/screen/engine.py:2028-2054",
+        "docs/screening-rules.md:239",
+        "docs/screening-rules.md:427-429"
+      ],
+      "pool": "家族折叠后的正式池",
+      "hard_gates": [
+        "3 年完整",
+        "5 年覆盖 >= 0.60",
+        "5 年年化非空（has_5y_annual）",
+        "份额 >= 2 亿",
+        "经理 >= 730 天且覆盖 3 年 >= 80%"
+      ],
+      "risk_constraints": {
+        "same_as_core": true
+      },
+      "sort_key": "long_score = 0.6*long_formal + 0.4*long_core",
+      "holding_period": "24 个月以上",
+      "count": 0,
+      "prev_count": 20,
+      "quota": 20,
+      "styles": {},
+      "excluded_top5": [
+        {
+          "reason": "long_5y_coverage <0.60",
+          "n": 105,
+          "note": "105 只 L9 通过者 coverage_ratio_5y 全为 0.0"
+        },
+        {
+          "reason": "long_5y_annual_missing",
+          "n": 105,
+          "note": "has_5y_annual 全 false"
+        },
+        {
+          "reason": "long_manager_coverage <0.80",
+          "n": null
+        },
+        {
+          "reason": "core_share_scale <2亿",
+          "n": null
+        },
+        {
+          "reason": "core_manager_tenure <730d",
+          "n": null
+        }
+      ]
+    },
+    {
+      "id": "bond_watch",
+      "name": "观察榜",
+      "purpose": "质量达标但当前不可申购，提示「想买买不到」",
+      "purpose_evidence": [
+        "docs/screening-rules.md:63",
+        "fundana/screen/engine.py base_gate L2"
+      ],
+      "pool": "L2 1302",
+      "hard_gates": [
+        "L1-L5.5 全过",
+        "buyable_state != confirmed_yes",
+        "质量分门槛"
+      ],
+      "risk_constraints": {},
+      "sort_key": "rank_score",
+      "holding_period": "事件驱动（等到可申购）",
+      "count": 63,
+      "prev_count": 108,
+      "quota": 150,
+      "styles": {
+        "bond_pure": 40,
+        "bond_credit": 18,
+        "bond_short": 2,
+        "bond_index": 3
+      },
+      "excluded_top5": [
+        {
+          "reason": "buyable_confirmed_no 但质量不足",
+          "n": null,
+          "note": "本轮 63/150 未满"
+        },
+        {
+          "reason": "no_1y_metrics",
+          "n": 724
+        },
+        {
+          "reason": "metric_sparse_nav",
+          "n": 459
+        },
+        {
+          "reason": "estab_date_missing",
+          "n": 172
+        },
+        {
+          "reason": "holding_cost_above_1.30",
+          "n": 54
+        }
+      ]
+    },
+    {
+      "id": "bond_locked",
+      "name": "受限榜",
+      "purpose": "持有期>90 天或定开产品，提示流动性约束",
+      "purpose_evidence": [
+        "docs/screening-rules.md:64",
+        "fundana/screen/engine.py base_gate L3"
+      ],
+      "pool": "L3 431",
+      "hard_gates": [
+        "L1-L5.5 全过",
+        "effective_days > 90 或 lockup_type in (periodic_open, closed)"
+      ],
+      "risk_constraints": {
+        "max_lock_days": 90
+      },
+      "sort_key": "rank_score",
+      "holding_period": "受锁定期约束",
+      "count": 7,
+      "prev_count": 11,
+      "quota": 60,
+      "styles": {
+        "bond_pure": 4,
+        "bond_short": 2,
+        "bond_credit": 1
+      },
+      "excluded_top5": [
+        {
+          "reason": "locked_180d",
+          "n": 212
+        },
+        {
+          "reason": "locked_365d",
+          "n": 80
+        },
+        {
+          "reason": "locked_120d",
+          "n": 79
+        },
+        {
+          "reason": "lockup_periodic_open",
+          "n": 35
+        },
+        {
+          "reason": "locked_270d",
+          "n": 16
+        }
+      ]
+    },
+    {
+      "id": "bond_rookie",
+      "name": "新锐榜",
+      "purpose": "1-3 年新基金单列观察，不进正式榜，避免短历史冒充长期证据",
+      "purpose_evidence": [
+        "docs/screening-rules.md:124-127",
+        "fundana/screen/thresholds.py ROOKIE_*"
+      ],
+      "pool": "history_days in [365, 1095)",
+      "hard_gates": [
+        "rookie_score >= 60",
+        "data_quality >= 70"
+      ],
+      "risk_constraints": {
+        "min_history_days": 365,
+        "max_history_days": 1095
+      },
+      "sort_key": "rank_score（rookie_score 仅作门槛）",
+      "holding_period": "12 个月观察",
+      "count": 30,
+      "prev_count": 30,
+      "quota": 30,
+      "styles": {
+        "bond_pure": 12,
+        "bond_short": 10,
+        "bond_index": 4,
+        "bond_credit": 3,
+        "bond_rate": 1
+      },
+      "excluded_top5": [
+        {
+          "reason": "share_scale <0.50",
+          "n": 687
+        },
+        {
+          "reason": "scale_below_3.00",
+          "n": 656
+        },
+        {
+          "reason": "scale_below_2.50",
+          "n": 252
+        },
+        {
+          "reason": "scale_below_2.00",
+          "n": 242
+        },
+        {
+          "reason": "maturity_lt_1y",
+          "n": 33
+        }
+      ],
+      "note": "30/30 满额：配额驱动截断"
+    }
+  ],
+  "threshold_case": {
+    "passed": {
+      "fcode": "013492",
+      "style": "bond_short",
+      "board_rank": "bond_stable #1",
+      "band": "exit",
+      "style_n": 620,
+      "fixed": {
+        "composite": {
+          "value": 79.1865,
+          "min": 62,
+          "pass": true
+        },
+        "annual_1y": {
+          "value": 2.2461,
+          "min": 2,
+          "pass": true
+        },
+        "sharpe": {
+          "value": 3.1643,
+          "min": 0.8,
+          "pass": true
+        },
+        "calmar": {
+          "value": 20,
+          "min": 2.8,
+          "pass": true,
+          "note": "封顶"
+        },
+        "non_negative": {
+          "value": 92.5311203319502,
+          "min": 70,
+          "pass": true
+        },
+        "mdd": {
+          "value": 0.00059991,
+          "max": 0.02,
+          "pass": true
+        },
+        "vol": {
+          "value": 0.0019154,
+          "max": 0.06,
+          "pass": true
+        },
+        "fee": {
+          "value": 0.29,
+          "max": 0.9,
+          "pass": true
+        },
+        "history_3y": true
+      },
+      "dynamic": {
+        "scope": "bond_short",
+        "style_n": 620,
+        "enter": {
+          "composite": 62,
+          "annual_1y": 2,
+          "sharpe": 1,
+          "sortino": 1.271307,
+          "calmar": 8.572642,
+          "non_negative": 88.381743,
+          "fee_max": 0.6
+        },
+        "exit": {
+          "composite": 57,
+          "annual_1y": 1.5,
+          "sharpe": 0.9,
+          "sortino": 1.171307,
+          "calmar": 8.272642,
+          "non_negative": 86.381743,
+          "fee_max": 0.68
+        },
+        "dimensions_passed": "6/6（exit 档）",
+        "reason": "在任成员（上一批正式榜）使用 exit 阈值，滞回设计"
+      },
+      "verdict": "passed"
+    },
+    "blocked": {
+      "fcode": "018137",
+      "style": "bond_index",
+      "layer": "L6C",
+      "reasons": [
+        "composite:below_min"
+      ],
+      "fixed": {
+        "composite": {
+          "value": 61.8883,
+          "min": 62,
+          "pass": false,
+          "gap": -0.1117
+        },
+        "annual_1y": {
+          "value": 3.1461,
+          "min": 2,
+          "pass": true
+        },
+        "sharpe": {
+          "value": 2.9238,
+          "min": 0.8,
+          "pass": true
+        },
+        "calmar": {
+          "value": 16.5683,
+          "min": 2.8,
+          "pass": true
+        },
+        "non_negative": {
+          "value": 74.68879668049793,
+          "min": 70,
+          "pass": true
+        },
+        "mdd": {
+          "value": 0.0018989,
+          "max": 0.02,
+          "pass": true
+        },
+        "vol": {
+          "value": 0.0051512,
+          "max": 0.06,
+          "pass": true
+        },
+        "fee": {
+          "value": 0.25,
+          "max": 0.9,
+          "pass": true
+        },
+        "history_3y": true,
+        "scale_pit": true
+      },
+      "scores": {
+        "short_core": 67.6159,
+        "long_core": 58.0699,
+        "composite": 61.8883,
+        "formal_score": 63.6451,
+        "rank_score": 52.6051
+      },
+      "sibling_population": {
+        "rule": "只差 composite 且 composite in (55.3053, 62.0)",
+        "n": 134,
+        "top": [
+          [
+            "018137",
+            61.8883
+          ],
+          [
+            "018665",
+            61.8824
+          ],
+          [
+            "016481",
+            61.8723
+          ],
+          [
+            "018138",
+            61.8594
+          ],
+          [
+            "519784",
+            61.8486
+          ]
+        ]
+      },
+      "verdict": "blocked_by_fixed_floor"
+    },
+    "blocked_dynamic": {
+      "fcode": "004020",
+      "style": "bond_pure",
+      "layer": "L7",
+      "reason": "dynamic dimensions_passed 4 < 5",
+      "fixed_all_pass": true,
+      "fixed": {
+        "composite": 62.3676,
+        "annual_1y": 2.5982,
+        "sharpe": 1.8544,
+        "calmar": 8.3916,
+        "non_negative": 83.8174,
+        "mdd": 0.0030963,
+        "vol": 0.0051673,
+        "fee": 0.48
+      },
+      "dynamic": {
+        "scope": "bond_pure",
+        "style_n": 964,
+        "band": "enter",
+        "composite": {
+          "value": 62.3676,
+          "min": 62,
+          "pass": true
+        },
+        "annual_1y": {
+          "value": 2.5982,
+          "min": 2.9648,
+          "pass": false
+        },
+        "sharpe": {
+          "value": 1.8544,
+          "min": 1.866241,
+          "pass": false
+        },
+        "sortino": {
+          "value": 3.0615,
+          "min": 2.909794,
+          "pass": true
+        },
+        "calmar": {
+          "value": 8.3916,
+          "min": 5.846215,
+          "pass": true
+        },
+        "non_negative": {
+          "value": 83.8174,
+          "min": 77.178423,
+          "pass": true
+        },
+        "fee": {
+          "value": 0.48,
+          "max": 0.6,
+          "pass": true
+        },
+        "dimensions_passed": 4,
+        "required": 5
+      },
+      "verdict": "blocked_by_dynamic_k5"
+    }
+  },
+  "q70_vs_floor": {
+    "question": "q70=55.3053 与 composite_floor=62.0 并存时谁生效",
+    "answer": "floor 62.0 生效；动态分位只作下限保护（max(FIXED, q70)）",
+    "code_evidence": "fundana/screen/engine.py:790 composite_min = max(T.FIXED['composite_min'], comp_q)",
+    "current_run_recompute": {
+      "mother_definition": "通过 L1-L5.5 且非增强风格（dyn_mother）",
+      "mother_n": 2202,
+      "winsor": [
+        0.05,
+        0.95
+      ],
+      "composite_q70": 50.6134,
+      "composite_q55": 44.9968,
+      "by_style_q70": {
+        "bond_pure": 50.1493,
+        "bond_short": 52.7744,
+        "bond_index": 46.8621,
+        "bond_credit": 55.3862,
+        "bond_rate": 48.9983
+      },
+      "style_n": {
+        "bond_pure": 964,
+        "bond_short": 620,
+        "bond_index": 302,
+        "bond_credit": 220,
+        "bond_rate": 96
+      },
+      "effective_composite_min_by_scope": {
+        "global": 62,
+        "bond_pure": 62,
+        "bond_short": 62,
+        "bond_credit": 62,
+        "bond_index": 62,
+        "bond_rate": 62
+      },
+      "dynamic_inactive": true
+    },
+    "audit_report_55_3053": {
+      "provenance_run": "20261110T073216-screen-98a7b9",
+      "mother_n": 2000,
+      "recompute": 55.3054,
+      "note": "审计报告 audit_report.md:388 引用的是旧 run，不是当前批次"
+    },
+    "historical_binding": [
+      {
+        "batch": "2026-11-01 系列",
+        "composite_min_enter": 69.9564
+      },
+      {
+        "batch": "2026-11-02-v11-p03b 起",
+        "composite_min_enter": 60
+      },
+      {
+        "batch": "daily-2026-12-08-v11",
+        "composite_min_enter": 62
+      }
+    ],
+    "business_meaning": "设计上的下限保护，不是配置写死失效；副作用是复合分维度在当前批次零选择性，binding 只发生在其余 6 维",
+    "binding_counts_all_a6bbca": {
+      "annual_1y": 5,
+      "sharpe": 4,
+      "fee": 2,
+      "non_negative": 2,
+      "calmar": 1,
+      "min_dimensions": 7,
+      "fixed_pass_blocked_by_dynamic": 7,
+      "fixed_pass_blocked_composite_only": 0
+    }
+  },
+  "reproducibility_gaps": [
+    "screen_threshold 只存 scope/metric/enter/exit/n/quantile：缺 composite_q70_raw、composite_floor、dynamic_inactive、style_floor",
+    "dynamic_binding.json: composite_q70_raw=null、composite_floor=null、composite_inactive=false（冻结路径丢失，且 inactive 误报）",
+    "threshold_availability.metadata_present 只有 ['n']，METADATA_THRESHOLD_KEYS 其余 4 项未写",
+    "母体 code 清单未落库，无法直接复算分位",
+    "winsor 边界、风格 fallback 标记、exit band delta 未落库",
+    "core10 的 high_corr / style_cap 拒绝明细未落库",
+    "board_trim_json 只记录 stable（family_rep_lost 21、company_cap 28），core/long/enhanced 折叠原因缺失"
+  ],
+  "overlap_matrix": {
+    "boards": [
+      "bond_stable",
+      "bond_enhanced",
+      "bond_core",
+      "bond_core10",
+      "bond_long",
+      "bond_watch",
+      "bond_locked",
+      "bond_rookie"
+    ],
+    "sizes": {
+      "bond_stable": 56,
+      "bond_enhanced": 0,
+      "bond_core": 38,
+      "bond_core10": 10,
+      "bond_long": 0,
+      "bond_watch": 63,
+      "bond_locked": 7,
+      "bond_rookie": 30
+    },
+    "intersection": {
+      "bond_stable|bond_core": 31,
+      "bond_stable|bond_core10": 10,
+      "bond_core|bond_core10": 10
+    },
+    "intersection_zero_pairs": "其余 25 对全为 0（含 enhanced/long 空集）",
+    "jaccard": {
+      "bond_stable|bond_core": 0.492,
+      "bond_stable|bond_core10": 0.179,
+      "bond_core|bond_core10": 0.263
+    },
+    "containment": {
+      "bond_core10 ⊆ bond_core": true,
+      "bond_core ⊆ bond_stable": false
+    },
+    "core_only": [
+      "005531",
+      "006596",
+      "006870",
+      "006980",
+      "008211",
+      "017305",
+      "019954"
+    ],
+    "core_only_reason": "stable 额外受 company_cap=2（砍 28）与家族折叠（砍 21）约束；core 的公司上限按 core 池独立计",
+    "shared_sort_key": [
+      "bond_stable",
+      "bond_core",
+      "bond_core10",
+      "bond_watch",
+      "bond_locked",
+      "bond_rookie"
+    ],
+    "distinct_sort_key": {
+      "bond_long": "long_score",
+      "bond_enhanced": "formal_score"
+    },
+    "design_vs_redundancy": {
+      "design_intent": [
+        "core10⊂core（集中展示 + 相关性约束）",
+        "watch/locked 与正式榜零交集（可投性/流动性正交）",
+        "rookie 与正式榜零交集（1-3 年隔离）"
+      ],
+      "redundancy": [
+        "stable∩core 31（Jaccard 0.492）且两榜同排序键",
+        "core 38 < quota 50，cap 后不补位与文档「折叠掉的名额由后面的基金补位」表述不一致"
+      ]
+    }
+  },
+  "metric_input_defect": {
+    "summary": "本轮 metric_json 只有 90/365/1095 三窗，且无 positive_ratio_pct，直接导致 enhanced、long 两榜恒空",
+    "current_run": {
+      "rows": 8206,
+      "window_sets": {
+        "90": 471,
+        "90|365|1095": 4966,
+        "90|365": 2273,
+        "empty": 365
+      },
+      "with_positive": 0,
+      "with_non_negative": 7841
+    },
+    "affected_runs": [
+      "20261208T230542-screen-8d1097",
+      "20261209T073753-screen-a6bbca",
+      "20261209T213912-screen-4f437f"
+    ],
+    "control_run": {
+      "run_id": "20261204T213226-screen-238bb0",
+      "window_sets": "7/30/90/180/365/730/1095/1460/1825",
+      "with_positive": 7987,
+      "long_count": 20,
+      "enhanced_count": 12
+    },
+    "db_reality": {
+      "fund_metric_end_date_2026_12_08": {
+        "rows_per_period": 7824,
+        "period_1825_null_positive": 4476,
+        "period_365_null_positive": 880
+      },
+      "note": "5 年与 positive 数据在库里存在，是加载层没取"
+    }
+  },
+  "conclusions": [
+    "stable：目标清晰、实现一致；有效性证据只有 rank 对前瞻年化 IC +0.011，定位应为风险过滤器",
+    "enhanced：目标清晰、实现失效——positive_ratio_pct 0/8206，875 只候选 100% positive:missing",
+    "long：输入只三窗，coverage_ratio_5y 全 0，105 只 L9 通过者 0 只合格；上一 run 输入完整时 long=20",
+    "core：资格与 cap 实现一致，但 cap 后不补位，38 < quota 50",
+    "core10：方法清晰、拒绝明细未落库，有效 bet 1.582 < 1.8 已标 downgraded",
+    "watch/locked：与正式榜正交，数量受池子约束（63/150、7/60）",
+    "rookie：与正式榜隔离正确，30/30 满额由配额截断",
+    "六榜共用 rank_score，榜间同序不同池，用户无法从榜单语义判断差异",
+    "core10⊂core 成立；core⊄stable 源于 company_cap；stable∩core 31（0.492）为冗余",
+    "策略有效性未达标：core10 超额 0.2926%（CI -0.0038–0.5601，DSR 0.660），不得宣称 alpha"
+  ],
+  "priority_fixes": [
+    {
+      "rank": 1,
+      "severity": "P0",
+      "item": "metric 输入口径",
+      "detail": "补齐 1825/1460/730 与 positive_ratio_pct；缺失时榜单显式空缺原因并阻断发布，而非静默 0"
+    },
+    {
+      "rank": 2,
+      "severity": "P0",
+      "item": "阈值与选样证据落库",
+      "detail": "dynamic_binding 写 q70_raw/floor/dynamic_inactive/style_floor/母体清单/winsor；core10 拒绝原因落库"
+    },
+    {
+      "rank": 3,
+      "severity": "P1",
+      "item": "榜间差异化与去重",
+      "detail": "stable 与 core 同键同池重合 49%，合并为两层或换排序键，并给每只基金「为何在此榜」可解释字段"
+    }
+  ]
+}

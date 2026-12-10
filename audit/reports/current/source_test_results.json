@@ -266,7 +266,7 @@
     "historical_gap_phantom": {
       "rows": 1486,
       "funds": 500,
-      "neighbor_span_days_median": 7.0,
+      "neighbor_span_days_median": 7,
       "span_gt5": 1457,
       "span_le3": 14,
       "span_hist": {
@@ -323,7 +323,7 @@
       "zero": {
         "n": 16,
         "covered_on_as_of": 0,
-        "pct": 0.0
+        "pct": 0
       }
     },
     "covered_total": 7494,
@@ -557,7 +557,7 @@
     "weekly_evidence": {
       "n": 331,
       "median_obs": 27,
-      "median_gap_natural": 7.0,
+      "median_gap_natural": 7,
       "share_4_7_td_median": 0.8519,
       "share_4_7_td_min": 0.1375,
       "obs_10_29": 174,
@@ -1213,7 +1213,7 @@
         "0050_publication_recovery.sql",
         "0051_gap_schedule_state.sql"
       ],
-      "duration_s": 1.0,
+      "duration_s": 1,
       "idempotent": true,
       "second_run": {
         "applied": [],
@@ -1391,7 +1391,7 @@
           "ok": true,
           "computed": 5790,
           "skipped": 3416,
-          "elapsed_s": 13.0
+          "elapsed_s": 13
         },
         "fuse": {
           "ok": true,
@@ -1612,7 +1612,7 @@
       "write": {
         "raw_object": 20,
         "source_state": 20,
-        "duration_s": 6.0,
+        "duration_s": 6,
         "window": "2026-12-09T10:14:56+08:00 ~ 10:15:02+08:00",
         "candidates_note": "脚本按 fcode 排序扫描缺 12-08 的代码，直到凑满 20 只（扫到 159xxx/511010）；第二次运行的 stdout 因 docker 客户端被杀丢失，逐只错误明细不可得；首次试扫 100 只时腾讯返回日期均为 12-04/12-07 或更早"
       },
@@ -1723,7 +1723,7 @@
       "2026-11-28",
       "2026-12-18"
     ],
-    "gap_s": 6.0,
+    "gap_s": 6,
     "overall": {
       "n": 200,
       "unique_funds": 199,
@@ -1891,7 +1891,7 @@
       "real_gap_codes": 18,
       "real_gap_total": 46,
       "real_gap_fillable": 0,
-      "real_gap_fillable_pct": 0.0,
+      "real_gap_fillable_pct": 0,
       "long_history_samples": {
         "006045": {
           "rows": 1751,
@@ -2508,7 +2508,7 @@
         "verdict": "normal",
         "verdict_reason": "labels_match_values",
         "cur_ratio": 0.285645472061657,
-        "prev_ratio": 1.0,
+        "prev_ratio": 1,
         "cur_hits": 1186,
         "prev_hits": 7771,
         "sample": 7771,
@@ -2718,7 +2718,7 @@
       ],
       "estab_null_global": 686,
       "gate_unchanged": {
-        "should_disclose_min_pct": 90.0,
+        "should_disclose_min_pct": 90,
         "note": "exact_date 覆盖率仍是唯一正式门禁；expected/usable 只做诊断"
       }
     },
@@ -2788,7 +2788,7 @@
       "rc30_restore": {
         "ok": true,
         "problems": [],
-        "restore_s": 364.0,
+        "restore_s": 364,
         "db_copy_s": 198.8,
         "reports_extract_s": 2.7,
         "raw_extract_s": 0.6,
@@ -2991,6 +2991,14 @@
     },
     "dj03": {
       "pagination": {
+        "213907": {
+          "rows": 508,
+          "first": "2024-11-06",
+          "last": "2026-12-08",
+          "pages": 6,
+          "repeated_pages": 0,
+          "revisions": 0
+        },
         "028480": {
           "rows": 1,
           "first": "2026-12-08",
@@ -3020,14 +3028,6 @@
           "first": "2026-12-08",
           "last": "2026-12-08",
           "pages": 1,
-          "repeated_pages": 0,
-          "revisions": 0
-        },
-        "213907": {
-          "rows": 508,
-          "first": "2024-11-06",
-          "last": "2026-12-08",
-          "pages": 6,
           "repeated_pages": 0,
           "revisions": 0
         }
@@ -3231,7 +3231,7 @@
       "errors": [],
       "real_gap_fillable": 0,
       "real_gap_total": 46,
-      "real_gap_fillable_pct": 0.0
+      "real_gap_fillable_pct": 0
     },
     "source_readiness": {
       "DJ-03": "现有渠道增强：可提交正式接入申请（增量证据 1 只，需先扩样）",
@@ -3271,7 +3271,7 @@
         "verdict": "normal",
         "verdict_reason": "labels_match_values",
         "cur_ratio": 0.285645472061657,
-        "prev_ratio": 1.0,
+        "prev_ratio": 1,
         "cur_hits": 1186,
         "prev_hits": 7771,
         "written": 4157,
@@ -3336,7 +3336,7 @@
         "reason": "no_new_effective_date",
         "prev_max_nav_date": "2026-12-08",
         "prev_effective_date": "2026-12-08",
-        "metric_current_pct": 100.0,
+        "metric_current_pct": 100,
         "coverage_pct": 91.2,
         "same_day_revisions": 0
       },
@@ -3348,7 +3348,7 @@
         "verdict": "normal",
         "verdict_reason": "labels_match_values",
         "cur_ratio": 0.2938,
-        "prev_ratio": 1.0,
+        "prev_ratio": 1,
         "laggard_skipped": 2,
         "written": 7760,
         "universe": 8754,
@@ -3760,7 +3760,7 @@
           "verdict_reason": "labels_match_values",
           "unproven_ratio": 0.3032,
           "raw_sha256": "781511dbf51ba98b97fdfdd79dfd9b2295888f5f9a1117c00784a1f295d89c07",
-          "elapsed_s": 1.0
+          "elapsed_s": 1
         },
         "effective_old_style": {
           "nav_as_of": "2026-12-09",
@@ -4233,7 +4233,7 @@
           ]
         },
         "verify": {
-          "elapsed_s": 173.0,
+          "elapsed_s": 173,
           "ok": true,
           "problems": []
         },
@@ -4247,7 +4247,7 @@
         "restore_s": 215.4,
         "db_copy_s": 14.2,
         "reports_extract_s": 2.9,
-        "state_extract_s": 0.0,
+        "state_extract_s": 0,
         "recovery_point": {
           "generation": 96,
           "nav_as_of": "2026-12-09",
@@ -4805,7 +4805,7 @@
           "canonical_date": "2026-12-08",
           "canonical_nav": 1.0228,
           "shadow_date": "2024-11-12",
-          "shadow_nav": 1.0
+          "shadow_nav": 1
         },
         {
           "target_date": "2026-12-08",
@@ -4838,7 +4838,7 @@
           "canonical_date": "2026-12-08",
           "canonical_nav": 1.0096,
           "shadow_date": "2025-04-24",
-          "shadow_nav": 1.0
+          "shadow_nav": 1
         },
         {
           "target_date": "2026-12-08",
@@ -4904,7 +4904,7 @@
           "canonical_date": "2026-12-08",
           "canonical_nav": 0.9908,
           "shadow_date": "2022-12-15",
-          "shadow_nav": 1.0
+          "shadow_nav": 1
         },
         {
           "target_date": "2026-12-08",
@@ -5102,7 +5102,7 @@
           "canonical_date": "2026-12-08",
           "canonical_nav": 1.0028,
           "shadow_date": "2025-08-18",
-          "shadow_nav": 1.0
+          "shadow_nav": 1
         },
         {
           "target_date": "2026-12-08",
@@ -5234,7 +5234,7 @@
           "canonical_date": "2026-12-08",
           "canonical_nav": 1.0527,
           "shadow_date": "2024-06-12",
-          "shadow_nav": 1.0
+          "shadow_nav": 1
         },
         {
           "target_date": "2026-12-08",
@@ -5267,7 +5267,7 @@
           "canonical_date": "2026-12-08",
           "canonical_nav": 0.982,
           "shadow_date": "2026-06-16",
-          "shadow_nav": 1.0
+          "shadow_nav": 1
         },
         {
           "target_date": "2026-12-08",
@@ -5366,7 +5366,7 @@
           "canonical_date": "2026-12-08",
           "canonical_nav": 1.0131,
           "shadow_date": "2026-06-09",
-          "shadow_nav": 1.0
+          "shadow_nav": 1
         },
         {
           "target_date": "2026-12-08",
@@ -5498,7 +5498,7 @@
           "canonical_date": "2026-12-08",
           "canonical_nav": 1.1141,
           "shadow_date": "2023-10-19",
-          "shadow_nav": 1.0
+          "shadow_nav": 1
         },
         {
           "target_date": "2026-12-08",
@@ -5564,7 +5564,7 @@
           "canonical_date": "2026-12-08",
           "canonical_nav": 1.0928,
           "shadow_date": "2022-11-15",
-          "shadow_nav": 1.0
+          "shadow_nav": 1
         },
         {
           "target_date": "2026-12-08",
@@ -5630,7 +5630,7 @@
           "canonical_date": "2026-12-08",
           "canonical_nav": 1.0331,
           "shadow_date": "2023-12-21",
-          "shadow_nav": 1.0
+          "shadow_nav": 1
         },
         {
           "target_date": "2026-12-08",
@@ -5828,7 +5828,7 @@
           "canonical_date": "2026-12-08",
           "canonical_nav": 1.0408,
           "shadow_date": "2023-09-21",
-          "shadow_nav": 1.0
+          "shadow_nav": 1
         },
         {
           "target_date": "2026-12-08",
@@ -5927,7 +5927,7 @@
           "canonical_date": null,
           "canonical_nav": null,
           "shadow_date": "2026-11-10",
-          "shadow_nav": 1.0
+          "shadow_nav": 1
         },
         {
           "target_date": "2026-12-08",
@@ -5960,7 +5960,7 @@
           "canonical_date": null,
           "canonical_nav": null,
           "shadow_date": "2013-11-08",
-          "shadow_nav": 1.0
+          "shadow_nav": 1
         },
         {
           "target_date": "2026-12-08",
@@ -6125,7 +6125,7 @@
           "canonical_date": null,
           "canonical_nav": null,
           "shadow_date": "2020-08-13",
-          "shadow_nav": 1.0
+          "shadow_nav": 1
         },
         {
           "target_date": "2026-12-08",
@@ -6158,7 +6158,7 @@
           "canonical_date": null,
           "canonical_nav": null,
           "shadow_date": "2018-06-21",
-          "shadow_nav": 1.0
+          "shadow_nav": 1
         },
         {
           "target_date": "2026-12-08",
@@ -6785,7 +6785,7 @@
           "canonical_date": "2026-12-09",
           "canonical_nav": 1.022,
           "shadow_date": "2024-11-12",
-          "shadow_nav": 1.0
+          "shadow_nav": 1
         },
         {
           "target_date": "2026-12-09",
@@ -6818,7 +6818,7 @@
           "canonical_date": "2026-12-09",
           "canonical_nav": 1.0099,
           "shadow_date": "2025-04-24",
-          "shadow_nav": 1.0
+          "shadow_nav": 1
         },
         {
           "target_date": "2026-12-09",
@@ -6884,7 +6884,7 @@
           "canonical_date": "2026-12-09",
           "canonical_nav": 0.9904,
           "shadow_date": "2022-12-15",
-          "shadow_nav": 1.0
+          "shadow_nav": 1
         },
         {
           "target_date": "2026-12-09",
@@ -7082,7 +7082,7 @@
           "canonical_date": "2026-12-09",
           "canonical_nav": 1.0029,
           "shadow_date": "2025-08-18",
-          "shadow_nav": 1.0
+          "shadow_nav": 1
         },
         {
           "target_date": "2026-12-09",
@@ -7214,7 +7214,7 @@
           "canonical_date": "2026-12-09",
           "canonical_nav": 1.0532,
           "shadow_date": "2024-06-12",
-          "shadow_nav": 1.0
+          "shadow_nav": 1
         },
         {
           "target_date": "2026-12-09",
@@ -7247,7 +7247,7 @@
           "canonical_date": "2026-12-09",
           "canonical_nav": 0.9822,
           "shadow_date": "2026-06-16",
-          "shadow_nav": 1.0
+          "shadow_nav": 1
         },
         {
           "target_date": "2026-12-09",
@@ -7346,7 +7346,7 @@
           "canonical_date": "2026-12-09",
           "canonical_nav": 1.0132,
           "shadow_date": "2026-06-09",
-          "shadow_nav": 1.0
+          "shadow_nav": 1
         },
         {
           "target_date": "2026-12-09",
@@ -7478,7 +7478,7 @@
           "canonical_date": "2026-12-09",
           "canonical_nav": 1.1097,
           "shadow_date": "2023-10-19",
-          "shadow_nav": 1.0
+          "shadow_nav": 1
         },
         {
           "target_date": "2026-12-09",
@@ -7544,7 +7544,7 @@
           "canonical_date": "2026-12-09",
           "canonical_nav": 1.0928,
           "shadow_date": "2022-11-15",
-          "shadow_nav": 1.0
+          "shadow_nav": 1
         },
         {
           "target_date": "2026-12-09",
@@ -7610,7 +7610,7 @@
           "canonical_date": "2026-12-09",
           "canonical_nav": 1.0335,
           "shadow_date": "2023-12-21",
-          "shadow_nav": 1.0
+          "shadow_nav": 1
         },
         {
           "target_date": "2026-12-09",
@@ -7808,7 +7808,7 @@
           "canonical_date": "2026-12-09",
           "canonical_nav": 1.0412,
           "shadow_date": "2023-09-21",
-          "shadow_nav": 1.0
+          "shadow_nav": 1
         },
         {
           "target_date": "2026-12-09",
@@ -7907,7 +7907,7 @@
           "canonical_date": null,
           "canonical_nav": null,
           "shadow_date": "2026-11-10",
-          "shadow_nav": 1.0
+          "shadow_nav": 1
         },
         {
           "target_date": "2026-12-09",
@@ -7940,7 +7940,7 @@
           "canonical_date": null,
           "canonical_nav": null,
           "shadow_date": "2013-11-08",
-          "shadow_nav": 1.0
+          "shadow_nav": 1
         },
         {
           "target_date": "2026-12-09",
@@ -8105,7 +8105,7 @@
           "canonical_date": null,
           "canonical_nav": null,
           "shadow_date": "2020-08-13",
-          "shadow_nav": 1.0
+          "shadow_nav": 1
         },
         {
           "target_date": "2026-12-09",
@@ -8138,7 +8138,7 @@
           "canonical_date": null,
           "canonical_nav": null,
           "shadow_date": "2018-06-21",
-          "shadow_nav": 1.0
+          "shadow_nav": 1
         },
         {
           "target_date": "2026-12-09",
@@ -9135,7 +9135,7 @@
           "label_shift_reason": "labels_match_values_previous_day",
           "verdict_sample": 7771,
           "verdict_cur_ratio": 0.30348387096774193,
-          "verdict_prev_ratio": 1.0,
+          "verdict_prev_ratio": 1,
           "verdict_cur_hits": 2352,
           "verdict_prev_hits": 7771,
           "verdict_missing_ref": 10,
@@ -9635,12 +9635,12 @@
         "fixture": "s66 trimmed to disclosed universe 7,818",
         "generation": 97,
         "stages_ok": 29,
-        "coverage_pct": 100.0,
+        "coverage_pct": 100,
         "verify_db_ok": true
       },
       "gate_unchanged": {
-        "min_coverage_pct": 90.0,
-        "date_issue_max_pct": 5.0
+        "min_coverage_pct": 90,
+        "date_issue_max_pct": 5
       }
     },
     "f30_material_change": {
@@ -9783,7 +9783,7 @@
         "collected": 1336,
         "skipped": 12,
         "failed": 0,
-        "elapsed_s": 109.0,
+        "elapsed_s": 109,
         "command": "python -m unittest discover -s tests -t ."
       },
       "image_rc38": {
@@ -10405,6 +10405,650 @@
       "source_pilot": "PARTIAL",
       "resource_governance": "PASS",
       "natural_window": "0/3"
+    }
+  },
+  "stage68": {
+    "metadata": {
+      "stage": "Stage 6.8",
+      "task_ref": "m14779",
+      "window_start": "2026-12-10T15:27:00+08:00",
+      "evidence_cutoff": "2026-12-10T17:40:00+08:00",
+      "timezone": "Asia/Shanghai",
+      "baseline_at_start": {
+        "image": "fundana:1.0.5",
+        "image_id": "sha256:87a1cf0492f4c5555f31d1fe99f20902f4272fc7a7c5cee3ab8ebe6efc51d877",
+        "schema": "0055",
+        "generation": 96,
+        "nav_as_of": "2026-12-08",
+        "candidate_coverage_1209": {
+          "num": 7817,
+          "den": 8742,
+          "pct": 89.42
+        },
+        "git_head": "de8573d"
+      },
+      "final_state": {
+        "image": "fundana:1.0.7",
+        "image_id": "sha256:7a72ea026892dbeb43a178381e370f5dba38f9fb97db1f9c2547d078e5fd55cb",
+        "schema": "0058",
+        "generation": 97,
+        "publication_id": "908d533c7a444b9ca30bdd2b9fec6890",
+        "run_id": "20261210T171730-screen-b1afd9",
+        "context_id": "16af610b70776fe0f9f7842af22ee374",
+        "nav_as_of": "2026-12-09",
+        "metric_as_of": "2026-12-09",
+        "git_head": "6bf5f40",
+        "pushed": true,
+        "github_actions": "NOT_USED",
+        "schema_findings": {
+          "total": 60,
+          "fixed": 51,
+          "partial": 3,
+          "open": 4,
+          "by_design": 1,
+          "deferred": 1
+        }
+      },
+      "units_note": "所有比率为 num/den 形式；pct 为百分数（89.44 表示 89.44%）；金额字节；耗时秒"
+    },
+    "metric_contract": {
+      "formula_contract_old": "fundana-risk-2026.11.6",
+      "formula_contract_new": "fundana-risk-2026.12.1",
+      "changed_semantics": [
+        "sortino 分子 (annual - MAR) 且 mar_per 复利折算",
+        "年化使用 return_span_days（真实收益跨度）",
+        "禁止零补齐 / 跨缺口水平还原 / 拆分记 0",
+        "零回撤 calmar 判 not_applicable"
+      ],
+      "recompute_1208": {
+        "codes": 8394,
+        "recomputed": 8394,
+        "failed": 0,
+        "archived_old_contracts": 296100,
+        "contract_rows_new": 75546
+      },
+      "invalid_table_rows": 296100,
+      "invalid_reason": "basis_reset",
+      "old_contract_rows_kept": 75546
+    },
+    "return_reconstruction": {
+      "basis_quality_365d": {
+        "primary": 8298,
+        "proxy_accum": 47,
+        "proxy_price": 0
+      },
+      "dropped_obs_funds": 874,
+      "return_span_below_360": 942,
+      "undefined_365d": {
+        "new": 8198,
+        "old": 8199
+      },
+      "reference_tests": {
+        "file": "tests/test_metric_reference.py",
+        "cases": 15,
+        "frameworks": "independent math implementation"
+      },
+      "verified_semantics": {
+        "dividend_case": {
+          "before_unit": 1,
+          "after_unit": 0.98,
+          "acc_after": 1.03,
+          "expected_return_pct": 3,
+          "naive_price_return_pct": -2
+        },
+        "split_case": {
+          "unit_before": 2,
+          "unit_after": 1,
+          "acc_before": 2.5,
+          "acc_after": 1.25,
+          "recorded_return_pct": 0
+        },
+        "no_zero_fill": {
+          "rows": 10,
+          "missing_middle": 1,
+          "returns": 9,
+          "dropped": 1
+        }
+      },
+      "residual": [
+        "proxy_price 在债券池 0 只触发，未在真实样本验证",
+        "proxy_accum 47 只的累计净值等价性未独立验证"
+      ]
+    },
+    "metric_diff": {
+      "sample": {
+        "seed": 20261210,
+        "funds": 150,
+        "period_days": 365,
+        "comparable": {
+          "annual": 129,
+          "vol": 129,
+          "mdd": 128,
+          "sharpe": 128,
+          "calmar": 128,
+          "sortino": 123
+        }
+      },
+      "zero_drift": {
+        "annual": 0,
+        "vol": 0,
+        "mdd": 0,
+        "sharpe": 0,
+        "calmar": 0,
+        "flip_sign": 0
+      },
+      "sortino": {
+        "abs_mean": 4.642383,
+        "max_abs": 20,
+        "flip_sign": 19
+      },
+      "full_universe_sortino_changed": {
+        "num": 7058,
+        "den": 7182,
+        "pct": 98.28
+      },
+      "cases": [
+        {
+          "note": "annual 0.783% < rf 1.64%",
+          "sortino_old": -10,
+          "sortino_new": 10
+        },
+        {
+          "code": "022118",
+          "sortino_old": 3.67,
+          "sortino_new": 7.71
+        },
+        {
+          "code": "007211",
+          "note": "零波动，全 null"
+        },
+        {
+          "code": "008019",
+          "note": "mdd=0，calmar null → 筛选 not_applicable_zero_drawdown"
+        }
+      ]
+    },
+    "coverage_policy": {
+      "policy_version": "coverage-policy-2026.12.1",
+      "thresholds": {
+        "due_min_pct": 97,
+        "full_min_pct": 88,
+        "date_anomaly_max_pct": 5,
+        "legacy_reference_pct": 90
+      },
+      "production_1209": {
+        "full": {
+          "num": 7819,
+          "den": 8742,
+          "pct": 89.44
+        },
+        "due": {
+          "num": 7774,
+          "den": 7899,
+          "pct": 98.42
+        },
+        "due_explicit_schedule": {
+          "num": 7761,
+          "den": 7811,
+          "pct": 99.36
+        },
+        "unknown_or_unverified_due": 125,
+        "overdue": {
+          "num": 55,
+          "den": 8277,
+          "pct": 0.66
+        },
+        "date_evidence": {
+          "change": 5398,
+          "provider_dated": 2364,
+          "legacy": 57,
+          "unproven": 0
+        },
+        "gates": {
+          "coverage_policy": "pass",
+          "date_evidence": "pass",
+          "metric_input_integrity": "pass"
+        }
+      },
+      "replay_40d": {
+        "window": "40 交易日（剔除 12 天池为 0）",
+        "valid_days": 28,
+        "legacy_pass_days": 26,
+        "policy_pass_days": 27,
+        "only_difference_date": "2026-12-09",
+        "failed_day": {
+          "date": "2026-11-17",
+          "full_pct": 3.91,
+          "due_pct": 3.95,
+          "cause": "采集停摆"
+        }
+      },
+      "pool_difference": {
+        "special_pool": 8754,
+        "formal_pool": 8742,
+        "note": "差异 = 28 - 16，不是 12 只；池外 28 只 stale_no_nav，池内 16 只 fund_status=stale"
+      },
+      "margin": {
+        "full_margin_pct_points": 1.44,
+        "funds_to_breach": 143,
+        "pool_cap_at_88pct": 8885
+      },
+      "cliff": {
+        "unknown_lifecycle": 319,
+        "first_seen_20261208": 224,
+        "expiry": "2027-01-07",
+        "projected_due_coverage_pct": 94.6
+      },
+      "by_class": {
+        "daily": {
+          "n": 7811,
+          "due": 7811,
+          "due_covered": 7761,
+          "unknown_or_unverified": 50
+        },
+        "irregular": {
+          "n": 17,
+          "due": 17,
+          "due_covered": 12,
+          "unknown_or_unverified": 5
+        },
+        "weekly": {
+          "n": 466,
+          "due": 0,
+          "due_covered": 0,
+          "nav_on_date": 26,
+          "not_due": 466
+        },
+        "unknown_schedule": {
+          "n": 71,
+          "due": 71,
+          "due_covered": 1,
+          "unknown_or_unverified": 70
+        },
+        "lifecycle_pending": {
+          "n": 377,
+          "due": 0,
+          "not_due": 377,
+          "no_series": 312
+        }
+      },
+      "due_universe_composition": {
+        "due_universe_size": 7899,
+        "daily": 7811,
+        "irregular": 17,
+        "unknown_schedule": 71,
+        "weekly_excluded": 466,
+        "lifecycle_pending_excluded": 377
+      },
+      "expected_disclosure_coverage_note": "7,761/7,811 = 99.36% 是 daily 子集读数，不是全池读数",
+      "finding_f60": "weekly 466 只全判 not_due，到期覆盖率不含周频基金；转正 D-59 前必须补周频到期日历"
+    },
+    "threshold_evidence": {
+      "batch_id": "daily-2026-12-09-v11",
+      "mother_n": 2199,
+      "global": {
+        "composite_q70_raw": 55.7225,
+        "composite_floor": 62,
+        "dynamic_inactive": true,
+        "style_floor_applied": true
+      },
+      "by_style_q70": {
+        "credit": 59.891,
+        "index": 52.7231
+      },
+      "meta_keys": [
+        "n",
+        "mother_n",
+        "composite_q70_raw",
+        "composite_floor",
+        "dynamic_inactive",
+        "style_floor",
+        "quantile_raw",
+        "quantiles",
+        "winsor",
+        "params"
+      ],
+      "api": "/api/v1/screen/thresholds",
+      "residual": [
+        "母体成员清单未落库（只有数量）",
+        "winsor 逐值明细未落库",
+        "exit band 命中者未落库"
+      ]
+    },
+    "strategy_evidence": {
+      "api": "/api/v1/strategy/evidence",
+      "injected_into": [
+        "/api/v1/publications/current",
+        "/api/v1/rankings"
+      ],
+      "evidence_level": "LEVEL_1_RESEARCH",
+      "research_only": true,
+      "verdict": "INSUFFICIENT",
+      "strategy_version": "screen-bond-v11-2026.12.7",
+      "formula_contract": "fundana-risk-2026.12.1",
+      "acceptance": {
+        "rank_ic_ci_lower_gt": 0,
+        "dsr_min": 0.95,
+        "min_matured_cohorts": 2
+      },
+      "research": {
+        "rank_ic": 0.3722,
+        "rank_ic_ci": null,
+        "forward_cohorts": 12,
+        "forward_rank_annual_ic": 0.011,
+        "forward_rank_mdd_ic": -0.025,
+        "dsr": null,
+        "matured_cohorts": 0,
+        "total_observations": 175932
+      },
+      "limitations_count": 6
+    },
+    "board_catalog": {
+      "api": "/api/v1/meta/boards",
+      "boards": 8,
+      "counts_gen97": {
+        "stable": 33,
+        "enhanced": 11,
+        "core": 42,
+        "core10": 10,
+        "long": 20,
+        "watch": 107,
+        "locked": 13,
+        "rookie": 30
+      },
+      "counts_gen96": {
+        "stable": 56,
+        "enhanced": 0,
+        "core": 38,
+        "core10": 10,
+        "long": 0,
+        "watch": 63,
+        "locked": 7,
+        "rookie": 30
+      },
+      "overlap_gen97": {
+        "core_stable": {
+          "n": 19,
+          "jaccard": 0.339
+        },
+        "core_long": {
+          "n": 17,
+          "jaccard": 0.378
+        },
+        "core10_core": {
+          "n": 9,
+          "jaccard": 0.209
+        },
+        "core10_long": {
+          "n": 7,
+          "jaccard": 0.304
+        },
+        "long_stable": {
+          "n": 11,
+          "jaccard": 0.262
+        },
+        "core10_stable": {
+          "n": 7,
+          "jaccard": 0.194
+        }
+      },
+      "overlap_gen96_core_stable": {
+        "n": 31,
+        "jaccard": 0.492
+      },
+      "turnover_gen96_to_97": {
+        "stable_enter": 2,
+        "stable_leave": 25,
+        "core_enter": 6,
+        "core_leave": 2,
+        "core10_enter": 3,
+        "core10_leave": 3,
+        "watch_enter": 51,
+        "watch_leave": 7
+      },
+      "residual": [
+        "core10 不是 core 的严格子集（1 只在 core 外）",
+        "stable 与 core 仍共用 rank_score"
+      ]
+    },
+    "deployment": {
+      "steps": [
+        {
+          "at": "2026-12-10T16:19:00+08:00",
+          "action": "stop scheduler+api"
+        },
+        {
+          "at": "2026-12-10T16:19:00+08:00",
+          "action": "unplanned auto-migration (accident)",
+          "detail": "备份命令漏 --entrypoint python，entrypoint 起 serve 触发迁移 0056-0058"
+        },
+        {
+          "at": "2026-12-10T16:27:00+08:00",
+          "action": "remedial backup",
+          "path": "backups/prod-pre106/20261210T162718-pre-1.0.6",
+          "bytes": 8464351105
+        },
+        {
+          "at": "2026-12-10T16:40:00+08:00",
+          "action": "repair-metrics",
+          "detail": "as_of 2026-12-08, contract 2026.12.1, recomputed 8394"
+        },
+        {
+          "at": "2026-12-10T17:12:00+08:00",
+          "action": "fix publish_gate + build 1.0.7"
+        },
+        {
+          "at": "2026-12-10T17:14:00+08:00",
+          "action": "compose up -d --no-build api scheduler"
+        },
+        {
+          "at": "2026-12-10T17:18:00+08:00",
+          "action": "generation 97 published (manual daily, no force)"
+        }
+      ],
+      "containers": {
+        "api": "healthy",
+        "scheduler": "healthy",
+        "restart_count": 0,
+        "same_image": true
+      },
+      "no_force_daily": {
+        "run_id": "20261210T171416-daily-177d1d",
+        "status": "success",
+        "duration_s": 237.3,
+        "stages_ok": "24/24"
+      },
+      "gates_non_pass": [
+        "validation_cross_source(warn)",
+        "forward_not_ready",
+        "valuation_unavailable",
+        "stale_publication(warn)",
+        "board_drift 38.0%",
+        "board_turnover enhanced 100%",
+        "dsr_skill(warn)",
+        "index_repair_pending(not_applicable)"
+      ],
+      "verify": {
+        "publish_verify": "ok",
+        "verify_db": "ok",
+        "pointer_matches_state": true,
+        "state_file_count": 248
+      }
+    },
+    "incident": {
+      "id": "INC-20261210-1619",
+      "kind": "unplanned production migration",
+      "cause": "docker run 未指定 --entrypoint python，镜像 entrypoint 无条件 exec serve",
+      "window_scope": "无端口暴露、无外部请求；迁移幂等；无行级修改",
+      "detected_by": "操作者即时发现（容器名 optimistic_buck）",
+      "fixed_by": [
+        "entrypoint.sh 透传显式命令",
+        "tests/test_entrypoint.py"
+      ],
+      "followup": [
+        "补救备份 pre-1.0.6 已建立并 verify ok",
+        "bootstrap --migrate 事后报无新增",
+        "记账区分计划内/非计划内变更"
+      ]
+    },
+    "natural_windows": {
+      "legacy_rc13": {
+        "attempted": 2,
+        "passed": 1,
+        "failed": 1,
+        "note": "12-09 07:30 通过、12-09 21:30 failed；G1 不改判"
+      },
+      "version_107": {
+        "consecutive_trading_days": 0,
+        "required": 3,
+        "pending": [
+          "2026-12-10 21:30",
+          "2026-12-11 07:30",
+          "2026-12-11 21:30"
+        ],
+        "non_trading": [
+          "2026-12-12"
+        ]
+      },
+      "windows_20261210": [
+        {
+          "slot": "07:30",
+          "status": "missed",
+          "detail": "宿主/Docker 未运行（F-21）"
+        },
+        {
+          "slot": "08:00",
+          "run_id": "20261210T080034-daily-68287f",
+          "status": "skipped",
+          "reason": "no_new_effective_date",
+          "as_of": "2026-12-04"
+        },
+        {
+          "slot": "12:44",
+          "run_id": "20261210T124419-daily-44371a",
+          "status": "skipped",
+          "reason": "coverage_below_publish_threshold",
+          "candidate_pct": 89.42
+        },
+        {
+          "slot": "14:42",
+          "run_id": "20261210T144213-daily-ea919b",
+          "status": "skipped",
+          "reason": "coverage_below_publish_threshold",
+          "candidate_pct": 89.42
+        },
+        {
+          "slot": "17:14",
+          "run_id": "20261210T171416-daily-177d1d",
+          "status": "success",
+          "trigger": "manual",
+          "generation": 97
+        },
+        {
+          "slot": "21:30",
+          "status": "PENDING"
+        }
+      ]
+    },
+    "backup": {
+      "protection_point": {
+        "path": "backups/prod-pre106/20261210T162718-pre-1.0.6",
+        "bytes": 8464351105,
+        "schema": "0058",
+        "generation": 96,
+        "quick_check": "ok",
+        "reports_vs_db": true,
+        "out_inside_production_volume": false,
+        "verify": "ok",
+        "protected": true
+      },
+      "rollback_reference": {
+        "path": "backups/prod-pre103/20261210T115624-pre-1.0.3",
+        "schema": "0055"
+      },
+      "restore_drill": {
+        "date": "2026-12-10",
+        "restore_s": 477.8,
+        "db_copy_s": 466.2,
+        "report_files": 8293,
+        "raw_files": 1862,
+        "tables_after_migration": 78,
+        "api_checks": 6,
+        "api_status": 200
+      },
+      "observation_f58": "manifest db.nav_as_of 取 max(nav_date)=2026-12-09，publication 仍是 2026-12-08"
+    },
+    "migration": {
+      "from": "0055",
+      "to": "0058",
+      "applied": [
+        "0056_metric_return_basis.sql",
+        "0057_nav_evidence_inherit.sql",
+        "0058_threshold_evidence.sql"
+      ],
+      "tables_before": 73,
+      "tables_after": 77,
+      "new_tables": [
+        "fund_metric_invalid",
+        "fund_nav_retracted",
+        "fusion_event",
+        "screen_threshold_meta"
+      ],
+      "row_deltas": {
+        "fund_metric": "220554 -> 151092",
+        "fund_metric_daily": "316629 -> 376305",
+        "fund_nav_daily": "10452044 -> 10452573",
+        "schema_migration": "50 -> 58"
+      },
+      "idempotent_recheck": "bootstrap --migrate 报无新增",
+      "unplanned": true
+    },
+    "regression": {
+      "host": {
+        "collected": 1426,
+        "skipped": 12,
+        "passed": 1414,
+        "duration_s": 122
+      },
+      "image_107rc1": {
+        "collected": 1426,
+        "skipped": 12,
+        "passed": 1414,
+        "duration_s": 138.9
+      },
+      "new_test_files": [
+        "tests/test_metric_reference.py(15)",
+        "tests/test_stage68_thresholds.py(6)",
+        "tests/test_strategy_evidence.py(6)",
+        "tests/test_board_catalog.py(4)",
+        "tests/test_stage68_policy.py(14)",
+        "tests/test_coverage_policy.py(18)",
+        "tests/test_entrypoint.py(1)"
+      ],
+      "note": "宿主与镜像同数：1,426 收集 / 12 跳过 / 1,414 非跳过通过"
+    },
+    "verdicts": {
+      "metric_accuracy": "PASS",
+      "return_reconstruction": "PARTIAL",
+      "screening_scientific_validity": "RESEARCH_ONLY",
+      "strategy_predictive_evidence": "INSUFFICIENT",
+      "coverage_policy": "ACTIVE_PILOT",
+      "source_integration": "PARTIAL",
+      "production": {
+        "version": "1.0.7",
+        "image_id": "sha256:7a72ea02…",
+        "state": "RUNNING",
+        "consecutive_trading_days": "0/3"
+      },
+      "git": {
+        "state": "COMMITTED_PUSHED",
+        "heads": [
+          "b3b9924",
+          "6bf5f40"
+        ],
+        "github_actions": "NOT_USED"
+      },
+      "resource_governance": "PASS"
     }
   }
 }

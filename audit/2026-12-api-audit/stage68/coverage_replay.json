@@ -1,0 +1,4061 @@
+{
+ "generated_at": "2026-12-10T15:46:35+0800",
+ "policy_version": "coverage-policy-2026.12.1",
+ "thresholds": {
+  "due_min": 0.97,
+  "full_min": 0.88,
+  "date_anomaly_max": 0.05,
+  "legacy_min": 0.9
+ },
+ "db": {
+  "path": "/app/var/db/fundana.db",
+  "mode": "readonly-uri"
+ },
+ "window": {
+  "dates": [
+   "2026-10-15",
+   "2026-10-16",
+   "2026-10-19",
+   "2026-10-20",
+   "2026-10-21",
+   "2026-10-22",
+   "2026-10-23",
+   "2026-10-26",
+   "2026-10-27",
+   "2026-10-28",
+   "2026-10-29",
+   "2026-10-30",
+   "2026-11-02",
+   "2026-11-03",
+   "2026-11-04",
+   "2026-11-05",
+   "2026-11-06",
+   "2026-11-09",
+   "2026-11-10",
+   "2026-11-11",
+   "2026-11-12",
+   "2026-11-13",
+   "2026-11-16",
+   "2026-11-17",
+   "2026-11-18",
+   "2026-11-19",
+   "2026-11-20",
+   "2026-11-23",
+   "2026-11-24",
+   "2026-11-25",
+   "2026-11-26",
+   "2026-11-27",
+   "2026-11-30",
+   "2026-12-01",
+   "2026-12-02",
+   "2026-12-03",
+   "2026-12-04",
+   "2026-12-07",
+   "2026-12-08",
+   "2026-12-09"
+  ],
+  "n": 40
+ },
+ "summary": {
+  "days": 40,
+  "due_min": 3.95,
+  "due_median": 98.69,
+  "due_max": 99.86,
+  "full_min": 3.91,
+  "full_median": 92.44,
+  "full_max": 98.52,
+  "qualified_days": 27,
+  "legacy_90_pass_days": 26,
+  "due_pass_days": 27,
+  "full_pass_days": 27,
+  "new_only_admits_days": 1,
+  "both_fail_days": 13,
+  "published_ok_days": 14
+ },
+ "days": [
+  {
+   "date": "2026-10-15",
+   "weekday": 4,
+   "full_num": 0,
+   "full_den": 0,
+   "full_pct": null,
+   "due_num": 0,
+   "due_den": 0,
+   "due_pct": null,
+   "unknown_or_unverified_due": 0,
+   "expected_num": 0,
+   "expected_den": 0,
+   "expected_pct": null,
+   "usable_num": 0,
+   "usable_pct": null,
+   "overdue_num": 0,
+   "overdue_den": 0,
+   "overdue_pct": null,
+   "unknown_schedule_count": 0,
+   "no_series_count": 0,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": false,
+   "legacy_90_pct": null,
+   "due_pass": false,
+   "full_pass": false,
+   "qualified": false,
+   "blocked_by": [
+    "empty_universe",
+    "full_coverage_below_88",
+    "due_coverage_below_97"
+   ],
+   "published": [],
+   "published_ok": false,
+   "by_class": {},
+   "grace_excused": {},
+   "pool_reason": {
+    "discovered_today": 8752,
+    "lifecycle_liquidated": 445,
+    "not_yet_effective": 18
+   },
+   "diff_vs_legacy": "both_fail"
+  },
+  {
+   "date": "2026-10-16",
+   "weekday": 5,
+   "full_num": 0,
+   "full_den": 0,
+   "full_pct": null,
+   "due_num": 0,
+   "due_den": 0,
+   "due_pct": null,
+   "unknown_or_unverified_due": 0,
+   "expected_num": 0,
+   "expected_den": 0,
+   "expected_pct": null,
+   "usable_num": 0,
+   "usable_pct": null,
+   "overdue_num": 0,
+   "overdue_den": 0,
+   "overdue_pct": null,
+   "unknown_schedule_count": 0,
+   "no_series_count": 0,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": false,
+   "legacy_90_pct": null,
+   "due_pass": false,
+   "full_pass": false,
+   "qualified": false,
+   "blocked_by": [
+    "empty_universe",
+    "full_coverage_below_88",
+    "due_coverage_below_97"
+   ],
+   "published": [],
+   "published_ok": false,
+   "by_class": {},
+   "grace_excused": {},
+   "pool_reason": {
+    "discovered_today": 8753,
+    "lifecycle_liquidated": 445,
+    "not_yet_effective": 17
+   },
+   "diff_vs_legacy": "both_fail"
+  },
+  {
+   "date": "2026-10-19",
+   "weekday": 1,
+   "full_num": 0,
+   "full_den": 0,
+   "full_pct": null,
+   "due_num": 0,
+   "due_den": 0,
+   "due_pct": null,
+   "unknown_or_unverified_due": 0,
+   "expected_num": 0,
+   "expected_den": 0,
+   "expected_pct": null,
+   "usable_num": 0,
+   "usable_pct": null,
+   "overdue_num": 0,
+   "overdue_den": 0,
+   "overdue_pct": null,
+   "unknown_schedule_count": 0,
+   "no_series_count": 0,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": false,
+   "legacy_90_pct": null,
+   "due_pass": false,
+   "full_pass": false,
+   "qualified": false,
+   "blocked_by": [
+    "empty_universe",
+    "full_coverage_below_88",
+    "due_coverage_below_97"
+   ],
+   "published": [],
+   "published_ok": false,
+   "by_class": {},
+   "grace_excused": {},
+   "pool_reason": {
+    "discovered_today": 8753,
+    "lifecycle_liquidated": 445,
+    "not_yet_effective": 17
+   },
+   "diff_vs_legacy": "both_fail"
+  },
+  {
+   "date": "2026-10-20",
+   "weekday": 2,
+   "full_num": 0,
+   "full_den": 0,
+   "full_pct": null,
+   "due_num": 0,
+   "due_den": 0,
+   "due_pct": null,
+   "unknown_or_unverified_due": 0,
+   "expected_num": 0,
+   "expected_den": 0,
+   "expected_pct": null,
+   "usable_num": 0,
+   "usable_pct": null,
+   "overdue_num": 0,
+   "overdue_den": 0,
+   "overdue_pct": null,
+   "unknown_schedule_count": 0,
+   "no_series_count": 0,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": false,
+   "legacy_90_pct": null,
+   "due_pass": false,
+   "full_pass": false,
+   "qualified": false,
+   "blocked_by": [
+    "empty_universe",
+    "full_coverage_below_88",
+    "due_coverage_below_97"
+   ],
+   "published": [],
+   "published_ok": false,
+   "by_class": {},
+   "grace_excused": {},
+   "pool_reason": {
+    "discovered_today": 8757,
+    "lifecycle_liquidated": 445,
+    "not_yet_effective": 13
+   },
+   "diff_vs_legacy": "both_fail"
+  },
+  {
+   "date": "2026-10-21",
+   "weekday": 3,
+   "full_num": 0,
+   "full_den": 0,
+   "full_pct": null,
+   "due_num": 0,
+   "due_den": 0,
+   "due_pct": null,
+   "unknown_or_unverified_due": 0,
+   "expected_num": 0,
+   "expected_den": 0,
+   "expected_pct": null,
+   "usable_num": 0,
+   "usable_pct": null,
+   "overdue_num": 0,
+   "overdue_den": 0,
+   "overdue_pct": null,
+   "unknown_schedule_count": 0,
+   "no_series_count": 0,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": false,
+   "legacy_90_pct": null,
+   "due_pass": false,
+   "full_pass": false,
+   "qualified": false,
+   "blocked_by": [
+    "empty_universe",
+    "full_coverage_below_88",
+    "due_coverage_below_97"
+   ],
+   "published": [],
+   "published_ok": false,
+   "by_class": {},
+   "grace_excused": {},
+   "pool_reason": {
+    "discovered_today": 8757,
+    "lifecycle_liquidated": 445,
+    "not_yet_effective": 13
+   },
+   "diff_vs_legacy": "both_fail"
+  },
+  {
+   "date": "2026-10-22",
+   "weekday": 4,
+   "full_num": 0,
+   "full_den": 0,
+   "full_pct": null,
+   "due_num": 0,
+   "due_den": 0,
+   "due_pct": null,
+   "unknown_or_unverified_due": 0,
+   "expected_num": 0,
+   "expected_den": 0,
+   "expected_pct": null,
+   "usable_num": 0,
+   "usable_pct": null,
+   "overdue_num": 0,
+   "overdue_den": 0,
+   "overdue_pct": null,
+   "unknown_schedule_count": 0,
+   "no_series_count": 0,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": false,
+   "legacy_90_pct": null,
+   "due_pass": false,
+   "full_pass": false,
+   "qualified": false,
+   "blocked_by": [
+    "empty_universe",
+    "full_coverage_below_88",
+    "due_coverage_below_97"
+   ],
+   "published": [],
+   "published_ok": false,
+   "by_class": {},
+   "grace_excused": {},
+   "pool_reason": {
+    "discovered_today": 8757,
+    "lifecycle_liquidated": 445,
+    "not_yet_effective": 13
+   },
+   "diff_vs_legacy": "both_fail"
+  },
+  {
+   "date": "2026-10-23",
+   "weekday": 5,
+   "full_num": 0,
+   "full_den": 0,
+   "full_pct": null,
+   "due_num": 0,
+   "due_den": 0,
+   "due_pct": null,
+   "unknown_or_unverified_due": 0,
+   "expected_num": 0,
+   "expected_den": 0,
+   "expected_pct": null,
+   "usable_num": 0,
+   "usable_pct": null,
+   "overdue_num": 0,
+   "overdue_den": 0,
+   "overdue_pct": null,
+   "unknown_schedule_count": 0,
+   "no_series_count": 0,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": false,
+   "legacy_90_pct": null,
+   "due_pass": false,
+   "full_pass": false,
+   "qualified": false,
+   "blocked_by": [
+    "empty_universe",
+    "full_coverage_below_88",
+    "due_coverage_below_97"
+   ],
+   "published": [],
+   "published_ok": false,
+   "by_class": {},
+   "grace_excused": {},
+   "pool_reason": {
+    "discovered_today": 8759,
+    "lifecycle_liquidated": 445,
+    "not_yet_effective": 11
+   },
+   "diff_vs_legacy": "both_fail"
+  },
+  {
+   "date": "2026-10-26",
+   "weekday": 1,
+   "full_num": 0,
+   "full_den": 0,
+   "full_pct": null,
+   "due_num": 0,
+   "due_den": 0,
+   "due_pct": null,
+   "unknown_or_unverified_due": 0,
+   "expected_num": 0,
+   "expected_den": 0,
+   "expected_pct": null,
+   "usable_num": 0,
+   "usable_pct": null,
+   "overdue_num": 0,
+   "overdue_den": 0,
+   "overdue_pct": null,
+   "unknown_schedule_count": 0,
+   "no_series_count": 0,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": false,
+   "legacy_90_pct": null,
+   "due_pass": false,
+   "full_pass": false,
+   "qualified": false,
+   "blocked_by": [
+    "empty_universe",
+    "full_coverage_below_88",
+    "due_coverage_below_97"
+   ],
+   "published": [],
+   "published_ok": false,
+   "by_class": {},
+   "grace_excused": {},
+   "pool_reason": {
+    "discovered_today": 8759,
+    "lifecycle_liquidated": 445,
+    "not_yet_effective": 11
+   },
+   "diff_vs_legacy": "both_fail"
+  },
+  {
+   "date": "2026-10-27",
+   "weekday": 2,
+   "full_num": 0,
+   "full_den": 0,
+   "full_pct": null,
+   "due_num": 0,
+   "due_den": 0,
+   "due_pct": null,
+   "unknown_or_unverified_due": 0,
+   "expected_num": 0,
+   "expected_den": 0,
+   "expected_pct": null,
+   "usable_num": 0,
+   "usable_pct": null,
+   "overdue_num": 0,
+   "overdue_den": 0,
+   "overdue_pct": null,
+   "unknown_schedule_count": 0,
+   "no_series_count": 0,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": false,
+   "legacy_90_pct": null,
+   "due_pass": false,
+   "full_pass": false,
+   "qualified": false,
+   "blocked_by": [
+    "empty_universe",
+    "full_coverage_below_88",
+    "due_coverage_below_97"
+   ],
+   "published": [],
+   "published_ok": false,
+   "by_class": {},
+   "grace_excused": {},
+   "pool_reason": {
+    "discovered_today": 8767,
+    "lifecycle_liquidated": 445,
+    "not_yet_effective": 3
+   },
+   "diff_vs_legacy": "both_fail"
+  },
+  {
+   "date": "2026-10-28",
+   "weekday": 3,
+   "full_num": 0,
+   "full_den": 0,
+   "full_pct": null,
+   "due_num": 0,
+   "due_den": 0,
+   "due_pct": null,
+   "unknown_or_unverified_due": 0,
+   "expected_num": 0,
+   "expected_den": 0,
+   "expected_pct": null,
+   "usable_num": 0,
+   "usable_pct": null,
+   "overdue_num": 0,
+   "overdue_den": 0,
+   "overdue_pct": null,
+   "unknown_schedule_count": 0,
+   "no_series_count": 0,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": false,
+   "legacy_90_pct": null,
+   "due_pass": false,
+   "full_pass": false,
+   "qualified": false,
+   "blocked_by": [
+    "empty_universe",
+    "full_coverage_below_88",
+    "due_coverage_below_97"
+   ],
+   "published": [],
+   "published_ok": false,
+   "by_class": {},
+   "grace_excused": {},
+   "pool_reason": {
+    "discovered_today": 8770,
+    "lifecycle_liquidated": 445
+   },
+   "diff_vs_legacy": "both_fail"
+  },
+  {
+   "date": "2026-10-29",
+   "weekday": 4,
+   "full_num": 0,
+   "full_den": 0,
+   "full_pct": null,
+   "due_num": 0,
+   "due_den": 0,
+   "due_pct": null,
+   "unknown_or_unverified_due": 0,
+   "expected_num": 0,
+   "expected_den": 0,
+   "expected_pct": null,
+   "usable_num": 0,
+   "usable_pct": null,
+   "overdue_num": 0,
+   "overdue_den": 0,
+   "overdue_pct": null,
+   "unknown_schedule_count": 0,
+   "no_series_count": 0,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": false,
+   "legacy_90_pct": null,
+   "due_pass": false,
+   "full_pass": false,
+   "qualified": false,
+   "blocked_by": [
+    "empty_universe",
+    "full_coverage_below_88",
+    "due_coverage_below_97"
+   ],
+   "published": [],
+   "published_ok": false,
+   "by_class": {},
+   "grace_excused": {},
+   "pool_reason": {
+    "discovered_today": 8770,
+    "lifecycle_liquidated": 445
+   },
+   "diff_vs_legacy": "both_fail"
+  },
+  {
+   "date": "2026-10-30",
+   "weekday": 5,
+   "full_num": 0,
+   "full_den": 0,
+   "full_pct": null,
+   "due_num": 0,
+   "due_den": 0,
+   "due_pct": null,
+   "unknown_or_unverified_due": 0,
+   "expected_num": 0,
+   "expected_den": 0,
+   "expected_pct": null,
+   "usable_num": 0,
+   "usable_pct": null,
+   "overdue_num": 0,
+   "overdue_den": 0,
+   "overdue_pct": null,
+   "unknown_schedule_count": 0,
+   "no_series_count": 0,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": false,
+   "legacy_90_pct": null,
+   "due_pass": false,
+   "full_pass": false,
+   "qualified": false,
+   "blocked_by": [
+    "empty_universe",
+    "full_coverage_below_88",
+    "due_coverage_below_97"
+   ],
+   "published": [],
+   "published_ok": false,
+   "by_class": {},
+   "grace_excused": {},
+   "pool_reason": {
+    "discovered_today": 8770,
+    "lifecycle_liquidated": 445
+   },
+   "diff_vs_legacy": "both_fail"
+  },
+  {
+   "date": "2026-11-02",
+   "weekday": 1,
+   "full_num": 7521,
+   "full_den": 8110,
+   "full_pct": 92.74,
+   "due_num": 7504,
+   "due_den": 7603,
+   "due_pct": 98.7,
+   "unknown_or_unverified_due": 99,
+   "expected_num": 7474,
+   "expected_den": 7555,
+   "expected_pct": 98.93,
+   "usable_num": 8055,
+   "usable_pct": 99.32,
+   "overdue_num": 7,
+   "overdue_den": 7923,
+   "overdue_pct": 0.09,
+   "unknown_schedule_count": 0,
+   "no_series_count": 48,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": true,
+   "legacy_90_pct": 92.74,
+   "due_pass": true,
+   "full_pass": true,
+   "qualified": true,
+   "blocked_by": [],
+   "published": [
+    {
+     "at": "2026-11-02T10:04:08+08:00",
+     "status": "skipped"
+    }
+   ],
+   "published_ok": false,
+   "by_class": {
+    "daily": {
+     "n": 7555,
+     "due": 7555,
+     "due_covered": 7474,
+     "expected_on_date": 7555,
+     "nav_on_date": 7474,
+     "not_due": 0,
+     "verified": 7474,
+     "unknown_or_unverified": 81,
+     "no_series": 0
+    },
+    "weekly": {
+     "n": 368,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 14,
+     "not_due": 368,
+     "verified": 14,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    },
+    "lifecycle_pending": {
+     "n": 139,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 3,
+     "not_due": 139,
+     "verified": 0,
+     "unknown_or_unverified": 0,
+     "no_series": 48
+    },
+    "irregular": {
+     "n": 48,
+     "due": 48,
+     "due_covered": 30,
+     "expected_on_date": 0,
+     "nav_on_date": 30,
+     "not_due": 0,
+     "verified": 30,
+     "unknown_or_unverified": 18,
+     "no_series": 0
+    }
+   },
+   "grace_excused": {
+    "not_disclosure_day_weekly_offcadence": 368,
+    "newly_discovered": 102,
+    "lifecycle_not_active": 16,
+    "grace_window": 21
+   },
+   "pool_reason": {
+    "included": 8062,
+    "lifecycle_liquidated": 445,
+    "no_nav_never": 39,
+    "stale_no_nav": 28,
+    "unknown_lifecycle": 8,
+    "discovered_today": 632,
+    "grace_new_fund": 1
+   },
+   "diff_vs_legacy": "both_pass"
+  },
+  {
+   "date": "2026-11-03",
+   "weekday": 2,
+   "full_num": 7528,
+   "full_den": 8110,
+   "full_pct": 92.82,
+   "due_num": 7504,
+   "due_den": 7604,
+   "due_pct": 98.68,
+   "unknown_or_unverified_due": 100,
+   "expected_num": 7481,
+   "expected_den": 7563,
+   "expected_pct": 98.92,
+   "usable_num": 8053,
+   "usable_pct": 99.3,
+   "overdue_num": 7,
+   "overdue_den": 7930,
+   "overdue_pct": 0.09,
+   "unknown_schedule_count": 0,
+   "no_series_count": 48,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": true,
+   "legacy_90_pct": 92.82,
+   "due_pass": true,
+   "full_pass": true,
+   "qualified": true,
+   "blocked_by": [],
+   "published": [
+    {
+     "at": "2026-11-03T20:33:52+08:00",
+     "status": "success"
+    },
+    {
+     "at": "2026-11-03T20:38:00+08:00",
+     "status": "success"
+    }
+   ],
+   "published_ok": true,
+   "by_class": {
+    "daily": {
+     "n": 7563,
+     "due": 7563,
+     "due_covered": 7481,
+     "expected_on_date": 7563,
+     "nav_on_date": 7481,
+     "not_due": 0,
+     "verified": 7481,
+     "unknown_or_unverified": 82,
+     "no_series": 0
+    },
+    "weekly": {
+     "n": 367,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 13,
+     "not_due": 367,
+     "verified": 13,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    },
+    "lifecycle_pending": {
+     "n": 139,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 11,
+     "not_due": 139,
+     "verified": 0,
+     "unknown_or_unverified": 0,
+     "no_series": 48
+    },
+    "irregular": {
+     "n": 41,
+     "due": 41,
+     "due_covered": 23,
+     "expected_on_date": 0,
+     "nav_on_date": 23,
+     "not_due": 0,
+     "verified": 23,
+     "unknown_or_unverified": 18,
+     "no_series": 0
+    }
+   },
+   "grace_excused": {
+    "not_disclosure_day_weekly_offcadence": 367,
+    "newly_discovered": 102,
+    "lifecycle_not_active": 16,
+    "grace_window": 21
+   },
+   "pool_reason": {
+    "included": 8062,
+    "lifecycle_liquidated": 445,
+    "no_nav_never": 39,
+    "stale_no_nav": 28,
+    "unknown_lifecycle": 8,
+    "discovered_today": 632,
+    "grace_new_fund": 1
+   },
+   "diff_vs_legacy": "both_pass"
+  },
+  {
+   "date": "2026-11-04",
+   "weekday": 3,
+   "full_num": 7521,
+   "full_den": 8113,
+   "full_pct": 92.7,
+   "due_num": 7504,
+   "due_den": 7606,
+   "due_pct": 98.66,
+   "unknown_or_unverified_due": 102,
+   "expected_num": 7483,
+   "expected_den": 7567,
+   "expected_pct": 98.89,
+   "usable_num": 8053,
+   "usable_pct": 99.26,
+   "overdue_num": 7,
+   "overdue_den": 7932,
+   "overdue_pct": 0.09,
+   "unknown_schedule_count": 0,
+   "no_series_count": 48,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": true,
+   "legacy_90_pct": 92.7,
+   "due_pass": true,
+   "full_pass": true,
+   "qualified": true,
+   "blocked_by": [],
+   "published": [
+    {
+     "at": "2026-11-04T07:30:00+08:00",
+     "status": "success"
+    }
+   ],
+   "published_ok": true,
+   "by_class": {
+    "daily": {
+     "n": 7567,
+     "due": 7567,
+     "due_covered": 7483,
+     "expected_on_date": 7567,
+     "nav_on_date": 7483,
+     "not_due": 0,
+     "verified": 7483,
+     "unknown_or_unverified": 84,
+     "no_series": 0
+    },
+    "weekly": {
+     "n": 365,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 13,
+     "not_due": 365,
+     "verified": 13,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    },
+    "lifecycle_pending": {
+     "n": 142,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 4,
+     "not_due": 142,
+     "verified": 0,
+     "unknown_or_unverified": 0,
+     "no_series": 48
+    },
+    "irregular": {
+     "n": 39,
+     "due": 39,
+     "due_covered": 21,
+     "expected_on_date": 0,
+     "nav_on_date": 21,
+     "not_due": 0,
+     "verified": 21,
+     "unknown_or_unverified": 18,
+     "no_series": 0
+    }
+   },
+   "grace_excused": {
+    "not_disclosure_day_weekly_offcadence": 365,
+    "newly_discovered": 105,
+    "lifecycle_not_active": 16,
+    "grace_window": 21
+   },
+   "pool_reason": {
+    "included": 8065,
+    "lifecycle_liquidated": 445,
+    "no_nav_never": 39,
+    "stale_no_nav": 28,
+    "unknown_lifecycle": 8,
+    "discovered_today": 629,
+    "grace_new_fund": 1
+   },
+   "diff_vs_legacy": "both_pass"
+  },
+  {
+   "date": "2026-11-05",
+   "weekday": 4,
+   "full_num": 7505,
+   "full_den": 8113,
+   "full_pct": 92.51,
+   "due_num": 7493,
+   "due_den": 7611,
+   "due_pct": 98.45,
+   "unknown_or_unverified_due": 118,
+   "expected_num": 7482,
+   "expected_den": 7580,
+   "expected_pct": 98.71,
+   "usable_num": 8052,
+   "usable_pct": 99.25,
+   "overdue_num": 7,
+   "overdue_den": 7941,
+   "overdue_pct": 0.09,
+   "unknown_schedule_count": 0,
+   "no_series_count": 48,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": true,
+   "legacy_90_pct": 92.51,
+   "due_pass": true,
+   "full_pass": true,
+   "qualified": true,
+   "blocked_by": [],
+   "published": [
+    {
+     "at": "2026-11-05T07:30:00+08:00",
+     "status": "success"
+    }
+   ],
+   "published_ok": true,
+   "by_class": {
+    "daily": {
+     "n": 7580,
+     "due": 7580,
+     "due_covered": 7482,
+     "expected_on_date": 7580,
+     "nav_on_date": 7482,
+     "not_due": 0,
+     "verified": 7482,
+     "unknown_or_unverified": 98,
+     "no_series": 0
+    },
+    "weekly": {
+     "n": 361,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 9,
+     "not_due": 361,
+     "verified": 9,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    },
+    "lifecycle_pending": {
+     "n": 141,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 3,
+     "not_due": 141,
+     "verified": 0,
+     "unknown_or_unverified": 0,
+     "no_series": 48
+    },
+    "irregular": {
+     "n": 31,
+     "due": 31,
+     "due_covered": 11,
+     "expected_on_date": 0,
+     "nav_on_date": 11,
+     "not_due": 0,
+     "verified": 11,
+     "unknown_or_unverified": 20,
+     "no_series": 0
+    }
+   },
+   "grace_excused": {
+    "not_disclosure_day_weekly_offcadence": 361,
+    "newly_discovered": 105,
+    "lifecycle_not_active": 16,
+    "grace_window": 20
+   },
+   "pool_reason": {
+    "included": 8065,
+    "lifecycle_liquidated": 445,
+    "no_nav_never": 39,
+    "stale_no_nav": 28,
+    "unknown_lifecycle": 8,
+    "discovered_today": 629,
+    "grace_new_fund": 1
+   },
+   "diff_vs_legacy": "both_pass"
+  },
+  {
+   "date": "2026-11-06",
+   "weekday": 5,
+   "full_num": 7993,
+   "full_den": 8113,
+   "full_pct": 98.52,
+   "due_num": 7964,
+   "due_den": 7975,
+   "due_pct": 99.86,
+   "unknown_or_unverified_due": 11,
+   "expected_num": 7939,
+   "expected_den": 7950,
+   "expected_pct": 99.86,
+   "usable_num": 8052,
+   "usable_pct": 99.25,
+   "overdue_num": 7,
+   "overdue_den": 7950,
+   "overdue_pct": 0.09,
+   "unknown_schedule_count": 0,
+   "no_series_count": 48,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": true,
+   "legacy_90_pct": 98.52,
+   "due_pass": true,
+   "full_pass": true,
+   "qualified": true,
+   "blocked_by": [],
+   "published": [
+    {
+     "at": "2026-11-06T07:30:00+08:00",
+     "status": "success"
+    }
+   ],
+   "published_ok": true,
+   "by_class": {
+    "daily": {
+     "n": 7568,
+     "due": 7568,
+     "due_covered": 7557,
+     "expected_on_date": 7568,
+     "nav_on_date": 7557,
+     "not_due": 0,
+     "verified": 7557,
+     "unknown_or_unverified": 11,
+     "no_series": 0
+    },
+    "weekly": {
+     "n": 382,
+     "due": 382,
+     "due_covered": 382,
+     "expected_on_date": 382,
+     "nav_on_date": 382,
+     "not_due": 0,
+     "verified": 382,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    },
+    "lifecycle_pending": {
+     "n": 138,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 29,
+     "not_due": 138,
+     "verified": 0,
+     "unknown_or_unverified": 0,
+     "no_series": 48
+    },
+    "irregular": {
+     "n": 25,
+     "due": 25,
+     "due_covered": 25,
+     "expected_on_date": 0,
+     "nav_on_date": 25,
+     "not_due": 0,
+     "verified": 25,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    }
+   },
+   "grace_excused": {
+    "newly_discovered": 104,
+    "lifecycle_not_active": 16,
+    "grace_window": 18
+   },
+   "pool_reason": {
+    "included": 8065,
+    "lifecycle_liquidated": 445,
+    "no_nav_never": 39,
+    "stale_no_nav": 28,
+    "unknown_lifecycle": 8,
+    "discovered_today": 629,
+    "grace_new_fund": 1
+   },
+   "diff_vs_legacy": "both_pass"
+  },
+  {
+   "date": "2026-11-09",
+   "weekday": 1,
+   "full_num": 7518,
+   "full_den": 8113,
+   "full_pct": 92.67,
+   "due_num": 7494,
+   "due_den": 7594,
+   "due_pct": 98.68,
+   "unknown_or_unverified_due": 100,
+   "expected_num": 7486,
+   "expected_den": 7576,
+   "expected_pct": 98.81,
+   "usable_num": 8052,
+   "usable_pct": 99.25,
+   "overdue_num": 9,
+   "overdue_den": 7957,
+   "overdue_pct": 0.11,
+   "unknown_schedule_count": 0,
+   "no_series_count": 48,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": true,
+   "legacy_90_pct": 92.67,
+   "due_pass": true,
+   "full_pass": true,
+   "qualified": true,
+   "blocked_by": [],
+   "published": [
+    {
+     "at": "2026-11-09T07:30:00+08:00",
+     "status": "success"
+    }
+   ],
+   "published_ok": true,
+   "by_class": {
+    "daily": {
+     "n": 7576,
+     "due": 7576,
+     "due_covered": 7486,
+     "expected_on_date": 7576,
+     "nav_on_date": 7486,
+     "not_due": 0,
+     "verified": 7486,
+     "unknown_or_unverified": 90,
+     "no_series": 0
+    },
+    "weekly": {
+     "n": 381,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 20,
+     "not_due": 381,
+     "verified": 20,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    },
+    "lifecycle_pending": {
+     "n": 138,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 4,
+     "not_due": 138,
+     "verified": 0,
+     "unknown_or_unverified": 0,
+     "no_series": 48
+    },
+    "irregular": {
+     "n": 18,
+     "due": 18,
+     "due_covered": 8,
+     "expected_on_date": 0,
+     "nav_on_date": 8,
+     "not_due": 0,
+     "verified": 8,
+     "unknown_or_unverified": 10,
+     "no_series": 0
+    }
+   },
+   "grace_excused": {
+    "not_disclosure_day_weekly_offcadence": 381,
+    "newly_discovered": 104,
+    "lifecycle_not_active": 16,
+    "grace_window": 18
+   },
+   "pool_reason": {
+    "included": 8065,
+    "lifecycle_liquidated": 445,
+    "no_nav_never": 39,
+    "stale_no_nav": 28,
+    "unknown_lifecycle": 8,
+    "discovered_today": 629,
+    "grace_new_fund": 1
+   },
+   "diff_vs_legacy": "both_pass"
+  },
+  {
+   "date": "2026-11-10",
+   "weekday": 2,
+   "full_num": 7526,
+   "full_den": 8130,
+   "full_pct": 92.57,
+   "due_num": 7494,
+   "due_den": 7595,
+   "due_pct": 98.67,
+   "unknown_or_unverified_due": 101,
+   "expected_num": 7490,
+   "expected_den": 7581,
+   "expected_pct": 98.8,
+   "usable_num": 8065,
+   "usable_pct": 99.2,
+   "overdue_num": 9,
+   "overdue_den": 7962,
+   "overdue_pct": 0.11,
+   "unknown_schedule_count": 0,
+   "no_series_count": 52,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": true,
+   "legacy_90_pct": 92.57,
+   "due_pass": true,
+   "full_pass": true,
+   "qualified": true,
+   "blocked_by": [],
+   "published": [
+    {
+     "at": "2026-11-10T17:26:36+08:00",
+     "status": "failed"
+    },
+    {
+     "at": "2026-11-10T07:30:00+08:00",
+     "status": "success"
+    },
+    {
+     "at": "2026-11-10T16:55:47+08:00",
+     "status": "success"
+    },
+    {
+     "at": "2026-11-10T17:29:04+08:00",
+     "status": "success"
+    }
+   ],
+   "published_ok": true,
+   "by_class": {
+    "daily": {
+     "n": 7580,
+     "due": 7580,
+     "due_covered": 7489,
+     "expected_on_date": 7580,
+     "nav_on_date": 7489,
+     "not_due": 0,
+     "verified": 7489,
+     "unknown_or_unverified": 91,
+     "no_series": 0
+    },
+    "weekly": {
+     "n": 382,
+     "due": 1,
+     "due_covered": 1,
+     "expected_on_date": 1,
+     "nav_on_date": 23,
+     "not_due": 381,
+     "verified": 23,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    },
+    "lifecycle_pending": {
+     "n": 154,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 10,
+     "not_due": 154,
+     "verified": 0,
+     "unknown_or_unverified": 0,
+     "no_series": 52
+    },
+    "irregular": {
+     "n": 14,
+     "due": 14,
+     "due_covered": 4,
+     "expected_on_date": 0,
+     "nav_on_date": 4,
+     "not_due": 0,
+     "verified": 4,
+     "unknown_or_unverified": 10,
+     "no_series": 0
+    }
+   },
+   "grace_excused": {
+    "not_disclosure_day_weekly_offcadence": 381,
+    "newly_discovered": 120,
+    "lifecycle_not_active": 16,
+    "grace_window": 18
+   },
+   "pool_reason": {
+    "included": 8078,
+    "lifecycle_liquidated": 445,
+    "no_nav_never": 39,
+    "stale_no_nav": 28,
+    "unknown_lifecycle": 12,
+    "discovered_today": 612,
+    "grace_new_fund": 1
+   },
+   "diff_vs_legacy": "both_pass"
+  },
+  {
+   "date": "2026-11-11",
+   "weekday": 3,
+   "full_num": 7515,
+   "full_den": 8130,
+   "full_pct": 92.44,
+   "due_num": 7488,
+   "due_den": 7597,
+   "due_pct": 98.57,
+   "unknown_or_unverified_due": 109,
+   "expected_num": 7485,
+   "expected_den": 7584,
+   "expected_pct": 98.69,
+   "usable_num": 8061,
+   "usable_pct": 99.15,
+   "overdue_num": 9,
+   "overdue_den": 7965,
+   "overdue_pct": 0.11,
+   "unknown_schedule_count": 0,
+   "no_series_count": 52,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": true,
+   "legacy_90_pct": 92.44,
+   "due_pass": true,
+   "full_pass": true,
+   "qualified": true,
+   "blocked_by": [],
+   "published": [
+    {
+     "at": "2026-11-11T07:30:00+08:00",
+     "status": "success"
+    }
+   ],
+   "published_ok": true,
+   "by_class": {
+    "daily": {
+     "n": 7584,
+     "due": 7584,
+     "due_covered": 7485,
+     "expected_on_date": 7584,
+     "nav_on_date": 7485,
+     "not_due": 0,
+     "verified": 7485,
+     "unknown_or_unverified": 99,
+     "no_series": 0
+    },
+    "weekly": {
+     "n": 381,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 25,
+     "not_due": 381,
+     "verified": 25,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    },
+    "lifecycle_pending": {
+     "n": 152,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 2,
+     "not_due": 152,
+     "verified": 0,
+     "unknown_or_unverified": 0,
+     "no_series": 52
+    },
+    "irregular": {
+     "n": 13,
+     "due": 13,
+     "due_covered": 3,
+     "expected_on_date": 0,
+     "nav_on_date": 3,
+     "not_due": 0,
+     "verified": 3,
+     "unknown_or_unverified": 10,
+     "no_series": 0
+    }
+   },
+   "grace_excused": {
+    "not_disclosure_day_weekly_offcadence": 381,
+    "newly_discovered": 118,
+    "lifecycle_not_active": 16,
+    "grace_window": 18
+   },
+   "pool_reason": {
+    "included": 8078,
+    "lifecycle_liquidated": 445,
+    "no_nav_never": 39,
+    "stale_no_nav": 28,
+    "unknown_lifecycle": 12,
+    "discovered_today": 612,
+    "grace_new_fund": 1
+   },
+   "diff_vs_legacy": "both_pass"
+  },
+  {
+   "date": "2026-11-12",
+   "weekday": 4,
+   "full_num": 7520,
+   "full_den": 8130,
+   "full_pct": 92.5,
+   "due_num": 7493,
+   "due_den": 7605,
+   "due_pct": 98.53,
+   "unknown_or_unverified_due": 112,
+   "expected_num": 7487,
+   "expected_den": 7588,
+   "expected_pct": 98.67,
+   "usable_num": 8059,
+   "usable_pct": 99.13,
+   "overdue_num": 9,
+   "overdue_den": 7962,
+   "overdue_pct": 0.11,
+   "unknown_schedule_count": 0,
+   "no_series_count": 52,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": true,
+   "legacy_90_pct": 92.5,
+   "due_pass": true,
+   "full_pass": true,
+   "qualified": true,
+   "blocked_by": [],
+   "published": [
+    {
+     "at": "2026-11-12T07:30:00+08:00",
+     "status": "success"
+    }
+   ],
+   "published_ok": true,
+   "by_class": {
+    "daily": {
+     "n": 7588,
+     "due": 7588,
+     "due_covered": 7487,
+     "expected_on_date": 7588,
+     "nav_on_date": 7487,
+     "not_due": 0,
+     "verified": 7487,
+     "unknown_or_unverified": 101,
+     "no_series": 0
+    },
+    "weekly": {
+     "n": 374,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 25,
+     "not_due": 374,
+     "verified": 25,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    },
+    "lifecycle_pending": {
+     "n": 151,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 2,
+     "not_due": 151,
+     "verified": 0,
+     "unknown_or_unverified": 0,
+     "no_series": 52
+    },
+    "irregular": {
+     "n": 17,
+     "due": 17,
+     "due_covered": 6,
+     "expected_on_date": 0,
+     "nav_on_date": 6,
+     "not_due": 0,
+     "verified": 6,
+     "unknown_or_unverified": 11,
+     "no_series": 0
+    }
+   },
+   "grace_excused": {
+    "not_disclosure_day_weekly_offcadence": 374,
+    "newly_discovered": 118,
+    "lifecycle_not_active": 16,
+    "grace_window": 17
+   },
+   "pool_reason": {
+    "included": 8078,
+    "lifecycle_liquidated": 445,
+    "no_nav_never": 39,
+    "stale_no_nav": 28,
+    "unknown_lifecycle": 12,
+    "discovered_today": 612,
+    "grace_new_fund": 1
+   },
+   "diff_vs_legacy": "both_pass"
+  },
+  {
+   "date": "2026-11-13",
+   "weekday": 5,
+   "full_num": 8000,
+   "full_den": 8130,
+   "full_pct": 98.4,
+   "due_num": 7965,
+   "due_den": 7983,
+   "due_pct": 99.77,
+   "unknown_or_unverified_due": 18,
+   "expected_num": 7958,
+   "expected_den": 7976,
+   "expected_pct": 99.77,
+   "usable_num": 8059,
+   "usable_pct": 99.13,
+   "overdue_num": 10,
+   "overdue_den": 7977,
+   "overdue_pct": 0.13,
+   "unknown_schedule_count": 0,
+   "no_series_count": 52,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": true,
+   "legacy_90_pct": 98.4,
+   "due_pass": true,
+   "full_pass": true,
+   "qualified": true,
+   "blocked_by": [],
+   "published": [
+    {
+     "at": "2026-11-13T07:30:00+08:00",
+     "status": "success"
+    }
+   ],
+   "published_ok": true,
+   "by_class": {
+    "daily": {
+     "n": 7529,
+     "due": 7529,
+     "due_covered": 7511,
+     "expected_on_date": 7529,
+     "nav_on_date": 7511,
+     "not_due": 0,
+     "verified": 7511,
+     "unknown_or_unverified": 18,
+     "no_series": 0
+    },
+    "weekly": {
+     "n": 448,
+     "due": 447,
+     "due_covered": 447,
+     "expected_on_date": 447,
+     "nav_on_date": 447,
+     "not_due": 1,
+     "verified": 447,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    },
+    "lifecycle_pending": {
+     "n": 146,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 35,
+     "not_due": 146,
+     "verified": 0,
+     "unknown_or_unverified": 0,
+     "no_series": 52
+    },
+    "irregular": {
+     "n": 7,
+     "due": 7,
+     "due_covered": 7,
+     "expected_on_date": 0,
+     "nav_on_date": 7,
+     "not_due": 0,
+     "verified": 7,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    }
+   },
+   "grace_excused": {
+    "newly_discovered": 118,
+    "not_disclosure_day_weekly_offcadence": 1,
+    "lifecycle_not_active": 16,
+    "grace_window": 12
+   },
+   "pool_reason": {
+    "included": 8078,
+    "lifecycle_liquidated": 445,
+    "no_nav_never": 39,
+    "stale_no_nav": 28,
+    "unknown_lifecycle": 12,
+    "discovered_today": 612,
+    "grace_new_fund": 1
+   },
+   "diff_vs_legacy": "both_pass"
+  },
+  {
+   "date": "2026-11-16",
+   "weekday": 1,
+   "full_num": 7515,
+   "full_den": 8130,
+   "full_pct": 92.44,
+   "due_num": 7480,
+   "due_den": 7538,
+   "due_pct": 99.23,
+   "unknown_or_unverified_due": 58,
+   "expected_num": 7476,
+   "expected_den": 7531,
+   "expected_pct": 99.27,
+   "usable_num": 8059,
+   "usable_pct": 99.13,
+   "overdue_num": 12,
+   "overdue_den": 7977,
+   "overdue_pct": 0.15,
+   "unknown_schedule_count": 0,
+   "no_series_count": 52,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": true,
+   "legacy_90_pct": 92.44,
+   "due_pass": true,
+   "full_pass": true,
+   "qualified": true,
+   "blocked_by": [],
+   "published": [
+    {
+     "at": "2026-11-16T07:30:00+08:00",
+     "status": "success"
+    }
+   ],
+   "published_ok": true,
+   "by_class": {
+    "daily": {
+     "n": 7531,
+     "due": 7531,
+     "due_covered": 7476,
+     "expected_on_date": 7531,
+     "nav_on_date": 7476,
+     "not_due": 0,
+     "verified": 7476,
+     "unknown_or_unverified": 55,
+     "no_series": 0
+    },
+    "weekly": {
+     "n": 446,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 31,
+     "not_due": 446,
+     "verified": 31,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    },
+    "lifecycle_pending": {
+     "n": 146,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 4,
+     "not_due": 146,
+     "verified": 0,
+     "unknown_or_unverified": 0,
+     "no_series": 52
+    },
+    "irregular": {
+     "n": 7,
+     "due": 7,
+     "due_covered": 4,
+     "expected_on_date": 0,
+     "nav_on_date": 4,
+     "not_due": 0,
+     "verified": 4,
+     "unknown_or_unverified": 3,
+     "no_series": 0
+    }
+   },
+   "grace_excused": {
+    "not_disclosure_day_weekly_offcadence": 446,
+    "newly_discovered": 118,
+    "lifecycle_not_active": 16,
+    "grace_window": 12
+   },
+   "pool_reason": {
+    "included": 8078,
+    "lifecycle_liquidated": 445,
+    "no_nav_never": 39,
+    "stale_no_nav": 28,
+    "unknown_lifecycle": 12,
+    "discovered_today": 612,
+    "grace_new_fund": 1
+   },
+   "diff_vs_legacy": "both_pass"
+  },
+  {
+   "date": "2026-11-17",
+   "weekday": 2,
+   "full_num": 318,
+   "full_den": 8137,
+   "full_pct": 3.91,
+   "due_num": 298,
+   "due_den": 7539,
+   "due_pct": 3.95,
+   "unknown_or_unverified_due": 7241,
+   "expected_num": 298,
+   "expected_den": 7532,
+   "expected_pct": 3.96,
+   "usable_num": 8061,
+   "usable_pct": 99.07,
+   "overdue_num": 13,
+   "overdue_den": 7977,
+   "overdue_pct": 0.16,
+   "unknown_schedule_count": 0,
+   "no_series_count": 54,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": false,
+   "legacy_90_pct": 3.91,
+   "due_pass": false,
+   "full_pass": false,
+   "qualified": false,
+   "blocked_by": [
+    "full_coverage_below_88",
+    "due_coverage_below_97"
+   ],
+   "published": [
+    {
+     "at": "2026-11-17T07:30:00+08:00",
+     "status": "abandoned"
+    }
+   ],
+   "published_ok": false,
+   "by_class": {
+    "daily": {
+     "n": 7531,
+     "due": 7531,
+     "due_covered": 297,
+     "expected_on_date": 7531,
+     "nav_on_date": 297,
+     "not_due": 0,
+     "verified": 297,
+     "unknown_or_unverified": 7234,
+     "no_series": 0
+    },
+    "weekly": {
+     "n": 446,
+     "due": 1,
+     "due_covered": 1,
+     "expected_on_date": 1,
+     "nav_on_date": 15,
+     "not_due": 445,
+     "verified": 15,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    },
+    "lifecycle_pending": {
+     "n": 153,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 6,
+     "not_due": 153,
+     "verified": 0,
+     "unknown_or_unverified": 0,
+     "no_series": 54
+    },
+    "irregular": {
+     "n": 7,
+     "due": 7,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 0,
+     "not_due": 0,
+     "verified": 0,
+     "unknown_or_unverified": 7,
+     "no_series": 0
+    }
+   },
+   "grace_excused": {
+    "not_disclosure_day_weekly_offcadence": 445,
+    "newly_discovered": 125,
+    "lifecycle_not_active": 16,
+    "grace_window": 12
+   },
+   "pool_reason": {
+    "included": 8083,
+    "lifecycle_liquidated": 445,
+    "no_nav_never": 39,
+    "stale_no_nav": 28,
+    "unknown_lifecycle": 14,
+    "discovered_today": 605,
+    "grace_new_fund": 1
+   },
+   "diff_vs_legacy": "both_fail"
+  },
+  {
+   "date": "2026-11-18",
+   "weekday": 3,
+   "full_num": 7513,
+   "full_den": 8139,
+   "full_pct": 92.31,
+   "due_num": 7474,
+   "due_den": 7543,
+   "due_pct": 99.09,
+   "unknown_or_unverified_due": 69,
+   "expected_num": 7467,
+   "expected_den": 7533,
+   "expected_pct": 99.12,
+   "usable_num": 8058,
+   "usable_pct": 99.0,
+   "overdue_num": 13,
+   "overdue_den": 7976,
+   "overdue_pct": 0.16,
+   "unknown_schedule_count": 0,
+   "no_series_count": 56,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": true,
+   "legacy_90_pct": 92.31,
+   "due_pass": true,
+   "full_pass": true,
+   "qualified": true,
+   "blocked_by": [],
+   "published": [],
+   "published_ok": false,
+   "by_class": {
+    "daily": {
+     "n": 7533,
+     "due": 7533,
+     "due_covered": 7467,
+     "expected_on_date": 7533,
+     "nav_on_date": 7467,
+     "not_due": 0,
+     "verified": 7467,
+     "unknown_or_unverified": 66,
+     "no_series": 0
+    },
+    "weekly": {
+     "n": 443,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 36,
+     "not_due": 443,
+     "verified": 36,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    },
+    "lifecycle_pending": {
+     "n": 153,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 3,
+     "not_due": 153,
+     "verified": 0,
+     "unknown_or_unverified": 0,
+     "no_series": 56
+    },
+    "irregular": {
+     "n": 10,
+     "due": 10,
+     "due_covered": 7,
+     "expected_on_date": 0,
+     "nav_on_date": 7,
+     "not_due": 0,
+     "verified": 7,
+     "unknown_or_unverified": 3,
+     "no_series": 0
+    }
+   },
+   "grace_excused": {
+    "not_disclosure_day_weekly_offcadence": 443,
+    "newly_discovered": 125,
+    "lifecycle_not_active": 16,
+    "grace_window": 12
+   },
+   "pool_reason": {
+    "included": 8083,
+    "lifecycle_liquidated": 445,
+    "no_nav_never": 39,
+    "stale_no_nav": 28,
+    "unknown_lifecycle": 16,
+    "discovered_today": 603,
+    "grace_new_fund": 1
+   },
+   "diff_vs_legacy": "both_pass"
+  },
+  {
+   "date": "2026-11-19",
+   "weekday": 4,
+   "full_num": 7513,
+   "full_den": 8139,
+   "full_pct": 92.31,
+   "due_num": 7479,
+   "due_den": 7552,
+   "due_pct": 99.03,
+   "unknown_or_unverified_due": 73,
+   "expected_num": 7463,
+   "expected_den": 7533,
+   "expected_pct": 99.07,
+   "usable_num": 8056,
+   "usable_pct": 98.98,
+   "overdue_num": 13,
+   "overdue_den": 7967,
+   "overdue_pct": 0.16,
+   "unknown_schedule_count": 0,
+   "no_series_count": 56,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": true,
+   "legacy_90_pct": 92.31,
+   "due_pass": true,
+   "full_pass": true,
+   "qualified": true,
+   "blocked_by": [],
+   "published": [],
+   "published_ok": false,
+   "by_class": {
+    "daily": {
+     "n": 7533,
+     "due": 7533,
+     "due_covered": 7463,
+     "expected_on_date": 7533,
+     "nav_on_date": 7463,
+     "not_due": 0,
+     "verified": 7463,
+     "unknown_or_unverified": 70,
+     "no_series": 0
+    },
+    "weekly": {
+     "n": 434,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 29,
+     "not_due": 434,
+     "verified": 29,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    },
+    "lifecycle_pending": {
+     "n": 153,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 5,
+     "not_due": 153,
+     "verified": 0,
+     "unknown_or_unverified": 0,
+     "no_series": 56
+    },
+    "irregular": {
+     "n": 19,
+     "due": 19,
+     "due_covered": 16,
+     "expected_on_date": 0,
+     "nav_on_date": 16,
+     "not_due": 0,
+     "verified": 16,
+     "unknown_or_unverified": 3,
+     "no_series": 0
+    }
+   },
+   "grace_excused": {
+    "not_disclosure_day_weekly_offcadence": 434,
+    "newly_discovered": 125,
+    "lifecycle_not_active": 16,
+    "grace_window": 12
+   },
+   "pool_reason": {
+    "included": 8083,
+    "lifecycle_liquidated": 445,
+    "no_nav_never": 39,
+    "stale_no_nav": 28,
+    "unknown_lifecycle": 16,
+    "discovered_today": 603,
+    "grace_new_fund": 1
+   },
+   "diff_vs_legacy": "both_pass"
+  },
+  {
+   "date": "2026-11-20",
+   "weekday": 5,
+   "full_num": 8012,
+   "full_den": 8139,
+   "full_pct": 98.44,
+   "due_num": 7974,
+   "due_den": 7999,
+   "due_pct": 99.69,
+   "unknown_or_unverified_due": 25,
+   "expected_num": 7953,
+   "expected_den": 7978,
+   "expected_pct": 99.69,
+   "usable_num": 8055,
+   "usable_pct": 98.97,
+   "overdue_num": 16,
+   "overdue_den": 7979,
+   "overdue_pct": 0.2,
+   "unknown_schedule_count": 0,
+   "no_series_count": 56,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": true,
+   "legacy_90_pct": 98.44,
+   "due_pass": true,
+   "full_pass": true,
+   "qualified": true,
+   "blocked_by": [],
+   "published": [
+    {
+     "at": "2026-11-20T21:30:01+08:00",
+     "status": "failed"
+    },
+    {
+     "at": "2026-11-20T13:23:16+08:00",
+     "status": "skipped"
+    },
+    {
+     "at": "2026-11-20T13:25:33+08:00",
+     "status": "skipped"
+    },
+    {
+     "at": "2026-11-20T14:13:41+08:00",
+     "status": "skipped"
+    },
+    {
+     "at": "2026-11-20T14:18:01+08:00",
+     "status": "skipped"
+    },
+    {
+     "at": "2026-11-20T11:04:53+08:00",
+     "status": "success"
+    }
+   ],
+   "published_ok": true,
+   "by_class": {
+    "daily": {
+     "n": 7521,
+     "due": 7521,
+     "due_covered": 7499,
+     "expected_on_date": 7521,
+     "nav_on_date": 7499,
+     "not_due": 0,
+     "verified": 7499,
+     "unknown_or_unverified": 22,
+     "no_series": 0
+    },
+    "weekly": {
+     "n": 458,
+     "due": 457,
+     "due_covered": 454,
+     "expected_on_date": 457,
+     "nav_on_date": 454,
+     "not_due": 1,
+     "verified": 454,
+     "unknown_or_unverified": 3,
+     "no_series": 0
+    },
+    "lifecycle_pending": {
+     "n": 139,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 38,
+     "not_due": 139,
+     "verified": 0,
+     "unknown_or_unverified": 0,
+     "no_series": 56
+    },
+    "irregular": {
+     "n": 21,
+     "due": 21,
+     "due_covered": 21,
+     "expected_on_date": 0,
+     "nav_on_date": 21,
+     "not_due": 0,
+     "verified": 21,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    }
+   },
+   "grace_excused": {
+    "newly_discovered": 122,
+    "not_disclosure_day_weekly_offcadence": 1,
+    "lifecycle_not_active": 16,
+    "grace_window": 1
+   },
+   "pool_reason": {
+    "included": 8083,
+    "lifecycle_liquidated": 445,
+    "no_nav_never": 39,
+    "stale_no_nav": 28,
+    "unknown_lifecycle": 16,
+    "discovered_today": 603,
+    "grace_new_fund": 1
+   },
+   "diff_vs_legacy": "both_pass"
+  },
+  {
+   "date": "2026-11-23",
+   "weekday": 1,
+   "full_num": 7516,
+   "full_den": 8141,
+   "full_pct": 92.32,
+   "due_num": 7483,
+   "due_den": 7545,
+   "due_pct": 99.18,
+   "unknown_or_unverified_due": 62,
+   "expected_num": 7465,
+   "expected_den": 7524,
+   "expected_pct": 99.22,
+   "usable_num": 8057,
+   "usable_pct": 98.97,
+   "overdue_num": 16,
+   "overdue_den": 7979,
+   "overdue_pct": 0.2,
+   "unknown_schedule_count": 0,
+   "no_series_count": 56,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": true,
+   "legacy_90_pct": 92.32,
+   "due_pass": true,
+   "full_pass": true,
+   "qualified": true,
+   "blocked_by": [],
+   "published": [
+    {
+     "at": "2026-11-23T21:30:00+08:00",
+     "status": "failed"
+    },
+    {
+     "at": "2026-11-23T07:30:00+08:00",
+     "status": "skipped"
+    }
+   ],
+   "published_ok": false,
+   "by_class": {
+    "daily": {
+     "n": 7522,
+     "due": 7522,
+     "due_covered": 7463,
+     "expected_on_date": 7522,
+     "nav_on_date": 7463,
+     "not_due": 0,
+     "verified": 7463,
+     "unknown_or_unverified": 59,
+     "no_series": 0
+    },
+    "weekly": {
+     "n": 457,
+     "due": 2,
+     "due_covered": 2,
+     "expected_on_date": 2,
+     "nav_on_date": 32,
+     "not_due": 455,
+     "verified": 32,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    },
+    "lifecycle_pending": {
+     "n": 141,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 3,
+     "not_due": 141,
+     "verified": 0,
+     "unknown_or_unverified": 0,
+     "no_series": 56
+    },
+    "irregular": {
+     "n": 21,
+     "due": 21,
+     "due_covered": 18,
+     "expected_on_date": 0,
+     "nav_on_date": 18,
+     "not_due": 0,
+     "verified": 18,
+     "unknown_or_unverified": 3,
+     "no_series": 0
+    }
+   },
+   "grace_excused": {
+    "not_disclosure_day_weekly_offcadence": 455,
+    "newly_discovered": 124,
+    "lifecycle_not_active": 16,
+    "grace_window": 1
+   },
+   "pool_reason": {
+    "included": 8085,
+    "lifecycle_liquidated": 445,
+    "no_nav_never": 39,
+    "stale_no_nav": 28,
+    "unknown_lifecycle": 16,
+    "discovered_today": 601,
+    "grace_new_fund": 1
+   },
+   "diff_vs_legacy": "both_pass"
+  },
+  {
+   "date": "2026-11-24",
+   "weekday": 2,
+   "full_num": 7525,
+   "full_den": 8148,
+   "full_pct": 92.35,
+   "due_num": 7493,
+   "due_den": 7554,
+   "due_pct": 99.19,
+   "unknown_or_unverified_due": 61,
+   "expected_num": 7477,
+   "expected_den": 7535,
+   "expected_pct": 99.23,
+   "usable_num": 8058,
+   "usable_pct": 98.9,
+   "overdue_num": 16,
+   "overdue_den": 7982,
+   "overdue_pct": 0.2,
+   "unknown_schedule_count": 0,
+   "no_series_count": 62,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": true,
+   "legacy_90_pct": 92.35,
+   "due_pass": true,
+   "full_pass": true,
+   "qualified": true,
+   "blocked_by": [],
+   "published": [
+    {
+     "at": "2026-11-24T21:30:00+08:00",
+     "status": "failed"
+    },
+    {
+     "at": "2026-11-24T07:30:01+08:00",
+     "status": "skipped"
+    }
+   ],
+   "published_ok": false,
+   "by_class": {
+    "daily": {
+     "n": 7531,
+     "due": 7531,
+     "due_covered": 7473,
+     "expected_on_date": 7531,
+     "nav_on_date": 7473,
+     "not_due": 0,
+     "verified": 7473,
+     "unknown_or_unverified": 58,
+     "no_series": 0
+    },
+    "weekly": {
+     "n": 451,
+     "due": 4,
+     "due_covered": 4,
+     "expected_on_date": 4,
+     "nav_on_date": 31,
+     "not_due": 447,
+     "verified": 31,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    },
+    "lifecycle_pending": {
+     "n": 147,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 5,
+     "not_due": 147,
+     "verified": 0,
+     "unknown_or_unverified": 0,
+     "no_series": 62
+    },
+    "irregular": {
+     "n": 19,
+     "due": 19,
+     "due_covered": 16,
+     "expected_on_date": 0,
+     "nav_on_date": 16,
+     "not_due": 0,
+     "verified": 16,
+     "unknown_or_unverified": 3,
+     "no_series": 0
+    }
+   },
+   "grace_excused": {
+    "not_disclosure_day_weekly_offcadence": 447,
+    "newly_discovered": 130,
+    "lifecycle_not_active": 16,
+    "grace_window": 1
+   },
+   "pool_reason": {
+    "included": 8086,
+    "lifecycle_liquidated": 445,
+    "no_nav_never": 39,
+    "stale_no_nav": 28,
+    "unknown_lifecycle": 22,
+    "discovered_today": 594,
+    "grace_new_fund": 1
+   },
+   "diff_vs_legacy": "both_pass"
+  },
+  {
+   "date": "2026-11-25",
+   "weekday": 3,
+   "full_num": 7519,
+   "full_den": 8157,
+   "full_pct": 92.18,
+   "due_num": 7488,
+   "due_den": 7553,
+   "due_pct": 99.14,
+   "unknown_or_unverified_due": 65,
+   "expected_num": 7474,
+   "expected_den": 7536,
+   "expected_pct": 99.18,
+   "usable_num": 8061,
+   "usable_pct": 98.82,
+   "overdue_num": 16,
+   "overdue_den": 7985,
+   "overdue_pct": 0.2,
+   "unknown_schedule_count": 0,
+   "no_series_count": 68,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": true,
+   "legacy_90_pct": 92.18,
+   "due_pass": true,
+   "full_pass": true,
+   "qualified": true,
+   "blocked_by": [],
+   "published": [
+    {
+     "at": "2026-11-25T21:30:00+08:00",
+     "status": "failed"
+    },
+    {
+     "at": "2026-11-25T07:30:02+08:00",
+     "status": "skipped"
+    }
+   ],
+   "published_ok": false,
+   "by_class": {
+    "daily": {
+     "n": 7536,
+     "due": 7536,
+     "due_covered": 7474,
+     "expected_on_date": 7536,
+     "nav_on_date": 7474,
+     "not_due": 0,
+     "verified": 7474,
+     "unknown_or_unverified": 62,
+     "no_series": 0
+    },
+    "weekly": {
+     "n": 449,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 28,
+     "not_due": 449,
+     "verified": 28,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    },
+    "lifecycle_pending": {
+     "n": 155,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 3,
+     "not_due": 155,
+     "verified": 0,
+     "unknown_or_unverified": 0,
+     "no_series": 68
+    },
+    "irregular": {
+     "n": 17,
+     "due": 17,
+     "due_covered": 14,
+     "expected_on_date": 0,
+     "nav_on_date": 14,
+     "not_due": 0,
+     "verified": 14,
+     "unknown_or_unverified": 3,
+     "no_series": 0
+    }
+   },
+   "grace_excused": {
+    "not_disclosure_day_weekly_offcadence": 449,
+    "newly_discovered": 138,
+    "lifecycle_not_active": 16,
+    "grace_window": 1
+   },
+   "pool_reason": {
+    "included": 8089,
+    "lifecycle_liquidated": 445,
+    "no_nav_never": 39,
+    "stale_no_nav": 28,
+    "unknown_lifecycle": 28,
+    "discovered_today": 585,
+    "grace_new_fund": 1
+   },
+   "diff_vs_legacy": "both_pass"
+  },
+  {
+   "date": "2026-11-26",
+   "weekday": 4,
+   "full_num": 7528,
+   "full_den": 8157,
+   "full_pct": 92.29,
+   "due_num": 7499,
+   "due_den": 7565,
+   "due_pct": 99.13,
+   "unknown_or_unverified_due": 66,
+   "expected_num": 7484,
+   "expected_den": 7547,
+   "expected_pct": 99.17,
+   "usable_num": 8061,
+   "usable_pct": 98.82,
+   "overdue_num": 16,
+   "overdue_den": 7987,
+   "overdue_pct": 0.2,
+   "unknown_schedule_count": 0,
+   "no_series_count": 68,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": true,
+   "legacy_90_pct": 92.29,
+   "due_pass": true,
+   "full_pass": true,
+   "qualified": true,
+   "blocked_by": [],
+   "published": [
+    {
+     "at": "2026-11-26T21:30:00+08:00",
+     "status": "failed"
+    },
+    {
+     "at": "2026-11-26T07:30:01+08:00",
+     "status": "skipped"
+    }
+   ],
+   "published_ok": false,
+   "by_class": {
+    "daily": {
+     "n": 7547,
+     "due": 7547,
+     "due_covered": 7484,
+     "expected_on_date": 7547,
+     "nav_on_date": 7484,
+     "not_due": 0,
+     "verified": 7484,
+     "unknown_or_unverified": 63,
+     "no_series": 0
+    },
+    "weekly": {
+     "n": 440,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 28,
+     "not_due": 440,
+     "verified": 28,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    },
+    "lifecycle_pending": {
+     "n": 152,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 1,
+     "not_due": 152,
+     "verified": 0,
+     "unknown_or_unverified": 0,
+     "no_series": 68
+    },
+    "irregular": {
+     "n": 18,
+     "due": 18,
+     "due_covered": 15,
+     "expected_on_date": 0,
+     "nav_on_date": 15,
+     "not_due": 0,
+     "verified": 15,
+     "unknown_or_unverified": 3,
+     "no_series": 0
+    }
+   },
+   "grace_excused": {
+    "not_disclosure_day_weekly_offcadence": 440,
+    "newly_discovered": 135,
+    "lifecycle_not_active": 16,
+    "grace_window": 1
+   },
+   "pool_reason": {
+    "included": 8089,
+    "lifecycle_liquidated": 445,
+    "no_nav_never": 39,
+    "stale_no_nav": 28,
+    "unknown_lifecycle": 28,
+    "discovered_today": 585,
+    "grace_new_fund": 1
+   },
+   "diff_vs_legacy": "both_pass"
+  },
+  {
+   "date": "2026-11-27",
+   "weekday": 5,
+   "full_num": 8020,
+   "full_den": 8159,
+   "full_pct": 98.3,
+   "due_num": 7983,
+   "due_den": 8005,
+   "due_pct": 99.73,
+   "unknown_or_unverified_due": 22,
+   "expected_num": 7971,
+   "expected_den": 7993,
+   "expected_pct": 99.72,
+   "usable_num": 8061,
+   "usable_pct": 98.8,
+   "overdue_num": 18,
+   "overdue_den": 7999,
+   "overdue_pct": 0.23,
+   "unknown_schedule_count": 0,
+   "no_series_count": 70,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": true,
+   "legacy_90_pct": 98.3,
+   "due_pass": true,
+   "full_pass": true,
+   "qualified": true,
+   "blocked_by": [],
+   "published": [
+    {
+     "at": "2026-11-27T21:30:01+08:00",
+     "status": "failed"
+    },
+    {
+     "at": "2026-11-27T07:30:02+08:00",
+     "status": "skipped"
+    }
+   ],
+   "published_ok": false,
+   "by_class": {
+    "daily": {
+     "n": 7533,
+     "due": 7533,
+     "due_covered": 7516,
+     "expected_on_date": 7533,
+     "nav_on_date": 7516,
+     "not_due": 0,
+     "verified": 7516,
+     "unknown_or_unverified": 17,
+     "no_series": 0
+    },
+    "weekly": {
+     "n": 466,
+     "due": 460,
+     "due_covered": 455,
+     "expected_on_date": 460,
+     "nav_on_date": 455,
+     "not_due": 6,
+     "verified": 455,
+     "unknown_or_unverified": 5,
+     "no_series": 0
+    },
+    "lifecycle_pending": {
+     "n": 148,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 37,
+     "not_due": 148,
+     "verified": 0,
+     "unknown_or_unverified": 0,
+     "no_series": 70
+    },
+    "irregular": {
+     "n": 12,
+     "due": 12,
+     "due_covered": 12,
+     "expected_on_date": 0,
+     "nav_on_date": 12,
+     "not_due": 0,
+     "verified": 12,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    }
+   },
+   "grace_excused": {
+    "newly_discovered": 131,
+    "not_disclosure_day_weekly_offcadence": 6,
+    "lifecycle_not_active": 16,
+    "grace_window": 1
+   },
+   "pool_reason": {
+    "included": 8089,
+    "lifecycle_liquidated": 445,
+    "no_nav_never": 39,
+    "stale_no_nav": 28,
+    "unknown_lifecycle": 30,
+    "discovered_today": 583,
+    "grace_new_fund": 1
+   },
+   "diff_vs_legacy": "both_pass"
+  },
+  {
+   "date": "2026-11-30",
+   "weekday": 1,
+   "full_num": 7546,
+   "full_den": 8166,
+   "full_pct": 92.41,
+   "due_num": 7508,
+   "due_den": 7556,
+   "due_pct": 99.36,
+   "unknown_or_unverified_due": 48,
+   "expected_num": 7490,
+   "expected_den": 7538,
+   "expected_pct": 99.36,
+   "usable_num": 8059,
+   "usable_pct": 98.69,
+   "overdue_num": 18,
+   "overdue_den": 7993,
+   "overdue_pct": 0.23,
+   "unknown_schedule_count": 0,
+   "no_series_count": 76,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": true,
+   "legacy_90_pct": 92.41,
+   "due_pass": true,
+   "full_pass": true,
+   "qualified": true,
+   "blocked_by": [],
+   "published": [
+    {
+     "at": "2026-11-30T07:30:01+08:00",
+     "status": "skipped"
+    },
+    {
+     "at": "2026-11-30T21:30:01+08:00",
+     "status": "skipped"
+    }
+   ],
+   "published_ok": false,
+   "by_class": {
+    "daily": {
+     "n": 7536,
+     "due": 7536,
+     "due_covered": 7488,
+     "expected_on_date": 7536,
+     "nav_on_date": 7488,
+     "not_due": 0,
+     "verified": 7488,
+     "unknown_or_unverified": 48,
+     "no_series": 0
+    },
+    "weekly": {
+     "n": 457,
+     "due": 2,
+     "due_covered": 2,
+     "expected_on_date": 2,
+     "nav_on_date": 32,
+     "not_due": 455,
+     "verified": 32,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    },
+    "lifecycle_pending": {
+     "n": 155,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 8,
+     "not_due": 155,
+     "verified": 0,
+     "unknown_or_unverified": 0,
+     "no_series": 76
+    },
+    "irregular": {
+     "n": 18,
+     "due": 18,
+     "due_covered": 18,
+     "expected_on_date": 0,
+     "nav_on_date": 18,
+     "not_due": 0,
+     "verified": 18,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    }
+   },
+   "grace_excused": {
+    "not_disclosure_day_weekly_offcadence": 455,
+    "newly_discovered": 138,
+    "lifecycle_not_active": 16,
+    "grace_window": 1
+   },
+   "pool_reason": {
+    "included": 8090,
+    "lifecycle_liquidated": 445,
+    "no_nav_never": 39,
+    "stale_no_nav": 28,
+    "unknown_lifecycle": 36,
+    "discovered_today": 576,
+    "grace_new_fund": 1
+   },
+   "diff_vs_legacy": "both_pass"
+  },
+  {
+   "date": "2026-12-01",
+   "weekday": 2,
+   "full_num": 7552,
+   "full_den": 8166,
+   "full_pct": 92.48,
+   "due_num": 7523,
+   "due_den": 7647,
+   "due_pct": 98.38,
+   "unknown_or_unverified_due": 124,
+   "expected_num": 7501,
+   "expected_den": 7545,
+   "expected_pct": 99.42,
+   "usable_num": 8059,
+   "usable_pct": 98.69,
+   "overdue_num": 18,
+   "overdue_den": 7996,
+   "overdue_pct": 0.23,
+   "unknown_schedule_count": 87,
+   "no_series_count": 76,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": true,
+   "legacy_90_pct": 92.48,
+   "due_pass": true,
+   "full_pass": true,
+   "qualified": true,
+   "blocked_by": [],
+   "published": [
+    {
+     "at": "2026-12-01T07:30:01+08:00",
+     "status": "failed"
+    },
+    {
+     "at": "2026-12-01T21:30:01+08:00",
+     "status": "skipped"
+    }
+   ],
+   "published_ok": false,
+   "by_class": {
+    "daily": {
+     "n": 7539,
+     "due": 7539,
+     "due_covered": 7495,
+     "expected_on_date": 7539,
+     "nav_on_date": 7495,
+     "not_due": 0,
+     "verified": 7495,
+     "unknown_or_unverified": 44,
+     "no_series": 0
+    },
+    "weekly": {
+     "n": 457,
+     "due": 6,
+     "due_covered": 6,
+     "expected_on_date": 6,
+     "nav_on_date": 34,
+     "not_due": 451,
+     "verified": 34,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    },
+    "unknown_schedule": {
+     "n": 87,
+     "due": 87,
+     "due_covered": 7,
+     "expected_on_date": 0,
+     "nav_on_date": 7,
+     "not_due": 0,
+     "verified": 0,
+     "unknown_or_unverified": 80,
+     "no_series": 46
+    },
+    "irregular": {
+     "n": 15,
+     "due": 15,
+     "due_covered": 15,
+     "expected_on_date": 0,
+     "nav_on_date": 15,
+     "not_due": 0,
+     "verified": 15,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    },
+    "lifecycle_pending": {
+     "n": 68,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 1,
+     "not_due": 68,
+     "verified": 0,
+     "unknown_or_unverified": 0,
+     "no_series": 30
+    }
+   },
+   "grace_excused": {
+    "not_disclosure_day_weekly_offcadence": 451,
+    "lifecycle_not_active": 16,
+    "newly_discovered": 51,
+    "grace_window": 1
+   },
+   "pool_reason": {
+    "included": 8090,
+    "lifecycle_liquidated": 445,
+    "no_nav_never": 39,
+    "stale_no_nav": 28,
+    "unknown_lifecycle": 36,
+    "discovered_today": 576,
+    "grace_new_fund": 1
+   },
+   "diff_vs_legacy": "both_pass"
+  },
+  {
+   "date": "2026-12-02",
+   "weekday": 3,
+   "full_num": 7548,
+   "full_den": 8182,
+   "full_pct": 92.25,
+   "due_num": 7517,
+   "due_den": 7651,
+   "due_pct": 98.25,
+   "unknown_or_unverified_due": 134,
+   "expected_num": 7498,
+   "expected_den": 7547,
+   "expected_pct": 99.35,
+   "usable_num": 8060,
+   "usable_pct": 98.51,
+   "overdue_num": 18,
+   "overdue_den": 8000,
+   "overdue_pct": 0.23,
+   "unknown_schedule_count": 87,
+   "no_series_count": 91,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": true,
+   "legacy_90_pct": 92.25,
+   "due_pass": true,
+   "full_pass": true,
+   "qualified": true,
+   "blocked_by": [],
+   "published": [
+    {
+     "at": "2026-12-02T07:30:01+08:00",
+     "status": "failed"
+    },
+    {
+     "at": "2026-12-02T21:30:01+08:00",
+     "status": "failed"
+    }
+   ],
+   "published_ok": false,
+   "by_class": {
+    "daily": {
+     "n": 7547,
+     "due": 7547,
+     "due_covered": 7498,
+     "expected_on_date": 7547,
+     "nav_on_date": 7498,
+     "not_due": 0,
+     "verified": 7498,
+     "unknown_or_unverified": 49,
+     "no_series": 0
+    },
+    "weekly": {
+     "n": 453,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 30,
+     "not_due": 453,
+     "verified": 30,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    },
+    "unknown_schedule": {
+     "n": 87,
+     "due": 87,
+     "due_covered": 2,
+     "expected_on_date": 0,
+     "nav_on_date": 2,
+     "not_due": 0,
+     "verified": 0,
+     "unknown_or_unverified": 85,
+     "no_series": 47
+    },
+    "irregular": {
+     "n": 17,
+     "due": 17,
+     "due_covered": 17,
+     "expected_on_date": 0,
+     "nav_on_date": 17,
+     "not_due": 0,
+     "verified": 17,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    },
+    "lifecycle_pending": {
+     "n": 78,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 1,
+     "not_due": 78,
+     "verified": 0,
+     "unknown_or_unverified": 0,
+     "no_series": 44
+    }
+   },
+   "grace_excused": {
+    "not_disclosure_day_weekly_offcadence": 453,
+    "lifecycle_not_active": 16,
+    "newly_discovered": 61,
+    "grace_window": 1
+   },
+   "pool_reason": {
+    "included": 8091,
+    "lifecycle_liquidated": 445,
+    "no_nav_never": 39,
+    "stale_no_nav": 28,
+    "unknown_lifecycle": 51,
+    "grace_new_fund": 1,
+    "discovered_today": 560
+   },
+   "diff_vs_legacy": "both_pass"
+  },
+  {
+   "date": "2026-12-03",
+   "weekday": 4,
+   "full_num": 7559,
+   "full_den": 8228,
+   "full_pct": 91.87,
+   "due_num": 7525,
+   "due_den": 7659,
+   "due_pct": 98.25,
+   "unknown_or_unverified_due": 134,
+   "expected_num": 7504,
+   "expected_den": 7553,
+   "expected_pct": 99.35,
+   "usable_num": 8062,
+   "usable_pct": 97.98,
+   "overdue_num": 18,
+   "overdue_den": 7999,
+   "overdue_pct": 0.23,
+   "unknown_schedule_count": 87,
+   "no_series_count": 135,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": true,
+   "legacy_90_pct": 91.87,
+   "due_pass": true,
+   "full_pass": true,
+   "qualified": true,
+   "blocked_by": [],
+   "published": [
+    {
+     "at": "2026-12-03T21:30:01+08:00",
+     "status": "failed"
+    },
+    {
+     "at": "2026-12-03T07:30:01+08:00",
+     "status": "skipped"
+    }
+   ],
+   "published_ok": false,
+   "by_class": {
+    "daily": {
+     "n": 7553,
+     "due": 7553,
+     "due_covered": 7504,
+     "expected_on_date": 7553,
+     "nav_on_date": 7504,
+     "not_due": 0,
+     "verified": 7504,
+     "unknown_or_unverified": 49,
+     "no_series": 0
+    },
+    "weekly": {
+     "n": 446,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 32,
+     "not_due": 446,
+     "verified": 32,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    },
+    "unknown_schedule": {
+     "n": 87,
+     "due": 87,
+     "due_covered": 2,
+     "expected_on_date": 0,
+     "nav_on_date": 2,
+     "not_due": 0,
+     "verified": 0,
+     "unknown_or_unverified": 85,
+     "no_series": 47
+    },
+    "irregular": {
+     "n": 19,
+     "due": 19,
+     "due_covered": 19,
+     "expected_on_date": 0,
+     "nav_on_date": 19,
+     "not_due": 0,
+     "verified": 19,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    },
+    "lifecycle_pending": {
+     "n": 123,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 2,
+     "not_due": 123,
+     "verified": 0,
+     "unknown_or_unverified": 0,
+     "no_series": 88
+    }
+   },
+   "grace_excused": {
+    "not_disclosure_day_weekly_offcadence": 446,
+    "lifecycle_not_active": 16,
+    "newly_discovered": 106,
+    "grace_window": 1
+   },
+   "pool_reason": {
+    "included": 8093,
+    "lifecycle_liquidated": 445,
+    "no_nav_never": 39,
+    "stale_no_nav": 28,
+    "unknown_lifecycle": 95,
+    "grace_new_fund": 1,
+    "discovered_today": 514
+   },
+   "diff_vs_legacy": "both_pass"
+  },
+  {
+   "date": "2026-12-04",
+   "weekday": 5,
+   "full_num": 8035,
+   "full_den": 8228,
+   "full_pct": 97.65,
+   "due_num": 8021,
+   "due_den": 8099,
+   "due_pct": 99.04,
+   "unknown_or_unverified_due": 78,
+   "expected_num": 7978,
+   "expected_den": 8001,
+   "expected_pct": 99.71,
+   "usable_num": 8062,
+   "usable_pct": 97.98,
+   "overdue_num": 20,
+   "overdue_den": 8009,
+   "overdue_pct": 0.25,
+   "unknown_schedule_count": 77,
+   "no_series_count": 135,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": true,
+   "legacy_90_pct": 97.65,
+   "due_pass": true,
+   "full_pass": true,
+   "qualified": true,
+   "blocked_by": [],
+   "published": [
+    {
+     "at": "2026-12-04T15:28:55+08:00",
+     "status": "failed"
+    },
+    {
+     "at": "2026-12-04T15:31:46+08:00",
+     "status": "failed"
+    },
+    {
+     "at": "2026-12-04T07:30:01+08:00",
+     "status": "skipped"
+    },
+    {
+     "at": "2026-12-04T16:19:58+08:00",
+     "status": "skipped"
+    },
+    {
+     "at": "2026-12-04T15:40:49+08:00",
+     "status": "success"
+    },
+    {
+     "at": "2026-12-04T16:06:58+08:00",
+     "status": "success"
+    },
+    {
+     "at": "2026-12-04T21:30:01+08:00",
+     "status": "success"
+    }
+   ],
+   "published_ok": true,
+   "by_class": {
+    "daily": {
+     "n": 7536,
+     "due": 7536,
+     "due_covered": 7518,
+     "expected_on_date": 7536,
+     "nav_on_date": 7518,
+     "not_due": 0,
+     "verified": 7518,
+     "unknown_or_unverified": 18,
+     "no_series": 0
+    },
+    "weekly": {
+     "n": 473,
+     "due": 465,
+     "due_covered": 460,
+     "expected_on_date": 465,
+     "nav_on_date": 460,
+     "not_due": 8,
+     "verified": 460,
+     "unknown_or_unverified": 5,
+     "no_series": 0
+    },
+    "unknown_schedule": {
+     "n": 77,
+     "due": 77,
+     "due_covered": 22,
+     "expected_on_date": 0,
+     "nav_on_date": 22,
+     "not_due": 0,
+     "verified": 0,
+     "unknown_or_unverified": 55,
+     "no_series": 47
+    },
+    "irregular": {
+     "n": 21,
+     "due": 21,
+     "due_covered": 21,
+     "expected_on_date": 0,
+     "nav_on_date": 21,
+     "not_due": 0,
+     "verified": 21,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    },
+    "lifecycle_pending": {
+     "n": 121,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 14,
+     "not_due": 121,
+     "verified": 0,
+     "unknown_or_unverified": 0,
+     "no_series": 88
+    }
+   },
+   "grace_excused": {
+    "not_disclosure_day_weekly_offcadence": 8,
+    "lifecycle_not_active": 16,
+    "newly_discovered": 104,
+    "grace_window": 1
+   },
+   "pool_reason": {
+    "included": 8093,
+    "lifecycle_liquidated": 445,
+    "no_nav_never": 39,
+    "stale_no_nav": 28,
+    "unknown_lifecycle": 95,
+    "grace_new_fund": 1,
+    "discovered_today": 514
+   },
+   "diff_vs_legacy": "both_pass"
+  },
+  {
+   "date": "2026-12-07",
+   "weekday": 1,
+   "full_num": 7550,
+   "full_den": 8228,
+   "full_pct": 91.76,
+   "due_num": 7514,
+   "due_den": 7639,
+   "due_pct": 98.36,
+   "unknown_or_unverified_due": 125,
+   "expected_num": 7494,
+   "expected_den": 7543,
+   "expected_pct": 99.35,
+   "usable_num": 8060,
+   "usable_pct": 97.96,
+   "overdue_num": 49,
+   "overdue_den": 8011,
+   "overdue_pct": 0.61,
+   "unknown_schedule_count": 77,
+   "no_series_count": 135,
+   "date_anomaly_pct": 0.0,
+   "legacy_90_pass": true,
+   "legacy_90_pct": 91.76,
+   "due_pass": true,
+   "full_pass": true,
+   "qualified": true,
+   "blocked_by": [],
+   "published": [
+    {
+     "at": "2026-12-07T07:30:01+08:00",
+     "status": "skipped"
+    },
+    {
+     "at": "2026-12-07T21:30:02+08:00",
+     "status": "skipped"
+    }
+   ],
+   "published_ok": false,
+   "by_class": {
+    "daily": {
+     "n": 7541,
+     "due": 7541,
+     "due_covered": 7492,
+     "expected_on_date": 7541,
+     "nav_on_date": 7492,
+     "not_due": 0,
+     "verified": 7492,
+     "unknown_or_unverified": 49,
+     "no_series": 0
+    },
+    "weekly": {
+     "n": 470,
+     "due": 2,
+     "due_covered": 2,
+     "expected_on_date": 2,
+     "nav_on_date": 37,
+     "not_due": 468,
+     "verified": 37,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    },
+    "unknown_schedule": {
+     "n": 77,
+     "due": 77,
+     "due_covered": 5,
+     "expected_on_date": 0,
+     "nav_on_date": 5,
+     "not_due": 0,
+     "verified": 0,
+     "unknown_or_unverified": 72,
+     "no_series": 47
+    },
+    "irregular": {
+     "n": 19,
+     "due": 19,
+     "due_covered": 15,
+     "expected_on_date": 0,
+     "nav_on_date": 15,
+     "not_due": 0,
+     "verified": 15,
+     "unknown_or_unverified": 4,
+     "no_series": 0
+    },
+    "lifecycle_pending": {
+     "n": 121,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 1,
+     "not_due": 121,
+     "verified": 0,
+     "unknown_or_unverified": 0,
+     "no_series": 88
+    }
+   },
+   "grace_excused": {
+    "not_disclosure_day_weekly_offcadence": 468,
+    "lifecycle_not_active": 16,
+    "newly_discovered": 104,
+    "grace_window": 1
+   },
+   "pool_reason": {
+    "included": 8093,
+    "lifecycle_liquidated": 445,
+    "no_nav_never": 39,
+    "stale_no_nav": 28,
+    "unknown_lifecycle": 95,
+    "grace_new_fund": 1,
+    "discovered_today": 514
+   },
+   "diff_vs_legacy": "both_pass"
+  },
+  {
+   "date": "2026-12-08",
+   "weekday": 2,
+   "full_num": 7560,
+   "full_den": 8228,
+   "full_pct": 91.88,
+   "due_num": 7526,
+   "due_den": 7644,
+   "due_pct": 98.46,
+   "unknown_or_unverified_due": 118,
+   "expected_num": 7508,
+   "expected_den": 7552,
+   "expected_pct": 99.42,
+   "usable_num": 8060,
+   "usable_pct": 97.96,
+   "overdue_num": 49,
+   "overdue_den": 8015,
+   "overdue_pct": 0.61,
+   "unknown_schedule_count": 75,
+   "no_series_count": 135,
+   "date_anomaly_pct": 0.003364,
+   "legacy_90_pass": true,
+   "legacy_90_pct": 91.88,
+   "due_pass": true,
+   "full_pass": true,
+   "qualified": true,
+   "blocked_by": [],
+   "published": [
+    {
+     "at": "2026-12-08T07:30:01+08:00",
+     "status": "failed"
+    },
+    {
+     "at": "2026-12-08T13:24:58+08:00",
+     "status": "success"
+    },
+    {
+     "at": "2026-12-08T23:01:38+08:00",
+     "status": "success"
+    }
+   ],
+   "published_ok": true,
+   "by_class": {
+    "daily": {
+     "n": 7545,
+     "due": 7545,
+     "due_covered": 7501,
+     "expected_on_date": 7545,
+     "nav_on_date": 7501,
+     "not_due": 0,
+     "verified": 7501,
+     "unknown_or_unverified": 44,
+     "no_series": 0
+    },
+    "weekly": {
+     "n": 470,
+     "due": 7,
+     "due_covered": 7,
+     "expected_on_date": 7,
+     "nav_on_date": 38,
+     "not_due": 463,
+     "verified": 38,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    },
+    "unknown_schedule": {
+     "n": 75,
+     "due": 75,
+     "due_covered": 5,
+     "expected_on_date": 0,
+     "nav_on_date": 5,
+     "not_due": 0,
+     "verified": 0,
+     "unknown_or_unverified": 70,
+     "no_series": 47
+    },
+    "irregular": {
+     "n": 17,
+     "due": 17,
+     "due_covered": 13,
+     "expected_on_date": 0,
+     "nav_on_date": 13,
+     "not_due": 0,
+     "verified": 13,
+     "unknown_or_unverified": 4,
+     "no_series": 0
+    },
+    "lifecycle_pending": {
+     "n": 121,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 3,
+     "not_due": 121,
+     "verified": 0,
+     "unknown_or_unverified": 0,
+     "no_series": 88
+    }
+   },
+   "grace_excused": {
+    "not_disclosure_day_weekly_offcadence": 463,
+    "lifecycle_not_active": 16,
+    "newly_discovered": 104,
+    "grace_window": 1
+   },
+   "pool_reason": {
+    "included": 8093,
+    "lifecycle_liquidated": 445,
+    "no_nav_never": 39,
+    "stale_no_nav": 28,
+    "unknown_lifecycle": 95,
+    "grace_new_fund": 1,
+    "discovered_today": 514
+   },
+   "diff_vs_legacy": "both_pass"
+  },
+  {
+   "date": "2026-12-09",
+   "weekday": 3,
+   "full_num": 7819,
+   "full_den": 8742,
+   "full_pct": 89.44,
+   "due_num": 7774,
+   "due_den": 7899,
+   "due_pct": 98.42,
+   "unknown_or_unverified_due": 125,
+   "expected_num": 7761,
+   "expected_den": 7811,
+   "expected_pct": 99.36,
+   "usable_num": 8348,
+   "usable_pct": 95.49,
+   "overdue_num": 55,
+   "overdue_den": 8277,
+   "overdue_pct": 0.66,
+   "unknown_schedule_count": 71,
+   "no_series_count": 359,
+   "date_anomaly_pct": 0.008431,
+   "legacy_90_pass": false,
+   "legacy_90_pct": 89.44,
+   "due_pass": true,
+   "full_pass": true,
+   "qualified": true,
+   "blocked_by": [],
+   "published": [
+    {
+     "at": "2026-12-09T21:30:02+08:00",
+     "status": "failed"
+    },
+    {
+     "at": "2026-12-09T07:30:01+08:00",
+     "status": "success"
+    }
+   ],
+   "published_ok": true,
+   "by_class": {
+    "daily": {
+     "n": 7811,
+     "due": 7811,
+     "due_covered": 7761,
+     "expected_on_date": 7811,
+     "nav_on_date": 7761,
+     "not_due": 0,
+     "verified": 7761,
+     "unknown_or_unverified": 50,
+     "no_series": 0
+    },
+    "weekly": {
+     "n": 466,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 26,
+     "not_due": 466,
+     "verified": 26,
+     "unknown_or_unverified": 0,
+     "no_series": 0
+    },
+    "unknown_schedule": {
+     "n": 71,
+     "due": 71,
+     "due_covered": 1,
+     "expected_on_date": 0,
+     "nav_on_date": 1,
+     "not_due": 0,
+     "verified": 0,
+     "unknown_or_unverified": 70,
+     "no_series": 47
+    },
+    "irregular": {
+     "n": 17,
+     "due": 17,
+     "due_covered": 12,
+     "expected_on_date": 0,
+     "nav_on_date": 12,
+     "not_due": 0,
+     "verified": 12,
+     "unknown_or_unverified": 5,
+     "no_series": 0
+    },
+    "lifecycle_pending": {
+     "n": 377,
+     "due": 0,
+     "due_covered": 0,
+     "expected_on_date": 0,
+     "nav_on_date": 19,
+     "not_due": 377,
+     "verified": 0,
+     "unknown_or_unverified": 0,
+     "no_series": 312
+    }
+   },
+   "grace_excused": {
+    "not_disclosure_day_weekly_offcadence": 466,
+    "lifecycle_not_active": 16,
+    "newly_discovered": 360,
+    "grace_window": 1
+   },
+   "pool_reason": {
+    "included": 8383,
+    "lifecycle_liquidated": 445,
+    "no_nav_never": 39,
+    "stale_no_nav": 28,
+    "unknown_lifecycle": 319,
+    "grace_new_fund": 1
+   },
+   "diff_vs_legacy": "new_only_admits"
+  }
+ ],
+ "cross_check": [
+  {
+   "date": "2026-10-15",
+   "navcadence": {
+    "exact_date": {
+     "num": 0,
+     "den": 0,
+     "pct": null
+    },
+    "expected_disclosure": {
+     "num": 0,
+     "den": 0,
+     "pct": null
+    },
+    "usable_nav": {
+     "num": 0,
+     "den": 0,
+     "pct": null
+    },
+    "overdue_disclosure_rate": {
+     "num": 0,
+     "den": 0,
+     "pct": null
+    },
+    "unknown_schedule_count": 0
+   },
+   "policy": {
+    "exact": {
+     "num": 0,
+     "den": 0,
+     "pct": null
+    },
+    "expected": {
+     "num": 0,
+     "den": 0,
+     "pct": null
+    },
+    "usable": {
+     "num": 0,
+     "den": 0,
+     "pct": null
+    },
+    "overdue": {
+     "num": 0,
+     "den": 0,
+     "pct": null
+    },
+    "unknown": 0
+   },
+   "match": {
+    "exact": true,
+    "expected": true,
+    "usable": true,
+    "overdue": true,
+    "unknown": true
+   }
+  },
+  {
+   "date": "2026-11-12",
+   "navcadence": {
+    "exact_date": {
+     "num": 7520,
+     "den": 8130,
+     "pct": 92.5
+    },
+    "expected_disclosure": {
+     "num": 7487,
+     "den": 7588,
+     "pct": 98.67
+    },
+    "usable_nav": {
+     "num": 7935,
+     "den": 8130,
+     "pct": 97.6
+    },
+    "overdue_disclosure_rate": {
+     "num": 101,
+     "den": 7962,
+     "pct": 1.27
+    },
+    "unknown_schedule_count": 0
+   },
+   "policy": {
+    "exact": {
+     "num": 7520,
+     "den": 8130,
+     "pct": 92.5
+    },
+    "expected": {
+     "num": 7487,
+     "den": 7588,
+     "pct": 98.67
+    },
+    "usable": {
+     "num": 8059,
+     "den": 8130,
+     "pct": 99.13
+    },
+    "overdue": {
+     "num": 9,
+     "den": 7962,
+     "pct": 0.11
+    },
+    "unknown": 0
+   },
+   "match": {
+    "exact": true,
+    "expected": true,
+    "usable": false,
+    "overdue": false,
+    "unknown": true
+   }
+  },
+  {
+   "date": "2026-12-09",
+   "navcadence": {
+    "exact_date": {
+     "num": 7819,
+     "den": 8742,
+     "pct": 89.44
+    },
+    "expected_disclosure": {
+     "num": 7761,
+     "den": 7811,
+     "pct": 99.36
+    },
+    "usable_nav": {
+     "num": 8348,
+     "den": 8742,
+     "pct": 95.49
+    },
+    "overdue_disclosure_rate": {
+     "num": 55,
+     "den": 8277,
+     "pct": 0.66
+    },
+    "unknown_schedule_count": 71
+   },
+   "policy": {
+    "exact": {
+     "num": 7819,
+     "den": 8742,
+     "pct": 89.44
+    },
+    "expected": {
+     "num": 7761,
+     "den": 7811,
+     "pct": 99.36
+    },
+    "usable": {
+     "num": 8348,
+     "den": 8742,
+     "pct": 95.49
+    },
+    "overdue": {
+     "num": 55,
+     "den": 8277,
+     "pct": 0.66
+    },
+    "unknown": 71
+   },
+   "match": {
+    "exact": true,
+    "expected": true,
+    "usable": true,
+    "overdue": true,
+    "unknown": true
+   }
+  }
+ ],
+ "pool_diff": {
+  "business_date": "2026-12-09",
+  "active_n": 8754,
+  "included_n": 8742,
+  "diff_n": 12,
+  "active_not_in_pool": [
+   {
+    "fcode": "001046",
+    "name": "华夏可转债增强债券I",
+    "fund_status": "active",
+    "estab_date": "2016-09-27",
+    "first_nav": "2016-09-27",
+    "last_nav": "2016-09-27",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "001785",
+    "name": "民生加银岁岁增利债券D",
+    "fund_status": "active",
+    "estab_date": "2015-08-17",
+    "first_nav": "2015-08-17",
+    "last_nav": "2017-09-22",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "003443",
+    "name": "招商招惠3个月定期开放债券C",
+    "fund_status": "active",
+    "estab_date": "2016-12-07",
+    "first_nav": "2016-12-07",
+    "last_nav": "2016-12-07",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "003451",
+    "name": "招商招信定开债C",
+    "fund_status": "active",
+    "estab_date": "2017-03-10",
+    "first_nav": "2017-03-10",
+    "last_nav": "2017-03-10",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "004638",
+    "name": "华夏鼎兴债券C",
+    "fund_status": "active",
+    "estab_date": "2018-01-12",
+    "first_nav": "2018-01-12",
+    "last_nav": "2021-11-24",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "004832",
+    "name": "汇添富鑫泽定开债C",
+    "fund_status": "active",
+    "estab_date": "2018-03-08",
+    "first_nav": "2018-03-08",
+    "last_nav": "2018-03-08",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "005365",
+    "name": "华夏鼎顺三个月定开债C",
+    "fund_status": "active",
+    "estab_date": "2018-08-06",
+    "first_nav": "2018-08-06",
+    "last_nav": "2018-08-06",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "005411",
+    "name": "汇添富鑫盛定开债C",
+    "fund_status": "active",
+    "estab_date": "2018-04-16",
+    "first_nav": "2018-04-16",
+    "last_nav": "2018-04-16",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "005591",
+    "name": "汇添富鑫永定开债C",
+    "fund_status": "active",
+    "estab_date": "2018-01-25",
+    "first_nav": "2018-01-25",
+    "last_nav": "2021-09-02",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "005649",
+    "name": "招商添琪3个月定开债C",
+    "fund_status": "active",
+    "estab_date": "2018-03-01",
+    "first_nav": "2018-03-01",
+    "last_nav": "2018-03-01",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "005858",
+    "name": "汇添富鑫成定开债C",
+    "fund_status": "active",
+    "estab_date": "2018-04-26",
+    "first_nav": "2018-04-26",
+    "last_nav": "2018-04-26",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "005863",
+    "name": "华夏鼎禄三个月定开债券C",
+    "fund_status": "active",
+    "estab_date": "2018-10-11",
+    "first_nav": "2018-10-11",
+    "last_nav": "2018-10-11",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "006108",
+    "name": "招商添利6个月定开债发起式C",
+    "fund_status": "active",
+    "estab_date": "2018-06-27",
+    "first_nav": "2018-06-27",
+    "last_nav": "2018-06-27",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "006394",
+    "name": "招商添德3个月定开债C",
+    "fund_status": "active",
+    "estab_date": "2018-09-12",
+    "first_nav": "2018-09-12",
+    "last_nav": "2018-09-12",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "007174",
+    "name": "招商添旭定开债发起式C",
+    "fund_status": "active",
+    "estab_date": "2019-04-10",
+    "first_nav": "2019-04-10",
+    "last_nav": "2019-04-10",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "007989",
+    "name": "融通通恒63个月定开债券C",
+    "fund_status": "active",
+    "estab_date": "2020-08-07",
+    "first_nav": "2020-08-07",
+    "last_nav": "2020-08-07",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "008464",
+    "name": "招商添瑞1年定开债C",
+    "fund_status": "active",
+    "estab_date": "2020-04-26",
+    "first_nav": "2020-04-26",
+    "last_nav": "2020-04-26",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "009760",
+    "name": "鹏扬淳安66个月定开债C",
+    "fund_status": "active",
+    "estab_date": "2020-07-21",
+    "first_nav": "2020-07-21",
+    "last_nav": "2020-07-21",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "010464",
+    "name": "鹏扬淳稳66个月定开债C",
+    "fund_status": "active",
+    "estab_date": "2020-10-29",
+    "first_nav": "2020-10-29",
+    "last_nav": "2020-10-29",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "012133",
+    "name": "招商添浩纯债D",
+    "fund_status": "active",
+    "estab_date": "2021-05-12",
+    "first_nav": "2021-05-12",
+    "last_nav": "2024-05-27",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "012165",
+    "name": "工银彭博国开债1-3年指数E",
+    "fund_status": "active",
+    "estab_date": "2021-04-30",
+    "first_nav": "2021-06-25",
+    "last_nav": "2023-04-06",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "012425",
+    "name": "汇添富鑫弘定开债C",
+    "fund_status": "active",
+    "estab_date": "2022-01-21",
+    "first_nav": "2022-01-21",
+    "last_nav": "2022-01-21",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "014487",
+    "name": "汇添富淳享一年定开债券发起式C",
+    "fund_status": "active",
+    "estab_date": "2022-08-01",
+    "first_nav": "2022-08-01",
+    "last_nav": "2022-08-01",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "015363",
+    "name": "汇添富鑫裕一年定开债发起式C",
+    "fund_status": "active",
+    "estab_date": "2022-06-27",
+    "first_nav": "2022-06-27",
+    "last_nav": "2022-06-27",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "020077",
+    "name": "建信稳定鑫利债券D",
+    "fund_status": "active",
+    "estab_date": "2023-12-05",
+    "first_nav": "2023-12-05",
+    "last_nav": "2023-12-18",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "020809",
+    "name": "泰康悦享60天持有期债券D",
+    "fund_status": "active",
+    "estab_date": "2024-08-01",
+    "first_nav": "2024-08-01",
+    "last_nav": "2024-08-01",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "025344",
+    "name": "民生加银睿通3个月定开发起式C",
+    "fund_status": "active",
+    "estab_date": "2025-09-01",
+    "first_nav": "2025-09-04",
+    "last_nav": "2025-09-17",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "960027",
+    "name": "博时信用债券R",
+    "fund_status": "active",
+    "estab_date": "2016-01-26",
+    "first_nav": "2016-09-08",
+    "last_nav": "2018-11-14",
+    "nav_on_date": 0
+   }
+  ],
+  "in_pool_but_not_active": [
+   {
+    "fcode": "008516",
+    "name": "浦银盛熙一年定开债券",
+    "fund_status": "stale",
+    "estab_date": "2020-03-30",
+    "first_nav": "2020-03-30",
+    "last_nav": "2026-09-15",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "008549",
+    "name": "汇安中债-广西信用债A",
+    "fund_status": "stale",
+    "estab_date": "2019-12-27",
+    "first_nav": "2019-12-27",
+    "last_nav": "2026-10-23",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "008550",
+    "name": "汇安中债-广西信用债C",
+    "fund_status": "stale",
+    "estab_date": "2019-12-27",
+    "first_nav": "2019-12-27",
+    "last_nav": "2026-10-23",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "008904",
+    "name": "华安安腾一年定开债",
+    "fund_status": "stale",
+    "estab_date": "2020-04-22",
+    "first_nav": "2020-04-22",
+    "last_nav": "2026-09-15",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "010254",
+    "name": "嘉实丰年一年定期纯债债券A",
+    "fund_status": "stale",
+    "estab_date": "2021-06-07",
+    "first_nav": "2021-06-07",
+    "last_nav": "2026-09-14",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "010255",
+    "name": "嘉实丰年一年定期纯债债券C",
+    "fund_status": "stale",
+    "estab_date": "2021-06-07",
+    "first_nav": "2021-06-07",
+    "last_nav": "2026-09-14",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "014384",
+    "name": "国投瑞银顺腾一年定开债发起式",
+    "fund_status": "stale",
+    "estab_date": "2022-06-09",
+    "first_nav": "2022-06-09",
+    "last_nav": "2026-09-02",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "015263",
+    "name": "淳厚稳荣一年定开债发起",
+    "fund_status": "stale",
+    "estab_date": "2022-06-08",
+    "first_nav": "2022-06-08",
+    "last_nav": "2026-11-13",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "015647",
+    "name": "淳厚中证同业存单AAA指数7天持有",
+    "fund_status": "stale",
+    "estab_date": "2022-05-20",
+    "first_nav": "2022-05-20",
+    "last_nav": "2026-11-13",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "019406",
+    "name": "富达裕达纯债A",
+    "fund_status": "stale",
+    "estab_date": "2023-11-22",
+    "first_nav": "2023-11-22",
+    "last_nav": "2026-09-08",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "019407",
+    "name": "富达裕达纯债C",
+    "fund_status": "stale",
+    "estab_date": "2023-11-22",
+    "first_nav": "2023-11-22",
+    "last_nav": "2026-09-08",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "019836",
+    "name": "大摩恒利债券A",
+    "fund_status": "stale",
+    "estab_date": "2024-04-15",
+    "first_nav": "2024-04-15",
+    "last_nav": "2026-09-01",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "019837",
+    "name": "大摩恒利债券C",
+    "fund_status": "stale",
+    "estab_date": "2024-04-15",
+    "first_nav": "2024-04-15",
+    "last_nav": "2026-09-01",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "519324",
+    "name": "浦银盛鑫定开债券A",
+    "fund_status": "stale",
+    "estab_date": "2016-07-11",
+    "first_nav": "2016-07-11",
+    "last_nav": "2026-09-08",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "519325",
+    "name": "浦银盛鑫定开债券C",
+    "fund_status": "stale",
+    "estab_date": "2016-07-11",
+    "first_nav": "2016-07-11",
+    "last_nav": "2026-09-08",
+    "nav_on_date": 0
+   },
+   {
+    "fcode": "519722",
+    "name": "交银裕惠纯债债券",
+    "fund_status": "stale",
+    "estab_date": "2013-03-13",
+    "first_nav": "2020-07-26",
+    "last_nav": "2026-09-14",
+    "nav_on_date": 0
+   }
+  ],
+  "by_reason": {
+   "included": 8383,
+   "lifecycle_liquidated": 445,
+   "no_nav_never": 39,
+   "stale_no_nav": 28,
+   "unknown_lifecycle": 319,
+   "grace_new_fund": 1
+  },
+  "should_disclose_size": 8742,
+  "screening_size": 7819,
+  "unknown_lifecycle": 319
+ }
+}

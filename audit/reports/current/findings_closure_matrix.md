@@ -463,3 +463,47 @@ Stage 6.7 新增 6 项（F-51…F-56），其中 5 项本轮修复并在生产�
 | F-55 锁释放 | ✓ | ✓ | ✓ |
 | F-56 门禁分母 | ✗ | ✓ | ✗ |
 
+
+---
+
+## Stage 6.8 更新（2026-12-10 17:40，生产 1.0.7 / `sha256:7a72ea02…` / schema 0058 / generation 97）
+
+Stage 6.7 遗留的 5 项分析缺陷（F-46…F-50）与口径决策项 F-56 本轮全部落地；另新增 3 项（F-57 入口事故、F-58 备份 manifest 的 nav 语义、F-59 freshness 噪声）。**FIXED 指「代码 + 验证证据 + 生产生效」，不等于历史残留已消失**（`fund_metric_invalid` 296,100 行旧契约、`fund_metric_daily` 的 12-04 旧行、57 行 legacy 证据都仍在库内）。
+
+| ID | 级别 | 缺陷 | 代码实现 | 隔离验证 | 生产生效 | 状态 |
+| --- | --- | --- | --- | --- | --- | --- |
+| **F-46** | P0 | 收益还原链：`(g or 0.0)/100` 与 `append(0.0)` 把缺失当零收益；单位净值价格代理无旗标 | ✓ `window.py` 重写：禁止零补齐、跨缺口水平还原、拆分识别、`dropped_obs`、`BASIS_QUALITY` 五档 | ✓ `test_metric_reference` 15 项（含分红 +3%、拆分记 0、无基期不计） | ✓ 12.1 契约 75,546 行，primary 8,298 / proxy_accum 47，dropped 874 只 | **FIXED（残留见下）** |
+| **F-47** | P0 | sortino 分子用 rf 把 0–1.64% 正收益算作下行；年化用窗口名义跨度 | ✓ `risk.py`：`mar_per` 复利折算、分子 `(annual − MAR)`、输出 freq / mar_per / downside_dev；年化改用 `return_span_days` | ✓ `test_metric_reference` + `test_metric_daily` 双口径用例 | ✓ 7,058 / 7,182 只 sortino 变化，方向由公式确定 | **FIXED** |
+| **F-48** | P1 | 阈值不可复现：q70 / floor / 母体 / winsor / exit band 未落库，`dynamic_inactive` 误报 | ✓ 0058 `screen_threshold_meta` 10 键 × scope + `WINSOR_RANGE` + `threshold_evidence()` + `/api/v1/screen/thresholds`；`load_frozen` 合并 meta | ✓ `test_stage68_thresholds` 6 项 | ✓ gen97 批 `daily-2026-12-09-v11`：mother_n 2,199、q70 55.7225、floor 62.0、inactive true | **FIXED（母体清单仍缺）** |
+| **F-49** | P1 | 榜单缺业务目标、多榜共用 `rank_score`、core10 非 core 子集 | ✓ `board_catalog.py` 8 榜契约 + `/api/v1/meta/boards` | ✓ `test_board_catalog` 4 项 | ✓ gen97 重合：core∩stable 19（0.339）、core10∩core 9（0.209） | **PARTIAL**（父榜未强制子集） |
+| **F-50** | P1 | 策略证据只在后台日志，用户看到的是「正式榜单」 | ✓ `strategy_evidence.py` + `/api/v1/strategy/evidence`，并注入 publications / rankings 的 meta | ✓ `test_strategy_evidence` 6 项 | ✓ LEVEL_1_RESEARCH / research_only true / INSUFFICIENT | **FIXED** |
+| **F-56** | P0 | 90% 全量应披露池门禁结构性不可达 | ✓ `coverage_policy.py`（到期 97% + 全量 88% + 日期 5%）+ runcontext 接管 + gate check + `daily.publish_gate()` | ✓ `test_coverage_policy` 18 项 + `test_stage68_policy` 14 项 + 40 日回放 | ✓ gen97 按双门禁发布（到期 98.42%、全量 89.44%） | **FIXED（试点 ACTIVE）** |
+| **F-57** | P1 | `entrypoint.sh` 无条件 `exec serve`，`docker run` 传入的备份命令被忽略 → 16:19 生产在维护窗口外被自动迁移 | ✓ 参数个数大于 0 时改为 `exec` 传入命令 + `tests/test_entrypoint.py` 守护 | ✓ 单测 | ✓ 1.0.7 起生效 | **FIXED** |
+| **F-58** | P2 | 备份 manifest 的 `db.nav_as_of` 取 `max(nav_date)`，与已发布 nav_as_of 不一致（12-09 vs 12-08） | ✗ 未改 | — | — | **OPEN** |
+| **F-59** | P2 | `/rankings` meta 的 `freshness_status=blocked` 与 `nav_behind_business_date / metric_not_current` 出现在已发布 run 上 | ✗ 未改 | — | — | **OPEN** |
+| **F-60** | P1 | 到期覆盖率**不含周频基金**：`due_universe_size 7,899` = daily 7,811 + irregular 17 + unknown_schedule 71，weekly 466 只全判 `not_due`；`expected_disclosure_coverage` 实为 daily 子集 99.36% | ✗ 未改（需按周频日历判定到期日） | — | — | **OPEN** |
+
+**统计（60 项 = F-01…F-60）**：**FIXED 51 / PARTIAL 3（F-10、F-39、F-42）/ OPEN 4（F-29、F-58、F-59、F-60）/ BY-DESIGN 1（F-34）/ DEFERRED 1（F-21）**。
+- 与 Stage 6.7 的差异：56 → 60 项；F-46…F-50 由 OPEN 转 FIXED（F-49 留 PARTIAL），F-56 由 OPEN 转 FIXED（试点 ACTIVE），新增 F-57 / F-58 / F-59 / F-60。
+- **F-49 改判 PARTIAL 的理由**：契约已落库并可读，但「父榜强制子集」「stable/core 高重合」属设计层，本轮按用户 §10.4 不改权重、不新增榜单。
+- **F-46 保留残留**：`proxy_price` 在债券池 0 只触发、未在真实样本验证；`proxy_accum` 47 只的「累计净值 ≡ 分红再投资总收益」等价性未独立验证，故 Return Reconstruction 整体仍判 **PARTIAL**。
+
+**三态核对（Stage 6.8）**
+
+| 项 | 代码实现 | 隔离验证 | 生产生效 |
+| --- | --- | --- | --- |
+| F-46 收益还原 | ✓ | ✓ | ✓（12.1 契约 75,546 行） |
+| F-47 公式语义 | ✓ | ✓ | ✓（sortino 7,058 只变化） |
+| F-48 阈值证据 | ✓ | ✓ | ✓（gen97 meta 10 键） |
+| F-49 榜单契约 | ✓ | ✓ | ✓（口径 API）/ ✗（子集约束） |
+| F-50 策略证据 | ✓ | ✓ | ✓（三个 API 位置） |
+| F-56 双门禁 | ✓ | ✓ | ✓（试点 ACTIVE） |
+| F-57 入口透传 | ✓ | ✓ | ✓ |
+| F-58 / F-59 / F-60 | ✗ | — | — |
+
+**F-60 的直接影响**：到期覆盖率 98.42% 只在 daily / irregular / unknown_schedule 三类的 7,899 只上成立；weekly 466 只既不进分母也不进分子，`expected_disclosure_coverage 99.36%` 也只是 daily 子集的读数。因此 D-59（97%/88% 是否转正式）必须先解决周频到期日历，否则「到期覆盖率」这个名字会被误读成全市场完成率。
+
+**新增观察**
+1. **12-09 的 89.44% 距 88% 只有 1.44 pp**（143 只），且 319 只 unknown_lifecycle 中 224 只将于 **2027-01-07** 转入到期分母 → 到期覆盖率将跌到约 94.6%，双门禁届时会真的拦停。这不是「再调阈值」能解决的，需要披露日历侧的真实证据（基金合同 / 成立日 / 份额状态）。
+2. `verify --db` 与 `publish_verify` 在 gen97 均通过，但 `cross_sample` 本轮无可比样本（F-20 的 coverage_alarm 为 unknown）——独立跨源证据仍依赖 EID 抽样，不能靠东财系内部配对。
+3. 1.0.6 上暴露的 `publish_gate` 接线缺口说明：**政策判定通过 ≠ 发布资格通过**，两层必须同时接（本轮已用 `publish_gate()` 合一，并有 4 项单测）。

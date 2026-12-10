@@ -1,0 +1,387 @@
+{
+ "run": {
+  "run_id": "20261210T171416-daily-177d1d",
+  "mode": "daily",
+  "started_at": "2026-12-10T17:14:16+08:00",
+  "finished_at": "2026-12-10T17:18:14+08:00",
+  "status": "success",
+  "config_hash": "6d0744366016de85a73106f28e01fbd7e95193f7bd7f3af8a02e403794b48e8c",
+  "code_version": "0.1.0",
+  "notes": "types=bond force=False trigger=manual",
+  "heartbeat_at": "2026-12-10T17:18:14+08:00",
+  "abandon_reason": null
+ },
+ "context": {
+  "context_id": "16af610b70776fe0f9f7842af22ee374",
+  "business_date": "2026-12-09",
+  "nav_as_of": "2026-12-09",
+  "metric_as_of": "2026-12-09",
+  "universe_size": 8742,
+  "covered_on_as_of": 7819,
+  "coverage_pct": 89.44,
+  "screening_size": 7819,
+  "monitor_size": 9215,
+  "unknown_lifecycle": 319,
+  "new_fund_backfill_pct": 45.79
+ },
+ "policy": {
+  "qualified": true,
+  "blocked_by": [],
+  "target_date": "2026-12-09",
+  "legacy_coverage_90": {
+   "den": 8742,
+   "num": 7819,
+   "pass": false,
+   "pct": 89.44,
+   "threshold_pct": 90.0
+  },
+  "due_pass": true,
+  "full_pass": true,
+  "due_threshold": 0.97,
+  "full_threshold": 0.88,
+  "expected_disclosure_coverage": {
+   "den": 7811,
+   "num": 7761,
+   "pct": 99.36
+  },
+  "exact_date_coverage": {
+   "den": 8742,
+   "num": 7819,
+   "pct": 89.44
+  },
+  "unknown_or_unverified_due": 125,
+  "overdue_disclosure_rate": {
+   "den": 8277,
+   "num": 55,
+   "pct": 0.66
+  }
+ },
+ "evidence_block": {
+  "available": true,
+  "by_evidence": {
+   "change": 5398,
+   "legacy": 57,
+   "provider_dated": 2364
+  },
+  "date": "2026-12-09",
+  "legacy": 57,
+  "proven": 5398,
+  "unproven": 0,
+  "unproven_ratio": 0.0
+ },
+ "publication": {
+  "publication_id": "908d533c7a444b9ca30bdd2b9fec6890",
+  "run_id": "20261210T171730-screen-b1afd9",
+  "generation": 97,
+  "created_at": "2026-12-10T17:18:14+08:00",
+  "revision_path": "runs/20261210T171730-screen-b1afd9/revisions/908d533c7a444b9ca30bdd2b9fec6890",
+  "manifest_sha256": "3b79c9529027f74d3f70cf107cfd7d95605cc480fabd6c2f93165d6cb9db3716",
+  "status": "committed",
+  "screen_contract": "screen-bond-v11-2026.12.7",
+  "formula_contract": "fundana-risk-2026.12.1",
+  "nav_as_of": "2026-12-09",
+  "metric_as_of": "2026-12-09",
+  "context_id": "16af610b70776fe0f9f7842af22ee374"
+ },
+ "screen_run": {
+  "run_id": "20261210T171730-screen-b1afd9",
+  "nav_as_of": "2026-12-09",
+  "metric_as_of": "2026-12-09",
+  "base_pass_count": 3074,
+  "formal_count": 151,
+  "locked_count": 13,
+  "universe_count": 8720,
+  "l9_pass_count": 151,
+  "published_count": 44,
+  "status": "done",
+  "batch_id": "daily-2026-12-09-v11",
+  "context_id": "16af610b70776fe0f9f7842af22ee374",
+  "screen_contract": "screen-bond-v11-2026.12.7",
+  "formula_contract": "fundana-risk-2026.12.1"
+ },
+ "boards": {
+  "bond_core": 42,
+  "bond_core10": 10,
+  "bond_enhanced": 11,
+  "bond_locked": 13,
+  "bond_long": 20,
+  "bond_rookie": 30,
+  "bond_stable": 33,
+  "bond_watch": 107
+ },
+ "threshold_meta": [
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_credit",
+   "key": "composite_floor",
+   "value_json": "62.0"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_credit",
+   "key": "composite_q70_raw",
+   "value_json": "59.891"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_credit",
+   "key": "dynamic_inactive",
+   "value_json": "true"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_credit",
+   "key": "mother_n",
+   "value_json": "219"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_credit",
+   "key": "n",
+   "value_json": "219"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_credit",
+   "key": "params",
+   "value_json": "{\"fixed\": {\"composite_min\": 62.0}, \"hysteresis\": {\"annual_1y\": 0.5, \"calmar\": 0.3, \"composite\": 5.0, \"fee\": 0.08, \"non_negative_1y\": 2.0, \"sharpe\": 0.1, \"sortino\": 0.1}, \"min_style_n\": 15, \"mother_n\": 2199, \"quantiles\": {\"annual_1y\": 0.55, \"calmar_1y\": 0.5, \"composite\": 0.7, \"fee\": 0.85, \"non_negative_1y\": 0.45, \"sharpe_1y\": 0.5, \"sortino_1y\": 0.5}, \"winsor\": [0.05, 0.95]}"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_credit",
+   "key": "quantile_raw",
+   "value_json": "{\"annual_1y\": 0.028863, \"calmar_1y\": 3.802894, \"composite\": 59.891, \"fee\": 0.88, \"non_negative_1y\": 67.634855, \"sharpe_1y\": 1.444969, \"sortino_1y\": 5.135497}"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_credit",
+   "key": "quantiles",
+   "value_json": "{\"annual_1y\": 0.55, \"calmar_1y\": 0.5, \"composite\": 0.7, \"fee\": 0.85, \"non_negative_1y\": 0.45, \"sharpe_1y\": 0.5, \"sortino_1y\": 0.5}"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_credit",
+   "key": "style_floor",
+   "value_json": "{\"annual\": 2.0, \"calmar\": 2.5, \"fee\": 1.0, \"mdd\": 0.02, \"non_negative\": 72.0, \"sharpe\": 0.8, \"sortino\": 0.8, \"vol\": 0.05}"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_credit",
+   "key": "winsor",
+   "value_json": "[0.05, 0.95]"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_index",
+   "key": "composite_floor",
+   "value_json": "62.0"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_index",
+   "key": "composite_q70_raw",
+   "value_json": "52.7231"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_index",
+   "key": "dynamic_inactive",
+   "value_json": "true"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_index",
+   "key": "mother_n",
+   "value_json": "298"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_index",
+   "key": "n",
+   "value_json": "298"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_index",
+   "key": "params",
+   "value_json": "{\"fixed\": {\"composite_min\": 62.0}, \"hysteresis\": {\"annual_1y\": 0.5, \"calmar\": 0.3, \"composite\": 5.0, \"fee\": 0.08, \"non_negative_1y\": 2.0, \"sharpe\": 0.1, \"sortino\": 0.1}, \"min_style_n\": 15, \"mother_n\": 2199, \"quantiles\": {\"annual_1y\": 0.55, \"calmar_1y\": 0.5, \"composite\": 0.7, \"fee\": 0.85, \"non_negative_1y\": 0.45, \"sharpe_1y\": 0.5, \"sortino_1y\": 0.5}, \"winsor\": [0.05, 0.95]}"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_index",
+   "key": "quantile_raw",
+   "value_json": "{\"annual_1y\": 0.028709, \"calmar_1y\": 9.42285, \"composite\": 52.7231, \"fee\": 0.45, \"non_negative_1y\": 73.858921, \"sharpe_1y\": 2.097873, \"sortino_1y\": 8.965133}"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_index",
+   "key": "quantiles",
+   "value_json": "{\"annual_1y\": 0.55, \"calmar_1y\": 0.5, \"composite\": 0.7, \"fee\": 0.85, \"non_negative_1y\": 0.45, \"sharpe_1y\": 0.5, \"sortino_1y\": 0.5}"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_index",
+   "key": "style_floor",
+   "value_json": "{\"annual\": 2.0, \"calmar\": 2.5, \"fee\": 0.85, \"mdd\": 0.02, \"non_negative\": 72.0, \"sharpe\": 0.8, \"sortino\": 0.8, \"vol\": 0.05}"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_index",
+   "key": "winsor",
+   "value_json": "[0.05, 0.95]"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_pure",
+   "key": "composite_floor",
+   "value_json": "62.0"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_pure",
+   "key": "composite_q70_raw",
+   "value_json": "54.342"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_pure",
+   "key": "dynamic_inactive",
+   "value_json": "true"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_pure",
+   "key": "mother_n",
+   "value_json": "960"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_pure",
+   "key": "n",
+   "value_json": "960"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_pure",
+   "key": "params",
+   "value_json": "{\"fixed\": {\"composite_min\": 62.0}, \"hysteresis\": {\"annual_1y\": 0.5, \"calmar\": 0.3, \"composite\": 5.0, \"fee\": 0.08, \"non_negative_1y\": 2.0, \"sharpe\": 0.1, \"sortino\": 0.1}, \"min_style_n\": 15, \"mother_n\": 2199, \"quantiles\": {\"annual_1y\": 0.55, \"calmar_1y\": 0.5, \"composite\": 0.7, \"fee\": 0.85, \"non_negative_1y\": 0.45, \"sharpe_1y\": 0.5, \"sortino_1y\": 0.5}, \"winsor\": [0.05, 0.95]}"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_pure",
+   "key": "quantile_raw",
+   "value_json": "{\"annual_1y\": 0.029657, \"calmar_1y\": 5.871362, \"composite\": 54.342, \"fee\": 0.6, \"non_negative_1y\": 77.178423, \"sharpe_1y\": 1.866344, \"sortino_1y\": 6.92942}"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_pure",
+   "key": "quantiles",
+   "value_json": "{\"annual_1y\": 0.55, \"calmar_1y\": 0.5, \"composite\": 0.7, \"fee\": 0.85, \"non_negative_1y\": 0.45, \"sharpe_1y\": 0.5, \"sortino_1y\": 0.5}"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_pure",
+   "key": "style_floor",
+   "value_json": "{\"annual\": 2.0, \"calmar\": 2.8, \"fee\": 0.95, \"mdd\": 0.018, \"non_negative\": 74.0, \"sharpe\": 0.8, \"sortino\": 0.8, \"vol\": 0.045}"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_pure",
+   "key": "winsor",
+   "value_json": "[0.05, 0.95]"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_rate",
+   "key": "composite_floor",
+   "value_json": "62.0"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_rate",
+   "key": "composite_q70_raw",
+   "value_json": "54.5248"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_rate",
+   "key": "dynamic_inactive",
+   "value_json": "true"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_rate",
+   "key": "mother_n",
+   "value_json": "96"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_rate",
+   "key": "n",
+   "value_json": "96"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_rate",
+   "key": "params",
+   "value_json": "{\"fixed\": {\"composite_min\": 62.0}, \"hysteresis\": {\"annual_1y\": 0.5, \"calmar\": 0.3, \"composite\": 5.0, \"fee\": 0.08, \"non_negative_1y\": 2.0, \"sharpe\": 0.1, \"sortino\": 0.1}, \"min_style_n\": 15, \"mother_n\": 2199, \"quantiles\": {\"annual_1y\": 0.55, \"calmar_1y\": 0.5, \"composite\": 0.7, \"fee\": 0.85, \"non_negative_1y\": 0.45, \"sharpe_1y\": 0.5, \"sortino_1y\": 0.5}, \"winsor\": [0.05, 0.95]}"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_rate",
+   "key": "quantile_raw",
+   "value_json": "{\"annual_1y\": 0.031525, \"calmar_1y\": 6.371455, \"composite\": 54.5248, \"fee\": 0.65, \"non_negative_1y\": 67.219917, \"sharpe_1y\": 1.582579, \"sortino_1y\": 5.716376}"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_rate",
+   "key": "quantiles",
+   "value_json": "{\"annual_1y\": 0.55, \"calmar_1y\": 0.5, \"composite\": 0.7, \"fee\": 0.85, \"non_negative_1y\": 0.45, \"sharpe_1y\": 0.5, \"sortino_1y\": 0.5}"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_rate",
+   "key": "style_floor",
+   "value_json": "{\"annual\": 2.0, \"calmar\": 2.5, \"fee\": 1.0, \"mdd\": 0.02, \"non_negative\": 65.0, \"sharpe\": 0.5, \"sortino\": 0.5, \"vol\": 0.05}"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_rate",
+   "key": "winsor",
+   "value_json": "[0.05, 0.95]"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_short",
+   "key": "composite_floor",
+   "value_json": "62.0"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_short",
+   "key": "composite_q70_raw",
+   "value_json": "59.2609"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_short",
+   "key": "dynamic_inactive",
+   "value_json": "true"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_short",
+   "key": "mother_n",
+   "value_json": "626"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_short",
+   "key": "n",
+   "value_json": "626"
+  },
+  {
+   "batch_id": "daily-2026-12-09-v11",
+   "scope": "bond_short",
+   "key": "params",
+   "value_json": "{\"fixed\": {\"composite_min\": 62.0}, \"hysteresis\": {

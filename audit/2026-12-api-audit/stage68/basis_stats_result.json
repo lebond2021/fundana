@@ -1,0 +1,67 @@
+{
+  "new_by_basis": [
+    {
+      "basis_quality": "none",
+      "n": 49
+    },
+    {
+      "basis_quality": "primary",
+      "n": 8298
+    },
+    {
+      "basis_quality": "proxy_accum",
+      "n": 47
+    }
+  ],
+  "dropped": {
+    "with_drop": 874,
+    "drop_total": 874,
+    "n": 8394
+  },
+  "span_short": 942,
+  "undefined_new": 8198,
+  "undefined_old": 8199,
+  "periods": [
+    {
+      "period_days": 7,
+      "n": 8394
+    },
+    {
+      "period_days": 30,
+      "n": 8394
+    },
+    {
+      "period_days": 90,
+      "n": 8394
+    },
+    {
+      "period_days": 180,
+      "n": 8394
+    },
+    {
+      "period_days": 365,
+      "n": 8394
+    },
+    {
+      "period_days": 730,
+      "n": 8394
+    },
+    {
+      "period_days": 1095,
+      "n": 8394
+    },
+    {
+      "period_days": 1460,
+      "n": 8394
+    },
+    {
+      "period_days": 1825,
+      "n": 8394
+    }
+  ],
+  "old_contract_rows": 75546,
+  "sortino_diff_all": {
+    "n": 7182,
+    "changed": 7058
+  }
+}
