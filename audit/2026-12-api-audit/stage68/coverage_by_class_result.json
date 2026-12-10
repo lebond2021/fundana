@@ -1,0 +1,79 @@
+{
+  "context_id": "16af610b70776fe0f9f7842af22ee374",
+  "business_date": "2026-12-09",
+  "policy_version": "coverage-policy-2026.12.1",
+  "due_universe_size": 7899,
+  "full_universe_size": 8742,
+  "due_pass": true,
+  "full_pass": true,
+  "legacy_coverage_90": {
+    "den": 8742,
+    "num": 7819,
+    "pass": false,
+    "pct": 89.44,
+    "threshold_pct": 90.0
+  },
+  "expected_disclosure_coverage": {
+    "den": 7811,
+    "num": 7761,
+    "pct": 99.36
+  },
+  "by_class": {
+    "daily": {
+      "due": 7811,
+      "due_covered": 7761,
+      "expected_on_date": 7811,
+      "n": 7811,
+      "nav_on_date": 7761,
+      "no_series": 0,
+      "not_due": 0,
+      "unknown_or_unverified": 50,
+      "verified": 7761
+    },
+    "irregular": {
+      "due": 17,
+      "due_covered": 12,
+      "expected_on_date": 0,
+      "n": 17,
+      "nav_on_date": 12,
+      "no_series": 0,
+      "not_due": 0,
+      "unknown_or_unverified": 5,
+      "verified": 12
+    },
+    "lifecycle_pending": {
+      "due": 0,
+      "due_covered": 0,
+      "expected_on_date": 0,
+      "n": 377,
+      "nav_on_date": 19,
+      "no_series": 312,
+      "not_due": 377,
+      "unknown_or_unverified": 0,
+      "verified": 0
+    },
+    "unknown_schedule": {
+      "due": 71,
+      "due_covered": 1,
+      "expected_on_date": 0,
+      "n": 71,
+      "nav_on_date": 1,
+      "no_series": 47,
+      "not_due": 0,
+      "unknown_or_unverified": 70,
+      "verified": 0
+    },
+    "weekly": {
+      "due": 0,
+      "due_covered": 0,
+      "expected_on_date": 0,
+      "n": 466,
+      "nav_on_date": 26,
+      "no_series": 0,
+      "not_due": 466,
+      "unknown_or_unverified": 0,
+      "verified": 26
+    }
+  },
+  "note": "weekly 全判 not_due，到期覆盖率不含周频（F-60）"
+}

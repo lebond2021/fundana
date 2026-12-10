@@ -551,7 +551,7 @@ Stage 6.5 及更早证据保留在 git 提交 `3ceb521` 的同一文件中（本
 
 - 政策版本 `coverage-policy-2026.12.1`：到期 ≥ **97%**、全量 ≥ **88%**、日期异常 ≤ 5%；到期分母含 irregular / unknown_schedule（保守计入），weekly 与 lifecycle_pending 不计入（weekly 的到期判定缺口即 F-60）。
 - 12-09 生产读数（gen97 的 run_context `16af610b70776fe0f9f7842af22ee374`，`pools_json.coverage_policy` 实测）：
-- **到期分母的构成必须先说清**：`due_universe_size = 7,899` = daily 7,811 + irregular 17 + unknown_schedule 71；**weekly 466 只全部判 `not_due`（due = 0）**，lifecycle_pending 377 只按设计排除。也就是说 98.42% 的到期覆盖率**不含任何周频基金**，不能读成「全市场应披露完成率」。这记 **F-60**（新）。
+- **到期分母的构成必须先说清**（`stage68/coverage_by_class_result.json`）：`due_universe_size = 7,899` = daily 7,811 + irregular 17 + unknown_schedule 71；**weekly 466 只全部判 `not_due`（due = 0）**，lifecycle_pending 377 只按设计排除。也就是说 98.42% 的到期覆盖率**不含任何周频基金**，不能读成「全市场应披露完成率」。这记 **F-60**（新）。
 - 分类明细（`by_class`）：daily 7,761/7,811（99.36%，含 50 只 unknown_or_unverified）；irregular 12/17；unknown_schedule 1/71（70 只未证实）；weekly 26 只在当日有净值但**不计入到期**。
   - 旧 90% 全量线：**7,819/8,742 = 89.44%（不达标）**；
   - 到期线：**7,774/7,899 = 98.42%（≥ 97% 通过）**；按披露日历明示到期子集 7,761/7,811 = 99.36%；
