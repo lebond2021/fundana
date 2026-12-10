@@ -1,6 +1,6 @@
 # 下一阶段计划（next_phase_plan）
 
-- 更新时点：2026-12-10 20:30（+08:00）
+- 更新时点：2026-12-10 19:50（+08:00）
 - 当前生产：`fundana:1.0.10`（`sha256:fade92004c2eaf08637650fe63152a772d555d5945bb7bca72336957681cdc6b`），schema 0058，generation 97，nav = metric 2026-12-09
 - 代码：HEAD `438839a`（`c81be58` F-60/F-58/F-59/§14、`304f122` asserted vs computed、`8fc5832` 多源、`438839a` 门禁矩阵），已推送 `lebond2021/fundana.git`；GitHub Actions NOT_USED
 - 本轮（Stage 6.9）已完成：F-60 周频到期日历、F-58 备份 manifest 六字段、F-59 freshness 双视图、F-61 asserted/computed 分离、§14 迁移守卫（`prepare_schema`）、§5.2 分红语义修正、§5.3 拆分证据分级、§6.2 cap 研究、§8 分类/份额/基本面/榜单/Core10 研究、§11 季度队列四类基准、§13 多源模块与 dry-run

@@ -639,7 +639,7 @@ Stage 6.5 及更早证据保留在 git 提交 `3ceb521` 的同一文件中（本
 | Production | **1.0.7 运行中** | `sha256:7a72ea02…`、schema 0058、gen97、双容器 healthy、verify ok；连续交易日 0 / 3 |
 | Git | **COMMITTED / PUSHED** | 代码 `b3b9924` + `6bf5f40`；报告从 `d6eaf9b` 起连续提交（本文件所在提交已在远端 main）；GitHub Actions NOT_USED |
 
-## 18. Stage 6.9 执行记录（2026-12-10 17:55 → 20:30）
+## 18. Stage 6.9 执行记录（2026-12-10 17:55 → 19:50）
 
 ### 18.1 范围与基线复核
 
