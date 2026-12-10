@@ -13,7 +13,7 @@ import sqlite3
 from datetime import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "stage6_source_test_results.json")
+OUT = os.path.join(HERE, "..", "..", "reports", "current", "source_test_results.json")
 
 
 def load(name, default=None):
@@ -56,7 +56,7 @@ ledger = load("shadow_ledger.json", {})
 dj = load("dj_pagination_result.json", {})
 eid = load("eid_independent_sample_result.json", {})
 tx = load("tx_shadow_result.json", {})
-prev = load("stage6_source_test_results.json", {})
+prev = load(os.path.join(HERE, "..", "..", "reports", "current", "source_test_results.json"), {})
 
 stage64 = {
     "metadata": {

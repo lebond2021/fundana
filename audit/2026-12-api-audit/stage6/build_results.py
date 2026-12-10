@@ -386,9 +386,9 @@ def main() -> int:
             "gate_change": "不改变 require_cross_source 现状，不新增强制门禁",
         },
     }
-    (HERE / "stage6_source_test_results.json").write_text(
+    (HERE.parent.parent / "reports" / "current" / "source_test_results.json").write_text(
         json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print("written", (HERE / "stage6_source_test_results.json").stat().st_size, "bytes")
+    print("written", (HERE.parent.parent / "reports" / "current" / "source_test_results.json").stat().st_size, "bytes")
     return 0
 
 

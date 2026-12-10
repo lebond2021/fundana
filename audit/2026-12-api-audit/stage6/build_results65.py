@@ -13,7 +13,7 @@ from datetime import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)                      # audit/2026-12-api-audit
-RESULTS = os.path.join(ROOT, "stage6", "stage6_source_test_results.json")
+RESULTS = os.path.join(ROOT, "..", "reports", "current", "source_test_results.json")
 S65 = os.path.join(ROOT, "stage65")
 
 

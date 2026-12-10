@@ -336,10 +336,10 @@ generation 仍 96，pointer/state 未变
 
 ## 13. 与用户 22 问的对应
 
-见 `stage6_source_test_results.json` 的 `stage66.answers` 段（逐问 1–22，含单位/分母/时点），本报告不重复。
+见 `source_test_results.json` 的 `stage66.answers` 段（逐问 1–22，含单位/分母/时点），本报告不重复。
 
 ---
 
 ## 14. 历史阶段指针
 
-Stage 6.5 及更早证据保留在 git 提交 `3ceb521` 的同一文件中（本文件为 Stage 6.6 重写版），结构化数据在 `stage6_source_test_results.json` 的 `stage64`/`stage65` 段，逐项缺陷在 `stage5/findings_closure_matrix.md`。
+Stage 6.5 及更早证据保留在 git 提交 `3ceb521` 的同一文件中（本文件为 Stage 6.6 重写版），结构化数据在 `source_test_results.json` 的 `stage64`/`stage65` 段，逐项缺陷在 `reports/current/findings_closure_matrix.md`。

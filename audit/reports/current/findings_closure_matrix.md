@@ -1,6 +1,6 @@
 # 缺陷关闭矩阵（findings_closure_matrix）
 
-对象：第四阶段 `remaining_findings.md` 的 F-01…F-23，加上 Stage 5.1 新增的 F-24…F-29、Stage 6.2 新增的 F-30…F-36、Stage 6.3 新增的 F-37/F-38/F-39、Stage 6.4 新增的 F-40…F-44、Stage 6.5 新增的 F-45（共 **45 项**；最新统计与三态见文末「Stage 6.4 更新」与「Stage 6.5 更新」，后者覆盖 F-37/F-39/F-42/F-44/F-45/F-10 与融合层三态）。
+对象：第四阶段 `reports/archive/round4/remaining_findings.md` 的 F-01…F-23，加上 Stage 5.1 新增的 F-24…F-29、Stage 6.2 新增的 F-30…F-36、Stage 6.3 新增的 F-37/F-38/F-39、Stage 6.4 新增的 F-40…F-44、Stage 6.5 新增的 F-45（共 **45 项**；最新统计与三态见文末「Stage 6.4 更新」与「Stage 6.5 更新」，后者覆盖 F-37/F-39/F-42/F-44/F-45/F-10 与融合层三态）。
 判定标准（用户口径）：**FIXED 必须有实际修复代码 + 通过的验证证据**，只有方案或日志不算。
 生成时间：2026-12-08 17:05；Stage 5.1 修订 2026-12-08 23:00；部署后修订 2026-12-08 23:55；**Stage 6.6 修订 2026-12-10 13:10（生产已部署 1.0.3，最新统计见文末「Stage 6.6 更新」：FIXED 39 / PARTIAL 3 / OPEN 1 / BY-DESIGN 1 / DEFERRED 1）**（Asia/Shanghai）。
 状态统计（历史快照，**39 项** = F-01…F-39；**最新统计以文末「Stage 6.5 更新」为准 = 45 项：FIXED 37 / PARTIAL 2 / OPEN 2 / 观察 1 / BY-DESIGN 1 / BY-ROOT-CAUSE 1 / DEFERRED 1**；Stage 6.4 的 44 项口径 FIXED 37 / OPEN 4 已被 Stage 6.5 取代）：**FIXED 36 / OPEN 1（F-29 备份哈希性能项）/ BY-DESIGN 1（F-34，业务语义，非缺陷）/ DEFERRED 1（F-21 Docker Desktop 无人值守）/ PARTIAL 0**。F-38 的成规模误判经定位是 F-39（采集层幻影行）的**症状**，F-39 修复后同一回放不再出现，故 F-38 按「根因修复」关闭，残留口径风险另注。
@@ -278,7 +278,7 @@
 | TX-03 长历史缺口回补（38 请求 / 0 失败） | 18 只 / 46 个真实缺口日 **可补 0**；缺口日腾讯同样无数据（例 006045 数据到 12-08 但 12-07/04/03/02 缺失）→ 未披露而非渠道缺失 | 同上 |
 | 全量状态包演练（rc19，含 reports+raw+state） | 14:00:43→14:24:30（**1,427s**）、**8,338,282,777B**、DB gen99 / schema 0051 / quick_check ok、reports gen99 `consistent_with_db=true`、`out_inside_production_volume=false`；`--verify` **ok=true / problems=[]** | `fund/backups/20261209T140043-rc19-rehearsal/`、`.hashtmp/p62_verify.log` |
 | 0051 缺口重分类（生产副本，可复现） | 2,087 行 → not_expected 1,362 / not_due 510 / due 215；旧排序 top200 = missing 200 / historical 0 / never 0；新配额两轮消费 215 = 110/57/48 | `stage6/gap_reclass_result.json` |
-| 候选镜像差异 | rc16→rc17 仅 `fundana/validate/cross.py`；rc18→rc19 仅 `fundana/publish/signature.py`；rc17→rc19 共 9 文件 | `stage6/stage6_production_readiness.md` §2.1 |
+| 候选镜像差异 | rc16→rc17 仅 `fundana/validate/cross.py`；rc18→rc19 仅 `fundana/publish/signature.py`；rc17→rc19 共 9 文件 | `reports/archive/stage6/stage6_production_readiness.md` §2.1 |
 | 状态包隔离恢复（新卷 `fundana-p62-restore`） | `ok=true / problems=[]`；restore_s **795.7** / db_copy_s 601.5 / reports_extract_s 4.1 / state_extract_s **1.9**；recovery_point gen99 / nav 12-08 / schema 0051 / reports_generation 99 / `reports_consistent=true`；report_files **8,873**；startable true | 本表同源命令，见 readiness §3.2 |
 | 恢复体真实 HTTP（rc19，18091） | 10 接口：9 个 200；`health/daily` 503 的**唯一 fail 项 = scheduler 心跳未更新**（隔离容器无调度器），run/nav/publish 均 ok；`publications/current` 200 = `05d7f6d7…`、`report/current` 200 = run `20261209T135646-screen-54a57e`、`universe/coverage` bond_funds 9,215 | readiness §3.2 接口表 |
 | 迁移原子性 / 失败恢复（F-36，rc21 引入 / rc22 复证） | 真实 8GB 副本复位 0050 → rc21 `bootstrap --migrate` **1.081s**、rc22 **1.125s** 应用 0051、四列+索引回归、行数 2,113 不变、`verify --db` ok；再跑 `迁移: 无新增`；失败注入 `duplicate column name: y` 后 `t_bad_mig` 不存在、`schema_migration` 无 0099、行/列/quick_check 全不变 | `tests/test_migration_atomic.py` 7 项（含调用方事务内不嵌套）；readiness §3.5 |
@@ -337,7 +337,7 @@
 
 **F-37 在生产已实际造成窗口失败，不再只是"未部署的理论风险"**：run `20261209T213002-daily-c27253` failed / `publish_exception`；12-09 覆盖 7,710/8,742 = 88.19% < 90% → 有效净值日回退 12-04 → `publication_older_than_current` 拒绝发布。gen96 未变、数据未被污染（按 prev 字段分类 6,678 已披露 / 1,059 真实平盘 / 38 无 cur / 2 异常）。
 
-该失败**不是新缺陷**，是 F-37 根因的生产表现；F-37 的"生产验收"列因此从"未发生"升级为"已发生且失败"。这也把"部署 rc30"从纯风险动作变成修复手段之一（但部署本身仍需 0052 迁移与维护窗口批准）。详见 `stage6_audit_report.md` §12.1 与 `production_acceptance_log.md` §15。
+该失败**不是新缺陷**，是 F-37 根因的生产表现；F-37 的"生产验收"列因此从"未发生"升级为"已发生且失败"。这也把"部署 rc30"从纯风险动作变成修复手段之一（但部署本身仍需 0052 迁移与维护窗口批准）。详见 `audit_report.md` §12.1 与 `production_acceptance_log.md` §15。
 
 ### 三态记录（Stage 6.4，2026-12-09 21:20）
 
