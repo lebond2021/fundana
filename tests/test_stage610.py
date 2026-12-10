@@ -515,3 +515,24 @@ class FamilyConsistencyTest(unittest.TestCase):
         self.assertEqual(again["orphan_share_classes"], 0)
         self.assertEqual(again["empty_families"], 0)
         self.assertEqual(again["primary_flags_changed"], 0)
+
+
+class FuseStatsTest(unittest.TestCase):
+    """F-68：run_fuse 的平铺返回值必须被正确计数，不能长期打印 None。"""
+
+    def test_counts_come_from_profile_and_coverage(self):
+        from fundana import daily
+        stats = daily._fuse_stats({"profile": {"profiles": 9058, "conflicts": 3},
+                                   "coverage": {"funds": 8742}})
+        self.assertEqual(stats["funds"], 9058)
+        self.assertEqual(stats["profiles"], 9058)
+        self.assertEqual(stats["conflicts"], 3)
+        self.assertEqual(stats["coverage"], 8742)
+
+    def test_missing_keys_stay_none_not_zero(self):
+        from fundana import daily
+        stats = daily._fuse_stats({})
+        self.assertIsNone(stats["funds"])
+        self.assertIsNone(stats["conflicts"])
+        self.assertIsNone(stats["coverage"])
+

@@ -211,6 +211,20 @@ def _same_day_revision_count(conn, as_of) -> int:
 PENDING_DISCLOSURE_FLOOR = 0.50
 
 
+def _fuse_stats(fused: dict[str, Any]) -> dict[str, Any]:
+    """把 run_fuse 的平铺返回整理成日志/阶段计数。
+
+    F-68（Stage 6.10）：run_fuse 返回 {"identity","profile","coverage",...}，
+    旧代码读 fused["stages"]["profile"] 永远得到空 dict，日更日志长期打印
+    "融合：基金 None 只，画像 None 条"。计数只从真实返回里取，缺键给 None，
+    不编造 0。
+    """
+    prof = (fused or {}).get("profile") or {}
+    cov = (fused or {}).get("coverage") or {}
+    return {"funds": prof.get("profiles"), "profiles": prof.get("profiles"),
+            "conflicts": prof.get("conflicts"), "coverage": cov.get("funds")}
+
+
 def publish_gate(ctx: dict[str, Any], *, mode: str | None = None) -> dict[str, Any]:
     """发布资格：唯一判定入口（Stage 6.10 §8.4 起分 legacy / active_pilot / formal）。
 
@@ -765,13 +779,10 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
         return {"status": "failed", "stage": "fuse", "run_id": run_id,
                 "detail": str(exc)[:200], "stages": stages}
     db.finish_run(conn, fuse_run, "success")
-    prof = (fused.get("stages") or {}).get("profile") or {}
-    cov = fused.get("stages", {}).get("coverage") or {}
-    stages.append({"stage": "fuse", "ok": True, "run_id": fuse_run,
-                   "funds": fused.get("funds"), "profiles": prof.get("written"),
-                   "conflicts": prof.get("conflicts"), "coverage": cov.get("funds")})
-    say(f"融合：基金 {fused.get('funds')} 只，画像 {prof.get('written')} 条，"
-        f"冲突 {prof.get('conflicts')}，覆盖 {cov.get('funds')} 只")
+    _fs = _fuse_stats(fused)
+    stages.append({"stage": "fuse", "ok": True, "run_id": fuse_run, **_fs})
+    say(f"融合：基金 {_fs['funds']} 只，画像 {_fs['profiles']} 条，"
+        f"冲突 {_fs['conflicts']}，覆盖 {_fs['coverage']} 只")
 
     beat()
     screen_run = db.start_run(conn, "screen", cfg.config_hash, cfg.code_version,
