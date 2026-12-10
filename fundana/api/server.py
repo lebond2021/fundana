@@ -299,6 +299,20 @@ class Handler(BaseHTTPRequestHandler):
                        meta={"total": len(board_catalog.BOARDS),
                              "note": "榜单契约：目标/风险定位/持有期/排序键/父子关系；"
                                      "不构成投资建议"})
+        elif path == "/api/v1/meta/multisource":
+            from .. import multisource as ms_mod
+            conn = db.connect(self.cfg)
+            try:
+                rows = conn.execute(
+                    "SELECT at, source, as_of, codes, inserted, conflicts, dry_run, note"
+                    " FROM fusion_event ORDER BY at DESC LIMIT 5").fetchall()
+            except Exception:                            # noqa: BLE001 - 老库无表时降级
+                rows = []
+            self._json(200, True,
+                       {"config": ms_mod.status(self.cfg),
+                        "recent": [dict(r) for r in rows]},
+                       meta={"note": "多源自动任务默认关闭；打开后先 dry_run，"
+                                     "取得 5 个真实交易日合格证据再写 canonical"})
         elif path == "/api/v1/locked":
             self._locked(qs)
         elif path.startswith("/api/v1/funds/") and path.endswith("/rank-history"):

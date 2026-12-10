@@ -228,5 +228,140 @@ class StrategyEvidenceProvenanceTest(unittest.TestCase):
         self.assertTrue(out["research_only"])
 
 
+class _Cfg:
+    """最小配置替身：与 fundana.config.Config.get 的按路径取值语义一致。"""
+
+    def __init__(self, data):
+        self.data = data
+
+    def get(self, *keys, default=None):
+        node = self.data
+        for k in keys:
+            if not isinstance(node, dict) or k not in node:
+                return default
+            node = node[k]
+        return node
+
+
+class MultiSourceAutoTest(unittest.TestCase):
+    """§13.1：多源自动任务默认关闭、预算只能调小、错误按源隔离、默认 dry_run。"""
+
+    def setUp(self):
+        from fundana import multisource
+        self.ms = multisource
+        self.calls = []
+        self._sel = multisource.navfusion.select_missing
+        self._fuse = multisource.navfusion.fuse
+
+    def tearDown(self):
+        self.ms.navfusion.select_missing = self._sel
+        self.ms.navfusion.fuse = self._fuse
+
+    def _stub(self, codes=("000001",), fuse_stats=None, select_error=None,
+              fuse_error=None, fuse_error_source=None):
+        def _select(conn, cfg, as_of, **kw):
+            self.calls.append(("select", as_of, kw))
+            if select_error:
+                raise select_error
+            return list(codes)
+
+        def _fuse(conn, cfg, fetcher, codes, **kw):
+            self.calls.append(("fuse", list(codes), kw))
+            if fuse_error and (fuse_error_source is None
+                               or fuse_error_source == kw.get("source")):
+                raise fuse_error
+            out = {"source": kw.get("source"), "as_of": kw.get("as_of"),
+                   "codes": len(codes), "inserted": 3, "skipped_existing": 1,
+                   "skipped_future": 0, "skipped_invalid": 0, "conflicts": 0,
+                   "raw_missing": 0, "dry_run": kw.get("dry_run")}
+            out.update(fuse_stats or {})
+            return out
+
+        self.ms.navfusion.select_missing = _select
+        self.ms.navfusion.fuse = _fuse
+
+    def test_disabled_by_default_sends_no_request(self):
+        out = self.ms.run(None, _Cfg({}), object(), "2026-12-09")
+        self.assertEqual(out["ran"], [])
+        self.assertTrue(out["ok"])
+        self.assertEqual(out["sources"]["tx_nav"]["skipped"], "disabled")
+        self.assertEqual(out["sources"]["dj_nav"]["skipped"], "disabled")
+        self.assertEqual(self.calls, [])
+
+    def test_enabled_runs_dry_run_by_default(self):
+        cfg = _Cfg({"multi_source": {"tx_nav": {"enabled": True}}})
+        self._stub()
+        out = self.ms.run(None, cfg, object(), "2026-12-09")
+        self.assertEqual(out["ran"], ["tx_nav"])
+        self.assertEqual(len(self.calls), 2)
+        kind, codes, kw = self.calls[1]
+        self.assertEqual(kind, "fuse")
+        self.assertEqual(codes, ["000001"])
+        self.assertEqual(kw["source"], "tx_nav")
+        self.assertIs(kw["dry_run"], True)              # 没显式写 false 就只记账
+        self.assertEqual(kw["note"], "daily_auto")
+        self.assertEqual(out["sources"]["tx_nav"]["inserted"], 3)
+        self.assertTrue(out["sources"]["tx_nav"]["dry_run"])
+
+    def test_budget_can_only_shrink(self):
+        cfg = _Cfg({"multi_source": {"tx_nav": {"enabled": True, "limit": 999},
+                                     "dj_nav": {"enabled": True, "limit": 4}}})
+        self._stub()
+        self.ms.run(None, cfg, object(), "2026-12-09")
+        limits = [c[2].get("limit") for c in self.calls if c[0] == "select"]
+        self.assertEqual(limits, [40, 4])               # 40 = DEFAULTS 上限，不是 999
+
+    def test_limit_zero_skips_without_request(self):
+        cfg = _Cfg({"multi_source": {"tx_nav": {"enabled": True, "limit": 0}}})
+        self._stub()
+        out = self.ms.run(None, cfg, object(), "2026-12-09")
+        self.assertEqual(out["sources"]["tx_nav"]["skipped"], "limit_zero")
+        self.assertEqual(self.calls, [])
+
+    def test_no_targets_is_not_a_failure(self):
+        cfg = _Cfg({"multi_source": {"dj_nav": {"enabled": True}}})
+        self._stub(codes=())
+        out = self.ms.run(None, cfg, object(), "2026-12-09")
+        self.assertEqual(out["sources"]["dj_nav"]["skipped"], "no_targets")
+        self.assertEqual(out["sources"]["dj_nav"]["codes"], 0)
+        self.assertTrue(out["ok"])
+        self.assertEqual(len([c for c in self.calls if c[0] == "fuse"]), 0)
+
+    def test_source_error_is_isolated(self):
+        cfg = _Cfg({"multi_source": {"tx_nav": {"enabled": True},
+                                     "dj_nav": {"enabled": True}}})
+        self._stub(fuse_error=RuntimeError("boom"), fuse_error_source="tx_nav")
+        out = self.ms.run(None, cfg, object(), "2026-12-09")   # 不抛
+        self.assertFalse(out["sources"]["tx_nav"]["ok"])
+        self.assertEqual(out["sources"]["tx_nav"]["stage"], "fuse")
+        self.assertIn("boom", out["sources"]["tx_nav"]["error"])
+        self.assertTrue(out["sources"]["dj_nav"]["ok"])
+        self.assertFalse(out["ok"])
+
+    def test_select_error_does_not_reach_fuse(self):
+        cfg = _Cfg({"multi_source": {"tx_nav": {"enabled": True}}})
+        self._stub(select_error=RuntimeError("db busy"))
+        out = self.ms.run(None, cfg, object(), "2026-12-09")
+        self.assertEqual(out["sources"]["tx_nav"]["stage"], "select")
+        self.assertEqual([c for c in self.calls if c[0] == "fuse"], [])
+
+    def test_status_reports_defaults_and_eid_role(self):
+        st = self.ms.status(_Cfg({}))
+        self.assertFalse(st["sources"]["tx_nav"]["enabled"])
+        self.assertTrue(st["sources"]["tx_nav"]["dry_run"])
+        self.assertEqual(st["sources"]["tx_nav"]["limit"], 40)
+        self.assertEqual(st["sources"]["dj_nav"]["limit"], 10)
+        self.assertFalse(st["eid"]["enabled"])
+        self.assertEqual(st["eid"]["role"], "arbiter_only")
+
+    def test_only_filter(self):
+        cfg = _Cfg({"multi_source": {"tx_nav": {"enabled": True},
+                                     "dj_nav": {"enabled": True}}})
+        self._stub()
+        out = self.ms.run(None, cfg, object(), "2026-12-09", only=("dj_nav",))
+        self.assertEqual(out["ran"], ["dj_nav"])
+        self.assertNotIn("tx_nav", out["sources"])
+
+
 if __name__ == "__main__":
     unittest.main()

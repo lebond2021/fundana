@@ -15,8 +15,8 @@ from datetime import date, timedelta
 from typing import Any
 
 from . import (collect, db, factors as factors_mod, freshness, fundtypes, lock as lock_mod,
-               maintenance, navresolve, ops_health, publish, quality as quality_mod,
-               runcontext, tracker)
+               maintenance, multisource, navresolve, ops_health, publish,
+               quality as quality_mod, runcontext, tracker)
 from .fetch.http import Fetcher
 from .fuse import run_fuse
 from .metrics import consistency as metrics_consistency
@@ -458,6 +458,19 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
     except Exception as exc:                                 # noqa: BLE001
         stages.append({"stage": "nav_gap_queue", "ok": False, "error": str(exc)[:200]})
         say(f"缺口队列处理失败（不阻断）：{exc}")
+    # §13.1（Stage 6.9）：多源受控补缺。默认关闭（multi_source.<src>.enabled），
+    # 打开后仍默认 dry_run。必须落在 run_context 之前 —— fuse 只写 nav 与
+    # fusion_event、不重算指标；若在 metrics 之后再融合，本轮指标会漏掉新补的行，
+    # 出现"净值有、指标无"的半截状态。
+    try:
+        ms = multisource.run(conn, cfg, fetcher, nav_date)
+        stages.append({"stage": "multi_source", "ok": ms["ok"], "as_of": ms["as_of"],
+                       "ran": ms["ran"], "sources": ms["sources"]})
+        if ms["ran"]:
+            say("多源补缺：%s" % json.dumps(ms["sources"], ensure_ascii=False)[:320])
+    except Exception as exc:                                 # noqa: BLE001
+        stages.append({"stage": "multi_source", "ok": False, "error": str(exc)[:200]})
+        say(f"多源补缺失败（不阻断）：{exc}")
     # P0-01/P0-02（第三阶段）：在 metrics 之前**一次性**冻结本轮基金池与有效净值日。
     # 旧实现在这里算一次 effective_nav_date，screen 内部又算一次；fuse 阶段新入库的
     # 基金改变 universe 后，两次结果不同（12-07 → 12-04），同轮 as_of 漂移。
