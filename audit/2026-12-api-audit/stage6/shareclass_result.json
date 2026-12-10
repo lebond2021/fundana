@@ -1,0 +1,38 @@
+{
+  "pair": [
+    {
+      "code": "213907",
+      "role": "后端",
+      "danjuan": {
+        "rows": 508,
+        "last": "2026-12-08",
+        "last_nav": 1.4482,
+        "on_1208": 1.4482
+      },
+      "tencent": {
+        "error": "ParseError: 响应里没有可用 v_jj 记录（跳过 0 行：[]）"
+      }
+    },
+    {
+      "code": "213007",
+      "role": "前端A/B",
+      "danjuan": {
+        "rows": 1000,
+        "last": "2026-12-08",
+        "last_nav": 1.4482,
+        "on_1208": 1.4482
+      },
+      "tencent": {
+        "rows": 1,
+        "last": "2026-12-08",
+        "last_nav": 1.4482,
+        "name": "宝盈增强收益债券A/B"
+      }
+    }
+  ],
+  "notes": [],
+  "verdict": {
+    "danjuan_distinguishes_share_class": true,
+    "tencent_distinguishes_share_class": true
+  }
+}

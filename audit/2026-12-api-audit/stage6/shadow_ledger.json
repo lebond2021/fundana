@@ -1,0 +1,14 @@
+{
+ "slots": {
+  "2026-12-09": {
+   "dj_codes": 6,
+   "eid_value": 4,
+   "errors": 0,
+   "finished_at": "2026-12-09T20:12:27+08:00",
+   "run_id": "shadow6-2026-12-09",
+   "started_at": "2026-12-09T20:10:22+08:00",
+   "status": "ok",
+   "tx_codes": 3
+  }
+ }
+}

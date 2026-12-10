@@ -1,0 +1,252 @@
+{
+  "generated_at": "2026-12-09T10:45:00+08:00",
+  "source": "eid.csrc.gov.cn",
+  "n": 20,
+  "eid_confirms_value_on_date_a": 0,
+  "eid_same_date_conflict": 0,
+  "eid_no_value_on_date_a": 20,
+  "eid_value_appears_on_other_dates": 0,
+  "elapsed_s": 116.2,
+  "rows": [
+    {
+      "fcode": "001046",
+      "date_a": "2026-09-27",
+      "value_a": 1.0,
+      "date_b": "2016-09-27",
+      "window": [
+        "2026-09-17",
+        "2026-10-07"
+      ],
+      "eid": "no_data",
+      "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+    },
+    {
+      "fcode": "001785",
+      "date_a": "2026-09-22",
+      "value_a": 1.0,
+      "date_b": "2017-09-22",
+      "window": [
+        "2026-09-12",
+        "2026-10-02"
+      ],
+      "eid": "no_data",
+      "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+    },
+    {
+      "fcode": "003451",
+      "date_a": "2026-03-10",
+      "value_a": 1.0,
+      "date_b": "2017-03-10",
+      "window": [
+        "2026-02-28",
+        "2026-03-20"
+      ],
+      "eid": "no_data",
+      "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+    },
+    {
+      "fcode": "003572",
+      "date_a": "2026-12-07",
+      "value_a": 1.0,
+      "date_b": "2026-10-30",
+      "window": [
+        "2026-11-27",
+        "2026-12-17"
+      ],
+      "eid": "no_data",
+      "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+    },
+    {
+      "fcode": "003868",
+      "date_a": "2026-03-08",
+      "value_a": 1.0,
+      "date_b": "2026-10-30",
+      "window": [
+        "2026-02-26",
+        "2026-03-18"
+      ],
+      "eid": "no_data",
+      "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+    },
+    {
+      "fcode": "004638",
+      "date_a": "2026-11-24",
+      "value_a": 1.0213,
+      "date_b": "2021-11-24",
+      "window": [
+        "2026-11-14",
+        "2026-12-04"
+      ],
+      "eid": "no_data",
+      "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+    },
+    {
+      "fcode": "004832",
+      "date_a": "2026-03-08",
+      "value_a": 1.0,
+      "date_b": "2018-03-08",
+      "window": [
+        "2026-02-26",
+        "2026-03-18"
+      ],
+      "eid": "no_data",
+      "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+    },
+    {
+      "fcode": "005365",
+      "date_a": "2026-08-06",
+      "value_a": 1.0,
+      "date_b": "2018-08-06",
+      "window": [
+        "2026-07-27",
+        "2026-08-16"
+      ],
+      "eid": "no_data",
+      "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+    },
+    {
+      "fcode": "005411",
+      "date_a": "2026-04-16",
+      "value_a": 1.0,
+      "date_b": "2018-04-16",
+      "window": [
+        "2026-04-06",
+        "2026-04-26"
+      ],
+      "eid": "no_data",
+      "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+    },
+    {
+      "fcode": "005591",
+      "date_a": "2026-09-02",
+      "value_a": 1.0714,
+      "date_b": "2021-09-02",
+      "window": [
+        "2026-08-23",
+        "2026-09-12"
+      ],
+      "eid": "no_data",
+      "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+    },
+    {
+      "fcode": "005649",
+      "date_a": "2026-03-01",
+      "value_a": 1.0,
+      "date_b": "2018-03-01",
+      "window": [
+        "2026-02-19",
+        "2026-03-11"
+      ],
+      "eid": "no_data",
+      "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+    },
+    {
+      "fcode": "005858",
+      "date_a": "2026-04-26",
+      "value_a": 1.0,
+      "date_b": "2018-04-26",
+      "window": [
+        "2026-04-16",
+        "2026-05-06"
+      ],
+      "eid": "no_data",
+      "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+    },
+    {
+      "fcode": "005863",
+      "date_a": "2026-10-11",
+      "value_a": 1.0,
+      "date_b": "2018-10-11",
+      "window": [
+        "2026-10-01",
+        "2026-10-21"
+      ],
+      "eid": "no_data",
+      "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+    },
+    {
+      "fcode": "006108",
+      "date_a": "2026-06-27",
+      "value_a": 1.0,
+      "date_b": "2018-06-27",
+      "window": [
+        "2026-06-17",
+        "2026-07-07"
+      ],
+      "eid": "no_data",
+      "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+    },
+    {
+      "fcode": "006394",
+      "date_a": "2026-09-12",
+      "value_a": 1.0,
+      "date_b": "2018-09-12",
+      "window": [
+        "2026-09-02",
+        "2026-09-22"
+      ],
+      "eid": "no_data",
+      "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+    },
+    {
+      "fcode": "007174",
+      "date_a": "2026-04-10",
+      "value_a": 1.0,
+      "date_b": "2019-04-10",
+      "window": [
+        "2026-03-31",
+        "2026-04-20"
+      ],
+      "eid": "no_data",
+      "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+    },
+    {
+      "fcode": "007989",
+      "date_a": "2026-08-07",
+      "value_a": 1.0,
+      "date_b": "2020-08-07",
+      "window": [
+        "2026-07-28",
+        "2026-08-17"
+      ],
+      "eid": "no_data",
+      "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+    },
+    {
+      "fcode": "008464",
+      "date_a": "2026-04-26",
+      "value_a": 1.0,
+      "date_b": "2020-04-26",
+      "window": [
+        "2026-04-16",
+        "2026-05-06"
+      ],
+      "eid": "no_data",
+      "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+    },
+    {
+      "fcode": "009760",
+      "date_a": "2026-07-21",
+      "value_a": 1.0,
+      "date_b": "2020-07-21",
+      "window": [
+        "2026-07-11",
+        "2026-07-31"
+      ],
+      "eid": "no_data",
+      "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+    },
+    {
+      "fcode": "010464",
+      "date_a": "2026-10-29",
+      "value_a": 1.0,
+      "date_b": "2020-10-29",
+      "window": [
+        "2026-10-19",
+        "2026-11-08"
+      ],
+      "eid": "no_data",
+      "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+    }
+  ]
+}

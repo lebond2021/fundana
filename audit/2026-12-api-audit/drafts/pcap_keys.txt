@@ -1,0 +1,5 @@
+keys: ['endpoint_id', 'tag', 'sample', 'request_method', 'request_url', 'request_headers', 'note', 'ts_cn', 'ts_utc', 'http_status', 'final_url', 'redirects', 'content_type', 'content_length', 'encoding_declared', 'bytes', 'sha256', 'latency_ms', 'error', 'sample_response_path', 'truncated', 'head']
+Traceback (most recent call last):
+  File "C:\Users\nick\Documents\fund\fund\audit\2026-12-api-audit\drafts\summ_urls.py", line 5, in <module>
+    print(json.dumps(r, ensure_ascii=False)[:1200])
+UnicodeEncodeError: 'gbk' codec can't encode character '\ufffd' in position 701: illegal multibyte sequence

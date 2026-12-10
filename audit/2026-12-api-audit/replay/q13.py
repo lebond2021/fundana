@@ -1,0 +1,17 @@
+import sqlite3, json
+c = sqlite3.connect('/app/var/db/fundana.db'); c.row_factory = sqlite3.Row
+print('schema', c.execute("select max(version) from schema_migration").fetchone()[0])
+r = c.execute("select * from run_context order by business_date desc limit 1").fetchone()
+d = dict(r); d.pop('created_at', None); print('run_context', d)
+s = c.execute("select run_id,business_date,nav_as_of,metric_as_of,universe_count,base_pass_count,formal_count,locked_count,published_count,status from screen_run order by created_at desc limit 1").fetchone()
+print('screen_run', dict(s))
+fj = json.loads(c.execute("select freshness_json from screen_run where run_id=?", (s['run_id'],)).fetchone()[0])
+print('freshness', json.dumps({k: fj.get(k) for k in ('status','as_of','universe_source','frozen_as_of')}, ensure_ascii=False))
+print('nav', json.dumps({k: fj['nav'].get(k) for k in ('effective_date','effective_coverage_pct','max_date','max_coverage_pct','universe','as_of_frozen')}, ensure_ascii=False))
+print('metric', json.dumps({k: fj['metric'].get(k) for k in ('metric_as_of','current_pct','lookahead_rows','status')}, ensure_ascii=False))
+print('warnings', fj.get('warnings'))
+p = c.execute("select generation,publication_id,status,nav_as_of,metric_as_of from publication order by generation desc limit 2").fetchall()
+for x in p: print('pub', dict(x))
+print('attempts', [dict(x) for x in c.execute("select run_id,status,stage,started_at,finished_at from publication_attempt order by rowid desc limit 3")])
+print('boards', [dict(x) for x in c.execute("select board,count(*) n from screen_pick group by board order by n desc")])
+print('cross status', [dict(x) for x in c.execute("select status,basis,count(*) n from nav_cross_check where basis is not null group by status,basis order by n desc limit 12")])

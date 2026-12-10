@@ -1,0 +1,186 @@
+{
+ "db_path": "/data/db/fundana-backup-20261208T1320.db",
+ "immutable": "1",
+ "integrity_check": [
+  "ok"
+ ],
+ "quick_check": [
+  "ok"
+ ],
+ "page_count": 1803945,
+ "freelist": 0,
+ "journal_mode": "delete",
+ "schema_migration": [
+  "0001_init.sql",
+  "0002_jbgk_fee_columns.sql",
+  "0003_rank_custom_pct.sql",
+  "0004_manager_evidence.sql",
+  "0005_tail_metric.sql",
+  "0006_fee_schedule.sql",
+  "0007_metric_cadence.sql",
+  "0008_p75_gap.sql",
+  "0009_watchlist.sql",
+  "0010_tracker.sql",
+  "0011_batch_a_trust.sql",
+  "0012_screen_relief.sql",
+  "0013_screen_batch.sql",
+  "0014_rank_score.sql",
+  "0015_style_history.sql",
+  "0016_screen_contract.sql",
+  "0017_fee_labels.sql",
+  "0018_factor_exposure.sql",
+  "0019_screen_baseline.sql",
+  "0020_quality_metric.sql",
+  "0021_factor_alpha.sql",
+  "0022_scale_flow.sql",
+  "0023_screen_profile.sql",
+  "0024_publication_contract.sql",
+  "0025_shadow_forward.sql",
+  "0026_pit_lifecycle.sql",
+  "0027_metric_comparability.sql",
+  "0028_pit_metric_flags.sql",
+  "0029_screen_risk.sql",
+  "0030_health_indexes.sql",
+  "0031_freshness.sql",
+  "0032_metric_win_rates.sql",
+  "0033_screen_data_flags.sql",
+  "0034_metric_snapshot.sql",
+  "0035_scale_provenance.sql",
+  "0036_maintenance_state.sql",
+  "0037_screen_counts.sql",
+  "0038_tracker_business_date.sql",
+  "0039_pit_redemption.sql",
+  "0040_run_stage.sql",
+  "0041_watchdog_gap.sql",
+  "0042_metric_daily.sql",
+  "0043_publication_attempt.sql"
+ ],
+ "publication_top": [
+  {
+   "generation": 93,
+   "publication_id": "63ca7dd660cc45368fed0be0a4e5b3df",
+   "run_id": "20261204T213226-screen-238bb0",
+   "revision_path": "runs/20261204T213226-screen-238bb0/revisions/63ca7dd660cc45368fed0be0a4e5b3df",
+   "created_at": "2026-12-04T21:33:06+08:00",
+   "status": "committed",
+   "nav_as_of": "2026-12-04"
+  },
+  {
+   "generation": 92,
+   "publication_id": "47431e32232e4647a481b9fbfdbec99d",
+   "run_id": "20261204T160920-screen-ad20f5",
+   "revision_path": "runs/20261204T160920-screen-ad20f5/revisions/47431e32232e4647a481b9fbfdbec99d",
+   "created_at": "2026-12-04T16:10:02+08:00",
+   "status": "committed",
+   "nav_as_of": "2026-12-03"
+  },
+  {
+   "generation": 91,
+   "publication_id": "8d1039d3ff4745399edada27cdd272ac",
+   "run_id": "20261204T154325-screen-e2d69c",
+   "revision_path": "runs/20261204T154325-screen-e2d69c/revisions/8d1039d3ff4745399edada27cdd272ac",
+   "created_at": "2026-12-04T15:44:07+08:00",
+   "status": "committed",
+   "nav_as_of": "2026-12-03"
+  }
+ ],
+ "table_count": 65,
+ "counts": {
+  "screen_run": 128,
+  "screen_pick": 40443,
+  "run": 342,
+  "publication": 92,
+  "raw_object": 91371,
+  "source_state": 100790,
+  "nav_cross_check": 398916,
+  "fetch_log": 103856
+ },
+ "has_run_context": false,
+ "has_universe_scope": false,
+ "nav_cross_check_cols": [
+  "check_id",
+  "business_date",
+  "fcode",
+  "source_a",
+  "source_b",
+  "field",
+  "value_a",
+  "value_b",
+  "delta_abs",
+  "delta_rel",
+  "tolerance",
+  "status",
+  "detail_json",
+  "checked_at"
+ ],
+ "latest_screen_runs": [
+  {
+   "run_id": "20261208T073224-screen-75f289",
+   "status": "done",
+   "nav_as_of": "2026-12-04",
+   "created_at": "2026-12-08T07:32:26+08:00"
+  },
+  {
+   "run_id": "20261204T213226-screen-238bb0",
+   "status": "done",
+   "nav_as_of": "2026-12-04",
+   "created_at": "2026-12-04T21:32:35+08:00"
+  },
+  {
+   "run_id": "20261204T160920-screen-ad20f5",
+   "status": "done",
+   "nav_as_of": "2026-12-03",
+   "created_at": "2026-12-04T16:09:30+08:00"
+  },
+  {
+   "run_id": "20261204T154325-screen-e2d69c",
+   "status": "done",
+   "nav_as_of": "2026-12-03",
+   "created_at": "2026-12-04T15:43:34+08:00"
+  },
+  {
+   "run_id": "20261204T153432-screen-ddc3dd",
+   "status": "done",
+   "nav_as_of": "2026-12-03",
+   "created_at": "2026-12-04T15:34:42+08:00"
+  }
+ ],
+ "latest_publication_all": [
+  {
+   "generation": 93,
+   "publication_id": "63ca7dd660cc45368fed0be0a4e5b3df",
+   "run_id": "20261204T213226-screen-238bb0",
+   "created_at": "2026-12-04T21:33:06+08:00"
+  },
+  {
+   "generation": 92,
+   "publication_id": "47431e32232e4647a481b9fbfdbec99d",
+   "run_id": "20261204T160920-screen-ad20f5",
+   "created_at": "2026-12-04T16:10:02+08:00"
+  },
+  {
+   "generation": 91,
+   "publication_id": "8d1039d3ff4745399edada27cdd272ac",
+   "run_id": "20261204T154325-screen-e2d69c",
+   "created_at": "2026-12-04T15:44:07+08:00"
+  },
+  {
+   "generation": 90,
+   "publication_id": "bd84ab9ba5984cc7b24ef4c84788fc40",
+   "run_id": "20261204T153432-screen-ddc3dd",
+   "created_at": "2026-12-04T15:35:16+08:00"
+  },
+  {
+   "generation": 89,
+   "publication_id": "295979231d4f493c8f36c560eb0ad68d",
+   "run_id": "20261204T153141-screen-fb9089",
+   "created_at": "2026-12-04T15:32:35+08:00"
+  },
+  {
+   "generation": 88,
+   "publication_id": "4af24f51c5cb45978250581896c34151",
+   "run_id": "20261120T110846-screen-d62ffd",
+   "created_at": "2026-11-20T11:09:20+08:00"
+  }
+ ]
+}

@@ -1,0 +1,353 @@
+{
+ "metadata": {
+  "stage": "6.5",
+  "subject": "备份与恢复：并发交叠检测、确定性错配注入、真实规模恢复、恢复卷启动 API",
+  "candidate": "fundana:1.0.2.2-rc34 sha256:f1cb8da62d5c3ddbe743c3efef6bcd091920bf8864c46260c5e3feda8523760c",
+  "runtime_note": "overlap/valid_backup/restore 的 create/verify 由工作树 patched 代码经 rc32 运行时执行（产品代码与 rc34 逐字节相同，133 个 py sha256 全等）；candidate_recheck 段是 rc34 镜像内代码（不挂工作树）对同一恢复点重跑的 verify/注入/restore 与 API 启动，用于把结论绑定到最终候选身份。",
+  "prompt": "m11498 §12（有限复证 8 条）",
+  "environment": "隔离卷；生产卷仅只读来源；宿主 bind mount 用于保留交叠现场"
+ },
+ "overlap": {
+  "kind": "真实交叠（备份进行中真实发布 gen97）",
+  "manifest": {
+   "valid": false,
+   "elapsed_s": 1815.5,
+   "total_bytes": 8042635586,
+   "consistency": {
+    "publication_during_backup": true,
+    "reports_vs_db": false
+   },
+   "db": {
+    "schema_version": "0055_nav_fusion_retraction.sql",
+    "generation": 96,
+    "publication_id": "25b882d696c04f74851e5d525a0e75fa",
+    "publication_status": "committed",
+    "nav_as_of": "2026-12-09",
+    "funds": 9215,
+    "nav_rows": 10452046,
+    "latest_run": "20261210T080034-daily-68287f",
+    "latest_run_status": "skipped",
+    "quick_check": "ok"
+   },
+   "reports": {
+    "root": "/work/root/reports",
+    "pointer": "runs/20261209T213912-screen-4f437f/revisions/9f4dbdabf2014d748af2bdd6c0f73828",
+    "revision": "runs/20261209T213912-screen-4f437f/revisions/9f4dbdabf2014d748af2bdd6c0f73828",
+    "generation": 97,
+    "publication_id": "9f4dbdabf2014d748af2bdd6c0f73828",
+    "run_id": "20261209T213912-screen-4f437f",
+    "generation_source": "publication_state.json",
+    "pointer_matches_state": true,
+    "note": null,
+    "db_generation": 96,
+    "generation_before_copy": 96,
+    "unchanged_during_backup": false,
+    "consistent_with_db": false
+   }
+  },
+  "failed_marker": {
+   "kind": "inconsistent",
+   "db_quick_check": "ok",
+   "reports": null,
+   "detail": {
+    "publication_during_backup": true,
+    "reports_vs_db": false
+   }
+  },
+  "reports_tar_bytes": 244,
+  "db_sha256": "223fed4e8366cef6b1fb5a3a267bf9c2ae409dbe13821746cdfabfa75d6e9ce9",
+  "verdict": "一致性失败被当场识别：valid=false + FAILED 标记，不产出可恢复点"
+ },
+ "retry": {
+  "status": "INTERRUPTED_BY_OPERATOR",
+  "path": "bk_conc\\20261210T085959-conc-retry",
+  "files": [
+   "fundana.db",
+   "fundana.db-journal"
+  ],
+  "note": "宿主 bind mount 实测 ~10MB/s，一次重试需 30 分钟；为不让整轮阻塞，操作者在中途停止该重试，目录只剩未完成的 fundana.db 与 journal。无 manifest → backup.is_valid() 返回 False，不会被 prune 计入保留名额，也不能被 restore 当恢复点。自动重试逻辑本身在 cli.cmd_backup，重试成功路径由随后 valid_fast 备份证明。"
+ },
+ "deterministic_injection": {
+  "kind": "确定性注入（改 manifest 的 reports.generation = db+1，不触碰任何文件内容）",
+  "verify_ok": false,
+  "problems": [
+   "reports_db_generation_mismatch: reports=97 db=96"
+  ],
+  "latest": "20261210T091146-fast-consistent",
+  "restore": {
+   "ok": false,
+   "stage": "verify",
+   "problems": [
+    "reports_db_generation_mismatch: reports=97 db=96"
+   ]
+  },
+  "manifest_restored_valid": true,
+  "verdict": "verify 报 reports_db_generation_mismatch；latest() 不再返回它；restore 在 verify 阶段拒绝，未复制任何文件"
+ },
+ "valid_backup": {
+  "dir": "20261210T091146-fast-consistent",
+  "manifest": {
+   "valid": true,
+   "elapsed_s": 306.2,
+   "total_bytes": 8016230935,
+   "consistency": {
+    "publication_during_backup": false,
+    "reports_vs_db": true,
+    "reports_empty": false
+   },
+   "db": {
+    "generation": 96,
+    "schema_version": "0055_nav_fusion_retraction.sql",
+    "quick_check": "ok",
+    "funds": 9215,
+    "nav_rows": 10450995
+   },
+   "reports": {
+    "generation": 96,
+    "consistent_with_db": true,
+    "file_count": 8293,
+    "pointer": "runs/20261209T073753-screen-a6bbca/revisions/25b882d696c04f74851e5d525a0e75fa"
+   },
+   "artifacts": [
+    {
+     "fundana.db": 7957561344
+    },
+    {
+     "reports.tar.gz": 58649033
+    },
+    {
+     "config/app.yaml": 11699
+    },
+    {
+     "config/source_registry.yaml": 7904
+    },
+    {
+     "config/field_policy.yaml": 955
+    }
+   ]
+  },
+  "verify": {
+   "elapsed_s": 173.0,
+   "ok": true,
+   "problems": []
+  },
+  "latest": "20261210T091146-fast-consistent",
+  "verdict": "一致配对（DB gen96 / reports gen96 / pointer 同一 revision）→ valid=true、verify ok、problems=[]"
+ },
+ "restore": {
+  "elapsed_s": 215.4,
+  "ok": true,
+  "problems": [],
+  "restore_s": 215.4,
+  "db_copy_s": 14.2,
+  "reports_extract_s": 2.9,
+  "state_extract_s": 0.0,
+  "recovery_point": {
+   "generation": 96,
+   "nav_as_of": "2026-12-09",
+   "schema_version": "0055_nav_fusion_retraction.sql",
+   "reports_generation": 96,
+   "reports_consistent": true
+  },
+  "report_files": 8293,
+  "startable": true,
+  "note": "restore_s 含内部 verify 一遍（173.0s）；纯库复制 db_copy_s=14.2s（体积卷），对比 Windows bind mount 715s。reports 解出文件数与 manifest.file_count 完全一致（8,293）。"
+ },
+ "api_check": {
+  "checked_at": "2026-12-10T09:25:42+0800",
+  "container": "s65api",
+  "volume": "fundana-s65-rs",
+  "all_ok": true,
+  "endpoints": {
+   "/api/v1/healthz": {
+    "http": 200,
+    "bytes": 136,
+    "ms": 43
+   },
+   "/api/v1/health/daily": {
+    "http": 200,
+    "bytes": 5382,
+    "ms": 1239
+   },
+   "/api/v1/funds/000003": {
+    "http": 200,
+    "bytes": 25165,
+    "ms": 66
+   },
+   "/api/v1/publications/current": {
+    "http": 200,
+    "bytes": 39534,
+    "ms": 26
+   },
+   "/api/v1/report/current": {
+    "http": 200,
+    "bytes": 384745,
+    "ms": 18
+   },
+   "/api/v1/rankings": {
+    "http": 200,
+    "bytes": 220578,
+    "ms": 318
+   },
+   "/api/v1/universe/coverage": {
+    "http": 200,
+    "bytes": 2923,
+    "ms": 3507
+   },
+   "/api/v1/operations/status": {
+    "http": 200,
+    "bytes": 6601,
+    "ms": 943
+   }
+  },
+  "key_facts": {
+   "healthz_tables": 76,
+   "publication_id": "25b882d696c04f74851e5d525a0e75fa",
+   "report_run_id": "20261209T073753-screen-a6bbca",
+   "rankings_rows": 50,
+   "bond_funds": 9215
+  },
+  "procedure_note": "首次启动因 /app/var 在镜像里是真实目录，ln -sfn 会在其中再建一层链接，serve 于是在镜像层新建空库并跑全量迁移（healthz tables=76 但 fund=0）。改为 rm -rf /app/var /app/reports 后再建链接即可。这是操作手法问题，不是代码缺陷。"
+ },
+ "candidate_recheck": {
+  "note": "rc34 镜像内代码（sys.path=/app，不挂工作树）重跑",
+  "verify_inject_restore": {
+   "candidate": "fundana:1.0.2.2-rc34",
+   "code_root": "/app",
+   "started": "2026-12-10T09:41:32+0800",
+   "verify": {
+    "elapsed_s": 139.2,
+    "ok": true,
+    "problems": []
+   },
+   "injection": {
+    "ok": false,
+    "problems": [
+     "reports_db_generation_mismatch: reports=97 db=96"
+    ]
+   },
+   "restore_rejected": {
+    "ok": false,
+    "stage": "verify",
+    "problems": [
+     "reports_db_generation_mismatch: reports=97 db=96"
+    ]
+   },
+   "valid_flag_after_injection": true,
+   "valid_flag_restored": true,
+   "restore": {
+    "elapsed_s": 218.2,
+    "ok": true,
+    "db_copy_s": 15.6,
+    "reports_extract_s": 2.9,
+    "report_files": 8293,
+    "problems": [],
+    "recovery_point": {
+     "generation": 96,
+     "nav_as_of": "2026-12-09",
+     "schema_version": "0055_nav_fusion_retraction.sql",
+     "reports_generation": 96,
+     "reports_consistent": true
+    }
+   },
+   "finished": "2026-12-10T09:47:51+0800"
+  },
+  "api": {
+   "base": "http://127.0.0.1:18095/api/v1",
+   "at": "2026-12-10T09:48:55+0800",
+   "endpoints": [
+    {
+     "path": "/healthz",
+     "http": 200,
+     "bytes": 136,
+     "elapsed_ms": 32,
+     "tables": 76,
+     "payload_status": "ok"
+    },
+    {
+     "path": "/health/daily",
+     "http": 200,
+     "bytes": 5382,
+     "elapsed_ms": 516,
+     "payload_status": "warn",
+     "checks": [
+      "cross_source",
+      "gap",
+      "nav",
+      "publish",
+      "raw_evidence",
+      "run",
+      "scheduler"
+     ]
+    },
+    {
+     "path": "/funds/000003",
+     "http": 200,
+     "bytes": 25165,
+     "elapsed_ms": 45
+    },
+    {
+     "path": "/publications/current",
+     "http": 200,
+     "bytes": 39534,
+     "elapsed_ms": 9,
+     "publication_id": "25b882d696c04f74851e5d525a0e75fa",
+     "run_id": "20261209T073753-screen-a6bbca",
+     "generation": 96
+    },
+    {
+     "path": "/report/current",
+     "http": 200,
+     "bytes": 384745,
+     "elapsed_ms": 11
+    },
+    {
+     "path": "/rankings?limit=50",
+     "http": 200,
+     "bytes": 220578,
+     "elapsed_ms": 157,
+     "rows": 50
+    },
+    {
+     "path": "/universe/coverage",
+     "http": 200,
+     "bytes": 2923,
+     "elapsed_ms": 3171,
+     "bond_funds": 9215
+    },
+    {
+     "path": "/operations/status",
+     "http": 200,
+     "bytes": 6601,
+     "elapsed_ms": 182
+    }
+   ],
+   "all_ok": true
+  }
+ },
+ "defects_found": [
+  {
+   "id": "F-45",
+   "severity": "P1",
+   "title": "reports 根是符号链接时，备份把链接本身打进 tar（243B）且仍标 valid，恢复抛 AbsoluteLinkError",
+   "evidence": "isolated 演练：cfg.report_root 为 symlink → reports.tar.gz=243B；manifest.valid=true；restore 抛 tarfile.AbsoluteLinkError: 'reports' is a link to an absolute path",
+   "fix": "create() 先对 report_root 解引用再 tar，并在 manifest 记 reports.file_count；file_count<=0 → valid=false；verify() 增 reports_archive_empty；restore() 捕获 TarError/OSError 记 reports_restore_failed，空解包记 reports_restore_empty，文件数与 manifest 不符记 reports_file_count_mismatch",
+   "state": "FIXED（工作树 + 测试）；默认镜像未部署，生产仍为 rc13",
+   "tests": [
+    "tests.test_batch_e.BackupTest.test_empty_reports_archive_is_invalid",
+    "tests.test_batch_e.BackupTest.test_symlinked_reports_root_is_dereferenced（Windows 宿主 skip，镜像内执行）"
+   ]
+  }
+ ],
+ "checks": {
+  "1_trigger_overlap_and_reject": true,
+  "2_retry_after_reject": "PARTIAL（真实交叠重试被操作者中断；valid_backup 证明「干净状态可产出可恢复点」，自动重试分支在 cli.cmd_backup 且已有单测）",
+  "3_invalid_does_not_update_last_backup_success": true,
+  "4_invalid_not_counted_in_retention": true,
+  "5_restore_same_source_db_reports_state_pointer_raw": true,
+  "6_raw_hash_and_db_reference": "N/A（本次备份未含 raw；raw 路径由 iso daily 的 raw_evidence 阶段与 F-10 巡检覆盖）",
+  "7_restore_volume_starts_api": true,
+  "8_production_history_raw_gap_recorded": true
+ },
+ "verdict": "PASS（备份一致性检测/拒绝、确定性错配识别、真实规模恢复、恢复卷 API 全通）；retry 一项为 PARTIAL（人为中断），不影响结论但需在下轮用体积卷补齐。"
+}

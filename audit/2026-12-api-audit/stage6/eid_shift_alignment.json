@@ -1,0 +1,210 @@
+{
+  "n": 20,
+  "verdicts": {
+    "eid_window_without_date_a": 10,
+    "eid_value_differs": 1,
+    "eid_date_only": 9
+  },
+  "rows": [
+    {
+      "fcode": "001046",
+      "date_a": "2026-09-27",
+      "value_a": 1.0,
+      "date_b": "2016-09-27",
+      "eid_dates": 9,
+      "eid_value_dates": 9,
+      "eid_value_on_date_a": null,
+      "verdict": "eid_window_without_date_a"
+    },
+    {
+      "fcode": "001785",
+      "date_a": "2026-09-22",
+      "value_a": 1.0,
+      "date_b": "2017-09-22",
+      "eid_dates": 12,
+      "eid_value_dates": 12,
+      "eid_value_on_date_a": 0.0,
+      "verdict": "eid_value_differs"
+    },
+    {
+      "fcode": "003451",
+      "date_a": "2026-03-10",
+      "value_a": 1.0,
+      "date_b": "2017-03-10",
+      "eid_dates": 7,
+      "eid_value_dates": 0,
+      "eid_value_on_date_a": null,
+      "verdict": "eid_window_without_date_a"
+    },
+    {
+      "fcode": "003572",
+      "date_a": "2026-12-07",
+      "value_a": 1.0,
+      "date_b": "2026-10-30",
+      "eid_dates": 8,
+      "eid_value_dates": 0,
+      "eid_value_on_date_a": null,
+      "verdict": "eid_date_only"
+    },
+    {
+      "fcode": "003868",
+      "date_a": "2026-03-08",
+      "value_a": 1.0,
+      "date_b": "2026-10-30",
+      "eid_dates": 15,
+      "eid_value_dates": 0,
+      "eid_value_on_date_a": null,
+      "verdict": "eid_window_without_date_a"
+    },
+    {
+      "fcode": "004638",
+      "date_a": "2026-11-24",
+      "value_a": 1.0213,
+      "date_b": "2021-11-24",
+      "eid_dates": 15,
+      "eid_value_dates": 0,
+      "eid_value_on_date_a": null,
+      "verdict": "eid_date_only"
+    },
+    {
+      "fcode": "004832",
+      "date_a": "2026-03-08",
+      "value_a": 1.0,
+      "date_b": "2018-03-08",
+      "eid_dates": 15,
+      "eid_value_dates": 0,
+      "eid_value_on_date_a": null,
+      "verdict": "eid_window_without_date_a"
+    },
+    {
+      "fcode": "005365",
+      "date_a": "2026-08-06",
+      "value_a": 1.0,
+      "date_b": "2018-08-06",
+      "eid_dates": 15,
+      "eid_value_dates": 0,
+      "eid_value_on_date_a": null,
+      "verdict": "eid_date_only"
+    },
+    {
+      "fcode": "005411",
+      "date_a": "2026-04-16",
+      "value_a": 1.0,
+      "date_b": "2018-04-16",
+      "eid_dates": 14,
+      "eid_value_dates": 0,
+      "eid_value_on_date_a": null,
+      "verdict": "eid_date_only"
+    },
+    {
+      "fcode": "005591",
+      "date_a": "2026-09-02",
+      "value_a": 1.0714,
+      "date_b": "2021-09-02",
+      "eid_dates": 15,
+      "eid_value_dates": 0,
+      "eid_value_on_date_a": null,
+      "verdict": "eid_date_only"
+    },
+    {
+      "fcode": "005649",
+      "date_a": "2026-03-01",
+      "value_a": 1.0,
+      "date_b": "2018-03-01",
+      "eid_dates": 12,
+      "eid_value_dates": 0,
+      "eid_value_on_date_a": null,
+      "verdict": "eid_window_without_date_a"
+    },
+    {
+      "fcode": "005858",
+      "date_a": "2026-04-26",
+      "value_a": 1.0,
+      "date_b": "2018-04-26",
+      "eid_dates": 12,
+      "eid_value_dates": 0,
+      "eid_value_on_date_a": null,
+      "verdict": "eid_window_without_date_a"
+    },
+    {
+      "fcode": "005863",
+      "date_a": "2026-10-11",
+      "value_a": 1.0,
+      "date_b": "2018-10-11",
+      "eid_dates": 10,
+      "eid_value_dates": 0,
+      "eid_value_on_date_a": null,
+      "verdict": "eid_window_without_date_a"
+    },
+    {
+      "fcode": "006108",
+      "date_a": "2026-06-27",
+      "value_a": 1.0,
+      "date_b": "2018-06-27",
+      "eid_dates": 14,
+      "eid_value_dates": 0,
+      "eid_value_on_date_a": null,
+      "verdict": "eid_window_without_date_a"
+    },
+    {
+      "fcode": "006394",
+      "date_a": "2026-09-12",
+      "value_a": 1.0,
+      "date_b": "2018-09-12",
+      "eid_dates": 15,
+      "eid_value_dates": 0,
+      "eid_value_on_date_a": null,
+      "verdict": "eid_window_without_date_a"
+    },
+    {
+      "fcode": "007174",
+      "date_a": "2026-04-10",
+      "value_a": 1.0,
+      "date_b": "2019-04-10",
+      "eid_dates": 14,
+      "eid_value_dates": 0,
+      "eid_value_on_date_a": null,
+      "verdict": "eid_date_only"
+    },
+    {
+      "fcode": "007989",
+      "date_a": "2026-08-07",
+      "value_a": 1.0,
+      "date_b": "2020-08-07",
+      "eid_dates": 15,
+      "eid_value_dates": 0,
+      "eid_value_on_date_a": null,
+      "verdict": "eid_date_only"
+    },
+    {
+      "fcode": "008464",
+      "date_a": "2026-04-26",
+      "value_a": 1.0,
+      "date_b": "2020-04-26",
+      "eid_dates": 12,
+      "eid_value_dates": 0,
+      "eid_value_on_date_a": null,
+      "verdict": "eid_window_without_date_a"
+    },
+    {
+      "fcode": "009760",
+      "date_a": "2026-07-21",
+      "value_a": 1.0,
+      "date_b": "2020-07-21",
+      "eid_dates": 15,
+      "eid_value_dates": 0,
+      "eid_value_on_date_a": null,
+      "verdict": "eid_date_only"
+    },
+    {
+      "fcode": "010464",
+      "date_a": "2026-10-29",
+      "value_a": 1.0,
+      "date_b": "2020-10-29",
+      "eid_dates": 15,
+      "eid_value_dates": 0,
+      "eid_value_on_date_a": null,
+      "verdict": "eid_date_only"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "per_target": {
+    "213907": {
+      "dj_rows": 508,
+      "first": "2024-11-06",
+      "last": "2026-12-08",
+      "nav_1208": "1.4482",
+      "acc_1208": "1.4482",
+      "distinct_values": 361,
+      "all_one": false,
+      "canonical_1208": null,
+      "canonical_rows": 0
+    },
+    "028480": {
+      "dj_rows": 1,
+      "first": "2026-12-08",
+      "last": "2026-12-08",
+      "nav_1208": "1",
+      "acc_1208": "1",
+      "distinct_values": 1,
+      "all_one": true,
+      "canonical_1208": null,
+      "canonical_rows": 0
+    },
+    "028481": {
+      "dj_rows": 1,
+      "first": "2026-12-08",
+      "last": "2026-12-08",
+      "nav_1208": "1",
+      "acc_1208": "1",
+      "distinct_values": 1,
+      "all_one": true,
+      "canonical_1208": null,
+      "canonical_rows": 0
+    },
+    "029576": {
+      "dj_rows": 1,
+      "first": "2026-12-08",
+      "last": "2026-12-08",
+      "nav_1208": "1",
+      "acc_1208": "1",
+      "distinct_values": 1,
+      "all_one": true,
+      "canonical_1208": null,
+      "canonical_rows": 0
+    },
+    "029577": {
+      "dj_rows": 1,
+      "first": "2026-12-08",
+      "last": "2026-12-08",
+      "nav_1208": "1",
+      "acc_1208": "1",
+      "distinct_values": 1,
+      "all_one": true,
+      "canonical_1208": null,
+      "canonical_rows": 0
+    }
+  },
+  "paging_proof": {
+    "code": "000003",
+    "rows": 3318,
+    "first": "2013-03-22",
+    "last": "2026-12-08",
+    "pages_needed_at_1000": 4,
+    "production_dj_nav_first_page_rows": 20
+  },
+  "dj_sample30": {
+    "attempted": 30,
+    "have_any": 3,
+    "have_1208": 3
+  },
+  "tx_sample30": {
+    "attempted": 30,
+    "have_any": 30,
+    "have_1208": 30
+  }
+}

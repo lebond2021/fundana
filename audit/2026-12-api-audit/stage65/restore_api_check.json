@@ -1,0 +1,98 @@
+{
+ "checked_at": "2026-12-10T09:25:42+0800",
+ "base": "http://127.0.0.1:18094",
+ "container": "s65api",
+ "image": "fundana:1.0.2.2-rc32 sha256:fed9fbfd91f484b0b16fb382c601bddf88e35044e2e03116b63bd43cbb1c6793",
+ "volume": "fundana-s65-rs",
+ "endpoints": {
+  "/api/v1/healthz": {
+   "http": 200,
+   "bytes": 136,
+   "ms": 43,
+   "summary": {
+    "status": "ok",
+    "tables": 76
+   },
+   "ok": true
+  },
+  "/api/v1/health/daily": {
+   "http": 200,
+   "bytes": 5382,
+   "ms": 1239,
+   "summary": {
+    "status": "warn",
+    "checks": [
+     "run",
+     "nav",
+     "publish",
+     "scheduler",
+     "gap",
+     "cross_source",
+     "raw_evidence"
+    ],
+    "run_status": "warn",
+    "last_run": "20261210T005434-fusion65-8c444e"
+   },
+   "ok": true
+  },
+  "/api/v1/funds/000003": {
+   "http": 200,
+   "bytes": 25165,
+   "ms": 66,
+   "summary": {
+    "fcode": "000003",
+    "name": "中海可转债债券A"
+   },
+   "ok": true
+  },
+  "/api/v1/publications/current": {
+   "http": 200,
+   "bytes": 39534,
+   "ms": 26,
+   "summary": {
+    "publication_id": "25b882d696c04f74851e5d525a0e75fa",
+    "run_id": "20261209T073753-screen-a6bbca",
+    "gate_status": "warning"
+   },
+   "ok": true
+  },
+  "/api/v1/report/current": {
+   "http": 200,
+   "bytes": 384745,
+   "ms": 18,
+   "summary": {
+    "run_id": "20261209T073753-screen-a6bbca",
+    "schema": 3
+   },
+   "ok": true
+  },
+  "/api/v1/rankings": {
+   "http": 200,
+   "bytes": 220578,
+   "ms": 318,
+   "summary": {
+    "rows": 50
+   },
+   "ok": true
+  },
+  "/api/v1/universe/coverage": {
+   "http": 200,
+   "bytes": 2923,
+   "ms": 3507,
+   "summary": {
+    "bond_funds": 9215
+   },
+   "ok": true
+  },
+  "/api/v1/operations/status": {
+   "http": 200,
+   "bytes": 6601,
+   "ms": 943,
+   "summary": {
+    "runs": 10
+   },
+   "ok": true
+  }
+ },
+ "all_ok": true
+}

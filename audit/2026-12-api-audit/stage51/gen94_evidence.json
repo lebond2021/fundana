@@ -1,0 +1,1143 @@
+{
+ "meta": {
+  "stage": "stage51",
+  "purpose": "Gen 94 归因纠正取证（区分早间失败轮 A 与真正成功轮 B）",
+  "generated_at_local": "2026-12-08T20:46:00+08:00",
+  "access": "只读：docker exec -i fundana-api python - < gen94_probe_*.py；sqlite3.connect('file:/app/var/db/fundana.db?mode=ro', uri=True)",
+  "image": "fundana:1.0.1",
+  "schema_version": "0045_run_context_screen_link.sql (applied_at 2026-12-08T13:24:19+08:00)",
+  "worktree_head": "5bef373",
+  "scripts": [
+   "audit/2026-12-api-audit/stage51/gen94_probe_core.py",
+   "audit/2026-12-api-audit/stage51/gen94_probe_freshness.py",
+   "audit/2026-12-api-audit/stage51/gen94_probe_gate.py"
+  ],
+  "labels": {
+   "measured": "实测（查询/读文件直接得到）",
+   "inferred": "推断（由实测数据按代码语义推导，未在生产库上跑新版门禁）"
+  },
+  "checks_count": 37
+ },
+ "item1_screen_runs": {
+  "A": {
+   "label": "20261208T073224-screen-75f289（早间失败轮）",
+   "screen_run": {
+    "run_id": "20261208T073224-screen-75f289",
+    "profile": "bond_v1",
+    "config_hash": "abad5e6704bd73f61e83f1c08fb96bb0a2339076d77bd75fd1cc882292956200",
+    "code_version": "0.1.0",
+    "formula_contract": "fundana-risk-2026.11.6",
+    "universe_count": 8759,
+    "base_pass_count": 0,
+    "formal_count": 0,
+    "locked_count": 0,
+    "status": "done",
+    "created_at": "2026-12-08T07:32:26+08:00",
+    "business_date": "2026-12-08",
+    "batch_id": "daily-2026-12-07-v11",
+    "board_diff_path": "/app/reports/screen/20261208T073224-screen-75f289/board_diff.json",
+    "screen_contract": "screen-bond-v11-2026.12.7",
+    "ranking_profile": null,
+    "protocol_version": null,
+    "nav_as_of": "2026-12-04",
+    "metric_as_of": "2026-12-07",
+    "l9_pass_count": 0,
+    "published_count": 0,
+    "board_trim_json": null,
+    "freshness_status": "blocked",
+    "freshness_as_of": "2026-12-04",
+    "freshness_warnings": [
+     "nav_partial_latest",
+     "nav_behind_business_date",
+     "metric_not_current",
+     "metric_missing",
+     "metric_lookahead"
+    ],
+    "publication_ok": false
+   },
+   "run": {
+    "run_id": "20261208T073001-daily-ab8b5c",
+    "mode": "daily",
+    "started_at": "2026-12-08T07:30:01+08:00",
+    "finished_at": "2026-12-08T07:32:30+08:00",
+    "status": "failed",
+    "notes": "publish_guard_precheck",
+    "abandon_reason": null
+   },
+   "screen_run_of_run": {
+    "run_id": "20261208T073224-screen-75f289",
+    "mode": "screen",
+    "started_at": "2026-12-08T07:32:24+08:00",
+    "finished_at": "2026-12-08T07:32:30+08:00",
+    "status": "success",
+    "notes": "daily"
+   },
+   "screen_pick_counts": {
+    "bond_watch": 2,
+    "total": 2
+   },
+   "run_stage_publish_precheck": {
+    "seq": 14,
+    "status": "failed",
+    "recorded_at": "2026-12-08T07:32:30+08:00",
+    "detail_json": {
+     "stage": "publish_precheck",
+     "ok": false,
+     "problems": [
+      "as_of_mismatch: screen_run nav_as_of=2026-12-04 != as_of=2026-12-07"
+     ]
+    }
+   },
+   "publication_attempt_rows": 0
+  },
+  "B": {
+   "label": "20261208T132728-screen-4553f3（真正 Gen 94 成功轮）",
+   "screen_run": {
+    "run_id": "20261208T132728-screen-4553f3",
+    "profile": "bond_v1",
+    "config_hash": "abad5e6704bd73f61e83f1c08fb96bb0a2339076d77bd75fd1cc882292956200",
+    "code_version": "0.1.0",
+    "formula_contract": "fundana-risk-2026.11.6",
+    "universe_count": 8078,
+    "base_pass_count": 3075,
+    "formal_count": 160,
+    "locked_count": 12,
+    "status": "done",
+    "created_at": "2026-12-08T13:27:37+08:00",
+    "business_date": "2026-12-08",
+    "batch_id": "daily-2026-12-07-v11",
+    "board_diff_path": "/app/reports/screen/20261208T132728-screen-4553f3/board_diff.json",
+    "screen_contract": "screen-bond-v11-2026.12.7",
+    "ranking_profile": null,
+    "protocol_version": null,
+    "nav_as_of": "2026-12-07",
+    "metric_as_of": "2026-12-07",
+    "l9_pass_count": 160,
+    "published_count": 48,
+    "board_trim_json": {
+     "family_rep_lost": {
+      "n": 37,
+      "boards": {
+       "bond_stable": 32,
+       "bond_enhanced": 5
+      }
+     },
+     "company_cap": {
+      "n": 39,
+      "boards": {
+       "bond_stable": 39
+      }
+     },
+     "formal_target_trim": {
+      "n": 36,
+      "boards": {
+       "bond_stable": 36
+      }
+     }
+    },
+    "freshness_status": "ok",
+    "freshness_as_of": "2026-12-07",
+    "freshness_warnings": [
+     "nav_behind_business_date",
+     "metric_missing"
+    ],
+    "publication_ok": true,
+    "universe_source": "run_context"
+   },
+   "run": {
+    "run_id": "20261208T132458-daily-d710f9",
+    "mode": "daily",
+    "started_at": "2026-12-08T13:24:58+08:00",
+    "finished_at": "2026-12-08T13:28:09+08:00",
+    "status": "success",
+    "notes": "types=bond force=True",
+    "abandon_reason": null
+   },
+   "screen_run_of_run": {
+    "run_id": "20261208T132728-screen-4553f3",
+    "mode": "screen",
+    "started_at": "2026-12-08T13:27:28+08:00",
+    "finished_at": "2026-12-08T13:27:42+08:00",
+    "status": "success",
+    "notes": "daily"
+   },
+   "screen_pick_counts": {
+    "bond_stable": 36,
+    "bond_enhanced": 12,
+    "bond_core": 46,
+    "bond_core10": 10,
+    "bond_long": 20,
+    "bond_watch": 107,
+    "bond_locked": 12,
+    "bond_rookie": 30,
+    "total": 273
+   },
+   "run_stage_publish_precheck": {
+    "seq": 16,
+    "status": "ok",
+    "recorded_at": "2026-12-08T13:27:42+08:00",
+    "detail_json": {
+     "stage": "publish_precheck",
+     "ok": true,
+     "counts": {
+      "bond_stable": 36,
+      "bond_enhanced": 12,
+      "bond_core": 46,
+      "bond_core10": 10,
+      "bond_long": 20,
+      "bond_watch": 107,
+      "bond_locked": 12,
+      "bond_rookie": 30
+     },
+     "warnings": []
+    }
+   }
+  },
+  "field_diff": [
+   {
+    "field": "universe_count",
+    "A": 8759,
+    "B": 8078,
+    "note": "A=fund 表活跃 bond 口径 8770 的截断；B=run_context 冻结池 8089（含 included 8088 + grace_new_fund 1）"
+   },
+   {
+    "field": "base_pass_count",
+    "A": 0,
+    "B": 3075
+   },
+   {
+    "field": "formal_count",
+    "A": 0,
+    "B": 160
+   },
+   {
+    "field": "locked_count",
+    "A": 0,
+    "B": 12
+   },
+   {
+    "field": "l9_pass_count",
+    "A": 0,
+    "B": 160
+   },
+   {
+    "field": "published_count",
+    "A": 0,
+    "B": 48
+   },
+   {
+    "field": "nav_as_of",
+    "A": "2026-12-04",
+    "B": "2026-12-07"
+   },
+   {
+    "field": "freshness_json.status",
+    "A": "blocked",
+    "B": "ok"
+   },
+   {
+    "field": "freshness_json.as_of",
+    "A": "2026-12-04",
+    "B": "2026-12-07"
+   },
+   {
+    "field": "freshness_json.nav.universe",
+    "A": 8770,
+    "B": 8089
+   },
+   {
+    "field": "freshness_json.nav.lag_days",
+    "A": 3,
+    "B": 0
+   },
+   {
+    "field": "freshness_json.warnings",
+    "A": [
+     "nav_partial_latest",
+     "nav_behind_business_date",
+     "metric_not_current",
+     "metric_missing",
+     "metric_lookahead"
+    ],
+    "B": [
+     "nav_behind_business_date",
+     "metric_missing"
+    ]
+   },
+   {
+    "field": "freshness_json.publication_ok",
+    "A": false,
+    "B": true
+   },
+   {
+    "field": "board_trim_json",
+    "A": null,
+    "B": "见 B.board_trim_json（37/39/36）"
+   },
+   {
+    "field": "created_at",
+    "A": "2026-12-08T07:32:26+08:00",
+    "B": "2026-12-08T13:27:37+08:00"
+   },
+   {
+    "field": "run.status",
+    "A": "failed（notes=publish_guard_precheck）",
+    "B": "success（notes=types=bond force=True）"
+   },
+   {
+    "field": "publication_attempt",
+    "A": "无行",
+    "B": "attempt_id=6 committed gen94"
+   }
+  ],
+  "same_fields": [
+   "profile",
+   "config_hash",
+   "code_version",
+   "formula_contract",
+   "business_date",
+   "batch_id",
+   "screen_contract",
+   "status(done)",
+   "metric_as_of(2026-12-07)",
+   "ranking_profile(null)",
+   "protocol_version(null)"
+  ]
+ },
+ "item2_publication": {
+  "publication": {
+   "publication_id": "48069f312c1548bea388553e2815cfc2",
+   "run_id": "20261208T132728-screen-4553f3",
+   "generation": 94,
+   "created_at": "2026-12-08T13:28:09+08:00",
+   "revision_path": "runs/20261208T132728-screen-4553f3/revisions/48069f312c1548bea388553e2815cfc2",
+   "manifest_sha256": "dbd95cbc9a50523f04a99c34e0b57ef945e81490537040707fed0a22d1b3788d",
+   "status": "committed",
+   "screen_contract": "screen-bond-v11-2026.12.7",
+   "formula_contract": "fundana-risk-2026.11.6",
+   "nav_as_of": "2026-12-07",
+   "metric_as_of": "2026-12-07"
+  },
+  "publication_attempt": {
+   "attempt_id": 6,
+   "run_id": "20261208T132458-daily-d710f9",
+   "started_at": "2026-12-08T13:27:42+08:00",
+   "finished_at": "2026-12-08T13:28:09+08:00",
+   "status": "committed",
+   "generation": 94,
+   "revision_id": "48069f312c1548bea388553e2815cfc2",
+   "stage": "publish",
+   "detail": null,
+   "note": "全库 publication_attempt 共 6 行，detail 全为 null；早间轮 daily-ab8b5c 无任何 attempt 行"
+  },
+  "publication_state_json": {
+   "generation": 94,
+   "publication_id": "48069f312c1548bea388553e2815cfc2",
+   "run_id": "20261208T132728-screen-4553f3",
+   "revision_path": "runs/20261208T132728-screen-4553f3/revisions/48069f312c1548bea388553e2815cfc2",
+   "schema_version": 1,
+   "committed_at": "2026-12-08T13:28:09+08:00",
+   "file_count": 252
+  },
+  "pointer": {
+   "publication_current_symlink": "-> runs/20261208T132728-screen-4553f3/revisions/48069f312c1548bea388553e2815cfc2",
+   "pointer_json_exists": false
+  },
+  "revision_dir": {
+   "path": "/app/reports/runs/20261208T132728-screen-4553f3/revisions/48069f312c1548bea388553e2815cfc2",
+   "entries": [
+    "all_formal_candidates.csv",
+    "bond_core.csv",
+    "bond_core10.csv",
+    "bond_enhanced.csv",
+    "bond_locked.csv",
+    "bond_long.csv",
+    "bond_rookie.csv",
+    "bond_stable.csv",
+    "bond_watch.csv",
+    "decisions/",
+    "diagnostics/",
+    "report.json",
+    "report.md",
+    "summary.md",
+    "validated.json"
+   ],
+   "file_count_recursive": 253,
+   "csv_sizes_bytes": {
+    "all_formal_candidates.csv": 119553,
+    "bond_core.csv": 68949,
+    "bond_core10.csv": 16020,
+    "bond_enhanced.csv": 21581,
+    "bond_locked.csv": 19880,
+    "bond_long.csv": 34241,
+    "bond_rookie.csv": 35369,
+    "bond_stable.csv": 57469,
+    "bond_watch.csv": 166220
+   },
+   "other_sizes_bytes": {
+    "report.json": 936840,
+    "report.md": 64434,
+    "summary.md": 8158,
+    "validated.json": 59807
+   },
+   "subdir_file_counts": {
+    "decisions": 224,
+    "diagnostics": 16
+   },
+   "manifest_json_exists": false,
+   "state_json_exists": false,
+   "note_measured": "目录内没有 manifest.json / state.json：manifest 即 validated.json 的 files 数组（252 条，含 path/sha256/size），publication_state.json 在 /app/reports 根",
+   "manifest_files_entries": 252,
+   "disk_minus_manifest": [
+    "validated.json"
+   ],
+   "artifact_gate_text_count": 248
+  },
+  "validated_json": {
+   "schema_version": 1,
+   "publication_id": "48069f312c1548bea388553e2815cfc2",
+   "run_id": "20261208T132728-screen-4553f3",
+   "generated_at": null,
+   "formula_contract": "fundana-risk-2026.11.6",
+   "screen_contract": "screen-bond-v11-2026.12.7",
+   "profile": "bond_v1",
+   "counts": {
+    "bond_stable": 36,
+    "bond_enhanced": 12,
+    "bond_core": 46,
+    "bond_core10": 10,
+    "bond_long": 20,
+    "bond_watch": 107,
+    "bond_locked": 12,
+    "bond_rookie": 30
+   },
+   "files_entries": 252,
+   "gate": {
+    "status": "warning",
+    "checks": 34,
+    "blocks": [],
+    "warnings": [
+     "forward_not_ready",
+     "valuation_unavailable",
+     "dsr_skill"
+    ]
+   }
+  }
+ },
+ "item3_run_context": {
+  "run_context_row": {
+   "business_date": "2026-12-07",
+   "run_id": "20261208T132458-daily-d710f9",
+   "nav_as_of": "2026-12-07",
+   "metric_as_of": "2026-12-07",
+   "universe_size": 8089,
+   "covered_on_as_of": 7494,
+   "coverage_pct": 92.64,
+   "universe_hash": "30dc82c46792815900adb72839d2641c0bf4ffa5",
+   "type_codes": "bond",
+   "source": "universe_scope_v1",
+   "created_at": "2026-12-08T13:25:04+08:00",
+   "screen_run_id": "20261208T132728-screen-4553f3"
+  },
+  "run_context_table_rows_total": 1,
+  "universe_scope": {
+   "business_date": "2026-12-07",
+   "rows": 9215,
+   "distinct_fcode": 9215,
+   "created_at_min": "2026-12-08T13:25:03+08:00",
+   "created_at_max": "2026-12-08T13:25:03+08:00",
+   "reason_counts": {
+    "included": 8088,
+    "discovered_today": 514,
+    "lifecycle_liquidated": 445,
+    "no_nav_never": 139,
+    "stale_no_nav": 28,
+    "grace_new_fund": 1
+   },
+   "reconciliation": "included 8088 + grace_new_fund 1 = 8089 = run_context.universe_size（实测对账吻合）",
+   "business_date_2026_12_08_rows": 0
+  },
+  "migration_timing": {
+   "0044_run_context_and_cross_semantics.sql": "2026-12-08T13:24:19+08:00",
+   "0045_run_context_screen_link.sql": "2026-12-08T13:24:19+08:00",
+   "note_measured": "两版迁移在 B 轮 daily 启动（13:24:58）前 39 秒才落库；A 轮 07:30 时该机制尚不存在"
+  }
+ },
+ "item4_freshness_B": {
+  "status": "ok",
+  "as_of": "2026-12-07",
+  "business_date": "2026-12-08",
+  "nav": {
+   "status": "ok",
+   "as_of": "2026-12-08",
+   "effective_date": "2026-12-07",
+   "effective_coverage_pct": 92.64,
+   "max_date": "2026-12-07",
+   "max_coverage_pct": 92.64,
+   "universe": 8089,
+   "min_coverage_pct": 90,
+   "lookback_days": 14,
+   "lag_days": 0,
+   "business_lag_days": 1,
+   "recomputed_effective_date": "2026-12-07",
+   "as_of_frozen": true,
+   "by_date": [
+    [
+     "2026-12-07",
+     7494,
+     92.64
+    ],
+    [
+     "2026-12-04",
+     7981,
+     98.66
+    ],
+    [
+     "2026-12-03",
+     7497,
+     92.68
+    ],
+    [
+     "2026-12-02",
+     7492,
+     92.62
+    ],
+    [
+     "2026-12-01",
+     7496,
+     92.67
+    ],
+    [
+     "2026-11-30",
+     7491,
+     92.61
+    ],
+    [
+     "2026-11-27",
+     7968,
+     98.5
+    ],
+    [
+     "2026-11-26",
+     7473,
+     92.38
+    ],
+    [
+     "2026-11-25",
+     7463,
+     92.26
+    ],
+    [
+     "2026-11-24",
+     7466,
+     92.3
+    ]
+   ]
+  },
+  "metric": {
+   "status": "ok",
+   "as_of": "2026-12-07",
+   "metric_as_of": "2026-12-07",
+   "metric_max_date": "2026-12-07",
+   "current_pct": 96.53,
+   "fresh_pct": 0,
+   "older_pct": 0,
+   "missing_pct": 3.47,
+   "current": 7494,
+   "fresh": 0,
+   "older": 0,
+   "missing": 269,
+   "denominator": 7763,
+   "tolerance_days": 7,
+   "lookahead_rows": 0,
+   "by_end_date": [
+    [
+     "2026-12-07",
+     7494
+    ]
+   ]
+  },
+  "warnings": [
+   "nav_behind_business_date",
+   "metric_missing"
+  ],
+  "publication_ok": true,
+  "universe_source": "run_context",
+  "frozen_as_of": "2026-12-07",
+  "metric_denominator_breakdown": {
+   "pool_7763": "12-07 有 unit_nav 的活跃 bond",
+   "with_metric": 7494,
+   "no_metric": 269,
+   "note_measured": "7763/7494/269 与 freshness metric.denominator/current/missing 逐一对上"
+  }
+ },
+ "item5_round_A_why_zero": {
+  "measured": {
+   "screen_run.base_pass_count": 0,
+   "screen_run.formal_count": 0,
+   "screen_run_input_L1_rows": 8675,
+   "screen_run_input_L2_rows": 84,
+   "screen_run_input_rows_total": 8759,
+   "screen_run_input_rows_passed": 0,
+   "metric_lookahead_rows_L1": 7492,
+   "metric_json_end_date_2026_12_07_rows": 7492,
+   "nav_last_date_2026_12_07_rows": 7761,
+   "nav_last_date_2026_12_04_rows": 500,
+   "nav_last_date_null_rows": 376,
+   "screen_pick_total": 2,
+   "screen_pick_boards": {
+    "bond_watch": 2
+   },
+   "run_stage_publish_precheck": "failed, problems=[as_of_mismatch: screen_run nav_as_of=2026-12-04 != as_of=2026-12-07]",
+   "freshness.nav.effective_date": "2026-12-04",
+   "freshness.nav.max_date": "2026-12-07",
+   "freshness.nav.max_coverage_pct": 88.52,
+   "freshness.nav.effective_coverage_pct": 94.17,
+   "freshness.nav.universe": 8770,
+   "freshness.metric.status": "partial",
+   "freshness.metric.current_pct": 5.95,
+   "freshness.metric.by_end_date": [
+    [
+     "2026-12-07",
+     7490
+    ],
+    [
+     "2026-12-04",
+     491
+    ]
+   ],
+   "freshness.warnings": [
+    "nav_partial_latest",
+    "nav_behind_business_date",
+    "metric_not_current",
+    "metric_missing",
+    "metric_lookahead"
+   ]
+  },
+  "chain_measured": [
+   "1) 12-07 净值当天其实已到：fund_nav_daily 最大 nav_date=2026-12-07（7763 只），A 的 input 里 nav_last_date=2026-12-07 有 7761 行。",
+   "2) A 用 fund 表口径 universe=8770 做覆盖率门禁：12-07 覆盖 7763/8770=88.52% < 90%，12-04 覆盖 8259/8770=94.17% ≥ 90% → 有效净值日被判成 2026-12-04（nav_as_of=2026-12-04）。",
+   "3) 指标侧按最新一期算到 2026-12-07：metric.by_end_date=[12-07:7490, 12-04:491]，metric_as_of=2026-12-07 > nav_as_of=2026-12-04 → warnings 含 metric_lookahead，且 L1 7492 只被 reason_codes=metric_lookahead 拒（与 metric_json end_date=2026-12-07 的 7492 行精确吻合）。",
+   "4) L1 只过 84 只，L2（buyable_confirmed_no）把剩余 84 只全拒 → screen_run_input 8759 行 passed=0 → base_pass_count=0、formal_count=0、l9=0。",
+   "5) 发布侧：guard.precheck 先判 as_of_mismatch（screen_run nav_as_of=12-04 != daily as_of=12-07）→ ok=false，daily run 记 failed/notes=publish_guard_precheck，未产生任何 publication_attempt 行。"
+  ],
+  "inferred": [
+   "A 的 formal=0 在生产版 precheck 里没有被报出来：容器版 guard.py 用 sum(counts.values())==0 判空榜，而 A 有 bond_watch 2 只 → 判空榜不成立，所以 detail_json 只有 as_of_mismatch。这是 B2/F-12 里描述的「非正式榜掩盖 formal=0」。",
+   "把 A 放进工作树新版 guard（formal_total==0 判空榜），A 会同时报 empty_boards。"
+  ],
+  "root_cause_measured": "A 的 0 不是「净值没到」，而是「池定义不同导致 90% 覆盖率判定把有效净值日压回 12-04，再与 12-07 的指标错配」：同一份 12-07 净值，在 8089 冻结池里是 92.64%，在 8770 全量活跃池里是 88.52%。"
+ },
+ "item6_new_gate_replay": {
+  "premise": {
+   "code_under_test": [
+    "fundana/publish/gate.py (76386B, 2026-12-08 15:23 修改)",
+    "fundana/publish/guard.py (11791B, 2026-12-08 14:48 修改)"
+   ],
+   "warning": "工作树新版代码晚于 Gen94（13:28）提交，生产用的是镜像内旧版；本项为「代码读 + 只读 SQL 逐条佐证」的重放推演，不是在生产库上真跑新版。",
+   "hard_blocker_raw_replay": {
+    "location": "fundana/publish/gate.py:486-489",
+    "sql": "SELECT run_id, business_date, nav_as_of, metric_as_of, status, COALESCE(context_id,'') AS context_id FROM screen_run WHERE run_id=?",
+    "result": "生产库 0045 的 screen_run 没有 context_id 列 → sqlite3.OperationalError: no such column: context_id，evaluate() 直接抛异常",
+    "measured": true
+   },
+   "assumption": "以下逐条判定假设已应用 0046（列/表存在但无数据），否则连一条 check 都产不出"
+  },
+  "facts_for_new_checks": {
+   "run_context_v2_exists": false,
+   "universe_scope_v2_exists": false,
+   "validation_batch_exists": false,
+   "screen_run_has_context_id": false,
+   "run_context_has_context_id": false,
+   "nav_cross_check_has_batch_id": false,
+   "nav_cross_check_has_date_class": false,
+   "publication_has_context_id": false,
+   "legacy_run_context_hit_for_B": true,
+   "legacy_run_context_note": "runcontext.load_by_run 走第三级旧表 run_context，WHERE screen_run_id=? OR run_id=? 命中 1 行（source=universe_scope_v1），返回的 dict 无 context_id 键 → ctx_id=\"\"、legacy_only=True",
+   "cross_source_12_07": {
+    "rows": 24,
+    "distinct_date_a": 1
+   },
+   "batch_12_08": {
+    "rows": 17062,
+    "pair_kind": "same_source"
+   },
+   "pit": {
+    "fund_metric_snapshot_as_of_2026_12_07": 0,
+    "fund_metric_snapshot_latest": "2026-09-30（24054 行，contract fundana-risk-2026.11.5）",
+    "fund_metric_daily_as_of_2026_12_07": 24348,
+    "fund_metric_daily_codes": 8116,
+    "contract": "fundana-risk-2026.11.6",
+    "fund_metric_max_end_date": "2026-12-07",
+    "fund_metric_end_date_gt_1207": 0
+   },
+   "staleness_inputs": {
+    "holding": "2026Q3",
+    "fee_meta": "2026-11-11T07:33:04+08:00",
+    "scale_history": "2026-11-03",
+    "profile_updated": "2026-12-08T13:27:13+08:00"
+   },
+   "benchmark_cbc_cfzs_00_max_trade_date": "2026-12-07",
+   "forward_observation": {
+    "not_ready": 150352,
+    "matured": 0
+   },
+   "comparability_latest": "as_of=2026-12-07 contract=fundana-risk-2026.11.6 8116 行",
+   "source_state_latest": {
+    "em_nav_snapshot": "2026-12-08T07:30:06+08:00",
+    "dj_nav": "2026-12-08T13:25:18+08:00",
+    "em_status_snapshot": "2026-12-08T13:25:02+08:00",
+    "em_directory": "2026-12-07T21:30:02+08:00",
+    "cb_new_composite": "2026-12-07T21:30:57+08:00",
+    "em_index_kline": "2026-12-07T21:30:56+08:00",
+    "tx_index_kline": "2026-12-06T21:30:13+08:00",
+    "csrc_lifecycle": "2026-12-08T13:28:18+08:00"
+   }
+  },
+  "checks": [
+   {
+    "code": "source_incomplete",
+    "severity": "block",
+    "verdict": "pass",
+    "basis": "三个必需源均在 3d 内成功（生产 gate 实测同条 pass）",
+    "category": null
+   },
+   {
+    "code": "risk_unready",
+    "severity": "block",
+    "verdict": "pass",
+    "basis": "365 天指标覆盖 48/48（stable 36 + enhanced 12）",
+    "category": null
+   },
+   {
+    "code": "no_formal_members",
+    "severity": "block",
+    "verdict": "pass",
+    "basis": "正式入榜 48 只",
+    "category": null
+   },
+   {
+    "code": "formal_count_fold",
+    "severity": "block",
+    "verdict": "pass",
+    "basis": "L9 160、发布 48、折叠 112 = company_cap 39 + family_rep_lost 37 + formal_target_trim 36（与 board_trim_json 精确对上）",
+    "category": null
+   },
+   {
+    "code": "enhanced_empty",
+    "severity": "warn",
+    "verdict": "pass",
+    "basis": "增强榜 12 只",
+    "category": null
+   },
+   {
+    "code": "validation_context",
+    "severity": "block",
+    "verdict": "block",
+    "basis": "gate.py:495-500：ctx_id 为空 → 「该运行没有不可变上下文快照（run_context_v2 缺失），无法证明校验证据属于本轮」legacy_only=True",
+    "category": "a_new_mechanism_missing_evidence"
+   },
+   {
+    "code": "validation_batch",
+    "severity": "block",
+    "verdict": "block",
+    "basis": "gate.py:516-537：cross_mod.batch_for_run 因 validation_batch 表不存在直接 return None → 「本轮校验批次不可用：缺少本轮 daily 校验批次」",
+    "category": "a_new_mechanism_missing_evidence"
+   },
+   {
+    "code": "validation_hard_block",
+    "severity": "block",
+    "verdict": "block",
+    "basis": "gate.py:549-569：batch_id=None → summary={total 0, degraded True}；require_cross_check 默认 True → 「本轮批次 ? 无校验记录（nav_as_of=2026-12-07）」；旧版同条为 pass 只是因为按 nav_as_of 去 summarize 看到 12-07 那 24 行",
+    "category": "a_new_mechanism_missing_evidence"
+   },
+   {
+    "code": "validation_tolerance_soft",
+    "severity": "warn",
+    "verdict": "pass",
+    "basis": "12-07 那 24 行 soft=0",
+    "category": null
+   },
+   {
+    "code": "validation_date_alignment",
+    "severity": "block",
+    "verdict": "pass",
+    "basis": "summary.nav_rows=0 → 走 else 分支，占比记 0.00%",
+    "category": null
+   },
+   {
+    "code": "validation_cross_source",
+    "severity": "block",
+    "verdict": "warn",
+    "basis": "cross_sample 批次取不到 → comparable=0；require_cross_source 默认 False → 降为 warn「缺少跨供应商校验证据」；生产版此处 pass（旧版不看批次，直接数到 144 行/6 个交易日 dj_nav）",
+    "category": "a_new_mechanism_missing_evidence"
+   },
+   {
+    "code": "artifact_mismatch",
+    "severity": "block",
+    "verdict": "pass",
+    "basis": "门禁执行时 manifest 248 条与产物一致（最终 validated.json files 252 条，磁盘 253 个文件=252+validated.json 自身）",
+    "category": null
+   },
+   {
+    "code": "revision_unvalidated",
+    "severity": "block",
+    "verdict": "pass",
+    "basis": "manifest 结构合法（schema_version/publication_id/run_id/files 齐全，无越界路径）",
+    "category": null
+   },
+   {
+    "code": "source_disabled",
+    "severity": "block",
+    "verdict": "pass",
+    "basis": "所有必需源均已注册",
+    "category": null
+   },
+   {
+    "code": "research_degraded",
+    "severity": "warn",
+    "verdict": "pass",
+    "basis": "diagnostics/enhanced_near_miss.csv 在 manifest 中",
+    "category": null
+   },
+   {
+    "code": "forward_not_ready",
+    "severity": "warn",
+    "verdict": "warn",
+    "basis": "forward_observation 150352 行全 status=not_ready，matured=0",
+    "category": "b_historical_data_quality"
+   },
+   {
+    "code": "valuation_unavailable",
+    "severity": "warn",
+    "verdict": "warn",
+    "basis": "fundgz 固定下线（代码写死 warn）",
+    "category": null
+   },
+   {
+    "code": "stale_publication",
+    "severity": "block",
+    "verdict": "pass",
+    "basis": "gate.py:736-810 走 run_context 分支：nav_eff=2026-12-07 == screen_run.nav_as_of；metric_as_of 12-07 不早于 nav；cov=92.64 ≥ 90 → 无 short；pools_json 缺失 → conflicts=[]、cur_pct=None → pass 分支",
+    "category": null
+   },
+   {
+    "code": "pit_provenance",
+    "severity": "block",
+    "verdict": "pass",
+    "basis": "gate.py:855-867：pit.resolve(as_of=2026-12-07, contract 11.6) → snapshot 表无 12-07 行，落 daily 分支（24348 行/8116 只）→ source=daily、lookahead_rows=0 → pass",
+    "category": null
+   },
+   {
+    "code": "data_staleness",
+    "severity": "warn",
+    "verdict": "pass",
+    "basis": "持仓 2026Q3 / 费率 2026-11-11 / 规模 2026-11-03 / profile 2026-12-08，参考日 2026-12-07，各 age 未超阈值",
+    "category": null
+   },
+   {
+    "code": "benchmark_index",
+    "severity": "warn",
+    "verdict": "pass",
+    "basis": "CBC_CFZS_00 最新 2026-12-07（age 0）",
+    "category": null
+   },
+   {
+    "code": "provenance_integrity",
+    "severity": "block",
+    "verdict": "pass",
+    "basis": "12 张源事实表 missing_total=0",
+    "category": null
+   },
+   {
+    "code": "comparability_freshness",
+    "severity": "block",
+    "verdict": "pass",
+    "basis": "旗标 as_of=2026-12-07、contract 一致、8116 行、正式榜命中不可比 0",
+    "category": null
+   },
+   {
+    "code": "index_repair_pending",
+    "severity": "info",
+    "verdict": "not_applicable",
+    "basis": "本期只做债券型",
+    "category": null
+   },
+   {
+    "code": "batch_not_frozen",
+    "severity": "block",
+    "verdict": "pass",
+    "basis": "阈值 daily-2026-12-07-v11 冻结 42 条",
+    "category": null
+   },
+   {
+    "code": "board_drift",
+    "severity": "warn",
+    "verdict": "pass",
+    "basis": "6.2%",
+    "category": null
+   },
+   {
+    "code": "family_duplicate",
+    "severity": "block",
+    "verdict": "pass",
+    "basis": "正式榜无多份额重复",
+    "category": null
+   },
+   {
+    "code": "company_cap",
+    "severity": "block",
+    "verdict": "pass",
+    "basis": "max 2 / 上限 2",
+    "category": null
+   },
+   {
+    "code": "board_ratio",
+    "severity": "block",
+    "verdict": "pass",
+    "basis": "25.0% ≥ 25%",
+    "category": null
+   },
+   {
+    "code": "rank_score_order",
+    "severity": "block",
+    "verdict": "pass",
+    "basis": "Spearman(rank,score)=-1.0",
+    "category": null
+   },
+   {
+    "code": "dynamic_boundary",
+    "severity": "warn",
+    "verdict": "pass",
+    "basis": "2.1% ≤ 10%",
+    "category": null
+   },
+   {
+    "code": "board_turnover",
+    "severity": "warn",
+    "verdict": "pass",
+    "basis": "15.4% ≤ 25%",
+    "category": null
+   },
+   {
+    "code": "cross_board_family",
+    "severity": "info",
+    "verdict": "pass",
+    "basis": "31 个家族跨榜重复（info，本条不是阻断）",
+    "category": null
+   },
+   {
+    "code": "long_board_5y",
+    "severity": "block",
+    "verdict": "pass",
+    "basis": "n=20，5 年覆盖≥60%",
+    "category": null
+   },
+   {
+    "code": "lifecycle_coverage",
+    "severity": "warn",
+    "verdict": "pass",
+    "basis": "1819 只生命周期样本（清盘 1819、合并 0、458 只有历史净值）",
+    "category": null
+   },
+   {
+    "code": "dsr_skill",
+    "severity": "warn",
+    "verdict": "warn",
+    "basis": "未登记 DSR",
+    "category": null
+   },
+   {
+    "code": "report_consistency",
+    "severity": "block",
+    "verdict": "pass",
+    "basis": "L9 160 / 发布 48 / cohort 17 / 成熟 0",
+    "category": null
+   }
+  ],
+  "replay_verdict": {
+   "mode": "strict",
+   "blocks": [
+    "validation_context",
+    "validation_batch",
+    "validation_hard_block"
+   ],
+   "warnings": [
+    "validation_cross_source",
+    "forward_not_ready",
+    "valuation_unavailable",
+    "dsr_skill"
+   ],
+   "status": "blocked",
+   "category_a_count": 4,
+   "category_b_count": 1,
+   "category_c_count": 0
+  },
+  "category_definitions": {
+   "a_new_mechanism_missing_evidence": "0046 新表/新列（run_context_v2、validation_batch、screen_run.context_id、nav_cross_check.batch_id/date_class）在 0045 生产库不存在 → 新门禁要的证据当时没产生；不代表当时数据或筛选有问题",
+   "b_historical_data_quality": "历史数据本身的既知缺陷（旧口径批次落错 business_date、date_class 为空、fund_metric 无 12-07 的 PIT 快照、forward 全是 not_ready）",
+   "c_real_screening_anomaly": "筛选/行情本身异常"
+  },
+  "category_a_evidence": {
+   "validation_context": "run_context_v2 表不存在；screen_run.context_id 列不存在；旧 run_context 行无 context_id → ctx_id 为空",
+   "validation_batch": "validation_batch 表不存在 → batch_for_run 恒 None（fundana/validate/cross.py:206 首行 _has_table 判断）",
+   "validation_hard_block": "batch_id=None → total 0；12-07 只有 24 行 cross_source 校验，因为 12-08 那 17062 行同一轮校验被写进了 business_date=2026-12-08（旧口径，gate.py:482-483 的 F-01 注释）",
+   "validation_cross_source": "cross_sample 批次同样取不到（同 validation_batch），故降 warn"
+  },
+  "category_b_evidence": {
+   "nav_cross_check_business_date_semantics": "旧口径把批次写在任务日 2026-12-08（17062 行，pair_kind=same_source），而标的净值日 2026-12-07 只有 24 行 cross_source：门禁按 nav_as_of 找证据必然只看到 24 行",
+   "date_class_missing": "nav_cross_check 无 date_class 列（0046 才加），无法区分 legacy/same_day/shifted → 新门禁的 by_date_class 统计为空",
+   "fund_metric_no_pit_snapshot": "fund_metric_snapshot 最新 as_of=2026-09-30（contract fundana-risk-2026.11.5），没有 2026-12-07 快照 → pit 只能落 daily 分支（B 轮恰好 pass，因为 daily 有 12-07 的 24348 行且 lookahead_rows=0）",
+   "forward_not_ready": "forward_observation 150352 行全 not_ready、matured=0 → forward_not_ready 恒 warn"
+  },
+  "hypothetical_if_batches_existed": {
+   "label": "推断",
+   "text": "若 validation_batch 存在且指向 business_date=2026-12-08 那批 17062 行，validation_hard_block 的分母是同日可比（pass 13356 + soft 3136 + mismatch 2 = 16494），不一致 2 行 = 0.0121% < mismatch_ratio_max 1% → 该条仍为 pass，其余 validation_* 也不会 block。"
+  }
+ },
+ "item7_nav_cross_check_legacy": {
+  "business_date_distribution_top": [
+   [
+    "2026-12-08",
+    17062
+   ],
+   [
+    "2026-12-07",
+    24
+   ],
+   [
+    "2026-12-04",
+    16294
+   ],
+   [
+    "2026-12-03",
+    16294
+   ],
+   [
+    "2026-12-02",
+    16286
+   ],
+   [
+    "2026-12-01",
+    16224
+   ],
+   [
+    "2026-11-30",
+    24
+   ],
+   [
+    "2026-11-27",
+    16214
+   ],
+   [
+    "2026-11-26",
+    16211
+   ],
+   [
+    "2026-11-25",
+    16213
+   ]
+  ],
+  "business_date_2026_12_08": {
+   "total": 17062,
+   "by_status": {
+    "pass": 13356,
+    "soft": 3136,
+    "missing": 343,
+    "soft_lag": 84,
+    "date_shift": 80,
+    "undetermined": 58,
+    "mismatch": 2,
+    "missing_a": 2,
+    "stale": 1
+   },
+   "by_pair_kind_basis": {
+    "same_source/same_day": 16494,
+    "same_source/value_only": 345,
+    "same_source/no_nav": 114,
+    "same_source/same_day_label_conflict": 54,
+    "same_source/shifted": 52,
+    "same_source/stale": 2,
+    "same_source/no_snapshot_date": 1
+   }
+  },
+  "business_date_2026_12_07": {
+   "total": 24,
+   "by_status": {
+    "pass": 24
+   },
+   "by_pair_kind_basis": {
+    "cross_source/same_day": 24
+   },
+   "distinct_date_a": 1
+  },
+  "note_measured": "12-07 的 24 行是 cross_source/same_day 抽样；12-08 的 17062 行是同一轮 daily 校验（pair_kind=same_source），旧口径按任务日落 business_date。fund_nav_daily 最大 nav_date=2026-12-07。"
+ },
+ "item8_conclusion": {
+  "gen94_published": {
+   "verdict": "是。Gen 94 已真实提交并对外生效",
+   "measured": [
+    "publication 行 generation=94 / status=committed / created_at 2026-12-08T13:28:09+08:00 / publication_id 48069f312c1548bea388553e2815cfc2",
+    "publication_attempt attempt_id=6 status=committed（run 20261208T132458-daily-d710f9，13:27:42→13:28:09）",
+    ".publication_current 软链指向 48069f… 目录，publication_state.json generation=94 file_count=252",
+    "validated.json 内置 gate status=warning、34 条 check、blocks=[]；正式榜 48 只（stable 36 + enhanced 12），L9 160"
+   ]
+  },
+  "A_not_published": {
+   "verdict": "否。早间轮没有进入 publish 阶段",
+   "measured": [
+    "daily 20261208T073001-daily-ab8b5c status=failed notes=publish_guard_precheck",
+    "run_stage.publish_precheck failed，problems=[as_of_mismatch: screen_run nav_as_of=2026-12-04 != as_of=2026-12-07]",
+    "publication_attempt 中无该 run 任何行"
+   ]
+  },
+  "new_gate_replay_blocks": [
+   "validation_context",
+   "validation_batch",
+   "validation_hard_block"
+  ],
+  "blocks_all_from_new_mechanism": true,
+  "why": [
+   "三条 block 全部由「0046 新表/新列在 0045 生产库不存在」导致：没有 run_context_v2 与 context_id、没有 validation_batch、因此 batch_id=None 使 hard_block 分母为 0。",
+   "B 轮自身的数据与筛选证据在这些条上都是好的：12-08 那批 17062 行校验里同日可比不一致仅 2 行（0.0121%，门槛 1%）；formal 48 只；board_ratio 25%、rank_score_order -1.0、company_cap 2、long_board_5y 20、report_consistency 全部一致。",
+   "属于「历史数据质量」的只有 forward_not_ready（matured=0，warn）与 nav_cross_check 旧口径 date_class 缺失，都不构成 block。",
+   "真实筛选异常：0 条。B 轮没有任何一条 check 的阻断来自筛选结果或行情数据本身。"
+  ],
+  "attribution_matrix": [
+   {
+    "block": "validation_context",
+    "category": "a",
+    "detail": "run_context_v2/context_id 缺失 → 无不可变上下文快照"
+   },
+   {
+    "block": "validation_batch",
+    "category": "a",
+    "detail": "validation_batch 表缺失 → 无本轮批次"
+   },
+   {
+    "block": "validation_hard_block",
+    "category": "a",
+    "detail": "batch_id=None → total=0；旧版按 nav_as_of 只看到 24 行 12-07 cross_source 抽样"
+   },
+   {
+    "warn": "validation_cross_source",
+    "category": "a",
+    "detail": "cross_sample 批次取不到 → 降 warn"
+   },
+   {
+    "warn": "forward_not_ready",
+    "category": "b",
+    "detail": "前瞻观测全 not_ready，尚未成熟"
+   },
+   {
+    "warn": "dsr_skill / valuation_unavailable",
+    "category": "a/b 之外",
+    "detail": "能力与源状态固定提示，与 Gen94 无关"
+   }
+  ],
+  "caveats": [
+   "新版 gate.py 在 0045 库上原样跑不起来（no such column: context_id），所以「重放会阻断」是按代码语义 + 只读 SQL 推演，不是真跑（推断）。",
+   "gen94 的原始门禁是镜像内旧版：status=warning、blocks=[]，那才是当时的真实判定。",
+   "A 轮 detail_json 只列 as_of_mismatch，是因为容器版 guard 用 sum(counts)>0 判空榜（bond_watch 2 只），formal=0 被非正式榜掩盖（推断，代码对比可证）。"
+  ]
+ }
+}

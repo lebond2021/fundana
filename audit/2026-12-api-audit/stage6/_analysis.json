@@ -1,0 +1,435 @@
+[
+ {
+  "be": "213907",
+  "fr": "213007",
+  "be_pages": [
+   {
+    "page": 1,
+    "rows": 508,
+    "total_items": 508,
+    "total_pages": 1,
+    "rc": 0
+   },
+   {
+    "page": 2,
+    "rows": 0,
+    "total_items": 0,
+    "total_pages": 0,
+    "rc": 0
+   },
+   {
+    "page": 3,
+    "rows": 0,
+    "total_items": 0,
+    "total_pages": 0,
+    "rc": 0
+   }
+  ],
+  "be_rows": 508,
+  "be_range": [
+   "2024-11-06",
+   "2026-12-08"
+  ],
+  "be_sample": [
+   {
+    "date": "2026-12-08",
+    "nav": "1.4482",
+    "value": "1.4482"
+   },
+   {
+    "date": "2026-12-07",
+    "nav": "1.4481",
+    "value": "1.4481"
+   },
+   {
+    "date": "2024-11-06",
+    "nav": "1.4006",
+    "value": "1.4006"
+   }
+  ],
+  "fr_rows_p1": 1000,
+  "fr_range_p1": [
+   "2022-10-31",
+   "2026-12-08"
+  ],
+  "fr_total": 4509,
+  "overlap_compared": 508,
+  "nav_diff_count": 0,
+  "nav_missing_in_front_p1": 0,
+  "nav_diff_samples": [],
+  "fr_nav_vs_value_diff": 0,
+  "fr_value_samples": [],
+  "be_nav_vs_value_diff": 0,
+  "be_value_samples": [],
+  "be_keys": [
+   "date",
+   "nav",
+   "value"
+  ],
+  "be_info": {
+   "fd_code": "213907",
+   "fd_name": "宝盈增强收益B",
+   "fd_full_name": "宝盈增强收益",
+   "fd_status": "12",
+   "fund_status": "4",
+   "sale_status": "2",
+   "ipo_start": "2008-04-10",
+   "keeper": "宝盈基金管理有限公司",
+   "unit_nav": "1.4482",
+   "derived_end": "2026-12-08"
+  },
+  "fr_info": {
+   "fd_code": "213007",
+   "fd_name": "宝盈增强收益A",
+   "fd_full_name": "宝盈增强收益债券型证券投资基金",
+   "fd_status": "1",
+   "fund_status": "0",
+   "sale_status": "1",
+   "ipo_start": "2008-04-10",
+   "keeper": "宝盈基金管理有限公司",
+   "unit_nav": "1.4482",
+   "derived_end": "2026-12-08"
+  },
+  "be_em": {
+   "http": "200",
+   "is404": true,
+   "fS_name": null,
+   "trend_len": null,
+   "first": null,
+   "last": null,
+   "bytes": 3814
+  },
+  "fr_em": {
+   "http": "200",
+   "is404": false,
+   "fS_name": "宝盈增强收益债券A/B",
+   "trend_len": 4512,
+   "first": "2008-05-14",
+   "last": "2026-12-07",
+   "bytes": 634792
+  }
+ },
+ {
+  "be": "000108",
+  "fr": "000107",
+  "be_pages": [
+   {
+    "page": 1,
+    "rows": 0,
+    "total_items": 0,
+    "total_pages": 0,
+    "rc": 0
+   },
+   {
+    "page": 2,
+    "rows": 0,
+    "total_items": 0,
+    "total_pages": 0,
+    "rc": 0
+   },
+   {
+    "page": 3,
+    "rows": 0,
+    "total_items": 0,
+    "total_pages": 0,
+    "rc": 0
+   }
+  ],
+  "be_rows": 0,
+  "be_range": null,
+  "be_sample": [],
+  "fr_rows_p1": 1000,
+  "fr_range_p1": [
+   "2022-10-31",
+   "2026-12-08"
+  ],
+  "fr_total": 3277,
+  "overlap_compared": 0,
+  "nav_diff_count": 0,
+  "nav_missing_in_front_p1": 0,
+  "nav_diff_samples": [],
+  "fr_nav_vs_value_diff": 0,
+  "fr_value_samples": [],
+  "be_nav_vs_value_diff": 0,
+  "be_value_samples": [],
+  "be_keys": [],
+  "be_info": {
+   "result_code": 600001,
+   "message": "该基金暂不销售"
+  },
+  "fr_info": {
+   "fd_code": "000107",
+   "fd_name": "富国稳健增强债券A",
+   "fd_full_name": "富国稳健增强债券型证券投资基金",
+   "fd_status": "1",
+   "fund_status": "0",
+   "sale_status": "1",
+   "ipo_start": "2013-04-21",
+   "keeper": "富国基金管理有限公司",
+   "unit_nav": "1.3290",
+   "derived_end": "2026-12-08"
+  },
+  "be_em": {
+   "http": "200",
+   "is404": true,
+   "fS_name": null,
+   "trend_len": null,
+   "first": null,
+   "last": null,
+   "bytes": 3814
+  },
+  "fr_em": {
+   "http": "200",
+   "is404": false,
+   "fS_name": "富国稳健增强债券A/B",
+   "trend_len": 3277,
+   "first": "2013-05-20",
+   "last": "2026-12-07",
+   "bytes": 503030
+  }
+ },
+ {
+  "be": "001002",
+  "fr": "001001",
+  "be_pages": [
+   {
+    "page": 1,
+    "rows": 0,
+    "total_items": 0,
+    "total_pages": 0,
+    "rc": 0
+   },
+   {
+    "page": 2,
+    "rows": 0,
+    "total_items": 0,
+    "total_pages": 0,
+    "rc": 0
+   },
+   {
+    "page": 3,
+    "rows": 0,
+    "total_items": 0,
+    "total_pages": 0,
+    "rc": 0
+   }
+  ],
+  "be_rows": 0,
+  "be_range": null,
+  "be_sample": [],
+  "fr_rows_p1": 1000,
+  "fr_range_p1": [
+   "2022-10-31",
+   "2026-12-08"
+  ],
+  "fr_total": 5858,
+  "overlap_compared": 0,
+  "nav_diff_count": 0,
+  "nav_missing_in_front_p1": 0,
+  "nav_diff_samples": [],
+  "fr_nav_vs_value_diff": 0,
+  "fr_value_samples": [],
+  "be_nav_vs_value_diff": 0,
+  "be_value_samples": [],
+  "be_keys": [],
+  "be_info": {
+   "result_code": 600001,
+   "message": "该基金暂不销售"
+  },
+  "fr_info": {
+   "fd_code": "001001",
+   "fd_name": "华夏债券A",
+   "fd_full_name": "华夏债券投资基金",
+   "fd_status": "1",
+   "fund_status": "0",
+   "sale_status": "1",
+   "ipo_start": "2002-09-15",
+   "keeper": "华夏基金管理有限公司",
+   "unit_nav": "1.4377",
+   "derived_end": "2026-12-08"
+  },
+  "be_em": {
+   "http": "200",
+   "is404": true,
+   "fS_name": null,
+   "trend_len": null,
+   "first": null,
+   "last": null,
+   "bytes": 3814
+  },
+  "fr_em": {
+   "http": "200",
+   "is404": false,
+   "fS_name": "华夏债券A/B",
+   "trend_len": 5865,
+   "first": "2002-10-22",
+   "last": "2026-12-07",
+   "bytes": 740082
+  }
+ },
+ {
+  "be": "051011",
+  "fr": "050011",
+  "be_pages": [
+   {
+    "page": 1,
+    "rows": 0,
+    "total_items": 0,
+    "total_pages": 0,
+    "rc": 0
+   },
+   {
+    "page": 2,
+    "rows": 0,
+    "total_items": 0,
+    "total_pages": 0,
+    "rc": 0
+   },
+   {
+    "page": 3,
+    "rows": 0,
+    "total_items": 0,
+    "total_pages": 0,
+    "rc": 0
+   }
+  ],
+  "be_rows": 0,
+  "be_range": null,
+  "be_sample": [],
+  "fr_rows_p1": 1000,
+  "fr_range_p1": [
+   "2022-10-31",
+   "2026-12-08"
+  ],
+  "fr_total": 4247,
+  "overlap_compared": 0,
+  "nav_diff_count": 0,
+  "nav_missing_in_front_p1": 0,
+  "nav_diff_samples": [],
+  "fr_nav_vs_value_diff": 0,
+  "fr_value_samples": [],
+  "be_nav_vs_value_diff": 0,
+  "be_value_samples": [],
+  "be_keys": [],
+  "be_info": {
+   "fd_code": "051011",
+   "fd_name": "博时信用债券B（后端）",
+   "fd_full_name": "博时信用债券B",
+   "fd_status": "12",
+   "fund_status": "4",
+   "sale_status": "1",
+   "ipo_start": "2009-05-10",
+   "keeper": "博时基金管理有限公司",
+   "unit_nav": "0.0000"
+  },
+  "fr_info": {
+   "fd_code": "050011",
+   "fd_name": "博时信用债券A",
+   "fd_full_name": "博时信用债券投资基金",
+   "fd_status": "1",
+   "fund_status": "0",
+   "sale_status": "1",
+   "ipo_start": "2009-05-10",
+   "keeper": "博时基金管理有限公司",
+   "unit_nav": "3.4560",
+   "derived_end": "2026-12-08"
+  },
+  "be_em": {
+   "http": "200",
+   "is404": true,
+   "fS_name": null,
+   "trend_len": null,
+   "first": null,
+   "last": null,
+   "bytes": 3814
+  },
+  "fr_em": {
+   "http": "200",
+   "is404": false,
+   "fS_name": "博时信用债券A/B",
+   "trend_len": 4250,
+   "first": "2009-06-09",
+   "last": "2026-12-07",
+   "bytes": 600543
+  }
+ },
+ {
+  "be": "041009",
+  "fr": "040009",
+  "be_pages": [
+   {
+    "page": 1,
+    "rows": 0,
+    "total_items": 0,
+    "total_pages": 0,
+    "rc": 0
+   },
+   {
+    "page": 2,
+    "rows": 0,
+    "total_items": 0,
+    "total_pages": 0,
+    "rc": 0
+   },
+   {
+    "page": 3,
+    "rows": 0,
+    "total_items": 0,
+    "total_pages": 0,
+    "rc": 0
+   }
+  ],
+  "be_rows": 0,
+  "be_range": null,
+  "be_sample": [],
+  "fr_rows_p1": 1000,
+  "fr_range_p1": [
+   "2022-10-31",
+   "2026-12-08"
+  ],
+  "fr_total": 4513,
+  "overlap_compared": 0,
+  "nav_diff_count": 0,
+  "nav_missing_in_front_p1": 0,
+  "nav_diff_samples": [],
+  "fr_nav_vs_value_diff": 0,
+  "fr_value_samples": [],
+  "be_nav_vs_value_diff": 0,
+  "be_value_samples": [],
+  "be_keys": [],
+  "be_info": {
+   "result_code": 600001,
+   "message": "该基金暂不销售"
+  },
+  "fr_info": {
+   "fd_code": "040009",
+   "fd_name": "华安稳定收益债A",
+   "fd_full_name": "华安稳定收益债券型证券投资基金",
+   "fd_status": "1",
+   "fund_status": "0",
+   "sale_status": "1",
+   "ipo_start": "2008-03-24",
+   "keeper": "华安基金管理有限公司",
+   "unit_nav": "1.1302",
+   "derived_end": "2026-12-08"
+  },
+  "be_em": {
+   "http": "200",
+   "is404": true,
+   "fS_name": null,
+   "trend_len": null,
+   "first": null,
+   "last": null,
+   "bytes": 3814
+  },
+  "fr_em": {
+   "http": "200",
+   "is404": false,
+   "fS_name": "华安稳定收益债券A",
+   "trend_len": 4516,
+   "first": "2008-04-29",
+   "last": "2026-12-07",
+   "bytes": 631280
+  }
+ }
+]

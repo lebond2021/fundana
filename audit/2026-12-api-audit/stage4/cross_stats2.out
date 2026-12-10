@@ -1,0 +1,62 @@
+== 1. soft rel 真实分布 (12-08) ==
+abs n 3136 min 0.0009000000000000119 p25 0.0014000000000000679 med 0.0019000000000000128 p75 0.0029999999999998916 p90 0.005099999999999882 p99 0.010599999999999943 max 0.29879999999999995
+rel n 3136 min 0.0006489092145108431 p25 0.0013047260075384343 med 0.0017049533381191786 p75 0.002614689802709877 p90 0.004276615104640515 p99 0.008307783602017787 max 0.009999145372190259
+rel>0.01: 0 rel>0.005: 228
+abs>0.01: 44 abs>0.05: 1
+top5 by abs: [('160641', 0.29879999999999995, 0.002959, 100.6965, 100.9953), ('163816', 0.02660000000000018, 0.008606, 3.0643, 3.0909), ('163817', 0.02519999999999989, 0.008627, 2.8959, 2.9211), ('006011', 0.024099999999999788, 0.004714, 5.136, 5.1119), ('020927', 0.024099999999999788, 0.00471, 5.1414, 5.1173)]
+
+== 2. soft 为何没进 pass（R1 三元组）==
+abs<=0.0005 0 | rel<=0.001&abs<=0.002 0 | abs<=0.002 1641 | rel<=0.001 1
+
+== 3. 12-08 mismatch 明细 ==
+{'fcode': '003092', 'value_a': 1.873, 'value_b': 1.904, 'delta_abs': 0.030999999999999917, 'delta_rel': 0.016281512605041973, 'status': 'mismatch'}
+{'fcode': '003093', 'value_a': 1.797, 'value_b': 1.827, 'delta_abs': 0.030000000000000027, 'delta_rel': 0.01642036124794747, 'status': 'mismatch'}
+== 3b. 12-08 date_shift/stale/undetermined 样例 ==
+{'fcode': '000297', 'status': 'date_shift', 'value_a': 1.5161, 'value_b': 1.5351, 'date_a': '2026-12-04', 'date_b': '2026-12-04', 'detail_json': '{"status_snapshot_date": "12-04", "snap_date": "2026-12-04", "nav_daily_date": "2026-12-04", "basis": "same_day_label_conflict", "pair_kind": "same_source", "value_matches_nav_date": "2026-12-07", "latest_nav": 1.5161}'}
+{'fcode': '001046', 'status': 'date_shift', 'value_a': 1.0, 'value_b': None, 'date_a': '2026-09-27', 'date_b': '2016-09-27', 'detail_json': '{"status_snapshot_date": "09-27", "snap_date": "2026-09-27", "nav_daily_date": "2016-09-27", "basis": "shifted", "pair_kind": "same_source", "value_matches_nav_date": "2016-09-27", "latest_nav": 1.0}'}
+{'fcode': '001785', 'status': 'date_shift', 'value_a': 1.0, 'value_b': None, 'date_a': '2026-09-22', 'date_b': '2017-09-22', 'detail_json': '{"status_snapshot_date": "09-22", "snap_date": "2026-09-22", "nav_daily_date": "2017-09-22", "basis": "shifted", "pair_kind": "same_source", "value_matches_nav_date": "2017-09-22", "latest_nav": 1.0}'}
+{'fcode': '003204', 'status': 'date_shift', 'value_a': 1.7096, 'value_b': 1.7272, 'date_a': '2026-12-04', 'date_b': '2026-12-04', 'detail_json': '{"status_snapshot_date": "12-04", "snap_date": "2026-12-04", "nav_daily_date": "2026-12-04", "basis": "same_day_label_conflict", "pair_kind": "same_source", "value_matches_nav_date": "2026-12-07", "latest_nav": 1.7096}'}
+{'fcode': '003205', 'status': 'date_shift', 'value_a': 0.9936, 'value_b': 1.0074, 'date_a': '2026-12-04', 'date_b': '2026-12-04', 'detail_json': '{"status_snapshot_date": "12-04", "snap_date": "2026-12-04", "nav_daily_date": "2026-12-04", "basis": "same_day_label_conflict", "pair_kind": "same_source", "value_matches_nav_date": "2026-12-07", "latest_nav": 0.9936}'}
+
+== 4. summarize(2026-12-04) 旧行 fallback 实证 ==
+{"total": 16294, "by_status": {"pass": 15963, "soft_lag": 92, "date_lag": 111, "mismatch": 10, "missing": 110, "missing_b": 8}, "comparable": 7988, "mismatch": 10, "soft": 0, "soft_ratio": 0.0, "mismatch_ratio": 0.0012518778167250877, "by_pair_kind": {"cross_source": {"pass": 24}, "same_source": {"pass": 15939, "soft_lag": 92, "date_lag": 111, "mismatch": 10, "missing": 110, "missing_b": 8}}, "date_buckets": {"date_shift": 0, "stale": 0, "undetermined": 0, "soft_lag": 92, "date_lag": 111}, "nav_rows": 8205, "same_day": 7985, "same_day_ratio": 0.9886096322892163}
+12-04 rows by pair_kind: [{'pair_kind': None, 'field': 'nav_date', 'n': 8077}, {'pair_kind': None, 'field': 'unit_nav', 'n': 8193}, {'pair_kind': 'cross_source', 'field': 'growth_pct', 'n': 12}, {'pair_kind': 'cross_source', 'field': 'unit_nav', 'n': 12}]
+
+== 5. 若门禁用 12-08 会怎样 ==
+soft_ratio 0.38155493369022997 vs 0.40 headroom pp 1.845
+mismatch_ratio 0.0002433386056697895 date_ratio 0.0159715040790532
+soft/all_unit_nav 0.36033551648856715 soft/all_rows_12-08 0.350822239624119
+
+== 6. 12-08 basis 分布 ==
+{'field': 'nav_date', 'basis': 'same_day', 'status': 'pass', 'n': 8275}
+{'field': 'nav_date', 'basis': 'no_nav', 'status': 'soft_lag', 'n': 57}
+{'field': 'nav_date', 'basis': 'shifted', 'status': 'soft_lag', 'n': 26}
+{'field': 'nav_date', 'basis': 'stale', 'status': 'soft_lag', 'n': 1}
+{'field': 'unit_nav', 'basis': 'same_day', 'status': 'pass', 'n': 5081}
+{'field': 'unit_nav', 'basis': 'same_day', 'status': 'soft', 'n': 3136}
+{'field': 'unit_nav', 'basis': 'value_only', 'status': 'missing', 'n': 343}
+{'field': 'unit_nav', 'basis': 'no_nav', 'status': 'undetermined', 'n': 57}
+{'field': 'unit_nav', 'basis': 'same_day_label_conflict', 'status': 'date_shift', 'n': 54}
+{'field': 'unit_nav', 'basis': 'shifted', 'status': 'date_shift', 'n': 26}
+{'field': 'unit_nav', 'basis': 'same_day', 'status': 'mismatch', 'n': 2}
+{'field': 'unit_nav', 'basis': 'value_only', 'status': 'missing_a', 'n': 2}
+{'field': 'unit_nav', 'basis': 'no_snapshot_date', 'status': 'undetermined', 'n': 1}
+{'field': 'unit_nav', 'basis': 'stale', 'status': 'stale', 'n': 1}
+
+== 7. 跨源 summary(since=12-07) ==
+{"comparable": 144, "mismatch": 0, "soft": 0, "ratio": 0.0, "soft_ratio": 0.0, "dates": 6, "sources": ["dj_nav"], "since": "2026-12-07"}
+== 7b. 跨源新行 by business_date ==
+{'business_date': '2026-12-07', 'n': 24}
+{'business_date': '2026-12-04', 'n': 24}
+{'business_date': '2026-12-03', 'n': 24}
+{'business_date': '2026-12-02', 'n': 24}
+{'business_date': '2026-12-01', 'n': 24}
+{'business_date': '2026-11-30', 'n': 24}
+{'business_date': '2026-11-27', 'n': 24}
+{'business_date': '2026-11-26', 'n': 24}
+
+== 8. 全库 tolerance 标签 ==
+{'tolerance': 'nav_abs 0.001|nav_rel 0.010', 'n': 188457}
+{'tolerance': 'exact', 'n': 185382}
+{'tolerance': 'ret_abs 0.50pp|ret_rel 0.050', 'n': 17863}
+{'tolerance': 'nav_abs 0.0010|nav_rel 0.0100|pass_abs 0.0005|pass_rel 0.0010|pass_cap 0.0020', 'n': 9423}

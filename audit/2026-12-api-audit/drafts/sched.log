@@ -1,0 +1,1544 @@
+[2026-12-04 16:06:27] scheduler up: slots=07:30,21:30 tz=Asia/Shanghai catchup=12.0h timeout=7200s heartbeat=/app/var/state/scheduler-heartbeat.json
+[2026-12-04 16:06:27] next run at 2026-12-04 21:30:00
+[2026-12-04 21:30:00] 触发 21:30 窗口（现在 21:30）
+[2026-12-04 21:30:00] daily start: /usr/local/bin/python -m fundana daily --quiet
+{
+  "status": "ok",
+  "nav_date": "2026-12-04",
+  "as_of": "2026-12-04",
+  "run_id": "20261204T213226-screen-238bb0",
+  "screen": {
+    "run_id": "20261204T213226-screen-238bb0",
+    "as_of": "2026-12-04",
+    "universe": 8245,
+    "base_pass": 3074,
+    "relief": 0,
+    "relief_checked": 0,
+    "research_pool": 36,
+    "formal": 156,
+    "l9_pass": 156,
+    "published": 48,
+    "locked": 434,
+    "locked_qualified": 11,
+    "watch": 108,
+    "rookie": 101,
+    "core": 47,
+    "core10": 10,
+    "long": 20,
+    "boards": {
+      "bond_stable": 36,
+      "bond_enhanced": 12,
+      "bond_core": 47,
+      "bond_core10": 10,
+      "bond_long": 20,
+      "bond_watch": 108,
+      "bond_locked": 11,
+      "bond_rookie": 30
+    },
+    "batch_id": "daily-2026-12-04-v11",
+    "batch_frozen": true,
+    "board_diff": "/app/reports/screen/20261204T213226-screen-238bb0/board_diff.json",
+    "dynamic_binding": {
+      "rule": "composite_and_k_of_n",
+      "min_dimensions": 5,
+      "composite_inactive": true,
+      "composite_q70_raw": 55.0521,
+      "composite_floor": 62.0,
+      "composite_min": 62.0,
+      "binding_counts_all": {
+        "annual_1y": 16,
+        "calmar": 2,
+        "fee": 5,
+        "min_dimensions": 20,
+        "non_negative": 6,
+        "sharpe": 14,
+        "sortino": 8
+      },
+      "binding_counts_fixed_pass": {
+        "annual_1y": 16,
+        "calmar": 2,
+        "fee": 5,
+        "min_dimensions": 20,
+        "non_negative": 6,
+        "sharpe": 14,
+        "sortino": 8
+      },
+      "fixed_pass_blocked_by_dynamic": 20,
+      "fixed_pass_blocked_composite_only": 0,
+      "threshold_unavailable": 0,
+      "styles_with_own": [
+        "bond_credit",
+        "bond_index",
+        "bond_pure",
+        "bond_rate",
+        "bond_short"
+      ],
+      "styles_dynamic_inactive": [
+        "bond_credit",
+        "bond_index",
+        "bond_pure",
+        "bond_rate",
+        "bond_short"
+      ]
+    },
+    "dynamic_binding_path": "/app/reports/screen/20261204T213226-screen-238bb0/dynamic_binding.json",
+    "nav_as_of": "2026-12-04",
+    "metric_as_of": "2026-12-04",
+    "freshness_status": "ok",
+    "freshness_warnings": [],
+    "board_diff_summary": {
+      "bond_stable": {
+        "added": 4,
+        "removed": 1
+      },
+      "bond_enhanced": {
+        "added": 1,
+        "removed": 0
+      },
+      "bond_core": {
+        "added": 4,
+        "removed": 2
+      },
+      "bond_core10": {
+        "added": 3,
+        "removed": 3
+      },
+      "bond_long": {
+        "added": 2,
+        "removed": 2
+      },
+      "bond_watch": {
+        "added": 7,
+        "removed": 2
+      },
+      "bond_locked": {
+        "added": 0,
+        "removed": 2
+      },
+      "bond_rookie": {
+        "added": 2,
+        "removed": 2
+      }
+    },
+    "uncovered": {
+      "index_bond": 0,
+      "as_of": "2026-11-02",
+      "note": "指数型-固收（债券指数/ETF/联接）679 只已纳入 universe（ADR-061），按 bond_index 独立分位组比较；未覆盖：QDII 债基 166 只、偏债混合 1,475 只（2026-11-02 目录；非债券型口径，试点见 docs/hybrid-pilot-2026-11.md）"
+    },
+    "dynamic_thresholds": {
+      "styles_with_own": [
+        "bond_credit",
+        "bond_index",
+        "bond_pure",
+        "bond_rate",
+        "bond_short"
+      ],
+      "global": {
+        "n": 2201,
+        "composite_min": 62.0,
+        "annual_min_pct": 2.5213,
+        "sharpe_min": 1.497005,
+        "sortino_min": 2.312948,
+        "calmar_min": 6.443567,
+        "non_negative_min_pct": 78.008299,
+        "fee_max_pct": 0.6,
+        "composite_q70_raw": 55.0521,
+        "composite_floor": 62.0,
+        "dynamic_inactive": true,
+        "style_floor": {
+          "annual": 2.0,
+          "calmar": 2.5,
+          "mdd": 0.02,
+          "vol": 0.05,
+          "non_negative": 70.0,
+          "fee": 1.0,
+          "sharpe": 0.8,
+          "sortino": 0.8
+        },
+        "composite_min_exit": 57.0,
+        "annual_min_pct_exit": 2.0213,
+        "sharpe_min_exit": 1.397005,
+        "sortino_min_exit": 2.212948,
+        "calmar_min_exit": 6.143567,
+        "non_negative_min_pct_exit": 76.008299,
+        "fee_max_pct_exit": 0.68
+      },
+      "frozen": true
+    }
+  },
+  "stages": [
+    {
+      "stage": "directory",
+      "ok": true,
+      "rows": 30683
+    },
+    {
+      "stage": "status",
+      "ok": true,
+      "rows": 30000
+    },
+    {
+      "stage": "index",
+      "ok": true,
+      "rows": 9779,
+      "factor_ok": true,
+      "series": {
+        "000012": {
+          "label": "国债指数",
+          "ok": true,
+          "source": "em_index_kline",
+          "rows": 5777,
+          "first": "2003-02-24",
+          "last": "2026-12-04",
+          "from_cache": true,
+          "attempts": [
+            {
+              "source": "em_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        },
+        "000013": {
+          "label": "企债指数",
+          "ok": true,
+          "source": "tx_index_kline",
+          "rows": 2001,
+          "first": "2018-09-03",
+          "last": "2026-12-04",
+          "from_cache": true,
+          "attempts": [
+            {
+              "source": "em_index_kline",
+              "status": "timeout",
+              "ok": false
+            },
+            {
+              "source": "tx_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        },
+        "000832": {
+          "label": "中证转债",
+          "ok": true,
+          "source": "tx_index_kline",
+          "rows": 2001,
+          "first": "2018-08-31",
+          "last": "2026-12-04",
+          "from_cache": true,
+          "attempts": [
+            {
+              "source": "tx_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        }
+      },
+      "chinabond": {
+        "ok": true,
+        "status": "ok",
+        "rows": 6232,
+        "code": "CBC_CFZS_00",
+        "name": "中债-新综合财富(总值)指数",
+        "first": "2002-01-04",
+        "last": "2026-12-03",
+        "raw_sha256": "027133b65a24af9acbf5db07909eaa27e73141603663714e499ed897a5764098",
+        "from_cache": true
+      }
+    },
+    {
+      "stage": "snapshot",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "status": "ok",
+        "nav_date": "2026-12-04",
+        "showday": [
+          "2026-12-04",
+          "2026-12-03"
+        ],
+        "previous_date": "2026-12-03",
+        "previous_written": 7493,
+        "snapshot_rows": 25538,
+        "universe": 8240,
+        "written": 7862,
+        "revisions": 0,
+        "buyable_written": 8030,
+        "raw_sha256": "d52800b048614626b8a312bcf682207f497328ab6315e665f429a8ed5c0d61e0",
+        "declared_total": 25538
+      }
+    },
+    {
+      "stage": "nav_backfill",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "status": "not_needed",
+        "missing": [],
+        "attempted": 0,
+        "succeeded": 0,
+        "failed": 0,
+        "nav_rows": 0,
+        "candidates": 0
+      }
+    },
+    {
+      "stage": "nav_gap_queue",
+      "ok": true,
+      "consumed": {
+        "attempted": 0,
+        "resolved": 0,
+        "still_missing": 0,
+        "fetch_failed": 0,
+        "gave_up": 0
+      },
+      "enqueued": 0,
+      "open": 0,
+      "oldest": null
+    },
+    {
+      "stage": "cross_check",
+      "ok": true,
+      "written": 16270,
+      "mismatch": 10,
+      "missing": 118
+    },
+    {
+      "stage": "metrics",
+      "ok": true,
+      "funds": 8256,
+      "computed": 8114,
+      "skipped_no_nav": 142,
+      "failed": 0,
+      "elapsed_s": 60.6
+    },
+    {
+      "stage": "comparability",
+      "ok": true,
+      "as_of": "2026-12-04",
+      "rows": 8114,
+      "comparable": 7441,
+      "flagged": {
+        "amortized_cost": 156,
+        "zero_risk": 12,
+        "sparse_nav": 469,
+        "stale_nav": 121
+      },
+      "elapsed_s": 0.4
+    },
+    {
+      "stage": "factors",
+      "ok": true,
+      "computed": 7726,
+      "reliable": 7530,
+      "skipped": 975,
+      "elapsed_s": 42.1
+    },
+    {
+      "stage": "mrar",
+      "ok": true,
+      "computed": 5790,
+      "skipped": 2902,
+      "elapsed_s": 10.2
+    },
+    {
+      "stage": "fuse",
+      "ok": true,
+      "run_id": "20261204T213211-fuse-ff7ff1",
+      "funds": null,
+      "profiles": null,
+      "conflicts": 0,
+      "coverage": 8756
+    },
+    {
+      "stage": "screen",
+      "ok": true,
+      "run_id": "20261204T213226-screen-238bb0",
+      "universe": 8245,
+      "formal": 156,
+      "locked": 11,
+      "locked_l3": 434
+    },
+    {
+      "stage": "publish_precheck",
+      "ok": true,
+      "counts": {
+        "bond_stable": 36,
+        "bond_enhanced": 12,
+        "bond_core": 47,
+        "bond_core10": 10,
+        "bond_long": 20,
+        "bond_watch": 108,
+        "bond_locked": 11,
+        "bond_rookie": 30
+      },
+      "warnings": []
+    },
+    {
+      "stage": "publish",
+      "ok": true,
+      "generation": 93,
+      "publication_id": "63ca7dd660cc45368fed0be0a4e5b3df",
+      "tracker": {
+        "skipped": false,
+        "publication_id": "63ca7dd660cc45368fed0be0a4e5b3df",
+        "business_date": "2026-12-04",
+        "prev_publication_id": "47431e32232e4647a481b9fbfdbec99d",
+        "snapshots_total": 14,
+        "formal_count": 48,
+        "superseded": [],
+        "entered": 0,
+        "held": 43,
+        "returned": 5,
+        "exited": 1
+      }
+    },
+    {
+      "stage": "publish_verify",
+      "ok": true,
+      "pointer_kind": "symlink",
+      "generation": 93,
+      "problems": []
+    },
+    {
+      "stage": "maintenance",
+      "ok": true,
+      "status": "not_due",
+      "tasks": {},
+      "codes": 251
+    },
+    {
+      "stage": "forward",
+      "ok": true,
+      "cohort": "20261204T213226-screen-238bb0",
+      "members": 2230,
+      "matured": 0,
+      "not_ready": 8920
+    },
+    {
+      "stage": "shadow_rank",
+      "ok": true,
+      "core10_overlap": 4,
+      "core50_overlap": 39
+    },
+    {
+      "stage": "shadow_forward",
+      "ok": true,
+      "cohort": "shadow-v9-20261204T213226-screen-238bb0",
+      "members": 113,
+      "matured": 0,
+      "not_ready": 216
+    },
+    {
+      "stage": "db_optimize",
+      "ok": true
+    }
+  ],
+  "generation": 93,
+  "publication_id": "63ca7dd660cc45368fed0be0a4e5b3df",
+  "tracker": {
+    "skipped": false,
+    "publication_id": "63ca7dd660cc45368fed0be0a4e5b3df",
+    "business_date": "2026-12-04",
+    "prev_publication_id": "47431e32232e4647a481b9fbfdbec99d",
+    "snapshots_total": 14,
+    "formal_count": 48,
+    "superseded": [],
+    "entered": 0,
+    "held": 43,
+    "returned": 5,
+    "exited": 1
+  },
+  "elapsed_s": 186.5
+}
+[2026-12-04 21:33:09] daily done: exit=0 elapsed=189.7s
+[2026-12-04 21:33:09] next run at 2026-12-05 07:30:00
+[2026-12-05 07:30:00] 触发 07:30 窗口（现在 07:30）
+[2026-12-05 07:30:00] daily start: /usr/local/bin/python -m fundana daily --quiet
+{
+  "status": "controlled_skip",
+  "run_id": "20261205T073001-daily-39c768",
+  "nav_date": "2026-12-04",
+  "as_of": "2026-12-04",
+  "prev_max_nav_date": "2026-12-04",
+  "prev_effective_date": "2026-12-04",
+  "reason": "no_new_effective_date",
+  "stages": [
+    {
+      "stage": "directory",
+      "ok": true,
+      "rows": 30683
+    },
+    {
+      "stage": "status",
+      "ok": true,
+      "rows": 30000
+    },
+    {
+      "stage": "index",
+      "ok": true,
+      "rows": 9779,
+      "factor_ok": true,
+      "series": {
+        "000012": {
+          "label": "国债指数",
+          "ok": true,
+          "source": "em_index_kline",
+          "rows": 5777,
+          "first": "2003-02-24",
+          "last": "2026-12-04",
+          "from_cache": true,
+          "attempts": [
+            {
+              "source": "em_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        },
+        "000013": {
+          "label": "企债指数",
+          "ok": true,
+          "source": "tx_index_kline",
+          "rows": 2001,
+          "first": "2018-09-03",
+          "last": "2026-12-04",
+          "from_cache": true,
+          "attempts": [
+            {
+              "source": "em_index_kline",
+              "status": "timeout",
+              "ok": false
+            },
+            {
+              "source": "tx_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        },
+        "000832": {
+          "label": "中证转债",
+          "ok": true,
+          "source": "tx_index_kline",
+          "rows": 2001,
+          "first": "2018-08-31",
+          "last": "2026-12-04",
+          "from_cache": true,
+          "attempts": [
+            {
+              "source": "tx_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        }
+      },
+      "chinabond": {
+        "ok": true,
+        "status": "ok",
+        "rows": 6232,
+        "code": "CBC_CFZS_00",
+        "name": "中债-新综合财富(总值)指数",
+        "first": "2002-01-04",
+        "last": "2026-12-03",
+        "raw_sha256": "027133b65a24af9acbf5db07909eaa27e73141603663714e499ed897a5764098",
+        "from_cache": true
+      }
+    },
+    {
+      "stage": "snapshot",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "status": "ok",
+        "nav_date": "2026-12-04",
+        "showday": [
+          "2026-12-04",
+          "2026-12-03"
+        ],
+        "previous_date": "2026-12-03",
+        "previous_written": 7493,
+        "snapshot_rows": 25560,
+        "universe": 8240,
+        "written": 7979,
+        "revisions": 0,
+        "buyable_written": 8030,
+        "raw_sha256": "658868fc2e7c584bbf1787000f1d0f802317dec0a4a18258b52b1d92398ab2a2",
+        "declared_total": 25560
+      }
+    },
+    {
+      "stage": "nav_backfill",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "status": "not_needed",
+        "missing": [],
+        "attempted": 0,
+        "succeeded": 0,
+        "failed": 0,
+        "nav_rows": 0,
+        "candidates": 0
+      }
+    },
+    {
+      "stage": "nav_gap_queue",
+      "ok": true,
+      "consumed": {
+        "attempted": 0,
+        "resolved": 0,
+        "still_missing": 0,
+        "fetch_failed": 0,
+        "gave_up": 0
+      },
+      "enqueued": 0,
+      "open": 0,
+      "oldest": null
+    }
+  ]
+}
+[2026-12-05 07:30:11] daily done: exit=0 elapsed=11.9s
+[2026-12-05 07:30:11] next run at 2026-12-05 21:30:00
+[2026-12-05 21:30:00] 触发 21:30 窗口（现在 21:30）
+[2026-12-05 21:30:00] daily start: /usr/local/bin/python -m fundana daily --quiet
+{
+  "status": "controlled_skip",
+  "run_id": "20261205T213000-daily-ce4f2e",
+  "nav_date": "2026-12-04",
+  "as_of": "2026-12-04",
+  "prev_max_nav_date": "2026-12-04",
+  "prev_effective_date": "2026-12-04",
+  "reason": "no_new_effective_date",
+  "stages": [
+    {
+      "stage": "directory",
+      "ok": true,
+      "rows": 30722
+    },
+    {
+      "stage": "status",
+      "ok": true,
+      "rows": 30000
+    },
+    {
+      "stage": "index",
+      "ok": true,
+      "rows": 6000,
+      "factor_ok": true,
+      "series": {
+        "000012": {
+          "label": "国债指数",
+          "ok": true,
+          "source": "tx_index_kline",
+          "rows": 2000,
+          "first": "2018-09-04",
+          "last": "2026-12-04",
+          "from_cache": false,
+          "attempts": [
+            {
+              "source": "em_index_kline",
+              "status": "timeout",
+              "ok": false
+            },
+            {
+              "source": "tx_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        },
+        "000013": {
+          "label": "企债指数",
+          "ok": true,
+          "source": "tx_index_kline",
+          "rows": 2000,
+          "first": "2018-09-04",
+          "last": "2026-12-04",
+          "from_cache": false,
+          "attempts": [
+            {
+              "source": "tx_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        },
+        "000832": {
+          "label": "中证转债",
+          "ok": true,
+          "source": "tx_index_kline",
+          "rows": 2000,
+          "first": "2018-09-03",
+          "last": "2026-12-04",
+          "from_cache": false,
+          "attempts": [
+            {
+              "source": "tx_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        }
+      },
+      "chinabond": {
+        "ok": true,
+        "status": "ok",
+        "rows": 6233,
+        "code": "CBC_CFZS_00",
+        "name": "中债-新综合财富(总值)指数",
+        "first": "2002-01-04",
+        "last": "2026-12-04",
+        "raw_sha256": "6410a069668d37a4f64ac176eba844750fbb513e112a271cb8f2eb714d61df57",
+        "from_cache": false
+      }
+    },
+    {
+      "stage": "snapshot",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "status": "ok",
+        "nav_date": "2026-12-04",
+        "showday": [
+          "2026-12-04",
+          "2026-12-03"
+        ],
+        "previous_date": "2026-12-03",
+        "previous_written": 7754,
+        "snapshot_rows": 25555,
+        "universe": 8749,
+        "written": 8255,
+        "revisions": 0,
+        "buyable_written": 8307,
+        "raw_sha256": "db59bba23752348bcbe5ea9f0ac3fcbff9b4d1b644ffc2592c77ec500d583b93",
+        "declared_total": 25555
+      }
+    },
+    {
+      "stage": "nav_backfill",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "status": "not_needed",
+        "missing": [],
+        "attempted": 0,
+        "succeeded": 0,
+        "failed": 0,
+        "nav_rows": 0,
+        "candidates": 0
+      }
+    },
+    {
+      "stage": "nav_gap_queue",
+      "ok": true,
+      "consumed": {
+        "attempted": 0,
+        "resolved": 0,
+        "still_missing": 0,
+        "fetch_failed": 0,
+        "gave_up": 0
+      },
+      "enqueued": 0,
+      "open": 0,
+      "oldest": null
+    }
+  ]
+}
+[2026-12-05 21:30:15] daily done: exit=0 elapsed=15.4s
+[2026-12-05 21:30:15] next run at 2026-12-06 07:30:00
+[2026-12-06 07:30:00] 触发 07:30 窗口（现在 07:30）
+[2026-12-06 07:30:00] daily start: /usr/local/bin/python -m fundana daily --quiet
+{
+  "status": "controlled_skip",
+  "run_id": "20261206T073001-daily-7a58ea",
+  "nav_date": "2026-12-04",
+  "as_of": "2026-12-04",
+  "prev_max_nav_date": "2026-12-04",
+  "prev_effective_date": "2026-12-04",
+  "reason": "no_new_effective_date",
+  "stages": [
+    {
+      "stage": "directory",
+      "ok": true,
+      "rows": 30722
+    },
+    {
+      "stage": "status",
+      "ok": true,
+      "rows": 30000
+    },
+    {
+      "stage": "index",
+      "ok": true,
+      "rows": 6000,
+      "factor_ok": true,
+      "series": {
+        "000012": {
+          "label": "国债指数",
+          "ok": true,
+          "source": "tx_index_kline",
+          "rows": 2000,
+          "first": "2018-09-04",
+          "last": "2026-12-04",
+          "from_cache": true,
+          "attempts": [
+            {
+              "source": "em_index_kline",
+              "status": "timeout",
+              "ok": false
+            },
+            {
+              "source": "tx_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        },
+        "000013": {
+          "label": "企债指数",
+          "ok": true,
+          "source": "tx_index_kline",
+          "rows": 2000,
+          "first": "2018-09-04",
+          "last": "2026-12-04",
+          "from_cache": true,
+          "attempts": [
+            {
+              "source": "tx_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        },
+        "000832": {
+          "label": "中证转债",
+          "ok": true,
+          "source": "tx_index_kline",
+          "rows": 2000,
+          "first": "2018-09-03",
+          "last": "2026-12-04",
+          "from_cache": true,
+          "attempts": [
+            {
+              "source": "tx_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        }
+      },
+      "chinabond": {
+        "ok": true,
+        "status": "ok",
+        "rows": 6233,
+        "code": "CBC_CFZS_00",
+        "name": "中债-新综合财富(总值)指数",
+        "first": "2002-01-04",
+        "last": "2026-12-04",
+        "raw_sha256": "6410a069668d37a4f64ac176eba844750fbb513e112a271cb8f2eb714d61df57",
+        "from_cache": true
+      }
+    },
+    {
+      "stage": "snapshot",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "status": "ok",
+        "nav_date": "2026-12-04",
+        "showday": [
+          "2026-12-04",
+          "2026-12-03"
+        ],
+        "previous_date": "2026-12-03",
+        "previous_written": 7754,
+        "snapshot_rows": 25555,
+        "universe": 8749,
+        "written": 8255,
+        "revisions": 0,
+        "buyable_written": 8307,
+        "raw_sha256": "5096e53aa2fbd38527a01904ac98f13918b1c8ffaae4b00f1c437bfff460606c",
+        "declared_total": 25555
+      }
+    },
+    {
+      "stage": "nav_backfill",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "status": "not_needed",
+        "missing": [],
+        "attempted": 0,
+        "succeeded": 0,
+        "failed": 0,
+        "nav_rows": 0,
+        "candidates": 0
+      }
+    },
+    {
+      "stage": "nav_gap_queue",
+      "ok": true,
+      "consumed": {
+        "attempted": 0,
+        "resolved": 0,
+        "still_missing": 0,
+        "fetch_failed": 0,
+        "gave_up": 0
+      },
+      "enqueued": 0,
+      "open": 0,
+      "oldest": null
+    }
+  ]
+}
+[2026-12-06 07:30:12] daily done: exit=0 elapsed=12.4s
+[2026-12-06 07:30:12] next run at 2026-12-06 21:30:00
+[2026-12-06 21:30:00] 触发 21:30 窗口（现在 21:30）
+[2026-12-06 21:30:00] daily start: /usr/local/bin/python -m fundana daily --quiet
+{
+  "status": "controlled_skip",
+  "run_id": "20261206T213002-daily-dda3f7",
+  "nav_date": "2026-12-04",
+  "as_of": "2026-12-04",
+  "prev_max_nav_date": "2026-12-04",
+  "prev_effective_date": "2026-12-04",
+  "reason": "no_new_effective_date",
+  "stages": [
+    {
+      "stage": "directory",
+      "ok": true,
+      "rows": 30724
+    },
+    {
+      "stage": "status",
+      "ok": true,
+      "rows": 30000
+    },
+    {
+      "stage": "index",
+      "ok": true,
+      "rows": 6000,
+      "factor_ok": true,
+      "series": {
+        "000012": {
+          "label": "国债指数",
+          "ok": true,
+          "source": "tx_index_kline",
+          "rows": 2000,
+          "first": "2018-09-04",
+          "last": "2026-12-04",
+          "from_cache": false,
+          "attempts": [
+            {
+              "source": "em_index_kline",
+              "status": "timeout",
+              "ok": false
+            },
+            {
+              "source": "tx_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        },
+        "000013": {
+          "label": "企债指数",
+          "ok": true,
+          "source": "tx_index_kline",
+          "rows": 2000,
+          "first": "2018-09-04",
+          "last": "2026-12-04",
+          "from_cache": false,
+          "attempts": [
+            {
+              "source": "tx_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        },
+        "000832": {
+          "label": "中证转债",
+          "ok": true,
+          "source": "tx_index_kline",
+          "rows": 2000,
+          "first": "2018-09-03",
+          "last": "2026-12-04",
+          "from_cache": false,
+          "attempts": [
+            {
+              "source": "tx_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        }
+      },
+      "chinabond": {
+        "ok": true,
+        "status": "ok",
+        "rows": 6233,
+        "code": "CBC_CFZS_00",
+        "name": "中债-新综合财富(总值)指数",
+        "first": "2002-01-04",
+        "last": "2026-12-04",
+        "raw_sha256": "6410a069668d37a4f64ac176eba844750fbb513e112a271cb8f2eb714d61df57",
+        "from_cache": false
+      }
+    },
+    {
+      "stage": "snapshot",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "status": "ok",
+        "nav_date": "2026-12-04",
+        "showday": [
+          "2026-12-04",
+          "2026-12-03"
+        ],
+        "previous_date": "2026-12-03",
+        "previous_written": 7754,
+        "snapshot_rows": 25555,
+        "universe": 8754,
+        "written": 8256,
+        "revisions": 0,
+        "buyable_written": 8308,
+        "raw_sha256": "d22db4d77c29a2a02a049171f430a404725dd40763569985ced004deed93acdc",
+        "declared_total": 25555
+      }
+    },
+    {
+      "stage": "nav_backfill",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "status": "not_needed",
+        "missing": [],
+        "attempted": 0,
+        "succeeded": 0,
+        "failed": 0,
+        "nav_rows": 0,
+        "candidates": 0
+      }
+    },
+    {
+      "stage": "nav_gap_queue",
+      "ok": true,
+      "consumed": {
+        "attempted": 0,
+        "resolved": 0,
+        "still_missing": 0,
+        "fetch_failed": 0,
+        "gave_up": 0
+      },
+      "enqueued": 0,
+      "open": 0,
+      "oldest": null
+    }
+  ]
+}
+[2026-12-06 21:30:19] daily done: exit=0 elapsed=19.1s
+[2026-12-06 21:30:19] next run at 2026-12-07 07:30:00
+[2026-12-07 07:30:00] 触发 07:30 窗口（现在 07:30）
+[2026-12-07 07:30:00] daily start: /usr/local/bin/python -m fundana daily --quiet
+{
+  "status": "controlled_skip",
+  "run_id": "20261207T073001-daily-df120a",
+  "nav_date": "2026-12-04",
+  "as_of": "2026-12-04",
+  "prev_max_nav_date": "2026-12-04",
+  "prev_effective_date": "2026-12-04",
+  "reason": "no_new_effective_date",
+  "stages": [
+    {
+      "stage": "directory",
+      "ok": true,
+      "rows": 30724
+    },
+    {
+      "stage": "status",
+      "ok": true,
+      "rows": 30000
+    },
+    {
+      "stage": "index",
+      "ok": true,
+      "rows": 6000,
+      "factor_ok": true,
+      "series": {
+        "000012": {
+          "label": "国债指数",
+          "ok": true,
+          "source": "tx_index_kline",
+          "rows": 2000,
+          "first": "2018-09-04",
+          "last": "2026-12-04",
+          "from_cache": true,
+          "attempts": [
+            {
+              "source": "em_index_kline",
+              "status": "timeout",
+              "ok": false
+            },
+            {
+              "source": "tx_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        },
+        "000013": {
+          "label": "企债指数",
+          "ok": true,
+          "source": "tx_index_kline",
+          "rows": 2000,
+          "first": "2018-09-04",
+          "last": "2026-12-04",
+          "from_cache": true,
+          "attempts": [
+            {
+              "source": "tx_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        },
+        "000832": {
+          "label": "中证转债",
+          "ok": true,
+          "source": "tx_index_kline",
+          "rows": 2000,
+          "first": "2018-09-03",
+          "last": "2026-12-04",
+          "from_cache": true,
+          "attempts": [
+            {
+              "source": "tx_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        }
+      },
+      "chinabond": {
+        "ok": true,
+        "status": "ok",
+        "rows": 6233,
+        "code": "CBC_CFZS_00",
+        "name": "中债-新综合财富(总值)指数",
+        "first": "2002-01-04",
+        "last": "2026-12-04",
+        "raw_sha256": "6410a069668d37a4f64ac176eba844750fbb513e112a271cb8f2eb714d61df57",
+        "from_cache": true
+      }
+    },
+    {
+      "stage": "snapshot",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "status": "ok",
+        "nav_date": "2026-12-04",
+        "showday": [
+          "2026-12-04",
+          "2026-12-03"
+        ],
+        "previous_date": "2026-12-03",
+        "previous_written": 7754,
+        "snapshot_rows": 25555,
+        "universe": 8754,
+        "written": 8257,
+        "revisions": 0,
+        "buyable_written": 8308,
+        "raw_sha256": "eb00ad1a9c913bd48c5dbbd69cadaa25b29b0fcd5a8608bb52d7a60297104bfd",
+        "declared_total": 25555
+      }
+    },
+    {
+      "stage": "nav_backfill",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "status": "not_needed",
+        "missing": [],
+        "attempted": 0,
+        "succeeded": 0,
+        "failed": 0,
+        "nav_rows": 0,
+        "candidates": 0
+      }
+    },
+    {
+      "stage": "nav_gap_queue",
+      "ok": true,
+      "consumed": {
+        "attempted": 0,
+        "resolved": 0,
+        "still_missing": 0,
+        "fetch_failed": 0,
+        "gave_up": 0
+      },
+      "enqueued": 0,
+      "open": 0,
+      "oldest": null
+    }
+  ]
+}
+[2026-12-07 07:30:17] daily done: exit=0 elapsed=17.5s
+[2026-12-07 07:30:17] next run at 2026-12-07 21:30:00
+[2026-12-07 21:30:00] 触发 21:30 窗口（现在 21:30）
+[2026-12-07 21:30:00] daily start: /usr/local/bin/python -m fundana daily --quiet
+{
+  "status": "controlled_skip",
+  "run_id": "20261207T213002-daily-424c05",
+  "nav_date": "2026-12-07",
+  "as_of": "2026-12-04",
+  "prev_max_nav_date": "2026-12-04",
+  "prev_effective_date": "2026-12-04",
+  "reason": "no_new_effective_date",
+  "stages": [
+    {
+      "stage": "directory",
+      "ok": true,
+      "rows": 30729
+    },
+    {
+      "stage": "status",
+      "ok": true,
+      "rows": 30000
+    },
+    {
+      "stage": "index",
+      "ok": true,
+      "rows": 14942,
+      "factor_ok": true,
+      "series": {
+        "000012": {
+          "label": "国债指数",
+          "ok": true,
+          "source": "em_index_kline",
+          "rows": 5778,
+          "first": "2003-02-24",
+          "last": "2026-12-07",
+          "from_cache": false,
+          "attempts": [
+            {
+              "source": "em_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        },
+        "000013": {
+          "label": "企债指数",
+          "ok": true,
+          "source": "em_index_kline",
+          "rows": 5710,
+          "first": "2003-06-09",
+          "last": "2026-12-07",
+          "from_cache": false,
+          "attempts": [
+            {
+              "source": "em_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        },
+        "000832": {
+          "label": "中证转债",
+          "ok": true,
+          "source": "em_index_kline",
+          "rows": 3454,
+          "first": "2012-09-12",
+          "last": "2026-12-07",
+          "from_cache": false,
+          "attempts": [
+            {
+              "source": "em_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        }
+      },
+      "chinabond": {
+        "ok": true,
+        "status": "ok",
+        "rows": 6234,
+        "code": "CBC_CFZS_00",
+        "name": "中债-新综合财富(总值)指数",
+        "first": "2002-01-04",
+        "last": "2026-12-07",
+        "raw_sha256": "31b0146832160236738f2e0a445cbd8cb77c078980a096b9446f73ebc3c48056",
+        "from_cache": false
+      }
+    },
+    {
+      "stage": "snapshot",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "status": "ok",
+        "nav_date": "2026-12-07",
+        "showday": [
+          "2026-12-07",
+          "2026-12-04"
+        ],
+        "previous_date": "2026-12-04",
+        "previous_written": 8257,
+        "snapshot_rows": 25560,
+        "universe": 8754,
+        "written": 7634,
+        "revisions": 0,
+        "buyable_written": 8309,
+        "raw_sha256": "28feb2c87ad36072b2977bcd17135cd2a656f8f9ec281502f68549f97a856a31",
+        "declared_total": 25560
+      }
+    },
+    {
+      "stage": "nav_backfill",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "status": "not_needed",
+        "missing": [],
+        "attempted": 0,
+        "succeeded": 0,
+        "failed": 0,
+        "nav_rows": 0,
+        "candidates": 0
+      }
+    },
+    {
+      "stage": "nav_gap_queue",
+      "ok": true,
+      "consumed": {
+        "attempted": 0,
+        "resolved": 0,
+        "still_missing": 0,
+        "fetch_failed": 0,
+        "gave_up": 0
+      },
+      "enqueued": 0,
+      "open": 0,
+      "oldest": null
+    }
+  ]
+}
+[2026-12-07 21:31:01] daily done: exit=0 elapsed=61.8s
+[2026-12-07 21:31:01] next run at 2026-12-08 07:30:00
+[2026-12-08 07:30:00] 触发 07:30 窗口（现在 07:30）
+[2026-12-08 07:30:00] daily start: /usr/local/bin/python -m fundana daily --quiet
+{
+  "status": "failed",
+  "stage": "publish_precheck",
+  "run_id": "20261208T073001-daily-ab8b5c",
+  "detail": "as_of_mismatch: screen_run nav_as_of=2026-12-04 != as_of=2026-12-07",
+  "stages": [
+    {
+      "stage": "directory",
+      "ok": true,
+      "rows": 30729
+    },
+    {
+      "stage": "status",
+      "ok": true,
+      "rows": 30000
+    },
+    {
+      "stage": "index",
+      "ok": true,
+      "rows": 14942,
+      "factor_ok": true,
+      "series": {
+        "000012": {
+          "label": "国债指数",
+          "ok": true,
+          "source": "em_index_kline",
+          "rows": 5778,
+          "first": "2003-02-24",
+          "last": "2026-12-07",
+          "from_cache": true,
+          "attempts": [
+            {
+              "source": "em_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        },
+        "000013": {
+          "label": "企债指数",
+          "ok": true,
+          "source": "em_index_kline",
+          "rows": 5710,
+          "first": "2003-06-09",
+          "last": "2026-12-07",
+          "from_cache": true,
+          "attempts": [
+            {
+              "source": "em_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        },
+        "000832": {
+          "label": "中证转债",
+          "ok": true,
+          "source": "em_index_kline",
+          "rows": 3454,
+          "first": "2012-09-12",
+          "last": "2026-12-07",
+          "from_cache": true,
+          "attempts": [
+            {
+              "source": "em_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        }
+      },
+      "chinabond": {
+        "ok": true,
+        "status": "ok",
+        "rows": 6234,
+        "code": "CBC_CFZS_00",
+        "name": "中债-新综合财富(总值)指数",
+        "first": "2002-01-04",
+        "last": "2026-12-07",
+        "raw_sha256": "31b0146832160236738f2e0a445cbd8cb77c078980a096b9446f73ebc3c48056",
+        "from_cache": true
+      }
+    },
+    {
+      "stage": "snapshot",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "status": "ok",
+        "nav_date": "2026-12-07",
+        "showday": [
+          "2026-12-07",
+          "2026-12-04"
+        ],
+        "previous_date": "2026-12-04",
+        "previous_written": 8257,
+        "snapshot_rows": 25569,
+        "universe": 8754,
+        "written": 7761,
+        "revisions": 0,
+        "buyable_written": 8309,
+        "raw_sha256": "04652a95ec4df3e92cdce5d41994a73ebe1fa60c993ddace65801ca859ed75aa",
+        "declared_total": 25569
+      }
+    },
+    {
+      "stage": "nav_backfill",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "status": "not_needed",
+        "missing": [],
+        "attempted": 0,
+        "succeeded": 0,
+        "failed": 0,
+        "nav_rows": 0,
+        "candidates": 0
+      }
+    },
+    {
+      "stage": "nav_gap_queue",
+      "ok": true,
+      "consumed": {
+        "attempted": 0,
+        "resolved": 0,
+        "still_missing": 0,
+        "fetch_failed": 0,
+        "gave_up": 0
+      },
+      "enqueued": 0,
+      "open": 0,
+      "oldest": null
+    },
+    {
+      "stage": "cross_check",
+      "ok": true,
+      "written": 16269,
+      "mismatch": 0,
+      "missing": 111
+    },
+    {
+      "stage": "metrics",
+      "ok": true,
+      "funds": 8256,
+      "computed": 8116,
+      "skipped_no_nav": 140,
+      "failed": 0,
+      "elapsed_s": 62.7
+    },
+    {
+      "stage": "comparability",
+      "ok": true,
+      "as_of": "2026-12-07",
+      "rows": 8116,
+      "comparable": 7447,
+      "flagged": {
+        "amortized_cost": 156,
+        "zero_risk": 12,
+        "sparse_nav": 466,
+        "stale_nav": 121
+      },
+      "elapsed_s": 0.5
+    },
+    {
+      "stage": "factors",
+      "ok": true,
+      "computed": 7727,
+      "reliable": 7534,
+      "skipped": 974,
+      "elapsed_s": 42.2
+    },
+    {
+      "stage": "mrar",
+      "ok": true,
+      "computed": 5790,
+      "skipped": 2902,
+      "elapsed_s": 10.5
+    },
+    {
+      "stage": "fuse",
+      "ok": true,
+      "run_id": "20261208T073208-fuse-5419b5",
+      "funds": null,
+      "profiles": null,
+      "conflicts": 0,
+      "coverage": 9036
+    },
+    {
+      "stage": "screen",
+      "ok": true,
+      "run_id": "20261208T073224-screen-75f289",
+      "universe": 8759,
+      "formal": 0,
+      "locked": 0,
+      "locked_l3": 0
+    },
+    {
+      "stage": "publish_precheck",
+      "ok": false,
+      "problems": [
+        "as_of_mismatch: screen_run nav_as_of=2026-12-04 != as_of=2026-12-07"
+      ]
+    }
+  ]
+}
+[2026-12-08 07:32:30] daily done: exit=1 elapsed=150.8s
+[2026-12-08 07:32:30] next run at 2026-12-08 21:30:00

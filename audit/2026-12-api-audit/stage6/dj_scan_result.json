@@ -1,0 +1,975 @@
+{
+  "as_of": "2026-12-08",
+  "never_nav": {
+    "tag": "never_nav",
+    "n": 139,
+    "with_data": 7,
+    "has_as_of": 5,
+    "rows": [
+      {
+        "code": "000108",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "000140",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "000160",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "000470",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "000582",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "001002",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "002343",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "005471",
+        "rows": 5,
+        "first": "2025-08-08",
+        "last": "2025-12-14",
+        "has_as_of": false,
+        "value_as_of": null
+      },
+      {
+        "code": "005792",
+        "rows": 1,
+        "first": "2018-09-21",
+        "last": "2018-09-21",
+        "has_as_of": false,
+        "value_as_of": null
+      },
+      {
+        "code": "006922",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "021487",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "021834",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "022828",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "022872",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "026026",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "027265",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "027266",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "027928",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "027929",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "027961",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "027962",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "028274",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "028275",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "028323",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "028324",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "028480",
+        "rows": 1,
+        "first": "2026-12-08",
+        "last": "2026-12-08",
+        "has_as_of": true,
+        "value_as_of": 1.0
+      },
+      {
+        "code": "028481",
+        "rows": 1,
+        "first": "2026-12-08",
+        "last": "2026-12-08",
+        "has_as_of": true,
+        "value_as_of": 1.0
+      },
+      {
+        "code": "028987",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "028988",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029162",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029163",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029184",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029185",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029417",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029418",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029492",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029493",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029559",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029560",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029576",
+        "rows": 1,
+        "first": "2026-12-08",
+        "last": "2026-12-08",
+        "has_as_of": true,
+        "value_as_of": 1.0
+      },
+      {
+        "code": "029577",
+        "rows": 1,
+        "first": "2026-12-08",
+        "last": "2026-12-08",
+        "has_as_of": true,
+        "value_as_of": 1.0
+      },
+      {
+        "code": "029618",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029619",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029640",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029641",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029664",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029665",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029673",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029674",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029686",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029687",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029745",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029746",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029823",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029824",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029860",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029861",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029864",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029865",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029872",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029873",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029876",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029877",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029941",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029942",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "029943",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "030097",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "030187",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "030188",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "030212",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "030217",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "030221",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "030226",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031032",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031048",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031053",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031068",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031106",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031107",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031114",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031158",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031182",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031273",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031283",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031294",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031299",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031305",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031310",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031314",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031324",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031326",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031328",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031355",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031359",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031373",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031380",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031384",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031387",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031417",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031545",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031569",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031577",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031616",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031617",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031619",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031760",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031794",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031895",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "031977",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "032042",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "032227",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "032417",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "041009",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "051011",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "051016",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "051106",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "091002",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "100019",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "100036",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "100052",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "100059",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "100067",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "128012",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "161018",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "161020",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "161653",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "164903",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "202106",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "202109",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "213907",
+        "rows": 508,
+        "first": "2024-11-06",
+        "last": "2026-12-08",
+        "has_as_of": true,
+        "value_as_of": 1.4482
+      },
+      {
+        "code": "485205",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "511080",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "519681",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "519684",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "519719",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "519724",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "519734",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "960034",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      },
+      {
+        "code": "960040",
+        "rows": 0,
+        "error": "ParseError: DJ-03 items 为空（可能被限流或代码不存在）"
+      }
+    ]
+  },
+  "missing_on_as_of": {
+    "tag": "missing_on_as_of",
+    "n": 30,
+    "with_data": 30,
+    "has_as_of": 0,
+    "rows": [
+      {
+        "code": "000267",
+        "rows": 884,
+        "first": "2013-08-23",
+        "last": "2026-12-04",
+        "has_as_of": false,
+        "value_as_of": null
+      },
+      {
+        "code": "004709",
+        "rows": 613,
+        "first": "2017-09-15",
+        "last": "2026-12-04",
+        "has_as_of": false,
+        "value_as_of": null
+      },
+      {
+        "code": "005321",
+        "rows": 801,
+        "first": "2017-11-17",
+        "last": "2026-12-04",
+        "has_as_of": false,
+        "value_as_of": null
+      },
+      {
+        "code": "005410",
+        "rows": 1000,
+        "first": "2022-10-27",
+        "last": "2026-12-04",
+        "has_as_of": false,
+        "value_as_of": null
+      },
+      {
+        "code": "005772",
+        "rows": 1000,
+        "first": "2022-08-19",
+        "last": "2026-12-04",
+        "has_as_of": false,
+        "value_as_of": null
+      },
+      {
+        "code": "005784",
+        "rows": 593,
+        "first": "2018-06-26",
+        "last": "2026-12-04",
+        "has_as_of": false,
+        "value_as_of": null
+      },
+      {
+        "code": "005818",
+        "rows": 636,
+        "first": "2018-05-09",
+        "last": "2026-12-04",
+        "has_as_of": false,
+        "value_as_of": null
+      },
+      {
+        "code": "006032",
+        "rows": 675,
+        "first": "2019-09-12",
+        "last": "2026-12-04",
+        "has_as_of": false,
+        "value_as_of": null
+      },
+      {
+        "code": "006326",
+        "rows": 234,
+        "first": "2018-11-22",
+        "last": "2026-10-20",
+        "has_as_of": false,
+        "value_as_of": null
+      },
+      {
+        "code": "006495",
+        "rows": 501,
+        "first": "2018-11-14",
+        "last": "2026-12-04",
+        "has_as_of": false,
+        "value_as_of": null
+      },
+      {
+        "code": "007104",
+        "rows": 1000,
+        "first": "2022-09-16",
+        "last": "2026-12-04",
+        "has_as_of": false,
+        "value_as_of": null
+      },
+      {
+        "code": "007573",
+        "rows": 381,
+        "first": "2019-12-04",
+        "last": "2026-12-04",
+        "has_as_of": false,
+        "value_as_of": null
+      },
+      {
+        "code": "008224",
+        "rows": 334,
+        "first": "2020-12-03",
+        "last": "2026-12-04",
+        "has_as_of": false,
+        "value_as_of": null
+      },
+      {
+        "code": "009303",
+        "rows": 720,
+        "first": "2020-11-02",
+        "last": "2026-12-04",
+        "has_as_of": false,
+        "value_as_of": null
+      },
+      {
+        "code": "010607",
+        "rows": 283,
+        "first": "2021-07-27",
+        "last": "2026-12-04",
+        "has_as_of": false,
+        "value_as_of": null
+      },
+      {
+        "code": "011642",
+        "rows": 379,
+        "first": "2021-05-17",
+        "last": "2026-12-04",
+        "has_as_of": false,
+        "value_as_of": null
+      },
+      {
+        "code": "012092",
+        "rows": 315,
+        "first": "2021-05-21",
+        "last": "2026-12-04",
+        "has_as_of": false,
+        "value_as_of": null
+      },
+      {
+        "code": "013982",
+        "rows": 307,
+        "first": "2021-12-24",
+        "last": "2026-12-04",
+        "has_as_of": false,
+        "value_as_of": null
+      },
+      {
+        "code": "015120",
+        "rows": 302,
+        "first": "2022-05-09",
+        "last": "2026-12-04",
+        "has_as_of": false,
+        "value_as_of": null
+      },
+      {
+        "code": "016213",
+        "rows": 827,
+        "first": "2022-08-25",
+        "last": "2026-12-04",
+        "has_as_of": false,
+        "value_as_of": null
+      },
+      {
+        "code": "016314",
+        "rows": 396,
+        "first": "2022-11-24",
+        "last": "2026-12-04",
+        "has_as_of": false,
+        "value_as_of": null
+      },
+      {
+        "code": "016576",
+        "rows": 553,
+        "first": "2022-12-21",
+        "last": "2026-10-29",
+        "has_as_of": false,
+        "value_as_of": null
+      },
+      {
+        "code": "016601",
+        "rows": 247,
+        "first": "2022-11-30",
+        "last": "2026-12-04",
+        "has_as_of": false,
+        "value_as_of": null
+      },
+      {
+        "code": "017777",
+        "rows": 10,
+        "first": "2023-06-30",
+        "last": "2026-01-05",
+        "has_as_of": false,
+        "value_as_of": null
+      },
+      {
+        "code": "017806",
+        "rows": 237,
+        "first": "2023-01-20",
+        "last": "2026-12-04",
+        "has_as_of": false,
+        "value_as_of": null
+      },
+      {
+        "code": "018924",
+        "rows": 163,
+        "first": "2023-12-18",
+        "last": "2026-12-04",
+        "has_as_of": false,
+        "value_as_of": null
+      },
+      {
+        "code": "022592",
+        "rows": 138,
+        "first": "2024-11-11",
+        "last": "2026-12-04",
+        "has_as_of": false,
+        "value_as_of": null
+      },
+      {
+        "code": "022889",
+        "rows": 146,
+        "first": "2024-12-23",
+        "last": "2026-12-04",
+        "has_as_of": false,
+        "value_as_of": null
+      },
+      {
+        "code": "028455",
+        "rows": 11,
+        "first": "2026-09-24",
+        "last": "2026-12-04",
+        "has_as_of": false,
+        "value_as_of": null
+      },
+      {
+        "code": "028808",
+        "rows": 5,
+        "first": "2026-11-10",
+        "last": "2026-12-04",
+        "has_as_of": false,
+        "value_as_of": null
+      }
+    ]
+  }
+}

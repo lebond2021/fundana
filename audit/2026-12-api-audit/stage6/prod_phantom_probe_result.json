@@ -1,0 +1,26 @@
+{
+  "rows": 1486,
+  "funds": 500,
+  "with_neighbors": 1486,
+  "span_gt5": 1457,
+  "span_gt3": 1472,
+  "span_le3": 14,
+  "span_median": 7.0,
+  "span_hist": {
+    "2": 8,
+    "3": 6,
+    "4": 8,
+    "5": 7,
+    "6": 18,
+    "7": 1435,
+    "8": 0
+  },
+  "span_gt8": 4,
+  "missing_today": {
+    "n": 594,
+    "daily_ge30": 22,
+    "weekly_10_29": 229,
+    "sparse_lt10": 343,
+    "zero": 16
+  }
+}

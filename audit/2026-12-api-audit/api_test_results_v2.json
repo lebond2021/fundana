@@ -1,0 +1,519 @@
+{
+  "meta": {
+    "report": "api_test_results_v2",
+    "generated_at": "2026-12-08T11:05:00+08:00",
+    "round1_file": "audit/2026-12-api-audit/api_test_results.json",
+    "evidence_root": "audit/2026-12-api-audit/",
+    "counting": {
+      "test_units": 23,
+      "logical_endpoints": 22,
+      "independent_upstreams": 6,
+      "note": "23 = 22 逻辑接口 + EM-03b 备用域名；EM-03b 与 EM-03 同 payload，不算独立上游"
+    },
+    "status_vocabulary": [
+      "PASS",
+      "LIMITED",
+      "PARTIAL",
+      "BLOCKED",
+      "EMPTY",
+      "UNVERIFIED"
+    ],
+    "pass_criteria": "≥2 只基金 × ≥2 个日期，且至少一只基金数值能与第二个独立上游对齐"
+  },
+  "summary_v2": {
+    "PASS": 16,
+    "LIMITED": 1,
+    "PARTIAL": 3,
+    "BLOCKED": 1,
+    "EMPTY": 1,
+    "total_logical": 22,
+    "requests_round2_approx": 103
+  },
+  "corrections": [
+    {
+      "id": "C-01",
+      "endpoint": "EID-01",
+      "from": "STALE",
+      "to": "PASS",
+      "root_cause": "drafts/probe.py:235-245 把 endDate 写死 2026-12-04",
+      "evidence": [
+        "evidence/EID-01/*.body",
+        "db: fund_nav_daily nav_source=em_b1 12-07 与 EID 逐位一致"
+      ]
+    },
+    {
+      "id": "C-02",
+      "endpoint": "EM-03",
+      "from": "PARTIAL（判为活的盘中估值）",
+      "to": "LIMITED",
+      "root_cause": "只看 GZTIME 推进，未验证 GSZ/GSZZL 是否变化",
+      "evidence": [
+        "samples_em03.jsonl 5,704 行",
+        "drafts/em03_delta.py: 30/30 只 GSZ 未变"
+      ]
+    },
+    {
+      "id": "C-03",
+      "endpoint": "计数口径",
+      "from": "22 个接口 vs 总表 23 行（矛盾）",
+      "to": "23 测试单元 / 22 逻辑接口 / 6 独立上游",
+      "root_cause": "EM-03b 未单列进 endpoints 数组",
+      "evidence": [
+        "pcap.jsonl 23 个 endpoint_id",
+        "api_test_results.json endpoints=22"
+      ]
+    },
+    {
+      "id": "C-04",
+      "endpoint": "EM-02b",
+      "from": "PASS（无限制）",
+      "to": "PASS（有限制）",
+      "root_cause": "未测 pageSize 上限与货基字段语义",
+      "evidence": [
+        "evidence/EM-02b/ps50|ps100|ps200.body 均 4,474B/20 行",
+        "000198_p1.body: DWJZ=0.2189, LJJZ=0.7760"
+      ]
+    }
+  ],
+  "units": [
+    {
+      "id": "TX-01",
+      "logical": "TX-01",
+      "name": "腾讯基金净值（单码 v_jj）",
+      "upstream": "腾讯",
+      "url": "https://qt.gtimg.cn/?q=jj{code}",
+      "method": "GET",
+      "status_v1": "PASS",
+      "status_v2": "PASS",
+      "requests_r2": 0,
+      "reason": "89B/只，字段 ~净值~日期~涨跌幅 稳定；与东财/蛋卷同值",
+      "limits": [
+        "非官方，无许可声明"
+      ],
+      "business_value": "低（单码，批量用 TX-02）",
+      "recommendation": "不新增接入，仅作应急单点查询"
+    },
+    {
+      "id": "TX-02",
+      "logical": "TX-02",
+      "name": "腾讯基金净值（多码批量）",
+      "upstream": "腾讯",
+      "url": "https://qt.gtimg.cn/?q=jj{a},jj{b},...",
+      "method": "GET",
+      "status_v1": "PASS",
+      "status_v2": "PASS",
+      "requests_r2": 0,
+      "reason": "3 码 259B，线性扩展，可替代逐只请求",
+      "limits": [
+        "URL 长度上限未测",
+        "非官方"
+      ],
+      "business_value": "中（轻量批量兜底）",
+      "recommendation": "可作为 TX-01 的批量形态保留在现有 fetcher，不新增源"
+    },
+    {
+      "id": "TX-03",
+      "logical": "TX-03",
+      "name": "腾讯基金历史净值（年内全量 JS）",
+      "upstream": "腾讯",
+      "url": "https://stockjs.finance.qq.com/fundUnitNavAll/data/year_all/{code}.js",
+      "method": "GET",
+      "status_v1": "PASS",
+      "status_v2": "PASS",
+      "requests_r2": 0,
+      "reason": "110022 单文件 133,702B，年内全量；无日增长率字段",
+      "limits": [
+        "只回最近 2000 根",
+        "无 growth_pct，收益需自算",
+        "分红/拆分未复权"
+      ],
+      "business_value": "中（短窗回补）",
+      "recommendation": "只做最近 2000 根内的回补，不得用于长历史或收益计算"
+    },
+    {
+      "id": "TX-04",
+      "logical": "TX-04",
+      "name": "腾讯证券代码/名称联想",
+      "upstream": "腾讯",
+      "url": "https://smartbox.gtimg.cn/s3/?v=2&t=all&q={kw}",
+      "method": "GET",
+      "status_v1": "PASS",
+      "status_v2": "PASS",
+      "requests_r2": 0,
+      "reason": "660B，联想可用",
+      "limits": [
+        "与净值无关"
+      ],
+      "business_value": "无（项目已有名录源）",
+      "recommendation": "不接"
+    },
+    {
+      "id": "TX-05",
+      "logical": "TX-05",
+      "name": "腾讯基金盘中估值（涨跌幅估算）",
+      "upstream": "腾讯",
+      "url": "https://web.ifzq.gtimg.cn/fund/newfund/fundSsgz/getSsgz?app=web&symbol=jj{code}",
+      "method": "GET",
+      "status_v1": "BLOCKED",
+      "status_v2": "BLOCKED",
+      "requests_r2": 0,
+      "reason": "第一轮 24 次请求恒 47B，body 为 {\"code\":21,\"msg\":\"interface offline\",\"data\":[]}；本轮未重测（无重测价值）",
+      "limits": [
+        "业务下线"
+      ],
+      "business_value": "零",
+      "recommendation": "移除出候选清单"
+    },
+    {
+      "id": "DJ-01",
+      "logical": "DJ-01",
+      "name": "蛋卷基金详情（含 fund_derived 最新净值）",
+      "upstream": "蛋卷/雪球",
+      "url": "https://danjuanapp.com/djapi/fund/{code}",
+      "method": "GET",
+      "status_v1": "PARTIAL",
+      "status_v2": "PARTIAL",
+      "requests_r2": 0,
+      "reason": "最新净值在 fund_derived 子对象；货币基金结构不同；7,827B",
+      "limits": [
+        "无鉴权但无许可",
+        "结构随基金类型变化"
+      ],
+      "business_value": "低（最新值已有 em_pzd）",
+      "recommendation": "不接，仅交叉校验参考"
+    },
+    {
+      "id": "DJ-02",
+      "logical": "DJ-02",
+      "name": "蛋卷基金档案/公司/持仓文本",
+      "upstream": "蛋卷/雪球",
+      "url": "https://danjuanapp.com/djapi/fund/detail/{code}",
+      "method": "GET",
+      "status_v1": "PASS",
+      "status_v2": "PASS",
+      "requests_r2": 0,
+      "reason": "10,287B，档案文本完整",
+      "limits": [
+        "文本非结构化"
+      ],
+      "business_value": "低（项目用 src_jbgk_profile）",
+      "recommendation": "不接"
+    },
+    {
+      "id": "DJ-03",
+      "logical": "DJ-03",
+      "name": "蛋卷净值分页历史",
+      "upstream": "蛋卷/雪球",
+      "url": "https://danjuanapp.com/djapi/fund/nav/history/{code}?page=1&size=1000",
+      "method": "GET",
+      "status_v1": "PASS",
+      "status_v2": "PASS",
+      "requests_r2": 0,
+      "reason": "分页可用，size=1000 单页；项目 registry 已配 1000",
+      "limits": [
+        "403 时需降级 em_lsjz"
+      ],
+      "business_value": "中（第二源，仅校验）",
+      "recommendation": "保持现状（仅 cross_check，不写 fund_nav_daily）"
+    },
+    {
+      "id": "DJ-04",
+      "logical": "DJ-04",
+      "name": "蛋卷收益曲线（含基准/同类对比）",
+      "upstream": "蛋卷/雪球",
+      "url": "https://danjuanapp.com/djapi/fund/growth/{code}?day=ty",
+      "method": "GET",
+      "status_v1": "PASS",
+      "status_v2": "PASS",
+      "requests_r2": 0,
+      "reason": "34,379B，含基准",
+      "limits": [
+        "口径未文档化"
+      ],
+      "business_value": "低（项目自算收益）",
+      "recommendation": "不接"
+    },
+    {
+      "id": "DJ-05",
+      "logical": "DJ-05",
+      "name": "蛋卷阶段业绩/最大回撤",
+      "upstream": "蛋卷/雪球",
+      "url": "https://danjuanapp.com/djapi/fundx/base/fund/achievement/{code}",
+      "method": "GET",
+      "status_v1": "PASS",
+      "status_v2": "PASS",
+      "requests_r2": 0,
+      "reason": "4,159B",
+      "limits": [
+        "与项目自算口径不可比"
+      ],
+      "business_value": "低",
+      "recommendation": "不接"
+    },
+    {
+      "id": "DJ-06",
+      "logical": "DJ-06",
+      "name": "蛋卷资产配置（股票/债券/现金占比）",
+      "upstream": "蛋卷/雪球",
+      "url": "https://danjuanapp.com/djapi/fundx/base/fund/record/asset/percent?fund_code={code}",
+      "method": "GET",
+      "status_v1": "PASS",
+      "status_v2": "PASS",
+      "requests_r2": 0,
+      "reason": "4,616B，占比可用",
+      "limits": [
+        "季度滞后"
+      ],
+      "business_value": "中（可作为持仓辅助）",
+      "recommendation": "可选：只做研究，不入正式表"
+    },
+    {
+      "id": "DJ-07",
+      "logical": "DJ-07",
+      "name": "蛋卷基金经理列表",
+      "upstream": "蛋卷/雪球",
+      "url": "https://danjuanapp.com/djapi/fundx/base/fund/record/manager/list?fund_code={code}&post_status=1",
+      "method": "GET",
+      "status_v1": "PASS",
+      "status_v2": "PASS",
+      "requests_r2": 0,
+      "reason": "298B，字段少",
+      "limits": [
+        "信息量低于现有 src_manager_history"
+      ],
+      "business_value": "无",
+      "recommendation": "不接"
+    },
+    {
+      "id": "DJ-08",
+      "logical": "DJ-08",
+      "name": "蛋卷申购/赎回确认日（交易规则）",
+      "upstream": "蛋卷/雪球",
+      "url": "https://danjuanapp.com/djapi/fund/order/v2/trade_date?fd_code={code}",
+      "method": "GET",
+      "status_v1": "PASS",
+      "status_v2": "PASS",
+      "requests_r2": 0,
+      "reason": "299B",
+      "limits": [
+        "项目已有 fund_buyable_daily"
+      ],
+      "business_value": "无",
+      "recommendation": "不接"
+    },
+    {
+      "id": "DJ-09",
+      "logical": "DJ-09",
+      "name": "蛋卷派生指标（区间收益/排名）",
+      "upstream": "蛋卷/雪球",
+      "url": "https://danjuanapp.com/djapi/fund/derived/{code}",
+      "method": "GET",
+      "status_v1": "PASS",
+      "status_v2": "PASS",
+      "requests_r2": 0,
+      "reason": "2,095B，区间收益与排名",
+      "limits": [
+        "排名口径未知，不可与项目榜单混用"
+      ],
+      "business_value": "低（口径不可控）",
+      "recommendation": "不接，禁止用于榜单"
+    },
+    {
+      "id": "EID-01",
+      "logical": "EID-01",
+      "name": "证监会电子披露-公募净值（官方）",
+      "upstream": "证监会",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/getPublicFundJZInfoMore.do?aoData=...",
+      "method": "GET",
+      "status_v1": "STALE",
+      "status_v2": "PASS",
+      "requests_r2": 30,
+      "reason": "第一轮 endDate 写死 2026-12-04（probe.py:235-245）导致误判；重测窗口 11-20..12-08，10 只基金，12-07 净值与 em_b1 逐位一致（000003 0.908/1.118、000005 1.0279/1.5678、000015 1.2137/1.6043、000074 1.894/1.894、000084 1.2624/1.5004、000606 1.0811/1.3856）",
+      "limits": [
+        "aaData 是 dict 列表",
+        "每个估值日成对两行（一行空一行有值）",
+        "短名 GBK/gb18030",
+        "货币基金用 gainPer（万份收益）",
+        "只披露存续基金，清盘/ETF联接常 0 行",
+        "无 growth_pct",
+        "单页 10 行"
+      ],
+      "business_value": "高（官方校验源）",
+      "recommendation": "接为第三源/裁判源，只在 mismatch 复核路径按需调用；不做日常批量"
+    },
+    {
+      "id": "THS-01",
+      "logical": "THS-01",
+      "name": "同花顺分类批量净值（JSONP 全市场）",
+      "upstream": "同花顺",
+      "url": "https://fund.10jqka.com.cn/data/Net/info/zqx_rate_desc_0_0_1_9999_0_0_0_jsonp_g.html",
+      "method": "GET",
+      "status_v1": "PARTIAL",
+      "status_v2": "PARTIAL",
+      "requests_r2": 0,
+      "reason": "6,208,513B 全市场 JSONP；date 参数语义不一致，不能当指定日快照",
+      "limits": [
+        "体积大",
+        "参数语义不明",
+        "无许可"
+      ],
+      "business_value": "低",
+      "recommendation": "不接"
+    },
+    {
+      "id": "SN-01",
+      "logical": "SN-01",
+      "name": "新浪场内基金行情（ETF/LOF/封基）",
+      "upstream": "新浪",
+      "url": "https://vip.stock.finance.sina.com.cn/quotes_service/api/jsonp.php/.../Market_Center.getHQNode",
+      "method": "GET",
+      "status_v1": "PASS",
+      "status_v2": "PASS",
+      "requests_r2": 0,
+      "reason": "32,084B，含价格/成交量，可算折溢价",
+      "limits": [
+        "JSONP 包裹",
+        "仅场内"
+      ],
+      "business_value": "中（折溢价展示的前提）",
+      "recommendation": "若做场内折溢价才接，且必须与同日正式净值配对"
+    },
+    {
+      "id": "SN-02",
+      "logical": "SN-02",
+      "name": "新浪个股/基金 K 线（压缩 JS）",
+      "upstream": "新浪",
+      "url": "https://finance.sina.com.cn/realstock/company/{sym}/hisdata_klc2/klc_kl.js",
+      "method": "GET",
+      "status_v1": "PARTIAL",
+      "status_v2": "PARTIAL",
+      "requests_r2": 0,
+      "reason": "50,861B 压缩 JS，需专用解析",
+      "limits": [
+        "格式非标准",
+        "字段需逆向"
+      ],
+      "business_value": "低（可被 SN-01 替代）",
+      "recommendation": "不接"
+    },
+    {
+      "id": "EM-01",
+      "logical": "EM-01",
+      "name": "东财基金档案 pingzhongdata.js（全量净值序列）",
+      "upstream": "东财",
+      "url": "https://fund.eastmoney.com/pingzhongdata/{code}.js",
+      "method": "GET",
+      "status_v1": "PASS",
+      "status_v2": "PASS",
+      "requests_r2": 0,
+      "reason": "572,691B/只，全量净值序列，项目已在用（em_pzd）",
+      "limits": [
+        "单只一次，批量成本高",
+        "JS 需正则解析"
+      ],
+      "business_value": "高（主源）",
+      "recommendation": "保持主源"
+    },
+    {
+      "id": "EM-02",
+      "logical": "EM-02",
+      "name": "东财 F10 历史净值 DataApi（老接口）",
+      "upstream": "东财",
+      "url": "https://fundf10.eastmoney.com/F10DataApi.aspx?type=lsjz&code={code}&page=1&per=10",
+      "method": "GET",
+      "status_v1": "EMPTY",
+      "status_v2": "EMPTY",
+      "requests_r2": 0,
+      "reason": "恒返回 12B 空壳 var apidata=",
+      "limits": [
+        "已废弃"
+      ],
+      "business_value": "零",
+      "recommendation": "移除"
+    },
+    {
+      "id": "EM-02b",
+      "logical": "EM-02b",
+      "name": "东财 api.fund lsjz（项目在用接口）",
+      "upstream": "东财",
+      "url": "https://api.fund.eastmoney.com/f10/lsjz?fundCode={code}&pageIndex=1&pageSize=20",
+      "method": "GET",
+      "status_v1": "PASS",
+      "status_v2": "PASS",
+      "requests_r2": 16,
+      "reason": "分页/日期窗均有效：ps=20 时 p1 12-07..11-10、p2 11-09..10-13；startDate/endDate 生效（11-20..12-08 返 12 行）",
+      "limits": [
+        "pageSize 静默截断到 20（ps=50/100/200 仍 20 行）",
+        "pageIndex 深度上限约 100-200 页",
+        "TotalCount 缺失",
+        "货币基金 DWJZ=万份收益、LJJZ=七日年化",
+        "JZZZL 对货基恒 0"
+      ],
+      "business_value": "中（回补/校验）",
+      "recommendation": "保持校验源；若做回补必须按日期窗切片，禁止调大 pageSize"
+    },
+    {
+      "id": "EM-03",
+      "logical": "EM-03",
+      "name": "东财基金估值 FundValuationLast（GSZ/GSZZL）",
+      "upstream": "东财",
+      "url": "https://fundcomapi.tiantianfunds.com/mm/newCore/FundValuationLast?FCODES={codes}&FIELDS=FCODE,SHORTNAME,GSZZL,GZTIME,GSZ,NAV,PDATE",
+      "method": "GET",
+      "status_v1": "PARTIAL",
+      "status_v2": "LIMITED",
+      "requests_r2": 46,
+      "reason": "23 轮采样 5,704 条：30/30 只有 GSZ 的基金 GSZ 一次未变，仅 GZTIME 推进；abs(GSZ-NAV) p90 0.0003；abs(GSZZL) p90 0.0274%；主动债基 0/218 有 GSZ；指数型-固收 30/40（其余 10 只清盘）",
+      "limits": [
+        "主动债基无覆盖",
+        "指数类为静态值",
+        "限流未知",
+        "非交易时段行为未验证"
+      ],
+      "business_value": "当前为零",
+      "recommendation": "不接（P3 观察项）"
+    },
+    {
+      "id": "EM-03b",
+      "logical": "EM-03",
+      "name": "东财基金估值（备用域名）",
+      "upstream": "东财",
+      "url": "https://fundcomapi.eastmoney.com/mm/newCore/FundValuationLast?FCODES=...",
+      "method": "GET",
+      "status_v1": "PASS",
+      "status_v2": "PASS",
+      "requests_r2": 0,
+      "reason": "与 EM-03 同 payload、同字段，仅域名不同",
+      "limits": [
+        "同 EM-03"
+      ],
+      "business_value": "零（同源）",
+      "recommendation": "仅作域名级容灾，不计入独立源"
+    }
+  ],
+  "unverified": [
+    {
+      "item": "EM-03 盘后/非交易日行为",
+      "reason": "采样窗口仅覆盖交易时段 10:1x–10:5x"
+    },
+    {
+      "item": "EM-03 限流阈值",
+      "reason": "未触发限流，未做压力测试"
+    },
+    {
+      "item": "EID growth_pct",
+      "reason": "返回字段无涨跌幅，需自算"
+    },
+    {
+      "item": "各家使用许可",
+      "reason": "无可核验条款页，全部 UNKNOWN"
+    },
+    {
+      "item": "TX-03 长历史替代",
+      "reason": "腾讯仅最近 2000 根"
+    },
+    {
+      "item": "THS-01 date 语义",
+      "reason": "参数行为不一致，未穷举"
+    }
+  ]
+}

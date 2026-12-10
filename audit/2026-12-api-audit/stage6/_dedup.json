@@ -1,0 +1,9 @@
+{
+ "sample_codes": 71,
+ "matrix": {
+  "no|tx0|dj0": 30,
+  "acc|tx8|dj8": 25,
+  "acc|tx8|dj0": 16
+ },
+ "stale": 8
+}

@@ -1,0 +1,49 @@
+{
+  "as_of": "2026-12-08",
+  "tx_obs_total": 308,
+  "tx_codes": 154,
+  "sample_codes": 20,
+  "scenarios": {
+    "primary_timeout": {
+      "accepted": 13,
+      "stale": 7,
+      "missing": 7,
+      "errors": [
+        "down",
+        "stale",
+        "stale",
+        "stale",
+        "stale",
+        "stale",
+        "stale",
+        "stale"
+      ],
+      "degraded": true
+    },
+    "primary_stale": {
+      "accepted": 13,
+      "stale": 20,
+      "used_tx": 13
+    },
+    "partial_primary": {
+      "accepted": 13,
+      "missing": 7
+    },
+    "tx_rate_limited": {
+      "accepted": 1,
+      "used": [
+        "DJ-03"
+      ],
+      "errors": []
+    },
+    "all_down": {
+      "controlled_skip": true,
+      "reason": "no_source_produced_fresh_nav"
+    },
+    "real_vs_canonical": {
+      "match": 13,
+      "mismatch": 0,
+      "shadow_only": 7
+    }
+  }
+}

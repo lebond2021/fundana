@@ -1,0 +1,142 @@
+{
+ "as_of": "2026-12-08",
+ "limit": 500,
+ "source_open_gaps": 2096,
+ "codes": 695,
+ "nav_rows": 26791,
+ "calendar": {
+  "as_of": "2026-12-08",
+  "checked": 2096,
+  "updated": 2096,
+  "by_state": {
+   "not_expected": 945,
+   "not_due": 386,
+   "due": 765
+  },
+  "by_class": {
+   "weekly": 1218,
+   "irregular": 141,
+   "unknown_schedule": 114,
+   "daily": 502,
+   "lifecycle_pending": 121
+  },
+  "by_class_state": [
+   {
+    "schedule_class": "daily",
+    "state": "due",
+    "n": 502
+   },
+   {
+    "schedule_class": "irregular",
+    "state": "due",
+    "n": 141
+   },
+   {
+    "schedule_class": "lifecycle_pending",
+    "state": "not_due",
+    "n": 108
+   },
+   {
+    "schedule_class": "lifecycle_pending",
+    "state": "not_expected",
+    "n": 13
+   },
+   {
+    "schedule_class": "unknown_schedule",
+    "state": "due",
+    "n": 114
+   },
+   {
+    "schedule_class": "weekly",
+    "state": "due",
+    "n": 8
+   },
+   {
+    "schedule_class": "weekly",
+    "state": "not_due",
+    "n": 278
+   },
+   {
+    "schedule_class": "weekly",
+    "state": "not_expected",
+    "n": 932
+   }
+  ]
+ },
+ "stats_after_calendar": {
+  "open": 2096,
+  "oldest_gap_date": "2026-12-01",
+  "max_attempts": 1,
+  "resolved_7d": 0,
+  "gave_up": 0,
+  "due_now": 2096,
+  "by_reason": {
+   "historical_gap": 1486,
+   "missing_on_as_of": 471,
+   "never_nav": 139
+  },
+  "by_state": {
+   "due": 765,
+   "not_due": 386,
+   "not_expected": 945
+  }
+ },
+ "plan": {
+  "quota": {
+   "missing_on_as_of": 250,
+   "never_nav": 100,
+   "historical_gap": 150
+  },
+  "used": {
+   "missing_on_as_of": 179,
+   "never_nav": 50,
+   "historical_gap": 271
+  },
+  "eligible": 765,
+  "skipped_states": {
+   "not_due": 386,
+   "not_expected": 945
+  },
+  "open_by_reason": {
+   "missing_on_as_of": 179,
+   "never_nav": 50,
+   "historical_gap": 536
+  },
+  "picked_by_reason": {
+   "missing_on_as_of": 179,
+   "never_nav": 50,
+   "historical_gap": 271
+  }
+ },
+ "legacy_selection": {
+  "total": 500,
+  "by_reason": {
+   "missing_on_as_of": 471,
+   "never_nav": 29
+  }
+ },
+ "simulated_rounds": [
+  {
+   "round": 1,
+   "picked": 500,
+   "by_reason": {
+    "missing_on_as_of": 179,
+    "never_nav": 50,
+    "historical_gap": 271
+   }
+  },
+  {
+   "round": 2,
+   "picked": 265,
+   "by_reason": {
+    "historical_gap": 265
+   }
+  },
+  {
+   "round": 3,
+   "picked": 0,
+   "by_reason": {}
+  }
+ ],
+ "open_after": 2096
+}

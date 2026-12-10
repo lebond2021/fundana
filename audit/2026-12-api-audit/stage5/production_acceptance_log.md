@@ -1,0 +1,383 @@
+# 生产验收日志（production_acceptance_log.md）
+
+用途：记录 Stage 5.1 部署（2026-12-08 23:00 起）之后的**真实自然调度**与运行事实。
+规则（m06012 §十一）：
+
+- 尚未发生的时间窗口一律标 **PENDING**，不用模拟数据填；
+- 合法 `controlled_skip` 允许存在，但「连续长期跳过 / 净值不前进 / 长期无发布」不算稳定；
+- 必须区分 `trigger=auto`（调度器触发）与 `trigger=manual`（人工）；
+- 每个窗口记录：run_id、notes、耗时、发布代号、覆盖率、缺口、备份、门禁状态。
+
+生产镜像：`fundana:1.0.2` = `sha256:83446bf28205a9e4b3b049285a529dded083e3cc810eecaed0ebf967be041821`（LABEL `1.0.2-rc13` / `stage51-rc13`），api 与 scheduler 同 ID、RestartCount 0、healthy。部署过程 rc11→rc12（D-1 心跳）→rc13（两条告警），见文末变更记录。
+
+---
+
+## 1. 窗口台账
+
+| # | 窗口（本地时间） | 类型 | 状态 | 依据 |
+| --- | --- | --- | --- | --- |
+| 1 | 2026-12-08 07:30 | 自然窗口 | **失败（部署前）** | run `20261208T073001-daily-ab8b5c` failed，notes `publish_guard_precheck`（nav_as_of 12-04 ≠ as_of 12-07） |
+| 2 | 2026-12-08 13:24:58 | 人工 `--force`（部署前） | 成功 | run `20261208T132458-daily-d710f9`，发布 gen94 `48069f31…`，trigger 字段缺失（旧镜像无 `--source`） |
+| 3 | 2026-12-08 21:30 | 自然窗口 | **未执行（维护窗口）** | 20:57:23 停 scheduler 做迁移；21:30 无 run 记录 |
+| 4 | 2026-12-08 23:01:38 | 部署后补跑（`trigger=auto`） | **成功** | run `20261208T230138-daily-9c738d` success，notes `types=bond force=False trigger=auto`，发布 gen95 `b511f63f…`，详见 `stage5_deployment_report.md` §6 |
+| 5 | 2026-12-09 07:30 | 自然窗口 | **成功（首个自然窗口）** | run `20261209T073001-daily-bf3406` success，`trigger=auto`、`force=False`，554.1s，发布 gen96 `25b882d6…`，详见 §2.2 |
+| 6 | 2026-12-09 21:30 | 自然窗口 | **PENDING** | 未发生（09:00 复核时点；下一窗口 `next_run=2026-12-09T21:30:00`） |
+| 7 | 连续三个真实交易日（2026-12-09 / 12-10 / 12-11 的收盘后窗口） | 自然窗口 | **PENDING** | 未发生 |
+
+> 第 4 行只能证明「部署后自动触发链路通、无 `--force` 能发布」，**不能**替代自然窗口验收：
+> 它是补跑（catch-up），不是 21:30 的定时触发。
+
+## 2. 已记录的生产指标（随窗口推进更新）
+
+### 2.1 2026-12-08（第 4 行，gen95）
+
+| 指标 | 值 |
+| --- | --- |
+| 应披露基金池 | 8,228 |
+| 已取得最新正式净值 | 7,487 |
+| 真实覆盖率 | 90.99%（筛选池 7,487 = 100%；monitor 池 9,215 = 84.23%） |
+| 新基金 / unknown_lifecycle | 新基金窗口 30 天 629 只（带净值 287，backfill 45.63%）；unknown_lifecycle 99 只 |
+| 当前有效净值日 | 2026-12-08 |
+| 缺口发现 / 回补 | 队列 2,098（historical_gap 1,486 / missing_on_as_of 473 / never_nav 139），gave_up 0 |
+| 指标日期 / 样本量 | metric_as_of 2026-12-08；fund_metric_daily 当日 24,264 行 |
+| 正式筛选结果 | universe 8,206 / base_pass 3,077 / formal 105 / locked 7 / published 56 |
+| validation_batch | `daily-b495ca2f5143d3dd`（17,061 行 / 8,703 只） |
+| 日期异常分类 | same_day 8,273、suspected 29、undetermined 55、missing 345、stale 1；库内日期陈旧 0；数值同时命中两日 4,692 |
+| 真实异常率 | date_issue 0.98%（85/8,703），远低于 5% 阈值 |
+| 门禁结果 | status warning、blocks `[]`；warnings 7 项（增强榜空、forward 未就绪、估值不可用、发布口径陈旧、榜单漂移、换手、DSR） |
+| publication_attempt | attempt 7 = committed（gen95） |
+| 备份 | `20261208T230705-daily`，7,661,597,335B，22m4s，verify ok |
+
+### 2.2 2026-12-09 07:30（第 5 行，gen96 —— 首个自然窗口）
+
+窗口由调度器 07:30:00 触发（日志 `触发 07:30 窗口（现在 07:30）`），**没有人工介入、没有 `--force`、没有关任何门禁**。
+
+| 字段 | 实测值 |
+| --- | --- |
+| trigger / run_id / status | `auto` / `20261209T073001-daily-bf3406` / `success`（07:30:01 → 07:38:29，554.1s） |
+| notes | `types=bond force=False trigger=auto` |
+| 是否 force | 否 |
+| 目标日期 / 有效净值日 | business_date 2026-12-09（任务日）；nav_as_of = metric_as_of = **2026-12-08** |
+| 应披露池 / 覆盖 | 8,228 / 7,502 → **91.18%**（较 gen95 的 90.99% +0.19pp，覆盖 +15 只） |
+| 三池成员 | screening 7,502（当日 100%）/ monitor 9,215（84.4%）/ unknown_lifecycle 99 / pending 1 / stale 28 |
+| 新基金补全 | 30 天窗口 629 只，带净值 287（45.63%，与上一窗口持平） |
+| validation_batch | `daily-b03e4513f241c4ae`（17,061 行，run 归属本轮）；抽样 `cross_sample-7f73a4c37acdc970`（1,419 行） |
+| 日期异常 | same_day 8,275 / suspected 28 / undetermined 54 / missing 345 / stale 1；**date_issue 83 = 0.95%**；soft 0、mismatch 0 |
+| 筛选结果 | universe 8,206 / base_pass 3,077 / formal 105 / published 56 / locked 7 / watch 63 / rookie 30 / core 38 / core10 10；8 个榜：stable 56、enhanced 0、core 38、core10 10、long 0、watch 63、locked 7、rookie 30 |
+| 发布结果 | generation **96** = `25b882d696c04f74851e5d525a0e75fa`，run `20261209T073753-screen-a6bbca`，context_id `b1799ce03464e95a2640773c833799d2`，status committed |
+| 一致性 | 指针 = `runs/20261209T073753-screen-a6bbca/revisions/25b882d6…`；`publication_state.json` generation 96 同路径；`verify --db` → **ok=true**（files+db 双侧）；备份 manifest 的 reports.consistent_with_db=true |
+| 门禁 | status **warning**、blocks `[]`；warnings 6 项：enhanced_empty、forward_not_ready、valuation_unavailable、**stale_publication**、board_drift、dsr_skill（比上一轮少 `turnover`） |
+| 缺口队列 | 未解决 **2,096**（historical_gap 1,486 / missing_on_as_of 471 / never_nav 139）；本轮新增 13 条、成功回补 15 条、gave_up 0；missing 已尝试 473 条、never 已尝试 27 条 |
+| 应披露未取得当日净值 | **726 只**（8,228 − 7,502） |
+| raw 证据 | 巡检报 476 条缺失（已重取 24 / 失败 16）；库内 `origin=original` 91,948 + `refetch` 25 |
+| 自动备份 | `20261209T073914-daily`：07:39:14 → 07:57:11（**1,077s**），7,768,282,718B，DB generation 96、quick_check ok、reports↔DB 一致 |
+| 心跳 | `last_run_at 07:39:14 / last_exit 0 / last_duration_s 554.1 / last_backup_at 07:57:11 / last_backup_exit 0 / next_run 21:30`；`/health/daily` 的 scheduler 块 ok（21s 前） |
+| daily 锁 | fence **2**，owner `4ab0befcddae:2767:861c6d0e`，心跳推进到 07:38:03，**07:39:14 正常释放** |
+| 异常 | 全程无 `database is locked`（scheduler 日志 0 次）；无重复触发（每个窗口仅 1 次 `daily start`） |
+
+**两点必须写清的事实**：
+
+1. **有效净值日没有前进**（12-08 → 12-08）。这是正常的：12-09 的正式净值在收盘后才披露，07:30 窗口只能拿到 12-08；前进要等 21:30 窗口。
+2. **同一有效净值日被发布了两次**（gen95 23:06 / gen96 07:38）。门禁把它识别为 `stale_publication` **warning**（不阻断）。原因与影响见 §7 观察项 F-30。
+
+### 2.3 覆盖率与质量趋势（逐窗口追加）
+
+| 日期 | 应披露池 | 覆盖 | 覆盖率 | screening | monitor | 缺口队列 | 发布代号 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-08 | 8,228 | 7,487 | 90.99% | 7,487（100%） | 9,215（84.23%） | 2,098 | gen95 `b511f63f…` |
+| 2026-12-09 | 8,228 | 7,502 | 91.18% | 7,502（100%） | 9,215（84.4%） | 2,096 | gen96 `25b882d6…` |
+| 2026-12-10 | — | — | — | — | — | — | PENDING |
+| 2026-12-11 | — | — | — | — | — | — | PENDING |
+
+## 3. 自动备份台账
+
+| 时间 | 目录 | 大小 | 耗时 | DB generation | reports 一致性 | verify |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-08 20:57–21:20 | `prod-pre102/20261208T205752-pre-1.0.2`（迁移前，含 raw，PROTECTED） | 7,621,335,629B | 23m7.5s | 94 | true | ok |
+| 2026-12-08 23:07–23:29 | `20261208T230705-daily` | 7,661,597,335B | 22m4s | 95 | true | ok |
+| 2026-12-09 07:39–07:57 | `20261209T073914-daily` | 7,768,282,718B | 17m57s（1,077s） | 96 | true | ok（manifest 的 app.image/image_id 仍为空 → 待二.3） |
+
+保留策略：keep_daily 7 / keep_weekly 4；`pre-` 前缀 + `PROTECTED` 不参与 prune。
+备份独立性（§七.5）：周期备份与 daily 成败解耦（`backup_due`），daily 连续失败仍会备份；
+首次启动有 1 小时宽限，避免 `depends_on: service_healthy` 启动死锁。
+
+## 4. 新增告警（m06012 §十一 建议项，rc13 起生效）
+
+| 告警 | 判据 | 阈值配置 | 状态 |
+| --- | --- | --- | --- |
+| 连续无新有效净值日 | `nav.lag_days >= ops.nav_stale_fail_days` → **fail** | 默认 5 天（代码常量 `DEFAULT_NAV_STALE_FAIL_DAYS`，未写进 config，避免改动 config_hash） | 已实现，测试覆盖 |
+| 长期无新成功发布 | 最近 publication 的 `created_at` 距今 `>= ops.publish_stale_fail_days` → **fail** | 默认 5 天（`DEFAULT_PUBLISH_STALE_FAIL_DAYS`） | 已实现，测试覆盖 |
+| 调度器心跳 | 心跳年龄 > `ops.heartbeat_max_age_s`（900s） → fail | 已有；rc12 起长任务期间由 `run_with_beat` 保活 | 已修复并在生产验证（health/daily 503 → 200） |
+
+两条新告警的意义：12-04→12-08 那段「发布停摆 4 天」在当时不会让任何一处变红，
+现在同样的状态会在第 5 天直接 fail。
+
+## 5. 每个窗口的取证命令（照抄即可）
+
+```bash
+# 窗口是否由调度器触发、有没有 --force
+docker exec fundana-api python -c "import sqlite3;c=sqlite3.connect('file:/app/var/db/fundana.db?mode=ro',uri=True);print(c.execute(\"SELECT run_id,status,notes,started_at,finished_at FROM run WHERE mode='daily' ORDER BY started_at DESC LIMIT 3\").fetchall())"
+
+# 最新发布与其上下文
+docker exec fundana-api python -c "import sqlite3;c=sqlite3.connect('file:/app/var/db/fundana.db?mode=ro',uri=True);print(c.execute('SELECT generation,publication_id,run_id,nav_as_of,context_id,status FROM publication ORDER BY generation DESC LIMIT 2').fetchall())"
+
+# 覆盖率与缺口
+curl -s http://127.0.0.1:8091/api/v1/health/daily | python -c "import json,sys;d=json.load(sys.stdin)['data'];print(d['status'],d['checks']['nav']['detail']);print(d['checks']['gap']['detail'])"
+
+# 备份台账
+ls -1 /c/Users/nick/Documents/fund/fund/backups | tail -5
+
+# 心跳（长任务期间应当是几十秒，不是几小时）
+docker exec fundana-api python -c "import json;print(json.load(open('/app/var/state/scheduler-heartbeat.json'))['updated_at_local'])"
+```
+
+## 6. 变更记录
+
+| 时间 | 变更 | 原因 |
+| --- | --- | --- |
+| 2026-12-08 23:00 | 生产迁移 0046–0050；`fundana:1.0.2`（rc11）上线 | m06012 条件授权 |
+| 2026-12-08 23:39 | 切 rc12（仅 `deploy/docker/scheduler.py` 改变） | D-1：长任务期间心跳停摆导致 `/health/daily` 503 |
+| 2026-12-08 23:49 | 切 rc13（`ops_health.py` 两条告警，`sha256:83446bf2…`） | §十一 建议项：连续无新净值日 / 长期无发布；切换后 8 接口 200、health/daily 200 warn |
+| 2026-12-08 23:55 | 清理演练容器与卷（`fundana-g6-api`/rc10、`fundana-rb-api`/1.0.1、13 个 drill/restore 卷） | §八 第 11 步「确认无旧版写入任务」；卷占用 145.6GB→41.9GB；保留 1.0.1 与 rc11 镜像作回滚/验收证据 |
+
+## 7. A 轨专项证据：长任务心跳、锁、重复执行（rc13）
+
+> **口径校正（2026-12-09 Stage 6.1，m07700 §二）**：12-08 23:01:38 的补跑跑在 **rc11** 镜像上，
+> 而心跳停摆修复（`run_with_beat`）是 23:39 的 rc12 才进镜像。因此该轮**不能**作为 rc13 心跳行为的证据，
+> 下表"12-08 23:01 补跑"列只作历史对照；rc13 的有效证据只有 12-09 07:30 及之后的自然窗口。
+
+| 检查项 | 12-08 23:01 补跑（rc11，仅历史对照） | 12-09 07:30 自然窗口（rc13，有效证据） | 判定 |
+| --- | --- | --- | --- |
+| daily 运行期间心跳推进 | 有（run_with_beat，30s 周期） | 有，07:38:03 最后一次 | 通过 |
+| health/daily 是否出现不合理 503 | 无（轮询期间恒 200） | 无（07:30–07:39 采样恒 200） | 通过 |
+| 任务在跑被判失效 | 未发生 | 未发生（scheduler 块恒 ok） | 通过 |
+| `database is locked` | 0 | 0（scheduler 日志全文计数 0） | 通过 |
+| daily 锁释放 | 正常 | fence 2，07:39:14 释放，status 无 holder | 通过 |
+| 重启后重复执行已完成窗口 | 不适用 | 未发生（每窗口仅 1 次 `daily start`） | 通过 |
+| 备份期间心跳 | 备份为子进程，主循环继续 beat | 07:39:14→07:57:11 期间 beat 正常，last_backup_exit 0 | 通过 |
+
+> 说明：备份阶段心跳仍由 scheduler 主循环推进（`run_backup` 是 `subprocess` 调用，不阻塞 beat），所以备份 18 分钟内 health/daily 没有掉到 503。
+
+## 8. 观察项 F-30：同一有效净值日被发布两次（P2；Stage 6.2 已修，代码+隔离验证，生产未生效）
+
+**现象**：gen95（2026-12-08 23:01 补跑，**rc11**）与 gen96（2026-12-09 07:30 自然窗口，rc13）的 `nav_as_of` 都是 2026-12-08，两次都 committed。门禁给出的 `stale_publication` 是 **warning**，不阻断。
+
+**根因（已定位到判据，不是猜）**：`daily.py` 的 controlled_skip 决策在**采集之前**执行，用的是上一轮快照阶段的覆盖率（12-09 07:30 时点 7,771/8,754 = 88.77%，低于 90%），因此判定「需要跑」；采集完成后按 bond 口径统计是 7,502/8,228 = 91.18%，并且有效净值日仍是 12-08 —— 即**决策用的分母/口径与发布用的口径不是同一套**。
+
+**影响（实测，非估计）**：多一次发布、覆盖率 +0.19pp、审计里多一条 generation；**榜单成员完全不变**。gen95（run `20261208T230542-screen-8d1097`）与 gen96（run `20261209T073753-screen-a6bbca`）的逐榜对照（只读查询 `screen_pick`）：
+
+| 榜 | gen95 | gen96 | 进入 | 离开 | 换手 |
+| --- | --- | --- | --- | --- | --- |
+| bond_stable | 56 | 56 | 0 | 0 | 0.00 |
+| bond_core | 38 | 38 | 0 | 0 | 0.00 |
+| bond_core10 | 10 | 10 | 0 | 0 | 0.00 |
+| bond_watch | 63 | 63 | 0 | 0 | 0.00 |
+| bond_locked | 7 | 7 | 0 | 0 | 0.00 |
+| bond_rookie | 30 | 30 | 0 | 0 | 0.00 |
+
+同日多轮发布不会错误增加持有天数、连续入榜次数、换手率与历史策略表现：①`bond_locked` 的持有期来自 `fees/model.py` 的 `holding_days` 入参（用户输入），不按发布次数累计；②代码里不存在"连续入榜次数"指标（`grep -rn "streak|入榜次数" fundana/` 无命中）；③换手率是两次发布间的成员差分（`audit/turnover.py`），本轮实测 0.00，多一次发布只多一条 0 换手记录。
+
+**处置（Stage 6.2 已落盘 rc19，生产未生效）**：采用「采集后二次判定」并加强——
+
+1. 采集/回补/计算全部完成后，用 `publish.signature` 的输入指纹判定是否发布：`nav{date,rows,sha256}`、`universe{hash,size,covered}`、`metric{rows,max_end}`（不含 `computed_at`）、`thresholds{batch_id,rows,created_at}`；无变化 → `stage=publish_skip / status=controlled_skip / reason=no_material_change`。合法修订（上游改净值、阈值批次变化）仍会发布，不会被「净值日期相同」一刀切。
+2. 第二层修掉一个真实缺陷：`input_digests()` 原先把 `universe.context_id` 计入指纹，而 `context_id=sha1("ctx|run_id|bd")` 每轮都变 → 同日重跑永远判 `material_change`。隔离卷 daily2 因此仍发布 gen98；修复后 daily4 判 `publish_skip`，`max(generation)` 停在 99。
+3. 生产仍跑 rc13 的旧判定（且 F-32 的 `signature_error` 在生产持续发生），因此**下一次同日重跑仍会重复发布**，直到部署 rc22。
+4. 第一层「决策分母与发布分母不同源」的根因未被这条修复消除，只是被更强的第二层兜住；若要彻底统一分母，属后续小版本决策项（m08764 §五 已批准统一基金池与覆盖率定义，实现未做）。
+
+## 9. 待确认事项（不阻塞 A 轨）
+
+1. §二.1–二.10 十项建议：等用户确认后纳入下一小版本，不在冻结期实施。
+2. F-30 的修法（改判据 or 采集后二次判定）需用户选一个方向。
+3. 12-09 21:30 / 12-10 / 12-11 三个窗口仍 PENDING，需等真实时间到达后按同样字段补记。
+
+## 10. A 轨巡检（2026-12-09 09:00，只读）
+
+07:30 窗口结束后的稳态复核，全部只读（`file:...?mode=ro`），未触发任何写入。
+
+| 检查项 | 实测 | 判定 |
+| --- | --- | --- |
+| 容器 | `fundana-api` / `fundana-scheduler` Up 9h（healthy），镜像 `fundana:1.0.2`，RestartCount 0 | 通过 |
+| 今日 daily 轮次 | `SELECT COUNT(*) FROM run WHERE mode='daily' AND started_at>='2026-12-09'` = **1** | 通过（无重复执行） |
+| 最近三轮 daily | 12-09 07:30 success(auto) / 12-08 23:01 success(auto) / 12-08 13:24 success(manual, force=True) | 与台账一致 |
+| 最新发布 | gen96 `25b882d6…`，run `20261209T073753-screen-a6bbca`，context `b1799ce0…`，nav=metric=12-08，committed | 通过 |
+| publication_attempt | attempt 8 = committed(gen96)，无 failed 残留 | 通过 |
+| 运行上下文 | `b1799ce0…`：universe 8,228 / covered 7,502 / 91.18%，screening 7,502 / monitor 9,215 / unknown 99 / pending 1 / stale 28 / 新基金回补 45.63% | 与 §2.2 一致 |
+| validation_batch | `daily-b03e4513f241c4ae`（17,061 行）+ `cross_sample-7f73a4c37acdc970`（1,419 行），均 completed，run 归属本轮 | 通过 |
+| daily 锁 | `released_at 07:39:14`、`fence 2`、run_id 为本轮 | 正常释放 |
+| 心跳 | `updated_at_local 08:59:11`（<1 分钟）、`next_run 2026-12-09T21:30:00`、`last_exit 0`、`last_backup_exit 0` | 通过 |
+| health/daily | HTTP 200，status=warn（run ok / nav ok 91.18% / gap warn / cross ok / raw warn） | 符合预期 |
+| 缺口队列 | historical_gap 1,486（tried 0）/ missing_on_as_of 486（tried 473）/ never_nav 139（tried 27），gave_up 0 | 未变（B 轨已定位伪缺口与饥饿） |
+| 备份 | `20261209T073914-daily` 存在，7,768,282,718B，verify ok | 通过 |
+
+**结论**：A 轨稳态无新增阻断问题；第 6 行（21:30）与第 7 行（连续三个交易日）仍 PENDING，等真实时间到达后按 §2.2 同一字段补记。
+
+## 11. A 轨只读巡检（2026-12-09 11:24）
+
+| 项目 | 实际值 | 判定 |
+|---|---|---|
+| 最新 screen_run | `20261209T073753-screen-a6bbca` success | 与 07:30 窗口一致，无新增轮次 |
+| publication | gen **96** `25b882d696c04f74851e5d525a0e75fa` / nav=metric 2026-12-08 / status committed / context `b1799ce03464e95a2640773c833799d2` | 一致 |
+| run_context_v2 | business_date 2026-12-08、universe 8,228、covered 7,502、91.18% | 与发布一致 |
+| scheduler 心跳 | updated 11:24:11、last_run 07:39:14（exit 0）、last_backup 07:57:11（exit 0）、next **21:30**、last_duration 554.1s | 健康 |
+| publication_attempt | 8 行 | 无新增 |
+| schema | `0050_publication_recovery.sql` | 未迁移 |
+| 21:30 自然窗口 | 未发生（11:24 时点） | **PENDING，不得记通过** |
+
+**F-31 在生产仍在发生（P2，非阻断）**：12-09 07:30 轮 `index` 阶段 `ok=false`，`chinabond` 子阶段 `status=exception`、`rows=0`、`error="name 'raw_origin' is not defined"`；三个基准指数改走 `tx_index_kline`（各 2,000 行、`from_cache=true`、最后 2026-12-08），所以指数本身没有断，只是中债指数序列当天没有更新。修复已在工作树（rc17 镜像实测 `chinabond ok=true` 6,235 行），随下一次小版本部署；部署后首轮会把 12-08 起的中债序列补齐（该接口一次返回全历史，无需单独回补脚本）。
+
+## 12. A 轨只读巡检（2026-12-09 14:00）
+
+| 项目 | 实际值 | 判定 |
+|---|---|---|
+| 最新 publication | gen **96** `25b882d696c04f74851e5d525a0e75fa` / run `20261209T073753-screen-a6bbca` / nav=metric 2026-12-08 / status committed / created 07:38:29 | 与 07:30 窗口一致，无新增代次 |
+| publication_attempt | 最新 3 行 = gen96/95/94，均 committed，无 failed | 通过 |
+| run_context_v2 | 两行同为 business_date 12-08：`b1799ce0…`（universe 8,228 / covered 7,502 / **91.18%**，属 gen96）与 `0e7bf9fc…`（7,487 / 90.99%，属 gen95） | 与 §2.2/§2.3 一致；append-only 生效，旧上下文未被覆盖 |
+| schema | `0050_publication_recovery.sql`（75 张表） | 未迁移（B 轨的 0051 只在隔离卷） |
+| 镜像 | `fundana-api` / `fundana-scheduler` = `sha256:83446bf2…`（rc13），healthy，RestartCount 0 | 冻结中，未切换 |
+| 缺口队列 | historical_gap 1,486 / missing_on_as_of 471 / never_nav 139 = **2,096**，gave_up 0 | 与 07:30 一致（B 轨已定位 1,349 条 weekly 伪缺口与队列饥饿） |
+| daily 锁 | `released_at 2026-12-09T07:39:14`、`fence 2`、run_id `20261209T073001-daily-bf3406` | 正常释放，无残留持锁 |
+| scheduler 心跳 | `updated_at_local 13:58:12`、`next_run 2026-12-09T21:30:00`、`last_run 07:39:14 exit 0`、`last_duration 554.1s`、`last_backup 07:57:11 exit 0`、`backup_dir /backup` | 健康 |
+| 今日 daily 轮次 | 只有 `20261209T073001-daily-bf3406`（mode=daily）一轮，trigger=auto | 无重复补跑 |
+| 21:30 自然窗口 | 未发生（14:00 时点） | **PENDING，不得记通过** |
+| 12-10 / 12-11 窗口 | 未发生 | **PENDING** |
+
+**结论**：A 轨在 13:23–14:00 期间无新增写入、无新发布、无新告警；生产仍是 rc13 / schema 0050 / gen96 / nav 12-08 / 覆盖 91.18%。第 6、7 行仍为 PENDING。
+
+**与 B 轨的边界**：本轮 B 轨所有验证（0050→0051 迁移、四轮 daily、备份演练、缺口公平消费）都跑在隔离卷 `fundana-p62` / `fundana-p62-reports` 上，**生产库与生产卷零写入**（B 轨只通过 `file:…?mode=ro` 只读挂载与 `docker exec` 只读查询取数）。
+
+## 13. A 轨只读巡检（2026-12-09 17:10，Stage 6.3）
+
+| 项目 | 实际值 | 判定 |
+|---|---|---|
+| 镜像 | api / scheduler = `fundana:1.0.2` `sha256:83446bf2…`（rc13），Up 17h，healthy，RestartCount 0 | 冻结中，未切换 |
+| schema | `0050_publication_recovery.sql`（50 条迁移记录，0046–0050 于 2026-12-08T23:00:48 同批应用，75 表） | 未迁移（0051/0052 只在隔离卷） |
+| publication | gen **96** `25b882d696c04f74851e5d525a0e75fa` / run `20261209T073753-screen-a6bbca` / nav=metric **2026-12-08** / committed | 与 07:30 一致，无新增代次 |
+| run_context_v2 | 最新 business_date 2026-12-08：universe 8,228 / covered 7,502 / **91.18%** | 一致 |
+| 缺口队列 | 2,096（historical 1,486 / missing 471 / never 139） | 未变（0051 重分类只在隔离卷） |
+| 12-09 07:30 窗口 | run `20261209T073001-daily-bf3406` success / trigger=auto / 554.1s | 通过（1/6） |
+| 12-09 21:30 | 未发生（17:10 时点，next_run 21:30） | **PENDING** |
+| 12-10 / 12-11 窗口 | 未发生 | **PENDING** |
+| F-31 | 生产 `index` 阶段仍 `ok=false`、`chinabond` `name 'raw_origin' is not defined` | 未部署修复 |
+| 生产写入 | 本轮全部验证在隔离卷（fundana-rc23 / rc23b / rc23-reports2 / rc23b-reports），生产库零写入 | 边界守住 |
+
+**结论**：截至 17:10，A 轨自然窗口 **1/6 通过**，交易日口径 **0/3**；生产仍是 rc13 / 0050 / gen96 / nav 12-08 / 91.18%。按 m09661 §八，G1 未满足，本轮不执行 1.0.2.1 升级。
+
+## 14. A 轨只读巡检（2026-12-09 17:27，Stage 6.3 收口）
+
+| 项目 | 实际值 | 判定 |
+|---|---|---|
+| 镜像 | api / scheduler = `fundana:1.0.2` `sha256:83446bf2…`（rc13），Up 18h，healthy | 冻结中 |
+| schema | `0050_publication_recovery.sql` | 未迁移 |
+| publication | gen **96** `25b882d696c04f74851e5d525a0e75fa` / nav **2026-12-08** / committed | 无新增代次 |
+| 今日 daily 轮次 | 1 轮（`20261209T073001-daily-bf3406`，trigger=auto，success） | 无重复补跑 |
+| 12-09 21:30 | 未发生（17:27 时点，next_run 21:30） | **PENDING** |
+| 12-10 / 12-11 | 未发生 | **PENDING** |
+
+**结论**：17:27 复核与 17:10 一致，A 轨 **1/6 窗口、0/3 交易日**；生产零写入。B 轨本轮全部证据（含 rc27 回放 gen95/gen96 与 publish_skip）均在隔离卷 `fundana-rc23b` 产生，**与生产无关**——不要把隔离副本的 generation 96 与生产 gen96 混为一谈（生产 gen96 = `25b882d6…`，隔离 gen96 = `43868212…`）。
+
+**Stage 6.3 对 A 轨的净影响：0**。F-30 第一层、F-37、F-39、`--business-date` 全部只存在于工作树与 rc27 镜像，生产仍按旧算法运行；F-31 仍在生产 `index` 阶段报 `name 'raw_origin' is not defined`（指数靠腾讯备用源兜住）。
+
+---
+
+## 15. 2026-12-09 21:30 自然窗口：**失败**（F-37 生产暴露，rc13）
+
+| 项 | 值 |
+| --- | --- |
+| run | `20261209T213002-daily-c27253` |
+| status / notes | **failed** / `publish_exception` |
+| 时间 | 21:30:02 → 21:39:54（592s），trigger=auto，force=False |
+| snapshot | 写入 **7,710** 行 `nav_date=2026-12-09`（rc13 无 F-39 守卫，按 showday[0] 全写） |
+| run_context | context `7758a0fad469ae2cc735d9c8528724a0`，business 12-09，**nav_as_of = metric_as_of = 2026-12-04**，universe 8,742 / covered 8,259 = **94.47%**，screening 7,710，unknown_lifecycle 322，new_fund_backfill 44.99% |
+| validation_batch | `daily-e17592600f653e14`：17,077 行，same_day 8,257 / suspected 59 / missing 329 / undetermined 58，ambiguous_equal_dates 4,443 |
+| cross_sample | `cross_sample-1471d9899a6b6afd`：1,422 行 / 12 只 / dj_nav / pass 1,422 / mismatch 0 |
+| gate precheck | ok=true，warnings `formal_board_empty[bond_enhanced]`（合法空榜） |
+| screen_run | `20261209T213912-screen-4f437f`：base 3,066 / formal 101 / published 56；榜 stable 56 / core 35 / core10 10 / locked 9 / watch 62 / rookie 30 |
+| publish | **`publication_older_than_current`**：新 run nav_as_of=12-04 < 当前 gen96 的 12-08 → 拒绝 |
+| 发布结果 | **无新发布**，gen96 `25b882d696c04f74851e5d525a0e75fa` 仍是当前发布 |
+| 锁/心跳 | fence 3，heartbeat 21:39:24，released 21:39:54；无 `database is locked`；本窗口仅 1 次 daily start |
+
+### 根因
+
+rc13 **没有** F-37 的 eligible 分母修正：12-09 当日覆盖 7,710 / 8,742 = 88.19% < 90% → 有效净值日回退到最近一个 ≥90% 的日期 = **12-04**（94.47%）→ 发布守卫按设计拒绝更旧的发布。
+
+这是**已知缺陷 F-37 的生产首次暴露**，不是新缺陷；候选 rc25+ 已修（隔离实测有效日可正确选 12-09），但从未部署。
+
+### 数据质量核查（只读，21:42–21:43）
+
+- `nav_1209` = 7,710 行；其中 6,649 行与 12-08 不同、1,052 行与 12-08 相同。
+- 用快照自身的 `prev_unit_nav` 字段分类（决定性证据）：`new_cur_prev_1208` **6,678**（已披露 12-09，prev=12-08）/ `flat_cur_eq_prev_eq_1208` **1,059**（12-09 与 12-08 同值且 prev=12-08 → 上游确认平盘）/ `no_cur` 38 / `cur_1208_prev_other` 2。
+- 即 **12-09 行不是幻影行**：上游对每只都把 prev 更新为 12-08，1,059 只是真实平盘（与历史相邻日同值率 11.9% 同量级）。
+- TX-03 在 21:42 对 A/B 两组各 20 只全部 `tx_no_1209` → 腾讯当日尚未更新，**不能用来裁判同日数据**（这也再次说明 TX-01 当日增量为 0）。
+
+### 副作用（未发布，但已写库）
+
+- `fund_metric_daily` 的 **12-04** 行被重写 25,179 条（computed_at 21:30:20–21:38:00）；12-08 行未动（max computed_at 07:36:46）。
+- `screen_run` / `screen_pick` 新增一套基于 12-04 数据的筛选结果（未被发布，仅内部产物）。
+- 生产 `publication` 未变；指针 / state / revision 未变。
+
+### 对 A 轨验收的影响
+
+- 窗口计数：尝试 2 / 通过 1 / 失败 1 → **1/6 通过**。
+- 12-09 作为交易日：早间通过、晚间失败 → **该交易日不算通过**，仍 **0/3**。
+- 失败原因是**门禁与守卫正确工作**（拒绝更旧发布），不是数据被污染；但窗口失败本身是可用性问题。
+
+### 最小修复方案（待用户批准，未执行）
+
+| 选项 | 做法 | 代价 / 风险 |
+| --- | --- | --- |
+| A | 部署 rc30（含 F-37 修正）→ 有效日可正确选 12-09 | 需维护窗口 + 0052 迁移批准；与 G1 互为前提，需用户裁决顺序 |
+| B | 数据侧补齐 12-09 缺口至 ≥90%（需 +158 只；8,742×90% = 7,868） | 需生产写；缺口队列下一轮可能自然补上，不保证 |
+| C | 观察 12-10 07:30：showday 回到 [12-09,12-08]，隔夜披露可能把 12-09 覆盖推过 90% | 零写入；但分母每日增长，可能反复回退 |
+
+**本轮不执行任何生产写。** 三项均需用户明确批准。
+
+## 16. 2026-12-10 07:30 自然窗口：skipped（rc13，窗口实际 08:00 补跑）
+
+| 项目 | 实测 | 证据 |
+| --- | --- | --- |
+| 调度时间 | 07:30 未执行；08:00:31 scheduler 重启后补跑 07:30 窗口 | `docker logs fundana-scheduler`：`scheduler up` → `触发 07:30 窗口（现在 08:00）` → `daily start ... --source auto` |
+| 补跑原因 | 宿主/Docker 在 07:30 未运行（Docker Desktop 随登录启动，F-21）；catch-up 12h 内正确触发 | 心跳 `started_at`=08:00:31，`last_slot` 仍为上一窗口 12-09T21:30 |
+| run | `20261210T080034-daily-68287f`，08:00:34→08:05:02（268s） | run 表 status=`skipped`、notes `trigger=auto` |
+| 结果 | **skipped**，reason=`no_new_effective_date` | notes 全文：nav_date 12-09、as_of **12-04**、prev_max 12-09、prev_effective 12-04、metric_current_pct 99.36 |
+| 有效净值日 | 仍 **2026-12-04**（未前进） | 同 notes；新 run_context `8a9db5ddc6b2d9606d0b049934c16bee` nav_as_of=12-04 |
+| 覆盖率 | 12-09 净值 **7,815** 行 / universe 8,742 = **89.40%**（<90%）；回退到 12-04 后 8,312/8,742=**95.08%** | `fund_nav_daily` 12-09=7,815、12-08=7,834；run_context_v2 covered 8,312 |
+| 池构成 | included 8,382 / lifecycle 445 / no_nav_never 40 / stale_no_nav 28 / unknown_lifecycle **319** / grace 1 | notes.by_reason |
+| 副作用 | 仅新增 1 行 run_context_v2；**未重算指标、未建 screen_run、未产生 publication_attempt** | skip 发生在 metrics 之前（`daily.py` skip_decision 分支） |
+| 发布 | 未发布；publication 保持 gen96 `25b882d696c04f74851e5d525a0e75fa` nav 12-08 | publication 表最新 gen=96 |
+
+**性质判断**
+
+* 与 12-09 21:30 同根因：rc13 缺 F-37 的日期下界保护，有效日仍会回退到 12-04；覆盖率按全量分母 89.40% 不达标，回退后又被 `as_of <= prev_effective` 判为"无新有效日"而跳过。
+* 与 21:30 的区别：21:30 是 **failed**（一路跑到 publish，被 `publication_older_than_current` 拒绝），本轮是 **skipped**（在指标计算前被 skip_decision 拦下）。后者不再污染历史指标，但同样不产生新发布。
+* **生产自本窗口起进入"无新有效净值日"停滞态**：只要 12-09 全量分母覆盖率 <90%，每个窗口都会重复 skipped。这正是 Stage 6.5 §十一 建议新增的"连续无新有效净值日"告警所描述的状态。
+
+**对 A 轨验收的影响**：窗口计数 = 已发生 3（12-09 07:30 通过 / 12-09 21:30 失败 / 12-10 07:30 skipped）；连续合格交易日 = **0**；12-10 不能记为通过。
+
+
+## 17. 2026-12-10 08:52 只读复核（生产未变、停滞态持续）
+
+| 项目 | 实测 | 备注 |
+| --- | --- | --- |
+| schema | `0050_publication_recovery.sql`（applied 2026-12-08T23:00:48） | 0051–0055 仍未迁移 |
+| publication | 最新 gen96 `25b882d696c04f74851e5d525a0e75fa`（nav/ metric 12-08，2026-12-09T07:38:29）；gen95 `b511f63f…`、gen94 `48069f31…` | 无新增行 |
+| 今日 run | 仅 `20261210T080034-daily-68287f` status=skipped | 其后无 run、无 screen_run、无 attempt |
+| nav 行数 | 12-09 **7,815** / 12-08 7,834 / 12-07 7,818 / 12-04 **8,312** | 12-04 从 8,259 增至 8,312 属历史回补行（prev 回补与缺口补齐），不是 12-09 的价值 |
+| 指标表 | `fund_metric` end_date=12-04 **74,331** 行、11-03 67,167、11-19 67,095 | 事故改写后的 12-04 basis 仍在，**12-08 当前行仍缺失** |
+| daily_lock | fence 4、owner `…:8:16dc093b`、run 20261210T080034、acquired 08:00:32、released 08:05:02 | 已正常释放 |
+| 自然窗口 | 12-10 21:30 未到（PENDING） | 已发生 3 窗口：1 通过 / 1 failed / 1 skipped |
+
+**结论**：生产仍处"无新有效净值日"停滞态；本轮所有修复均在候选镜像与隔离卷中，生产变更 = 0。停滞只能靠批准 rc34 部署（F-37/F-42）解除，或 12-09 覆盖率自然达到 90%（需再 +158 只，当前 7,815/8,742）。
+
+## 18. 生产只读复核（2026-12-10 09:48，rc34 候选定版时点）
+
+| 项 | 实测 | 相对上一条（08:52） |
+| --- | --- | --- |
+| 容器镜像 | fundana-api / fundana-scheduler 仍 `fundana:1.0.2`（rc13 `sha256:83446bf2...`），healthy，RestartCount 0 | 未变 |
+| schema | `0050_publication_recovery.sql` | 未变；0051-0055 只在隔离副本应用 |
+| publication | gen96 `25b882d696c04f74851e5d525a0e75fa` / run `20261209T073753-screen-a6bbca` / nav=metric 2026-12-08 | 未变 |
+| 净值 | 12-09 7,815 行（89.40% 全量分母 / 93.26% eligible） | 未新增；21:30 前无新披露则仍是同一形态 |
+| 指标 | `fund_metric` end_date=12-04 74,331 行，12-08 当前行仍 9 行 | 未变（事故副作用仍在） |
+| 自然窗口 | 已发生 3 个：12-09 07:30 ok / 12-09 21:30 failed / 12-10 07:30 skipped；12-10 21:30 PENDING | 未变 |
+| 本轮隔离侧新增 | rc34 最终候选（`sha256:f1cb8da6...`）；F-45 修复 + 2 项测试；rc34 复证 restore 8,293 文件 + 8 接口 200；DJ-03/TX-01 融合闭环；影子双目标日 compare | 全部不触生产 |
+
+**结论**：生产变更仍为 0（开发侧零写入）；停滞态未解除。解除条件与上一节相同，候选版本由 rc32 更新为 **rc34**；是否部署仍待用户批准（D-1）。

@@ -1,0 +1,41 @@
+{
+  "candidate": "fundana:1.0.2.2-rc34",
+  "code_root": "/app",
+  "started": "2026-12-10T09:41:32+0800",
+  "verify": {
+    "elapsed_s": 139.2,
+    "ok": true,
+    "problems": []
+  },
+  "injection": {
+    "ok": false,
+    "problems": [
+      "reports_db_generation_mismatch: reports=97 db=96"
+    ]
+  },
+  "restore_rejected": {
+    "ok": false,
+    "stage": "verify",
+    "problems": [
+      "reports_db_generation_mismatch: reports=97 db=96"
+    ]
+  },
+  "valid_flag_after_injection": true,
+  "valid_flag_restored": true,
+  "restore": {
+    "elapsed_s": 218.2,
+    "ok": true,
+    "db_copy_s": 15.6,
+    "reports_extract_s": 2.9,
+    "report_files": 8293,
+    "problems": [],
+    "recovery_point": {
+      "generation": 96,
+      "nav_as_of": "2026-12-09",
+      "schema_version": "0055_nav_fusion_retraction.sql",
+      "reports_generation": 96,
+      "reports_consistent": true
+    }
+  },
+  "finished": "2026-12-10T09:47:51+0800"
+}

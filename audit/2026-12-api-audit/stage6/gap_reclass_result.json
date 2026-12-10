@@ -1,0 +1,285 @@
+{
+ "note": "drill volume fundana-p62 (production copy); next_attempt_at reset to NULL before simulation so the run is reproducible",
+ "reclass_as_of": "2026-12-08",
+ "reclass": {
+  "as_of": "2026-12-08",
+  "checked": 2087,
+  "updated": 2087,
+  "by_state": {
+   "not_expected": 1362,
+   "not_due": 510,
+   "due": 215
+  },
+  "by_class": {
+   "weekly": 1764,
+   "unknown_schedule": 94,
+   "irregular": 20,
+   "daily": 88,
+   "lifecycle_pending": 121
+  },
+  "by_class_state": [
+   {
+    "schedule_class": "daily",
+    "state": "due",
+    "n": 88
+   },
+   {
+    "schedule_class": "irregular",
+    "state": "due",
+    "n": 20
+   },
+   {
+    "schedule_class": "lifecycle_pending",
+    "state": "not_due",
+    "n": 108
+   },
+   {
+    "schedule_class": "lifecycle_pending",
+    "state": "not_expected",
+    "n": 13
+   },
+   {
+    "schedule_class": "unknown_schedule",
+    "state": "due",
+    "n": 94
+   },
+   {
+    "schedule_class": "weekly",
+    "state": "due",
+    "n": 13
+   },
+   {
+    "schedule_class": "weekly",
+    "state": "not_due",
+    "n": 402
+   },
+   {
+    "schedule_class": "weekly",
+    "state": "not_expected",
+    "n": 1349
+   }
+  ]
+ },
+ "states": [
+  {
+   "reason": "historical_gap",
+   "schedule_class": "daily",
+   "gap_state": "due",
+   "n": 46
+  },
+  {
+   "reason": "historical_gap",
+   "schedule_class": "irregular",
+   "gap_state": "due",
+   "n": 16
+  },
+  {
+   "reason": "historical_gap",
+   "schedule_class": "lifecycle_pending",
+   "gap_state": "not_due",
+   "n": 18
+  },
+  {
+   "reason": "historical_gap",
+   "schedule_class": "unknown_schedule",
+   "gap_state": "due",
+   "n": 40
+  },
+  {
+   "reason": "historical_gap",
+   "schedule_class": "weekly",
+   "gap_state": "due",
+   "n": 8
+  },
+  {
+   "reason": "historical_gap",
+   "schedule_class": "weekly",
+   "gap_state": "not_expected",
+   "n": 1349
+  },
+  {
+   "reason": "missing_on_as_of",
+   "schedule_class": "daily",
+   "gap_state": "due",
+   "n": 42
+  },
+  {
+   "reason": "missing_on_as_of",
+   "schedule_class": "irregular",
+   "gap_state": "due",
+   "n": 4
+  },
+  {
+   "reason": "missing_on_as_of",
+   "schedule_class": "lifecycle_pending",
+   "gap_state": "not_due",
+   "n": 1
+  },
+  {
+   "reason": "missing_on_as_of",
+   "schedule_class": "lifecycle_pending",
+   "gap_state": "not_expected",
+   "n": 13
+  },
+  {
+   "reason": "missing_on_as_of",
+   "schedule_class": "unknown_schedule",
+   "gap_state": "due",
+   "n": 6
+  },
+  {
+   "reason": "missing_on_as_of",
+   "schedule_class": "weekly",
+   "gap_state": "due",
+   "n": 5
+  },
+  {
+   "reason": "missing_on_as_of",
+   "schedule_class": "weekly",
+   "gap_state": "not_due",
+   "n": 402
+  },
+  {
+   "reason": "never_nav",
+   "schedule_class": "lifecycle_pending",
+   "gap_state": "not_due",
+   "n": 89
+  },
+  {
+   "reason": "never_nav",
+   "schedule_class": "unknown_schedule",
+   "gap_state": "due",
+   "n": 48
+  }
+ ],
+ "stats_before": {
+  "open": 2087,
+  "oldest_gap_date": "2026-12-01",
+  "max_attempts": 2,
+  "resolved_7d": 26,
+  "gave_up": 0,
+  "due_now": 2087,
+  "by_reason": {
+   "historical_gap": 1477,
+   "missing_on_as_of": 473,
+   "never_nav": 137
+  },
+  "by_state": {
+   "due": 215,
+   "not_due": 510,
+   "not_expected": 1362
+  }
+ },
+ "old_order_top200": [
+  {
+   "reason": "missing_on_as_of",
+   "n": 200
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "eligible": 215,
+   "picked": 200,
+   "by_reason": {
+    "never_nav": 40,
+    "missing_on_as_of": 57,
+    "historical_gap": 103
+   },
+   "quota": {
+    "never_nav": 40,
+    "missing_on_as_of": 100,
+    "historical_gap": 60
+   },
+   "skipped_states": {
+    "not_due": 510,
+    "not_expected": 1362
+   }
+  },
+  {
+   "round": 2,
+   "eligible": 15,
+   "picked": 15,
+   "by_reason": {
+    "historical_gap": 7,
+    "never_nav": 8
+   },
+   "quota": {
+    "historical_gap": 60,
+    "never_nav": 40
+   },
+   "skipped_states": {
+    "not_due": 510,
+    "not_expected": 1362
+   }
+  },
+  {
+   "round": 3,
+   "eligible": 0,
+   "picked": 0,
+   "by_reason": {},
+   "quota": {},
+   "skipped_states": {
+    "not_due": 510,
+    "not_expected": 1362
+   }
+  },
+  {
+   "round": 4,
+   "eligible": 0,
+   "picked": 0,
+   "by_reason": {},
+   "quota": {},
+   "skipped_states": {
+    "not_due": 510,
+    "not_expected": 1362
+   }
+  },
+  {
+   "round": 5,
+   "eligible": 0,
+   "picked": 0,
+   "by_reason": {},
+   "quota": {},
+   "skipped_states": {
+    "not_due": 510,
+    "not_expected": 1362
+   }
+  },
+  {
+   "round": 6,
+   "eligible": 0,
+   "picked": 0,
+   "by_reason": {},
+   "quota": {},
+   "skipped_states": {
+    "not_due": 510,
+    "not_expected": 1362
+   }
+  }
+ ],
+ "served_total": {
+  "never_nav": 48,
+  "missing_on_as_of": 57,
+  "historical_gap": 110
+ },
+ "served_sum": 215,
+ "stats_after": {
+  "open": 2087,
+  "oldest_gap_date": "2026-12-01",
+  "max_attempts": 2,
+  "resolved_7d": 26,
+  "gave_up": 0,
+  "due_now": 1872,
+  "by_reason": {
+   "historical_gap": 1477,
+   "missing_on_as_of": 473,
+   "never_nav": 137
+  },
+  "by_state": {
+   "due": 215,
+   "not_due": 510,
+   "not_expected": 1362
+  }
+ }
+}

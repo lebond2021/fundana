@@ -1,0 +1,535 @@
+{
+ "as_of": "2026-12-08",
+ "endpoint": "https://danjuanapp.com/djapi/fund/nav/history/%s?page=%d&size=%d",
+ "codes": {
+  "028480": {
+   "single_page": {
+    "rows": 1,
+    "total_items": 1,
+    "first": "2026-12-08",
+    "last": "2026-12-08",
+    "value_on_as_of": {
+     "nav": "1.0000",
+     "value": "1.0000",
+     "percentage": null
+    }
+   },
+   "paged": {
+    "pages": 1,
+    "rows": 1,
+    "stop_reason": "reached_total",
+    "repeated_pages": 0,
+    "total_items": 1,
+    "revisions": 0,
+    "errors": []
+   },
+   "paged_rows": 1,
+   "paged_first": "2026-12-08",
+   "paged_last": "2026-12-08",
+   "paged_value_on_as_of": {
+    "nav": "1.0000",
+    "value": "1.0000",
+    "percentage": null
+   },
+   "equal_single_vs_paged": true,
+   "only_in_single": [],
+   "only_in_paged": [],
+   "distinct_values": 1,
+   "all_one": false,
+   "sample_values": [
+    "1.0000"
+   ],
+   "page_99": {
+    "rows": 0,
+    "total_items": 0
+   },
+   "canonical_rows": 0,
+   "placeholder_suspect": true,
+   "incremental_value": "single_row_at_par",
+   "note": "单行 1.0000，疑似发行期/占位；未经成立日确认前不得当正式净值"
+  },
+  "028481": {
+   "single_page": {
+    "rows": 1,
+    "total_items": 1,
+    "first": "2026-12-08",
+    "last": "2026-12-08",
+    "value_on_as_of": {
+     "nav": "1.0000",
+     "value": "1.0000",
+     "percentage": null
+    }
+   },
+   "paged": {
+    "pages": 1,
+    "rows": 1,
+    "stop_reason": "reached_total",
+    "repeated_pages": 0,
+    "total_items": 1,
+    "revisions": 0,
+    "errors": []
+   },
+   "paged_rows": 1,
+   "paged_first": "2026-12-08",
+   "paged_last": "2026-12-08",
+   "paged_value_on_as_of": {
+    "nav": "1.0000",
+    "value": "1.0000",
+    "percentage": null
+   },
+   "equal_single_vs_paged": true,
+   "only_in_single": [],
+   "only_in_paged": [],
+   "distinct_values": 1,
+   "all_one": false,
+   "sample_values": [
+    "1.0000"
+   ],
+   "page_99": {
+    "rows": 0,
+    "total_items": 0
+   },
+   "canonical_rows": 0,
+   "placeholder_suspect": true,
+   "incremental_value": "single_row_at_par",
+   "note": "单行 1.0000，疑似发行期/占位；未经成立日确认前不得当正式净值"
+  },
+  "029576": {
+   "single_page": {
+    "rows": 1,
+    "total_items": 1,
+    "first": "2026-12-08",
+    "last": "2026-12-08",
+    "value_on_as_of": {
+     "nav": "1.0000",
+     "value": "1.0000",
+     "percentage": null
+    }
+   },
+   "paged": {
+    "pages": 1,
+    "rows": 1,
+    "stop_reason": "reached_total",
+    "repeated_pages": 0,
+    "total_items": 1,
+    "revisions": 0,
+    "errors": []
+   },
+   "paged_rows": 1,
+   "paged_first": "2026-12-08",
+   "paged_last": "2026-12-08",
+   "paged_value_on_as_of": {
+    "nav": "1.0000",
+    "value": "1.0000",
+    "percentage": null
+   },
+   "equal_single_vs_paged": true,
+   "only_in_single": [],
+   "only_in_paged": [],
+   "distinct_values": 1,
+   "all_one": false,
+   "sample_values": [
+    "1.0000"
+   ],
+   "page_99": {
+    "rows": 0,
+    "total_items": 0
+   },
+   "canonical_rows": 0,
+   "placeholder_suspect": true,
+   "incremental_value": "single_row_at_par",
+   "note": "单行 1.0000，疑似发行期/占位；未经成立日确认前不得当正式净值"
+  },
+  "029577": {
+   "single_page": {
+    "rows": 1,
+    "total_items": 1,
+    "first": "2026-12-08",
+    "last": "2026-12-08",
+    "value_on_as_of": {
+     "nav": "1.0000",
+     "value": "1.0000",
+     "percentage": null
+    }
+   },
+   "paged": {
+    "pages": 1,
+    "rows": 1,
+    "stop_reason": "reached_total",
+    "repeated_pages": 0,
+    "total_items": 1,
+    "revisions": 0,
+    "errors": []
+   },
+   "paged_rows": 1,
+   "paged_first": "2026-12-08",
+   "paged_last": "2026-12-08",
+   "paged_value_on_as_of": {
+    "nav": "1.0000",
+    "value": "1.0000",
+    "percentage": null
+   },
+   "equal_single_vs_paged": true,
+   "only_in_single": [],
+   "only_in_paged": [],
+   "distinct_values": 1,
+   "all_one": false,
+   "sample_values": [
+    "1.0000"
+   ],
+   "page_99": {
+    "rows": 0,
+    "total_items": 0
+   },
+   "canonical_rows": 0,
+   "placeholder_suspect": true,
+   "incremental_value": "single_row_at_par",
+   "note": "单行 1.0000，疑似发行期/占位；未经成立日确认前不得当正式净值"
+  },
+  "213907": {
+   "single_page": {
+    "rows": 508,
+    "total_items": 508,
+    "first": "2024-11-06",
+    "last": "2026-12-08",
+    "value_on_as_of": {
+     "nav": "1.4482",
+     "value": "1.4482",
+     "percentage": null
+    }
+   },
+   "paged": {
+    "pages": 6,
+    "rows": 508,
+    "stop_reason": "reached_total",
+    "repeated_pages": 0,
+    "total_items": 508,
+    "revisions": 0,
+    "errors": []
+   },
+   "paged_rows": 508,
+   "paged_first": "2024-11-06",
+   "paged_last": "2026-12-08",
+   "paged_value_on_as_of": {
+    "nav": "1.4482",
+    "value": "1.4482",
+    "percentage": null
+   },
+   "equal_single_vs_paged": true,
+   "only_in_single": [],
+   "only_in_paged": [],
+   "distinct_values": 361,
+   "all_one": false,
+   "sample_values": [
+    "1.4006",
+    "1.4044",
+    "1.4039"
+   ],
+   "page_99": {
+    "rows": 0,
+    "total_items": 0
+   },
+   "canonical_rows": 0,
+   "placeholder_suspect": false,
+   "incremental_value": "real_history",
+   "note": "东财该代码无净值（后端份额），蛋卷给 508 行真实历史 → 唯一实际增量"
+  }
+ },
+ "calls": [
+  {
+   "code": "028480",
+   "page": 1,
+   "size": 1000,
+   "status": 200,
+   "bytes": 151,
+   "sha256": "01eaf64f5b52293168cda859629d8ec6505a2a733ebcf4edcc012a9d8b239e35",
+   "ms": 776,
+   "total_items": 1,
+   "first": "2026-12-08",
+   "last": "2026-12-08",
+   "page_meta": 1
+  },
+  {
+   "code": "028480",
+   "page": 1,
+   "size": 100,
+   "status": 200,
+   "bytes": 150,
+   "sha256": "e781c7be0e0ba212902b28412c07da5a9d6bc1e697fcfdc2c2505b694eb3b952",
+   "ms": 96,
+   "total_items": 1,
+   "first": "2026-12-08",
+   "last": "2026-12-08",
+   "page_meta": 1
+  },
+  {
+   "code": "028480",
+   "page": 99,
+   "size": 100,
+   "status": 200,
+   "bytes": 98,
+   "sha256": "c1dd72393c4c3993d8a5a41ca464b7a6d63a15a22cd352f23d50d37402dd27f9",
+   "ms": 92,
+   "total_items": 0,
+   "first": null,
+   "last": null,
+   "page_meta": 0
+  },
+  {
+   "code": "028481",
+   "page": 1,
+   "size": 1000,
+   "status": 200,
+   "bytes": 151,
+   "sha256": "01eaf64f5b52293168cda859629d8ec6505a2a733ebcf4edcc012a9d8b239e35",
+   "ms": 93,
+   "total_items": 1,
+   "first": "2026-12-08",
+   "last": "2026-12-08",
+   "page_meta": 1
+  },
+  {
+   "code": "028481",
+   "page": 1,
+   "size": 100,
+   "status": 200,
+   "bytes": 150,
+   "sha256": "e781c7be0e0ba212902b28412c07da5a9d6bc1e697fcfdc2c2505b694eb3b952",
+   "ms": 100,
+   "total_items": 1,
+   "first": "2026-12-08",
+   "last": "2026-12-08",
+   "page_meta": 1
+  },
+  {
+   "code": "028481",
+   "page": 99,
+   "size": 100,
+   "status": 200,
+   "bytes": 98,
+   "sha256": "c1dd72393c4c3993d8a5a41ca464b7a6d63a15a22cd352f23d50d37402dd27f9",
+   "ms": 99,
+   "total_items": 0,
+   "first": null,
+   "last": null,
+   "page_meta": 0
+  },
+  {
+   "code": "029576",
+   "page": 1,
+   "size": 1000,
+   "status": 200,
+   "bytes": 151,
+   "sha256": "01eaf64f5b52293168cda859629d8ec6505a2a733ebcf4edcc012a9d8b239e35",
+   "ms": 93,
+   "total_items": 1,
+   "first": "2026-12-08",
+   "last": "2026-12-08",
+   "page_meta": 1
+  },
+  {
+   "code": "029576",
+   "page": 1,
+   "size": 100,
+   "status": 200,
+   "bytes": 150,
+   "sha256": "e781c7be0e0ba212902b28412c07da5a9d6bc1e697fcfdc2c2505b694eb3b952",
+   "ms": 94,
+   "total_items": 1,
+   "first": "2026-12-08",
+   "last": "2026-12-08",
+   "page_meta": 1
+  },
+  {
+   "code": "029576",
+   "page": 99,
+   "size": 100,
+   "status": 200,
+   "bytes": 98,
+   "sha256": "c1dd72393c4c3993d8a5a41ca464b7a6d63a15a22cd352f23d50d37402dd27f9",
+   "ms": 89,
+   "total_items": 0,
+   "first": null,
+   "last": null,
+   "page_meta": 0
+  },
+  {
+   "code": "029577",
+   "page": 1,
+   "size": 1000,
+   "status": 200,
+   "bytes": 151,
+   "sha256": "01eaf64f5b52293168cda859629d8ec6505a2a733ebcf4edcc012a9d8b239e35",
+   "ms": 93,
+   "total_items": 1,
+   "first": "2026-12-08",
+   "last": "2026-12-08",
+   "page_meta": 1
+  },
+  {
+   "code": "029577",
+   "page": 1,
+   "size": 100,
+   "status": 200,
+   "bytes": 150,
+   "sha256": "e781c7be0e0ba212902b28412c07da5a9d6bc1e697fcfdc2c2505b694eb3b952",
+   "ms": 92,
+   "total_items": 1,
+   "first": "2026-12-08",
+   "last": "2026-12-08",
+   "page_meta": 1
+  },
+  {
+   "code": "029577",
+   "page": 99,
+   "size": 100,
+   "status": 200,
+   "bytes": 98,
+   "sha256": "c1dd72393c4c3993d8a5a41ca464b7a6d63a15a22cd352f23d50d37402dd27f9",
+   "ms": 94,
+   "total_items": 0,
+   "first": null,
+   "last": null,
+   "page_meta": 0
+  },
+  {
+   "code": "213907",
+   "page": 1,
+   "size": 1000,
+   "status": 200,
+   "bytes": 27531,
+   "sha256": "4f7d9fbce825413b04dfa83c0fa64462d16d90577d59aef7a966e619e6f10035",
+   "ms": 103,
+   "total_items": 508,
+   "first": "2026-12-08",
+   "last": "2024-11-06",
+   "page_meta": 508
+  },
+  {
+   "code": "213907",
+   "page": 1,
+   "size": 100,
+   "status": 200,
+   "bytes": 5498,
+   "sha256": "8d5ea75b6a563aa835747de0da475f243baca5830580ea1e5b53f558fd8c6f4d",
+   "ms": 90,
+   "total_items": 508,
+   "first": "2026-12-08",
+   "last": "2026-07-14",
+   "page_meta": 100
+  },
+  {
+   "code": "213907",
+   "page": 2,
+   "size": 100,
+   "status": 200,
+   "bytes": 5498,
+   "sha256": "a7119ecaa87eba6ce3234d61a9f1ed35bbbc4cce4a6932741e4049ec9706855a",
+   "ms": 94,
+   "total_items": 508,
+   "first": "2026-07-13",
+   "last": "2026-02-09",
+   "page_meta": 100
+  },
+  {
+   "code": "213907",
+   "page": 3,
+   "size": 100,
+   "status": 200,
+   "bytes": 5498,
+   "sha256": "c489fe52441203b999245f27c9e7ee3366497c1adec9f2e16da549b716433bdf",
+   "ms": 95,
+   "total_items": 508,
+   "first": "2026-02-06",
+   "last": "2025-09-10",
+   "page_meta": 100
+  },
+  {
+   "code": "213907",
+   "page": 4,
+   "size": 100,
+   "status": 200,
+   "bytes": 5498,
+   "sha256": "f424bbb3e4bd6229279a8a0b894a45e3a3c892a4356fed50d6b83a5580d12d08",
+   "ms": 96,
+   "total_items": 508,
+   "first": "2025-09-09",
+   "last": "2025-04-17",
+   "page_meta": 100
+  },
+  {
+   "code": "213907",
+   "page": 5,
+   "size": 100,
+   "status": 200,
+   "bytes": 5498,
+   "sha256": "5f646a5c3675c5ab7b1efeb9eb9849a9e9f1a6a26d0cc07f4e3a5a23b0f1d2b4",
+   "ms": 95,
+   "total_items": 508,
+   "first": "2025-04-16",
+   "last": "2024-11-18",
+   "page_meta": 100
+  },
+  {
+   "code": "213907",
+   "page": 6,
+   "size": 100,
+   "status": 200,
+   "bytes": 530,
+   "sha256": "553e5df92c26ab54b6e4e906a1c6b442a182aa24865f216f908444f1e2df2064",
+   "ms": 95,
+   "total_items": 508,
+   "first": "2024-11-15",
+   "last": "2024-11-06",
+   "page_meta": 8
+  },
+  {
+   "code": "213907",
+   "page": 99,
+   "size": 100,
+   "status": 200,
+   "bytes": 98,
+   "sha256": "c1dd72393c4c3993d8a5a41ca464b7a6d63a15a22cd352f23d50d37402dd27f9",
+   "ms": 93,
+   "total_items": 0,
+   "first": null,
+   "last": null,
+   "page_meta": 0
+  }
+ ],
+ "production_canonical": {
+  "028480": {
+   "name": "华夏鼎庆三个月定开债券A?",
+   "canonical_rows": 0
+  },
+  "028481": {
+   "canonical_rows": 0
+  },
+  "029576": {
+   "canonical_rows": 0
+  },
+  "029577": {
+   "name": "申万菱信臻利债券C",
+   "canonical_rows": 0
+  },
+  "213907": {
+   "name": "宝盈增强收益债券A/B(后端)",
+   "canonical_rows": 0,
+   "em_pzd": "provider_null: 缺少 Data_netWorthTrend (2026-11-05)"
+  }
+ },
+ "conclusion": {
+  "pagination_verified": true,
+  "max_pages_seen": 6,
+  "real_increment_funds": [
+   "213907"
+  ],
+  "single_row_at_par": [
+   "028480",
+   "028481",
+   "029576",
+   "029577"
+  ],
+  "over_page_behavior": "page 越界返回 0 行且 total_items=0（不能用它判断有无更多数据）"
+ }
+}

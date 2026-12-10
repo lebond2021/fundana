@@ -1,0 +1,133 @@
+{
+  "fund_213907": {
+    "fcode": "213907",
+    "name": "宝盈增强收益债券A/B(后端)",
+    "type_text": "债券型-混合二级",
+    "type_group": "bond",
+    "fund_status": "active",
+    "identity_status": "ok",
+    "first_seen_date": "2026-10-31"
+  },
+  "nav_213907": [
+    0,
+    null,
+    null
+  ],
+  "scope_213907": [
+    {
+      "business_date": "2026-12-07",
+      "reason": "no_nav_never",
+      "last_nav_date": null,
+      "nav_on_date": 0
+    }
+  ],
+  "state_213907": [
+    {
+      "source_id": "em_gmbd",
+      "key": "213907",
+      "last_status": "parse_failed",
+      "last_success_at": "2026-11-05T16:48:06+08:00"
+    },
+    {
+      "source_id": "em_jbgk",
+      "key": "213907",
+      "last_status": "ok",
+      "last_success_at": "2026-10-31T14:31:20+08:00"
+    },
+    {
+      "source_id": "em_jjfl",
+      "key": "213907",
+      "last_status": "ok",
+      "last_success_at": "2026-11-01T21:41:45+08:00"
+    },
+    {
+      "source_id": "em_jjjl",
+      "key": "213907",
+      "last_status": "parse_failed",
+      "last_success_at": "2026-11-05T16:48:44+08:00"
+    },
+    {
+      "source_id": "em_pzd",
+      "key": "213907",
+      "last_status": "provider_null",
+      "last_success_at": "2026-11-05T16:49:46+08:00"
+    }
+  ],
+  "queue": [
+    {
+      "reason": "historical_gap",
+      "n": 1486,
+      "gu": 0,
+      "tried": 0
+    },
+    {
+      "reason": "missing_on_as_of",
+      "n": 486,
+      "gu": 0,
+      "tried": 473
+    },
+    {
+      "reason": "never_nav",
+      "n": 139,
+      "gu": 0,
+      "tried": 27
+    }
+  ],
+  "hist_gap_rows": 1486,
+  "dens_hist": {
+    "lt10": 1031,
+    "lt20": 1219,
+    "ge20": 267,
+    "median": 8.0
+  },
+  "fund_cadence_60d": {
+    "funds": 8552,
+    "le10": 667,
+    "le20": 1036,
+    "median": 42.0
+  },
+  "missing_attempts": [
+    {
+      "fcode": "000053",
+      "gap_date": "2026-12-08",
+      "attempts": 1,
+      "last_status": "still_missing",
+      "gave_up_at": null
+    },
+    {
+      "fcode": "000064",
+      "gap_date": "2026-12-08",
+      "attempts": 1,
+      "last_status": "still_missing",
+      "gave_up_at": null
+    },
+    {
+      "fcode": "000078",
+      "gap_date": "2026-12-08",
+      "attempts": 1,
+      "last_status": "still_missing",
+      "gave_up_at": null
+    },
+    {
+      "fcode": "000079",
+      "gap_date": "2026-12-08",
+      "attempts": 1,
+      "last_status": "still_missing",
+      "gave_up_at": null
+    },
+    {
+      "fcode": "000183",
+      "gap_date": "2026-12-08",
+      "attempts": 1,
+      "last_status": "still_missing",
+      "gave_up_at": null
+    },
+    {
+      "fcode": "000201",
+      "gap_date": "2026-12-08",
+      "attempts": 1,
+      "last_status": "still_missing",
+      "gave_up_at": null
+    }
+  ]
+}

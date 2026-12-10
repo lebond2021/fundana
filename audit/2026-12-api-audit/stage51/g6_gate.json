@@ -1,0 +1,200 @@
+{
+ "status": "warning",
+ "blocks": [],
+ "warnings": [
+  "enhanced_empty",
+  "forward_not_ready",
+  "valuation_unavailable",
+  "stale_publication",
+  "board_drift",
+  "board_turnover",
+  "dsr_skill"
+ ],
+ "checks": [
+  {
+   "name": null,
+   "status": "pass",
+   "detail": "三个必需源均在 3d 内成功"
+  },
+  {
+   "name": null,
+   "status": "pass",
+   "detail": "365 天指标覆盖 56/56"
+  },
+  {
+   "name": null,
+   "status": "pass",
+   "detail": "正式入榜 56 只"
+  },
+  {
+   "name": null,
+   "status": "pass",
+   "detail": "L9 通过 105；发布 56；折叠 49（company_cap 28、family_rep_lost 21）"
+  },
+  {
+   "name": null,
+   "status": "warn",
+   "detail": "增强榜为空（逐只差项见 diagnostics/enhanced_near_miss.csv）"
+  },
+  {
+   "name": null,
+   "status": "pass",
+   "detail": "上下文 e0543a83e1d3740072564ad9df3c78d7：业务日 2026-12-08 / 净值日 2026-12-08 / 池 8228"
+  },
+  {
+   "name": null,
+   "status": "pass",
+   "detail": "批次 daily-c0221cc5709bb813：任务日 2026-12-08 / 净值日 2026-12-08 / 17061 行 / 2026-12-08T22:20:53+08:00 完成"
+  },
+  {
+   "name": null,
+   "status": "pass",
+   "detail": "同日可比 8273 行，不一致 0.00%；同日对齐 8273 只（99.0%）；旧语义行 0 不计入分母"
+  },
+  {
+   "name": null,
+   "status": "pass",
+   "detail": "容差中间带 soft 0 行（0.00%，预算 40.00%）"
+  },
+  {
+   "name": null,
+   "status": "pass",
+   "detail": "已证实错位 0 / 疑似 29 / 滞后 1 / 无法定位 55（占 8703 行 0.98%；库内日期陈旧 0，数值同时命中两日 4692）"
+  },
+  {
+   "name": null,
+   "status": "pass",
+   "detail": "跨供应商可比 1415 行 / 93 个交易日，不一致 0.07%、中间带 0.00%（dj_nav）"
+  },
+  {
+   "name": null,
+   "status": "pass",
+   "detail": "产物 187 个与 manifest 一致"
+  },
+  {
+   "name": null,
+   "status": "pass",
+   "detail": "manifest 结构合法"
+  },
+  {
+   "name": null,
+   "status": "pass",
+   "detail": "所有必需源均已注册"
+  },
+  {
+   "name": null,
+   "status": "pass",
+   "detail": "研究类产物齐全"
+  },
+  {
+   "name": null,
+   "status": "warn",
+   "detail": "尚无成熟前瞻 cohort（not_ready 不是 0 收益）"
+  },
+  {
+   "name": null,
+   "status": "warn",
+   "detail": "盘中估值源（fundgz）已下线，系统不提供实时估值，只发布已确认净值"
+  },
+  {
+   "name": null,
+   "status": "warn",
+   "detail": "有效净值日 2026-12-08（应披露池覆盖 90.99%，8228 只；筛选池 7487 只；监控池 9215 只；生命周期未知 99 只；新基金补全 45.6%） / 指标 2026-12-08；口径告警：unknown_lifecycle_in_denominator: 99 只生命周期未知（estab_date 缺失）已计入应披露分母，需补全档案"
+  },
+  {
+   "name": null,
+   "status": "pass",
+   "detail": "指标来自 daily 快照（as_of=2026-12-08，7861 只/20163 行）"
+  },
+  {
+   "name": null,
+   "status": "pass",
+   "detail": "持仓 2026Q3 / 费率 2026-11-11T07:33:04+08:00 / 规模 2026-11-03 / profile 2026-12-08T22:23:24+08:00"
+  },
+  {
+   "name": null,
+   "status": "pass",
+   "detail": "CBC_CFZS_00 最新交易日 2026-12-07（距 2026-12-08 1 天）"
+  },
+  {
+   "name": null,
+   "status": "pass",
+   "detail": "源事实 raw_sha256 全部可回查 raw_object（12 张表）"
+  },
+  {
+   "name": null,
+   "status": "pass",
+   "detail": "旗标 2026-12-08/fundana-risk-2026.11.6；8116 行，命中 665；与指标同批"
+  },
+  {
+   "name": null,
+   "status": "not_applicable",
+   "detail": "本期只做债券型，无指数修复流程"
+  },
+  {
+   "name": null,
+   "status": "pass",
+   "detail": "批次 daily-2026-12-08-v11 已冻结 42 条阈值"
+  },
+  {
+   "name": null,
+   "status": "warn",
+   "detail": "正式榜进出比例 34.6% > 30%"
+  },
+  {
+   "name": null,
+   "status": "pass",
+   "detail": "正式榜无多份额重复"
+  },
+  {
+   "name": null,
+   "status": "pass",
+   "detail": "每榜单公司最多 2 只（上限 2）"
+  },
+  {
+   "name": null,
+   "status": "not_applicable",
+   "detail": "正式双榜有一侧为空，比例约束不适用"
+  },
+  {
+   "name": null,
+   "status": "pass",
+   "detail": "名次与排序分方向一致（Spearman(rank,score)=-1.0；rank 1 为最高分）"
+  },
+  {
+   "name": null,
+   "status": "pass",
+   "detail": "正式榜 3.6% 的综合分在动态线 ±1.0 分内"
+  },
+  {
+   "name": null,
+   "status": "warn",
+   "detail": "增强榜换手 100.0% > 25%（进入 0 / 离开 12）"
+  },
+  {
+   "name": null,
+   "status": "pass",
+   "detail": "跨榜视图有 31 个家族出现多次（最多 3 行）；core/core10 与 stable 重叠属视图重复，不是独立标的"
+  },
+  {
+   "name": null,
+   "status": "pass",
+   "detail": "长期核心榜 5 年覆盖均≥60% 且 5 年年化非空（或榜单为空）"
+  },
+  {
+   "name": null,
+   "status": "pass",
+   "detail": "生命周期样本 1863 只（清盘 1863、合并 0；其中 469 只有历史净值；walkforward 仍从当前 fund 表构造，无法纳入已移除的清盘样本；历史 IC/DSR 的幸存者偏差未校正）；公开目录快照 30 天，消失候选 13 只（债券，不等于清盘）"
+  },
+  {
+   "name": null,
+   "status": "warn",
+   "detail": "未登记 DSR：不能声明有选基技能"
+  },
+  {
+   "name": null,
+   "status": "pass",
+   "detail": "报告数字与数据库一致：L9 105、发布 56、cohort 18、成熟观测 0"
+  }
+ ]
+}

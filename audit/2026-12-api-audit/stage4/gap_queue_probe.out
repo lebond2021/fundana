@@ -1,0 +1,33 @@
+== 1) 发现：missing_nav_dates('2026-12-03','2026-12-07') ==
+   [{"date": "2026-12-04", "covered": 0, "universe": 10, "ratio": 0.0}]
+== 2) 入队：sync_gaps ==
+   added = 10  queue rows = 10
+   stats = {'open': 10, 'oldest_gap_date': '2026-12-04', 'max_attempts': 0, 'resolved_7d': 0}
+== 3) 消费：consume_gaps（5 解决 / 3 抓取失败 / 2 抓到但该日仍无）==
+   {'attempted': 10, 'resolved': 5, 'still_missing': 2, 'fetch_failed': 3, 'gave_up': 0}
+    {'fcode': 'G00', 'gap_date': '2026-12-04', 'attempts': 1, 'last_status': 'ok', 'resolved_at': '2026-12-08T14:01:05+08:00'}
+    {'fcode': 'G01', 'gap_date': '2026-12-04', 'attempts': 1, 'last_status': 'ok', 'resolved_at': '2026-12-08T14:01:05+08:00'}
+    {'fcode': 'G02', 'gap_date': '2026-12-04', 'attempts': 1, 'last_status': 'ok', 'resolved_at': '2026-12-08T14:01:05+08:00'}
+    {'fcode': 'G03', 'gap_date': '2026-12-04', 'attempts': 1, 'last_status': 'ok', 'resolved_at': '2026-12-08T14:01:05+08:00'}
+    {'fcode': 'G04', 'gap_date': '2026-12-04', 'attempts': 1, 'last_status': 'ok', 'resolved_at': '2026-12-08T14:01:05+08:00'}
+    {'fcode': 'G05', 'gap_date': '2026-12-04', 'attempts': 1, 'last_status': 'fetch_failed', 'resolved_at': None}
+    {'fcode': 'G06', 'gap_date': '2026-12-04', 'attempts': 1, 'last_status': 'fetch_failed', 'resolved_at': None}
+    {'fcode': 'G07', 'gap_date': '2026-12-04', 'attempts': 1, 'last_status': 'fetch_failed', 'resolved_at': None}
+    {'fcode': 'G08', 'gap_date': '2026-12-04', 'attempts': 1, 'last_status': 'still_missing', 'resolved_at': None}
+    {'fcode': 'G09', 'gap_date': '2026-12-04', 'attempts': 1, 'last_status': 'still_missing', 'resolved_at': None}
+== 4) 重试到放弃：再跑 5 轮（全部 fetch_failed）==
+   round 2 {'attempted': 5, 'resolved': 0, 'still_missing': 0, 'fetch_failed': 5, 'gave_up': 0}
+   round 3 {'attempted': 5, 'resolved': 0, 'still_missing': 0, 'fetch_failed': 5, 'gave_up': 0}
+   round 4 {'attempted': 5, 'resolved': 0, 'still_missing': 0, 'fetch_failed': 5, 'gave_up': 0}
+   round 5 {'attempted': 5, 'resolved': 0, 'still_missing': 0, 'fetch_failed': 5, 'gave_up': 5}
+   round 6 {'attempted': 0, 'resolved': 0, 'still_missing': 0, 'fetch_failed': 0, 'gave_up': 5}
+   gave_up rows = 5  still open = 5
+== 5) 盲区复现：只有 1 只基金缺某日（其余 9 只有净值）==
+   missing_nav_dates = [] （若 ratio=0.9 ≥ 0.5 → 不入队）
+   missing_codes_on('2026-12-07') = []
+== 6) 周末/无交易日：start=2026-12-04 end=2026-12-07 ==
+   missing_nav_dates = []
+== 7) 全新基金（无任何净值）会不会被 missing_codes_on 抓到 ==
+   missing_codes_on('2026-12-04') 含 H99 = False
+== 8) 已清盘基金缺日会不会入队 ==
+   missing_codes_on('2026-12-04') 含 L01 = False

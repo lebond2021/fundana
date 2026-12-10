@@ -1,0 +1,648 @@
+{
+  "code": "213907",
+  "as_of": "2026-12-08",
+  "run_id": "20261210T005434-fusion65-8c444e",
+  "pre": {
+    "nav_all": {
+      "rows": 508,
+      "first": "2024-11-06",
+      "last": "2026-12-08"
+    },
+    "nav_dj": {
+      "rows": 508,
+      "first": "2024-11-06",
+      "last": "2026-12-08"
+    },
+    "metric": [
+      9,
+      "2026-12-08",
+      "2026-12-08"
+    ],
+    "invalid": 46,
+    "prov": {
+      "status": "failed",
+      "ok": false,
+      "missing_total": 7708,
+      "bad_format_total": 0,
+      "unregistered_sources": [],
+      "tables": [
+        [
+          "fund_nav_daily",
+          false,
+          null
+        ],
+        [
+          "src_directory",
+          true,
+          null
+        ],
+        [
+          "src_snapshot_status",
+          true,
+          null
+        ],
+        [
+          "src_pzd_profile",
+          true,
+          null
+        ],
+        [
+          "src_jbgk_profile",
+          true,
+          null
+        ],
+        [
+          "src_zqcc_holding",
+          true,
+          null
+        ],
+        [
+          "src_manager_history",
+          true,
+          null
+        ],
+        [
+          "src_rank_row",
+          true,
+          null
+        ],
+        [
+          "market_index_daily",
+          true,
+          null
+        ],
+        [
+          "fund_fee_meta",
+          true,
+          null
+        ],
+        [
+          "fund_holding_bond",
+          true,
+          null
+        ],
+        [
+          "fund_scale_history",
+          true,
+          null
+        ]
+      ]
+    },
+    "has_target_date": true
+  },
+  "reset": {
+    "source": "dj_nav",
+    "archived": 508,
+    "codes": 1,
+    "metrics": {
+      "stale": 9,
+      "by_reason": {
+        "input_row_missing": 9
+      },
+      "archived": 9,
+      "recomputed": 0,
+      "failed": [],
+      "codes": 1
+    }
+  },
+  "pre_after_reset": {
+    "nav_dj": {
+      "rows": 0,
+      "first": null,
+      "last": null
+    },
+    "metric": [
+      0,
+      null,
+      null
+    ],
+    "invalid": 55
+  },
+  "fuse_live": {
+    "source": "dj_nav",
+    "as_of": "2026-12-08",
+    "codes": 1,
+    "inserted": 508,
+    "skipped_existing": 0,
+    "skipped_future": 0,
+    "skipped_invalid": 0,
+    "conflicts": 0,
+    "pages": 2,
+    "raw_missing": 0,
+    "revisions": 0,
+    "stop_reasons": {
+      "empty": 1
+    },
+    "conflict_samples": [],
+    "errors": [],
+    "dry_run": false
+  },
+  "post_fuse": {
+    "nav_dj": {
+      "rows": 508,
+      "first": "2024-11-06",
+      "last": "2026-12-08"
+    },
+    "sha": {
+      "rows": 508,
+      "raw_object_ok": 508,
+      "code_rows": 508,
+      "code_missing_raw": 0,
+      "raw_object_missing": 0,
+      "missing_samples": [],
+      "raw_files_on_disk": 0,
+      "raw_root": "var/raw"
+    },
+    "sample_rows": [
+      [
+        "2024-11-06",
+        1.4006,
+        null,
+        null,
+        "provider_dated",
+        "32bf3d13c21679174fccb650198f8a5517396457ea42382e2b9de873f9e57e19"
+      ],
+      [
+        "2024-11-07",
+        1.4044,
+        null,
+        null,
+        "provider_dated",
+        "32bf3d13c21679174fccb650198f8a5517396457ea42382e2b9de873f9e57e19"
+      ],
+      [
+        "2024-11-08",
+        1.4039,
+        null,
+        null,
+        "provider_dated",
+        "32bf3d13c21679174fccb650198f8a5517396457ea42382e2b9de873f9e57e19"
+      ]
+    ]
+  },
+  "metric_recompute": {
+    "fcode": "213907",
+    "ok": true,
+    "periods": 9,
+    "skipped": 0,
+    "undefined": [
+      "calmar_undefined",
+      "coverage_gap:1063d",
+      "coverage_gap:333d",
+      "coverage_gap:698d",
+      "insufficient_points:508<1008",
+      "insufficient_points:508<605",
+      "insufficient_points:508<807",
+      "proxy_rows:121",
+      "proxy_rows:22",
+      "proxy_rows:242",
+      "proxy_rows:485",
+      "proxy_rows:5",
+      "proxy_rows:508",
+      "proxy_rows:58",
+      "return_basis:price_return_proxy",
+      "zero_downside",
+      "zero_drawdown"
+    ],
+    "first": "2024-11-06",
+    "last": "2026-12-08",
+    "nav_sig": "e774ccb02c1bdbecf5bcc093104f70fa"
+  },
+  "post_metric": {
+    "metric": [
+      9,
+      "2026-12-08",
+      "2026-12-08"
+    ]
+  },
+  "prov_after_fuse": {
+    "status": "failed",
+    "ok": false,
+    "missing_total": 7708,
+    "bad_format_total": 0,
+    "unregistered_sources": [],
+    "tables": [
+      [
+        "fund_nav_daily",
+        false,
+        null
+      ],
+      [
+        "src_directory",
+        true,
+        null
+      ],
+      [
+        "src_snapshot_status",
+        true,
+        null
+      ],
+      [
+        "src_pzd_profile",
+        true,
+        null
+      ],
+      [
+        "src_jbgk_profile",
+        true,
+        null
+      ],
+      [
+        "src_zqcc_holding",
+        true,
+        null
+      ],
+      [
+        "src_manager_history",
+        true,
+        null
+      ],
+      [
+        "src_rank_row",
+        true,
+        null
+      ],
+      [
+        "market_index_daily",
+        true,
+        null
+      ],
+      [
+        "fund_fee_meta",
+        true,
+        null
+      ],
+      [
+        "fund_holding_bond",
+        true,
+        null
+      ],
+      [
+        "fund_scale_history",
+        true,
+        null
+      ]
+    ]
+  },
+  "retract": {
+    "source": "dj_nav",
+    "archived": 508,
+    "codes": 1,
+    "metrics": {
+      "stale": 9,
+      "by_reason": {
+        "input_row_missing": 9
+      },
+      "archived": 9,
+      "recomputed": 0,
+      "failed": [],
+      "codes": 1
+    }
+  },
+  "post_retract": {
+    "nav_dj": {
+      "rows": 0,
+      "first": null,
+      "last": null
+    },
+    "metric": [
+      0,
+      null,
+      null
+    ],
+    "invalid": 64,
+    "retracted": 3596,
+    "prov": {
+      "status": "failed",
+      "ok": false,
+      "missing_total": 7708,
+      "bad_format_total": 0,
+      "unregistered_sources": [],
+      "tables": [
+        [
+          "fund_nav_daily",
+          false,
+          null
+        ],
+        [
+          "src_directory",
+          true,
+          null
+        ],
+        [
+          "src_snapshot_status",
+          true,
+          null
+        ],
+        [
+          "src_pzd_profile",
+          true,
+          null
+        ],
+        [
+          "src_jbgk_profile",
+          true,
+          null
+        ],
+        [
+          "src_zqcc_holding",
+          true,
+          null
+        ],
+        [
+          "src_manager_history",
+          true,
+          null
+        ],
+        [
+          "src_rank_row",
+          true,
+          null
+        ],
+        [
+          "market_index_daily",
+          true,
+          null
+        ],
+        [
+          "fund_fee_meta",
+          true,
+          null
+        ],
+        [
+          "fund_holding_bond",
+          true,
+          null
+        ],
+        [
+          "fund_scale_history",
+          true,
+          null
+        ]
+      ]
+    }
+  },
+  "fuse_reenable": {
+    "source": "dj_nav",
+    "as_of": "2026-12-08",
+    "codes": 1,
+    "inserted": 508,
+    "skipped_existing": 0,
+    "skipped_future": 0,
+    "skipped_invalid": 0,
+    "conflicts": 0,
+    "pages": 2,
+    "raw_missing": 0,
+    "revisions": 0,
+    "stop_reasons": {
+      "empty": 1
+    },
+    "conflict_samples": [],
+    "errors": [],
+    "dry_run": false
+  },
+  "fuse_reenable_again": {
+    "source": "dj_nav",
+    "as_of": "2026-12-08",
+    "codes": 1,
+    "inserted": 0,
+    "skipped_existing": 508,
+    "skipped_future": 0,
+    "skipped_invalid": 0,
+    "conflicts": 0,
+    "pages": 2,
+    "raw_missing": 0,
+    "revisions": 0,
+    "stop_reasons": {
+      "empty": 1
+    },
+    "conflict_samples": [],
+    "errors": [],
+    "dry_run": false
+  },
+  "metric_recompute_after_reenable": {
+    "fcode": "213907",
+    "ok": true,
+    "periods": 9,
+    "skipped": 0,
+    "undefined": [
+      "calmar_undefined",
+      "coverage_gap:1063d",
+      "coverage_gap:333d",
+      "coverage_gap:698d",
+      "insufficient_points:508<1008",
+      "insufficient_points:508<605",
+      "insufficient_points:508<807",
+      "proxy_rows:121",
+      "proxy_rows:22",
+      "proxy_rows:242",
+      "proxy_rows:485",
+      "proxy_rows:5",
+      "proxy_rows:508",
+      "proxy_rows:58",
+      "return_basis:price_return_proxy",
+      "zero_downside",
+      "zero_drawdown"
+    ],
+    "first": "2024-11-06",
+    "last": "2026-12-08",
+    "nav_sig": "e774ccb02c1bdbecf5bcc093104f70fa"
+  },
+  "final": {
+    "nav_dj": {
+      "rows": 508,
+      "first": "2024-11-06",
+      "last": "2026-12-08"
+    },
+    "metric": [
+      9,
+      "2026-12-08",
+      "2026-12-08"
+    ],
+    "events": [
+      {
+        "fusion_id": "0c9f86ba16111afc87108675a73b61a4",
+        "at": "2026-12-10T00:56:02+08:00",
+        "source": "dj_nav",
+        "as_of": "2026-12-08",
+        "codes": 1,
+        "inserted": 0,
+        "skipped_existing": 508,
+        "skipped_future": 0,
+        "skipped_invalid": 0,
+        "conflicts": 0,
+        "retracted": 0,
+        "dry_run": 0,
+        "note": "stage65 dj03 idempotent"
+      },
+      {
+        "fusion_id": "d0e0cf07611a1abcd09a7c6669392507",
+        "at": "2026-12-10T00:56:02+08:00",
+        "source": "dj_nav",
+        "as_of": "2026-12-08",
+        "codes": 1,
+        "inserted": 508,
+        "skipped_existing": 0,
+        "skipped_future": 0,
+        "skipped_invalid": 0,
+        "conflicts": 0,
+        "retracted": 0,
+        "dry_run": 0,
+        "note": "stage65 dj03 re-enabled"
+      },
+      {
+        "fusion_id": "8f06735eae71fa7eeb5be62e6b9e891e",
+        "at": "2026-12-10T00:55:59+08:00",
+        "source": "dj_nav",
+        "as_of": "2026-12-08",
+        "codes": 1,
+        "inserted": 0,
+        "skipped_existing": 0,
+        "skipped_future": 0,
+        "skipped_invalid": 0,
+        "conflicts": 0,
+        "retracted": 508,
+        "dry_run": 0,
+        "note": "stage65_disabled"
+      },
+      {
+        "fusion_id": "3b999ad91975c1f8685dca810b1f85a6",
+        "at": "2026-12-10T00:55:16+08:00",
+        "source": "dj_nav",
+        "as_of": "2026-12-08",
+        "codes": 1,
+        "inserted": 508,
+        "skipped_existing": 0,
+        "skipped_future": 0,
+        "skipped_invalid": 0,
+        "conflicts": 0,
+        "retracted": 0,
+        "dry_run": 0,
+        "note": "stage65 dj03 live"
+      },
+      {
+        "fusion_id": "dc575ff8c44faa7f8e1a044c9bde4e30",
+        "at": "2026-12-10T00:55:16+08:00",
+        "source": "dj_nav",
+        "as_of": "2026-12-08",
+        "codes": 1,
+        "inserted": 0,
+        "skipped_existing": 0,
+        "skipped_future": 0,
+        "skipped_invalid": 0,
+        "conflicts": 0,
+        "retracted": 508,
+        "dry_run": 0,
+        "note": "stage65_reset_before_run"
+      },
+      {
+        "fusion_id": "2c0400cf6e9ddcf74494d14b704e0289",
+        "at": "2026-12-10T00:53:57+08:00",
+        "source": "dj_nav",
+        "as_of": "2026-12-08",
+        "codes": 1,
+        "inserted": 40,
+        "skipped_existing": 468,
+        "skipped_future": 0,
+        "skipped_invalid": 0,
+        "conflicts": 0,
+        "retracted": 0,
+        "dry_run": 0,
+        "note": "stage65 restore after partial"
+      }
+    ]
+  },
+  "partial_retract": {
+    "source": "dj_nav",
+    "archived": 40,
+    "codes": 1,
+    "metrics": {
+      "stale": 1,
+      "by_reason": {
+        "nav_sig_mismatch": 1
+      },
+      "archived": 1,
+      "recomputed": 0,
+      "failed": [],
+      "codes": 1
+    }
+  },
+  "post_partial": {
+    "nav_dj": {
+      "rows": 468,
+      "first": "2025-01-02",
+      "last": "2026-12-08"
+    },
+    "metric": [
+      8,
+      "2026-12-08",
+      "2026-12-08"
+    ],
+    "invalid": 65
+  },
+  "restore_all": {
+    "source": "dj_nav",
+    "as_of": "2026-12-08",
+    "codes": 1,
+    "inserted": 40,
+    "skipped_existing": 468,
+    "skipped_future": 0,
+    "skipped_invalid": 0,
+    "conflicts": 0,
+    "pages": 2,
+    "raw_missing": 0,
+    "revisions": 0,
+    "stop_reasons": {
+      "empty": 1
+    },
+    "conflict_samples": [],
+    "errors": [],
+    "dry_run": false
+  },
+  "metric_after_partial_restore": {
+    "fcode": "213907",
+    "ok": true,
+    "periods": 9,
+    "skipped": 0,
+    "undefined": [
+      "calmar_undefined",
+      "coverage_gap:1063d",
+      "coverage_gap:333d",
+      "coverage_gap:698d",
+      "insufficient_points:508<1008",
+      "insufficient_points:508<605",
+      "insufficient_points:508<807",
+      "proxy_rows:121",
+      "proxy_rows:22",
+      "proxy_rows:242",
+      "proxy_rows:485",
+      "proxy_rows:5",
+      "proxy_rows:508",
+      "proxy_rows:58",
+      "return_basis:price_return_proxy",
+      "zero_downside",
+      "zero_drawdown"
+    ],
+    "first": "2024-11-06",
+    "last": "2026-12-08",
+    "nav_sig": "e774ccb02c1bdbecf5bcc093104f70fa"
+  },
+  "refuse_unverified_source": {
+    "rejected": true,
+    "error": "来源不在可融合白名单: em_lsjz"
+  },
+  "final2": {
+    "nav_dj": {
+      "rows": 508,
+      "first": "2024-11-06",
+      "last": "2026-12-08"
+    },
+    "metric": [
+      9,
+      "2026-12-08",
+      "2026-12-08"
+    ],
+    "invalid": 65,
+    "retracted_total": 3636
+  }
+}

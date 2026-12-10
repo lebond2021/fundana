@@ -1,0 +1,256 @@
+名录 30729 行，申赎状态 30000 行
+快照 2026-12-07：本类型写入 7761 行（全市场 25569 行），基金池 8089 只，有效净值日 2026-12-07（覆盖 92.64%）
+跨源核对：17062 行，不一致 2，缺一侧 345
+跨源抽样：12 只，1416 行，不一致 0，降级 0
+指标：8088 只完成 / 1 只无净值跳过 / 0 只失败，63.0s
+可比性：8116 只，可比 7447，0.2s
+因子：7727 只（可靠 7534），43.3s
+MRAR：5790 只（跳过 3416），11.8s
+融合：基金 None 只，画像 None 条，冲突 0，覆盖 9036 只
+筛选：universe=8078 formal=160 locked=12
+{
+  "status": "failed",
+  "stage": "publish",
+  "run_id": "20261208T121658-daily-6068ab",
+  "detail": "publication_blocked: stale_publication",
+  "stages": [
+    {
+      "stage": "directory",
+      "ok": true,
+      "rows": 30729
+    },
+    {
+      "stage": "status",
+      "ok": true,
+      "rows": 30000
+    },
+    {
+      "stage": "index",
+      "ok": true,
+      "rows": 14942,
+      "factor_ok": true,
+      "series": {
+        "000012": {
+          "label": "国债指数",
+          "ok": true,
+          "source": "em_index_kline",
+          "rows": 5778,
+          "first": "2003-02-24",
+          "last": "2026-12-07",
+          "from_cache": true,
+          "attempts": [
+            {
+              "source": "em_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        },
+        "000013": {
+          "label": "企债指数",
+          "ok": true,
+          "source": "em_index_kline",
+          "rows": 5710,
+          "first": "2003-06-09",
+          "last": "2026-12-07",
+          "from_cache": true,
+          "attempts": [
+            {
+              "source": "em_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        },
+        "000832": {
+          "label": "中证转债",
+          "ok": true,
+          "source": "em_index_kline",
+          "rows": 3454,
+          "first": "2012-09-12",
+          "last": "2026-12-07",
+          "from_cache": true,
+          "attempts": [
+            {
+              "source": "em_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        }
+      },
+      "chinabond": {
+        "ok": true,
+        "status": "ok",
+        "rows": 6234,
+        "code": "CBC_CFZS_00",
+        "name": "中债-新综合财富(总值)指数",
+        "first": "2002-01-04",
+        "last": "2026-12-07",
+        "raw_sha256": "31b0146832160236738f2e0a445cbd8cb77c078980a096b9446f73ebc3c48056",
+        "from_cache": true
+      }
+    },
+    {
+      "stage": "snapshot",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "status": "ok",
+        "nav_date": "2026-12-07",
+        "showday": [
+          "2026-12-07",
+          "2026-12-04"
+        ],
+        "previous_date": "2026-12-04",
+        "previous_written": 8257,
+        "snapshot_rows": 25569,
+        "universe": 8754,
+        "written": 7761,
+        "revisions": 0,
+        "buyable_written": 8309,
+        "raw_sha256": "04652a95ec4df3e92cdce5d41994a73ebe1fa60c993ddace65801ca859ed75aa",
+        "declared_total": 25569
+      }
+    },
+    {
+      "stage": "nav_backfill",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "status": "not_needed",
+        "missing": [],
+        "attempted": 0,
+        "succeeded": 0,
+        "failed": 0,
+        "nav_rows": 0,
+        "candidates": 0
+      }
+    },
+    {
+      "stage": "nav_gap_queue",
+      "ok": true,
+      "consumed": {
+        "attempted": 0,
+        "resolved": 0,
+        "still_missing": 0,
+        "fetch_failed": 0,
+        "gave_up": 0
+      },
+      "enqueued": 0,
+      "open": 0,
+      "oldest": null
+    },
+    {
+      "stage": "run_context",
+      "ok": true,
+      "nav_as_of": "2026-12-07",
+      "universe": 8089,
+      "coverage_pct": 92.64,
+      "universe_hash": "30dc82c46792",
+      "by_reason": {
+        "included": 8088,
+        "lifecycle_liquidated": 445,
+        "no_nav_never": 139,
+        "stale_no_nav": 28,
+        "grace_new_fund": 1,
+        "discovered_today": 514
+      }
+    },
+    {
+      "stage": "cross_check",
+      "ok": true,
+      "written": 17062,
+      "mismatch": 2,
+      "missing": 345
+    },
+    {
+      "stage": "cross_sample",
+      "ok": true,
+      "codes": 12,
+      "written": 1416,
+      "degraded": 0,
+      "mismatch": 0,
+      "sources": {
+        "dj_nav": 12
+      }
+    },
+    {
+      "stage": "metrics",
+      "ok": true,
+      "funds": 8089,
+      "computed": 8088,
+      "skipped_no_nav": 1,
+      "failed": 0,
+      "elapsed_s": 63.0
+    },
+    {
+      "stage": "comparability",
+      "ok": true,
+      "as_of": "2026-12-07",
+      "rows": 8116,
+      "comparable": 7447,
+      "flagged": {
+        "amortized_cost": 156,
+        "zero_risk": 12,
+        "sparse_nav": 466,
+        "stale_nav": 120
+      },
+      "elapsed_s": 0.2
+    },
+    {
+      "stage": "factors",
+      "ok": true,
+      "computed": 7727,
+      "reliable": 7534,
+      "skipped": 1488,
+      "elapsed_s": 43.3
+    },
+    {
+      "stage": "mrar",
+      "ok": true,
+      "computed": 5790,
+      "skipped": 3416,
+      "elapsed_s": 11.8
+    },
+    {
+      "stage": "fuse",
+      "ok": true,
+      "run_id": "20261208T121914-fuse-0448ea",
+      "funds": null,
+      "profiles": null,
+      "conflicts": 0,
+      "coverage": 9036
+    },
+    {
+      "stage": "screen",
+      "ok": true,
+      "run_id": "20261208T121930-screen-b9d8c0",
+      "universe": 8078,
+      "formal": 160,
+      "locked": 12,
+      "locked_l3": 431
+    },
+    {
+      "stage": "publish_precheck",
+      "ok": true,
+      "counts": {
+        "bond_stable": 36,
+        "bond_enhanced": 12,
+        "bond_core": 46,
+        "bond_core10": 10,
+        "bond_long": 20,
+        "bond_watch": 107,
+        "bond_locked": 12,
+        "bond_rookie": 30
+      },
+      "warnings": []
+    },
+    {
+      "stage": "publish",
+      "ok": false,
+      "error": "publication_blocked: stale_publication"
+    }
+  ]
+}
+RC=1

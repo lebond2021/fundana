@@ -1,0 +1,34 @@
+{
+  "business_date": "2026-12-07",
+  "as_of": "2026-12-08",
+  "total": 8088,
+  "buckets": {
+    "daily": {
+      "n": 7392,
+      "covered_on_as_of": 7370,
+      "pct": 99.7
+    },
+    "weekly": {
+      "n": 336,
+      "covered_on_as_of": 107,
+      "pct": 31.85
+    },
+    "sparse": {
+      "n": 344,
+      "covered_on_as_of": 17,
+      "pct": 4.94
+    },
+    "zero": {
+      "n": 16,
+      "covered_on_as_of": 0,
+      "pct": 0.0
+    }
+  },
+  "covered_total": 7494,
+  "coverage_pct": 92.66,
+  "effective_covered": 7980,
+  "effective_pct": 98.66,
+  "uncovered": 594,
+  "uncovered_last_nav_le7d": 502,
+  "uncovered_never": 0
+}

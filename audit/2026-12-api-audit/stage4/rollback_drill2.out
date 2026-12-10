@@ -1,0 +1,53 @@
+{
+ "state_rewritten_to": {
+  "generation": 92,
+  "publication_id": "47431e32232e4647a481b9fbfdbec99d",
+  "run_id": "20261204T160920-screen-ad20f5",
+  "revision_path": "runs/20261204T160920-screen-ad20f5/revisions/47431e32232e4647a481b9fbfdbec99d",
+  "schema_version": 1,
+  "committed_at": "2026-12-04T16:10:02+08:00",
+  "file_count": 247
+ },
+ "guard_pointer_state_synced_but_db_not": {
+  "ok": false,
+  "problems": [
+   "generation_mismatch: state=92 db=93",
+   "publication_id_mismatch: state=47431e32232e4647a481b9fbfdbec99d db=63ca7dd660cc45368fed0be0a4e5b3df",
+   "publication_run_mismatch: db run_id=20261204T213226-screen-238bb0 != 20261204T160920-screen-ad20f5",
+   "publication_nav_as_of_mismatch: db=2026-12-04 screen_run=2026-12-03"
+  ],
+  "pointer_kind": "symlink",
+  "revision": "/app/reports/runs/20261204T160920-screen-ad20f5/revisions/47431e32232e4647a481b9fbfdbec99d",
+  "generation": 93,
+  "publication_id": "47431e32232e4647a481b9fbfdbec99d",
+  "counts": {
+   "bond_stable": 33,
+   "bond_enhanced": 11,
+   "bond_core": 45,
+   "bond_core10": 10,
+   "bond_long": 20,
+   "bond_watch": 104,
+   "bond_locked": 12,
+   "bond_rookie": 30
+  }
+ },
+ "restored_pointer": "runs/20261204T213226-screen-238bb0/revisions/63ca7dd660cc45368fed0be0a4e5b3df",
+ "guard_after_restore": {
+  "ok": true,
+  "problems": [],
+  "pointer_kind": "symlink",
+  "revision": "/app/reports/runs/20261204T213226-screen-238bb0/revisions/63ca7dd660cc45368fed0be0a4e5b3df",
+  "generation": 93,
+  "publication_id": "63ca7dd660cc45368fed0be0a4e5b3df",
+  "counts": {
+   "bond_stable": 36,
+   "bond_enhanced": 12,
+   "bond_core": 47,
+   "bond_core10": 10,
+   "bond_long": 20,
+   "bond_watch": 108,
+   "bond_locked": 11,
+   "bond_rookie": 30
+  }
+ }
+}

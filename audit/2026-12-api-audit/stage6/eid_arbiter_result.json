@@ -1,0 +1,1029 @@
+{
+  "generated_at": "2026-12-09T10:25:00+08:00",
+  "window": [
+    "2026-11-20",
+    "2026-12-09"
+  ],
+  "source": "eid.csrc.gov.cn (official disclosure)",
+  "gap_s": 6.0,
+  "codes": 54,
+  "elapsed_s": 324.5,
+  "errors": {
+    "001046": "ParseError: EID-01 该代码在窗口内没有披露值",
+    "001785": "ParseError: EID-01 该代码在窗口内没有披露值",
+    "003443": "ParseError: EID-01 该代码在窗口内没有披露值",
+    "003451": "ParseError: EID-01 该代码在窗口内没有披露值",
+    "003572": "ParseError: EID-01 该代码在窗口内没有披露值",
+    "003868": "ParseError: EID-01 该代码在窗口内没有披露值",
+    "004638": "ParseError: EID-01 该代码在窗口内没有披露值",
+    "004832": "ParseError: EID-01 该代码在窗口内没有披露值",
+    "005365": "ParseError: EID-01 该代码在窗口内没有披露值",
+    "005411": "ParseError: EID-01 该代码在窗口内没有披露值",
+    "005471": "ParseError: EID-01 该代码在窗口内没有披露值",
+    "005591": "ParseError: EID-01 该代码在窗口内没有披露值",
+    "005649": "ParseError: EID-01 该代码在窗口内没有披露值",
+    "005792": "ParseError: EID-01 该代码在窗口内没有披露值",
+    "005858": "ParseError: EID-01 该代码在窗口内没有披露值",
+    "005863": "ParseError: EID-01 该代码在窗口内没有披露值",
+    "006108": "ParseError: EID-01 该代码在窗口内没有披露值",
+    "006394": "ParseError: EID-01 该代码在窗口内没有披露值",
+    "006922": "ParseError: EID-01 该代码在窗口内没有披露值",
+    "007174": "ParseError: EID-01 该代码在窗口内没有披露值",
+    "007989": "ParseError: EID-01 该代码在窗口内没有披露值",
+    "008464": "ParseError: EID-01 该代码在窗口内没有披露值",
+    "009760": "ParseError: EID-01 该代码在窗口内没有披露值",
+    "010464": "ParseError: EID-01 该代码在窗口内没有披露值",
+    "021487": "ParseError: EID-01 该代码在窗口内没有披露值",
+    "021834": "ParseError: EID-01 该代码在窗口内没有披露值",
+    "022828": "ParseError: EID-01 该代码在窗口内没有披露值",
+    "022872": "ParseError: EID-01 该代码在窗口内没有披露值"
+  },
+  "groups": {
+    "pass": [
+      {
+        "fcode": "000003",
+        "field": "unit_nav",
+        "date_a": "2026-12-07",
+        "value_a": 0.908,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2026-12-07",
+        "value_b": 0.908,
+        "status": "pass",
+        "date_class": "same_day",
+        "group": "pass",
+        "eid": {
+          "eid_rows": 13,
+          "eid_on_date_a": 0.908,
+          "eid_matches_value_a": true,
+          "eid_dates_with_same_value": [
+            "2026-11-23",
+            "2026-12-07"
+          ]
+        }
+      },
+      {
+        "fcode": "000004",
+        "field": "unit_nav",
+        "date_a": "2026-12-07",
+        "value_a": 0.882,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2026-12-07",
+        "value_b": 0.882,
+        "status": "pass",
+        "date_class": "same_day",
+        "group": "pass",
+        "eid": {
+          "eid_rows": 13,
+          "eid_on_date_a": 0.882,
+          "eid_matches_value_a": true,
+          "eid_dates_with_same_value": [
+            "2026-12-07"
+          ]
+        }
+      },
+      {
+        "fcode": "000005",
+        "field": "unit_nav",
+        "date_a": "2026-12-07",
+        "value_a": 1.0279,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2026-12-07",
+        "value_b": 1.0279,
+        "status": "pass",
+        "date_class": "same_day",
+        "group": "pass",
+        "eid": {
+          "eid_rows": 13,
+          "eid_on_date_a": 1.0279,
+          "eid_matches_value_a": true,
+          "eid_dates_with_same_value": [
+            "2026-12-07",
+            "2026-12-08"
+          ]
+        }
+      },
+      {
+        "fcode": "000014",
+        "field": "unit_nav",
+        "date_a": "2026-12-07",
+        "value_a": 2.1274,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2026-12-07",
+        "value_b": 2.1274,
+        "status": "pass",
+        "date_class": "same_day",
+        "group": "pass",
+        "eid": {
+          "eid_rows": 13,
+          "eid_on_date_a": 2.1274,
+          "eid_matches_value_a": true,
+          "eid_dates_with_same_value": [
+            "2026-12-07"
+          ]
+        }
+      },
+      {
+        "fcode": "000015",
+        "field": "unit_nav",
+        "date_a": "2026-12-07",
+        "value_a": 1.2137,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2026-12-07",
+        "value_b": 1.2137,
+        "status": "pass",
+        "date_class": "same_day",
+        "group": "pass",
+        "eid": {
+          "eid_rows": 13,
+          "eid_on_date_a": 1.2137,
+          "eid_matches_value_a": true,
+          "eid_dates_with_same_value": [
+            "2026-12-07",
+            "2026-12-08"
+          ]
+        }
+      },
+      {
+        "fcode": "000016",
+        "field": "unit_nav",
+        "date_a": "2026-12-07",
+        "value_a": 1.1993,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2026-12-07",
+        "value_b": 1.1993,
+        "status": "pass",
+        "date_class": "same_day",
+        "group": "pass",
+        "eid": {
+          "eid_rows": 13,
+          "eid_on_date_a": 1.1993,
+          "eid_matches_value_a": true,
+          "eid_dates_with_same_value": [
+            "2026-12-07",
+            "2026-12-08"
+          ]
+        }
+      },
+      {
+        "fcode": "000024",
+        "field": "unit_nav",
+        "date_a": "2026-12-07",
+        "value_a": 1.2414,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2026-12-07",
+        "value_b": 1.2414,
+        "status": "pass",
+        "date_class": "same_day",
+        "group": "pass",
+        "eid": {
+          "eid_rows": 13,
+          "eid_on_date_a": 1.2414,
+          "eid_matches_value_a": true,
+          "eid_dates_with_same_value": [
+            "2026-12-07"
+          ]
+        }
+      },
+      {
+        "fcode": "000025",
+        "field": "unit_nav",
+        "date_a": "2026-12-07",
+        "value_a": 1.2083,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2026-12-07",
+        "value_b": 1.2083,
+        "status": "pass",
+        "date_class": "same_day",
+        "group": "pass",
+        "eid": {
+          "eid_rows": 13,
+          "eid_on_date_a": 1.2083,
+          "eid_matches_value_a": true,
+          "eid_dates_with_same_value": [
+            "2026-12-07"
+          ]
+        }
+      },
+      {
+        "fcode": "000028",
+        "field": "unit_nav",
+        "date_a": "2026-12-07",
+        "value_a": 0.9471,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2026-12-07",
+        "value_b": 0.9471,
+        "status": "pass",
+        "date_class": "same_day",
+        "group": "pass",
+        "eid": {
+          "eid_rows": 13,
+          "eid_on_date_a": 0.9471,
+          "eid_matches_value_a": true,
+          "eid_dates_with_same_value": [
+            "2026-12-07"
+          ]
+        }
+      },
+      {
+        "fcode": "000032",
+        "field": "unit_nav",
+        "date_a": "2026-12-07",
+        "value_a": 1.1369,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2026-12-07",
+        "value_b": 1.1369,
+        "status": "pass",
+        "date_class": "same_day",
+        "group": "pass",
+        "eid": {
+          "eid_rows": 13,
+          "eid_on_date_a": 1.1369,
+          "eid_matches_value_a": true,
+          "eid_dates_with_same_value": [
+            "2026-12-07",
+            "2026-12-08"
+          ]
+        }
+      },
+      {
+        "fcode": "000033",
+        "field": "unit_nav",
+        "date_a": "2026-12-07",
+        "value_a": 1.1349,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2026-12-07",
+        "value_b": 1.1349,
+        "status": "pass",
+        "date_class": "same_day",
+        "group": "pass",
+        "eid": {
+          "eid_rows": 13,
+          "eid_on_date_a": 1.1349,
+          "eid_matches_value_a": true,
+          "eid_dates_with_same_value": [
+            "2026-12-07",
+            "2026-12-08"
+          ]
+        }
+      },
+      {
+        "fcode": "000037",
+        "field": "unit_nav",
+        "date_a": "2026-12-07",
+        "value_a": 1.218,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2026-12-07",
+        "value_b": 1.218,
+        "status": "pass",
+        "date_class": "same_day",
+        "group": "pass",
+        "eid": {
+          "eid_rows": 13,
+          "eid_on_date_a": 1.218,
+          "eid_matches_value_a": true,
+          "eid_dates_with_same_value": [
+            "2026-12-07"
+          ]
+        }
+      },
+      {
+        "fcode": "000045",
+        "field": "unit_nav",
+        "date_a": "2026-12-07",
+        "value_a": 1.54,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2026-12-07",
+        "value_b": 1.54,
+        "status": "pass",
+        "date_class": "same_day",
+        "group": "pass",
+        "eid": {
+          "eid_rows": 13,
+          "eid_on_date_a": 1.54,
+          "eid_matches_value_a": true,
+          "eid_dates_with_same_value": [
+            "2026-12-07"
+          ]
+        }
+      },
+      {
+        "fcode": "000046",
+        "field": "unit_nav",
+        "date_a": "2026-12-07",
+        "value_a": 1.476,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2026-12-07",
+        "value_b": 1.476,
+        "status": "pass",
+        "date_class": "same_day",
+        "group": "pass",
+        "eid": {
+          "eid_rows": 13,
+          "eid_on_date_a": 1.476,
+          "eid_matches_value_a": true,
+          "eid_dates_with_same_value": [
+            "2026-11-27",
+            "2026-12-07"
+          ]
+        }
+      },
+      {
+        "fcode": "000047",
+        "field": "unit_nav",
+        "date_a": "2026-12-07",
+        "value_a": 2.2644,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2026-12-07",
+        "value_b": 2.2644,
+        "status": "pass",
+        "date_class": "same_day",
+        "group": "pass",
+        "eid": {
+          "eid_rows": 13,
+          "eid_on_date_a": 2.2644,
+          "eid_matches_value_a": true,
+          "eid_dates_with_same_value": [
+            "2026-12-07"
+          ]
+        }
+      },
+      {
+        "fcode": "000048",
+        "field": "unit_nav",
+        "date_a": "2026-12-07",
+        "value_a": 2.1905,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2026-12-07",
+        "value_b": 2.1905,
+        "status": "pass",
+        "date_class": "same_day",
+        "group": "pass",
+        "eid": {
+          "eid_rows": 13,
+          "eid_on_date_a": 2.1905,
+          "eid_matches_value_a": true,
+          "eid_dates_with_same_value": [
+            "2026-12-07"
+          ]
+        }
+      },
+      {
+        "fcode": "000053",
+        "field": "unit_nav",
+        "date_a": "2026-12-04",
+        "value_a": 1.0543,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2026-12-04",
+        "value_b": 1.0543,
+        "status": "pass",
+        "date_class": "same_day",
+        "group": "pass",
+        "eid": {
+          "eid_rows": 3,
+          "eid_on_date_a": 1.0543,
+          "eid_matches_value_a": true,
+          "eid_dates_with_same_value": [
+            "2026-11-20",
+            "2026-11-27",
+            "2026-12-04"
+          ]
+        }
+      },
+      {
+        "fcode": "000054",
+        "field": "unit_nav",
+        "date_a": "2026-12-07",
+        "value_a": 1.4192,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2026-12-07",
+        "value_b": 1.4192,
+        "status": "pass",
+        "date_class": "same_day",
+        "group": "pass",
+        "eid": {
+          "eid_rows": 13,
+          "eid_on_date_a": 1.4192,
+          "eid_matches_value_a": true,
+          "eid_dates_with_same_value": [
+            "2026-12-07"
+          ]
+        }
+      },
+      {
+        "fcode": "000064",
+        "field": "unit_nav",
+        "date_a": "2026-12-04",
+        "value_a": 1.0533,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2026-12-04",
+        "value_b": 1.0533,
+        "status": "pass",
+        "date_class": "same_day",
+        "group": "pass",
+        "eid": {
+          "eid_rows": 3,
+          "eid_on_date_a": 1.0533,
+          "eid_matches_value_a": true,
+          "eid_dates_with_same_value": [
+            "2026-12-04"
+          ]
+        }
+      },
+      {
+        "fcode": "000067",
+        "field": "unit_nav",
+        "date_a": "2026-12-07",
+        "value_a": 0.7171,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2026-12-07",
+        "value_b": 0.7171,
+        "status": "pass",
+        "date_class": "same_day",
+        "group": "pass",
+        "eid": {
+          "eid_rows": 13,
+          "eid_on_date_a": 0.7171,
+          "eid_matches_value_a": true,
+          "eid_dates_with_same_value": [
+            "2026-12-04",
+            "2026-12-07"
+          ]
+        }
+      }
+    ],
+    "date_shift": [
+      {
+        "fcode": "001046",
+        "field": "unit_nav",
+        "date_a": "2026-09-27",
+        "value_a": 1.0,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2016-09-27",
+        "value_b": null,
+        "status": "date_shift",
+        "date_class": "date_shift_suspected",
+        "group": "date_shift",
+        "eid": {
+          "eid": "no_data",
+          "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+        }
+      },
+      {
+        "fcode": "001785",
+        "field": "unit_nav",
+        "date_a": "2026-09-22",
+        "value_a": 1.0,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2017-09-22",
+        "value_b": null,
+        "status": "date_shift",
+        "date_class": "date_shift_suspected",
+        "group": "date_shift",
+        "eid": {
+          "eid": "no_data",
+          "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+        }
+      },
+      {
+        "fcode": "003451",
+        "field": "unit_nav",
+        "date_a": "2026-03-10",
+        "value_a": 1.0,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2017-03-10",
+        "value_b": null,
+        "status": "date_shift",
+        "date_class": "date_shift_suspected",
+        "group": "date_shift",
+        "eid": {
+          "eid": "no_data",
+          "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+        }
+      },
+      {
+        "fcode": "003572",
+        "field": "unit_nav",
+        "date_a": "2026-12-07",
+        "value_a": 1.0,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2026-10-30",
+        "value_b": null,
+        "status": "date_shift",
+        "date_class": "date_shift_suspected",
+        "group": "date_shift",
+        "eid": {
+          "eid": "no_data",
+          "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+        }
+      },
+      {
+        "fcode": "003868",
+        "field": "unit_nav",
+        "date_a": "2026-03-08",
+        "value_a": 1.0,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2026-10-30",
+        "value_b": null,
+        "status": "date_shift",
+        "date_class": "date_shift_suspected",
+        "group": "date_shift",
+        "eid": {
+          "eid": "no_data",
+          "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+        }
+      },
+      {
+        "fcode": "004638",
+        "field": "unit_nav",
+        "date_a": "2026-11-24",
+        "value_a": 1.0213,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2021-11-24",
+        "value_b": null,
+        "status": "date_shift",
+        "date_class": "date_shift_suspected",
+        "group": "date_shift",
+        "eid": {
+          "eid": "no_data",
+          "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+        }
+      },
+      {
+        "fcode": "004832",
+        "field": "unit_nav",
+        "date_a": "2026-03-08",
+        "value_a": 1.0,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2018-03-08",
+        "value_b": null,
+        "status": "date_shift",
+        "date_class": "date_shift_suspected",
+        "group": "date_shift",
+        "eid": {
+          "eid": "no_data",
+          "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+        }
+      },
+      {
+        "fcode": "005365",
+        "field": "unit_nav",
+        "date_a": "2026-08-06",
+        "value_a": 1.0,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2018-08-06",
+        "value_b": null,
+        "status": "date_shift",
+        "date_class": "date_shift_suspected",
+        "group": "date_shift",
+        "eid": {
+          "eid": "no_data",
+          "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+        }
+      },
+      {
+        "fcode": "005411",
+        "field": "unit_nav",
+        "date_a": "2026-04-16",
+        "value_a": 1.0,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2018-04-16",
+        "value_b": null,
+        "status": "date_shift",
+        "date_class": "date_shift_suspected",
+        "group": "date_shift",
+        "eid": {
+          "eid": "no_data",
+          "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+        }
+      },
+      {
+        "fcode": "005591",
+        "field": "unit_nav",
+        "date_a": "2026-09-02",
+        "value_a": 1.0714,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2021-09-02",
+        "value_b": null,
+        "status": "date_shift",
+        "date_class": "date_shift_suspected",
+        "group": "date_shift",
+        "eid": {
+          "eid": "no_data",
+          "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+        }
+      },
+      {
+        "fcode": "005649",
+        "field": "unit_nav",
+        "date_a": "2026-03-01",
+        "value_a": 1.0,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2018-03-01",
+        "value_b": null,
+        "status": "date_shift",
+        "date_class": "date_shift_suspected",
+        "group": "date_shift",
+        "eid": {
+          "eid": "no_data",
+          "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+        }
+      },
+      {
+        "fcode": "005858",
+        "field": "unit_nav",
+        "date_a": "2026-04-26",
+        "value_a": 1.0,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2018-04-26",
+        "value_b": null,
+        "status": "date_shift",
+        "date_class": "date_shift_suspected",
+        "group": "date_shift",
+        "eid": {
+          "eid": "no_data",
+          "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+        }
+      },
+      {
+        "fcode": "005863",
+        "field": "unit_nav",
+        "date_a": "2026-10-11",
+        "value_a": 1.0,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2018-10-11",
+        "value_b": null,
+        "status": "date_shift",
+        "date_class": "date_shift_suspected",
+        "group": "date_shift",
+        "eid": {
+          "eid": "no_data",
+          "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+        }
+      },
+      {
+        "fcode": "006108",
+        "field": "unit_nav",
+        "date_a": "2026-06-27",
+        "value_a": 1.0,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2018-06-27",
+        "value_b": null,
+        "status": "date_shift",
+        "date_class": "date_shift_suspected",
+        "group": "date_shift",
+        "eid": {
+          "eid": "no_data",
+          "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+        }
+      },
+      {
+        "fcode": "006394",
+        "field": "unit_nav",
+        "date_a": "2026-09-12",
+        "value_a": 1.0,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2018-09-12",
+        "value_b": null,
+        "status": "date_shift",
+        "date_class": "date_shift_suspected",
+        "group": "date_shift",
+        "eid": {
+          "eid": "no_data",
+          "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+        }
+      },
+      {
+        "fcode": "007174",
+        "field": "unit_nav",
+        "date_a": "2026-04-10",
+        "value_a": 1.0,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2019-04-10",
+        "value_b": null,
+        "status": "date_shift",
+        "date_class": "date_shift_suspected",
+        "group": "date_shift",
+        "eid": {
+          "eid": "no_data",
+          "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+        }
+      },
+      {
+        "fcode": "007989",
+        "field": "unit_nav",
+        "date_a": "2026-08-07",
+        "value_a": 1.0,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2020-08-07",
+        "value_b": null,
+        "status": "date_shift",
+        "date_class": "date_shift_suspected",
+        "group": "date_shift",
+        "eid": {
+          "eid": "no_data",
+          "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+        }
+      },
+      {
+        "fcode": "008464",
+        "field": "unit_nav",
+        "date_a": "2026-04-26",
+        "value_a": 1.0,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2020-04-26",
+        "value_b": null,
+        "status": "date_shift",
+        "date_class": "date_shift_suspected",
+        "group": "date_shift",
+        "eid": {
+          "eid": "no_data",
+          "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+        }
+      },
+      {
+        "fcode": "009760",
+        "field": "unit_nav",
+        "date_a": "2026-07-21",
+        "value_a": 1.0,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2020-07-21",
+        "value_b": null,
+        "status": "date_shift",
+        "date_class": "date_shift_suspected",
+        "group": "date_shift",
+        "eid": {
+          "eid": "no_data",
+          "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+        }
+      },
+      {
+        "fcode": "010464",
+        "field": "unit_nav",
+        "date_a": "2026-10-29",
+        "value_a": 1.0,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2020-10-29",
+        "value_b": null,
+        "status": "date_shift",
+        "date_class": "date_shift_suspected",
+        "group": "date_shift",
+        "eid": {
+          "eid": "no_data",
+          "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+        }
+      }
+    ],
+    "undetermined": [
+      {
+        "fcode": "005471",
+        "field": "unit_nav",
+        "date_a": "2025-12-14",
+        "value_a": 1.0,
+        "source_b": "em_nav_snapshot",
+        "date_b": null,
+        "value_b": null,
+        "status": "undetermined",
+        "date_class": "undetermined",
+        "group": "undetermined",
+        "eid": {
+          "eid": "no_data",
+          "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+        }
+      },
+      {
+        "fcode": "005792",
+        "field": "unit_nav",
+        "date_a": "2026-09-21",
+        "value_a": 1.0,
+        "source_b": "em_nav_snapshot",
+        "date_b": null,
+        "value_b": null,
+        "status": "undetermined",
+        "date_class": "undetermined",
+        "group": "undetermined",
+        "eid": {
+          "eid": "no_data",
+          "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+        }
+      },
+      {
+        "fcode": "159110",
+        "field": "unit_nav",
+        "date_a": "2026-12-07",
+        "value_a": 101.6093,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2026-10-30",
+        "value_b": null,
+        "status": "undetermined",
+        "date_class": "undetermined",
+        "group": "undetermined",
+        "eid": {
+          "eid_rows": 13,
+          "eid_on_date_a": 101.6093,
+          "eid_matches_value_a": true,
+          "eid_dates_with_same_value": [
+            "2026-12-07"
+          ]
+        }
+      },
+      {
+        "fcode": "159111",
+        "field": "unit_nav",
+        "date_a": "2026-12-07",
+        "value_a": 102.6484,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2026-10-30",
+        "value_b": null,
+        "status": "undetermined",
+        "date_class": "undetermined",
+        "group": "undetermined",
+        "eid": {
+          "eid_rows": 13,
+          "eid_on_date_a": 102.6484,
+          "eid_matches_value_a": true,
+          "eid_dates_with_same_value": [
+            "2026-12-07"
+          ]
+        }
+      },
+      {
+        "fcode": "159112",
+        "field": "unit_nav",
+        "date_a": "2026-12-07",
+        "value_a": 102.4589,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2026-10-30",
+        "value_b": null,
+        "status": "undetermined",
+        "date_class": "undetermined",
+        "group": "undetermined",
+        "eid": {
+          "eid_rows": 13,
+          "eid_on_date_a": 102.4589,
+          "eid_matches_value_a": true,
+          "eid_dates_with_same_value": [
+            "2026-12-07"
+          ]
+        }
+      },
+      {
+        "fcode": "159113",
+        "field": "unit_nav",
+        "date_a": "2026-12-07",
+        "value_a": 102.4413,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2026-10-30",
+        "value_b": null,
+        "status": "undetermined",
+        "date_class": "undetermined",
+        "group": "undetermined",
+        "eid": {
+          "eid_rows": 13,
+          "eid_on_date_a": 102.4413,
+          "eid_matches_value_a": true,
+          "eid_dates_with_same_value": [
+            "2026-12-07"
+          ]
+        }
+      },
+      {
+        "fcode": "159115",
+        "field": "unit_nav",
+        "date_a": "2026-12-07",
+        "value_a": 101.5419,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2026-10-30",
+        "value_b": null,
+        "status": "undetermined",
+        "date_class": "undetermined",
+        "group": "undetermined",
+        "eid": {
+          "eid_rows": 13,
+          "eid_on_date_a": 101.5419,
+          "eid_matches_value_a": true,
+          "eid_dates_with_same_value": [
+            "2026-12-07"
+          ]
+        }
+      },
+      {
+        "fcode": "159116",
+        "field": "unit_nav",
+        "date_a": "2026-12-07",
+        "value_a": 102.6646,
+        "source_b": "em_nav_snapshot",
+        "date_b": "2026-10-30",
+        "value_b": null,
+        "status": "undetermined",
+        "date_class": "undetermined",
+        "group": "undetermined",
+        "eid": {
+          "eid_rows": 13,
+          "eid_on_date_a": 102.6646,
+          "eid_matches_value_a": true,
+          "eid_dates_with_same_value": [
+            "2026-12-07"
+          ]
+        }
+      }
+    ],
+    "missing": [
+      {
+        "fcode": "003443",
+        "field": "unit_nav",
+        "date_a": null,
+        "value_a": null,
+        "source_b": "em_nav_snapshot",
+        "date_b": null,
+        "value_b": null,
+        "status": "missing",
+        "date_class": "missing",
+        "group": "missing",
+        "eid": {
+          "eid": "no_data",
+          "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+        }
+      },
+      {
+        "fcode": "006922",
+        "field": "unit_nav",
+        "date_a": null,
+        "value_a": null,
+        "source_b": "em_nav_snapshot",
+        "date_b": null,
+        "value_b": null,
+        "status": "missing",
+        "date_class": "missing",
+        "group": "missing",
+        "eid": {
+          "eid": "no_data",
+          "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+        }
+      },
+      {
+        "fcode": "021487",
+        "field": "unit_nav",
+        "date_a": null,
+        "value_a": null,
+        "source_b": "em_nav_snapshot",
+        "date_b": null,
+        "value_b": null,
+        "status": "missing",
+        "date_class": "missing",
+        "group": "missing",
+        "eid": {
+          "eid": "no_data",
+          "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+        }
+      },
+      {
+        "fcode": "021834",
+        "field": "unit_nav",
+        "date_a": null,
+        "value_a": null,
+        "source_b": "em_nav_snapshot",
+        "date_b": null,
+        "value_b": null,
+        "status": "missing",
+        "date_class": "missing",
+        "group": "missing",
+        "eid": {
+          "eid": "no_data",
+          "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+        }
+      },
+      {
+        "fcode": "022828",
+        "field": "unit_nav",
+        "date_a": null,
+        "value_a": null,
+        "source_b": "em_nav_snapshot",
+        "date_b": null,
+        "value_b": null,
+        "status": "missing",
+        "date_class": "missing",
+        "group": "missing",
+        "eid": {
+          "eid": "no_data",
+          "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+        }
+      },
+      {
+        "fcode": "022872",
+        "field": "unit_nav",
+        "date_a": null,
+        "value_a": null,
+        "source_b": "em_nav_snapshot",
+        "date_b": null,
+        "value_b": null,
+        "status": "missing",
+        "date_class": "missing",
+        "group": "missing",
+        "eid": {
+          "eid": "no_data",
+          "error": "ParseError: EID-01 该代码在窗口内没有披露值"
+        }
+      }
+    ]
+  }
+}

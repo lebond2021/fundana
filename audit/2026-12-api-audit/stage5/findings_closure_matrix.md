@@ -1,0 +1,402 @@
+# 缺陷关闭矩阵（findings_closure_matrix）
+
+对象：第四阶段 `remaining_findings.md` 的 F-01…F-23，加上 Stage 5.1 新增的 F-24…F-29、Stage 6.2 新增的 F-30…F-36、Stage 6.3 新增的 F-37/F-38/F-39、Stage 6.4 新增的 F-40…F-44、Stage 6.5 新增的 F-45（共 **45 项**；最新统计与三态见文末「Stage 6.4 更新」与「Stage 6.5 更新」，后者覆盖 F-37/F-39/F-42/F-44/F-45/F-10 与融合层三态）。
+判定标准（用户口径）：**FIXED 必须有实际修复代码 + 通过的验证证据**，只有方案或日志不算。
+生成时间：2026-12-08 17:05；Stage 5.1 修订 2026-12-08 23:00；部署后修订 2026-12-08 23:55（Asia/Shanghai）。
+状态统计（历史快照，**39 项** = F-01…F-39；**最新统计以文末「Stage 6.5 更新」为准 = 45 项：FIXED 37 / PARTIAL 2 / OPEN 2 / 观察 1 / BY-DESIGN 1 / BY-ROOT-CAUSE 1 / DEFERRED 1**；Stage 6.4 的 44 项口径 FIXED 37 / OPEN 4 已被 Stage 6.5 取代）：**FIXED 36 / OPEN 1（F-29 备份哈希性能项）/ BY-DESIGN 1（F-34，业务语义，非缺陷）/ DEFERRED 1（F-21 Docker Desktop 无人值守）/ PARTIAL 0**。F-38 的成规模误判经定位是 F-39（采集层幻影行）的**症状**，F-39 修复后同一回放不再出现，故 F-38 按「根因修复」关闭，残留口径风险另注。
+
+> **Stage 6.3 逐项核对（2026-12-09 17:15）**：用户 §六.1 建议的「FIXED 32 / PARTIAL 1（F-30）/ OPEN 1（F-29）」基于上一轮报告状态；本轮 F-30 **第一层**已实际实现（`daily.previous_effective_date` 取 `runcontext.latest_published` 的 nav_as_of）并在真实 gen96 副本上两次实测 `controlled_skip / no_new_effective_date`，故 F-30 由 PARTIAL 转 FIXED（生产未生效另记三态）。同时新增 F-37（已修）与 F-38。**17:50 追加**：F-38 的根因定位为 F-39（B1 快照收盘后 showday 标签超前一天，采集层写出幻影行），已在 `collect.py` 修复并用 rc27 回放验证（库内无 12-09 行、date_issue 22.15%→0.38%、发布 gen95 成功），F-38 随之关闭；新增 F-39 计入总数，故最终为 39 项、OPEN 1（F-29）。**FIXED ≠ 生产生效**，三态见文末 Stage 6.3 表。
+
+> **Stage 6.2 更新（2026-12-09 14:00，rc19）**：F-30 由 OPEN 转 **FIXED（代码+隔离验证）**——第一层改为「采集后按正式数据/配置/指标/筛选输入指纹判定」，第二层签名去掉 `universe.context_id`（身份不是内容）；真实 0050 生产副本 daily4 实测 `publish_skip / no_material_change / previous_generation 99`，无新增 publication。F-34 判定为**业务语义而非缺陷**：`prev_publication_id` 指「上一不同业务日（净值日）的快照」，gen96→gen94 合法（详见 F-34 段）。F-35 追加 `generation_state_mismatch` 硬拦截（DB 与 state 不一致默认报错，需显式 `FUNDANA_ALLOW_GENERATION_GAP` 才放行），不再用「取最大值」掩盖状态错配。F-31/F-32/F-33/F-35 仍是**代码已修、生产未生效**。
+
+> 修订说明（三处口径纠正，用户 m06012 §四 要求）：
+> 1. 17:05 版摘要写"FIXED 20 / PENDING 2"，但总表逐行数出来是 FIXED 22 + DEFERRED 1 —— 以总表逐行计数为准。Stage 5.1 新增 F-24…F-27 四项并全部修复，故本轮为 **FIXED 26 / DEFERRED 1**。
+> 2. **FIXED ≠ 生产风险已消失**。本文件新增"三态记录"：代码实现 / 隔离验证 / 生产生效，任何一列为 ✗ 都不得在对外材料里说"已解决"。
+> 3. 测试数：第四阶段基线 907 → rc11 时点宿主 **1,044 收集 / 11 跳过 / 1,033 通过**、镜像内 1,044/12/1,032；**部署后最终态（rc13）镜像内 1,049 收集 / 12 跳过 / 1,037 通过（300.4s）**，宿主计数相同（1,049 收集 / 11 跳过 / 1,038 通过）。净增 **142**（1,049−907）。“142 项专项”是 9 个新模块自身用例合计，与全量净增恰好同值但**不是同一概念**（新增模块用例 142 + 旧模块新增 3 − 早期被合并/替换的 3）。
+
+## 总表
+
+| ID | 级别 | 缺陷一句话 | 状态 | 关键证据 |
+| --- | --- | --- | --- | --- |
+| F-01 | P1 | 门禁按 `nav_as_of` 取校验，当日 17,062 行未进门禁 | FIXED | 批次化 + `validation_batch/validation_context`；事故行回放双 block；G6 实测 pass（批次 daily-c0221cc5709bb813 / 17,061 行） |
+| F-02 | P1 | soft 排在日期判定前，3,133 条错位被吞 | FIXED | 分支重排 + `date_class` + 证据分级（F-25） |
+| F-03 | P1 | `run_context` 主键=业务日，可被覆盖 | FIXED | `run_context_v2`/`universe_scope_v2` append-only；test_run_snapshot 9 项；G6 实测 context e0543a83… |
+| F-04 | P1 | 有效净值日双口径 + `or nav_date` 伪造 | FIXED | 三池 `coverage_report`；`as_of=ctx["nav_as_of"]`，为空即失败；G6 实测 90.99% |
+| F-05 | P1 | 236 只新基金永久排除、覆盖率虚高 | FIXED | `no_nav_never` 进分母；`unknown_lifecycle` 单列+冲突码；G6 实测 no_nav_never 40 / unknown 99 |
+| F-06 | P1 | 缺口发现三盲区、gave_up 当已解决 | FIXED | `discover_gaps` 三类扫描 + 优先级/退避；G6 实测入队 2,098（historical 1,486 / missing 473 / never 139） |
+| F-07 | P1 | 阈值"有一个非空即可用"，k=5 吞缺项 | FIXED | 7 项必要阈值 + `threshold_availability`；G6 实测冻结 42 条阈值 |
+| F-08 | P1 | 无 PIT，历史筛选可用未来指标 | FIXED（能力有限） | `metrics/pit.py` 四级证据 + 门禁 `pit_provenance`；见下方残留（季度快照有数据，逐日 PIT 没有） |
+| F-09 | P1 | 备份与生产同卷、无自动备份 | FIXED | `backup.py` + 卷外 `./backups` + 周期触发（与 daily 解耦）+ 启动宽限；G1 生产备份 23m7.5s 通过 |
+| F-10 | P1 | 5,729 行 raw 缺失、5,272 行仍标 ok | FIXED | `raw_evidence_gap` + 巡检 + 合法重取（新 sha/新时间）+ `origin/replaces_sha`；G6 实测 original 91,440 / refetch 13 |
+| F-11 | P1 | daily 无跨进程互斥 | FIXED | `lock.py` DB 锁 + fence + 心跳（主连接 beat）+ 过期接管；G6 实测 fence=1、心跳推进到 22:23:50 |
+| F-12 | P2 | guard 仅全空才查，正式榜 0 被观察榜掩盖 | FIXED | `formal_only` 判据 + 单榜三态（合法空/未评估/计算失败）；G6 实测 enhanced_empty 为合法空榜 warning |
+| F-13 | P2 | verify 只看 validated.json | FIXED | `verify_db` 五方比对 13 类问题码；`verify --db`；G6 实测 ok=true |
+| F-14 | P2 | 无官方回滚，改指针/改号即可"回滚" | FIXED | `forward_republish` + 历史指纹 + `publication_recovery` |
+| F-15 | P2 | freeze_skipped 不落库、batch 不含配置指纹 | FIXED | 0047 `freeze_status` + `resolve_batch_id` + `load_frozen(config_hash)` |
+| F-16 | P2 | 健康页与门禁双口径、不告警 | FIXED | `_nav_block` 重写 + 三池字段 + `ctx_vs_recomputed` 冲突；G6 health/daily 200 |
+| F-17 | P2 | 镜像卫生（`.env`/`.git`/audit 残留、无 label） | FIXED | hygiene 三模式 + Dockerfile LABEL + 构建期门禁；最终镜像 rc11 121 py 全等 |
+| F-18 | P2 | 文档自相矛盾（P1 数量、87.77% 语义、92.78%） | FIXED | 三处就地校正 + 附录 B + 本文件三处口径纠正 |
+| F-19 | P2 | 跨源统计失真（批次、pair_kind、双计、missing） | FIXED | `_check_id` 带批次 + vendor 判定 + DELETE 本批 + legacy 单列；G6 实测跨源 1,415 行 / 93 交易日 / 不一致 0.07% |
+| F-20 | P2 | require_cross_source=false 长期无独立样本 | FIXED | `coverage_alarm` + 健康页 `cross_source` 块（配置未改） |
+| F-21 | P3 | Docker Desktop 随登录启动 | DEFERRED | 需 Windows 服务/WSL2 systemd，属基础设施决策；不阻塞上线，但"无人值守"不得宣称已验证 |
+| F-22 | P3 | 同日重跑沿用旧阈值线 | FIXED | 同 F-15 |
+| F-23 | P3 | 4 批历史毒化行 | FIXED | 三重防御：全局全 NULL / 风格全 NULL / 指纹不符 均不加载 |
+| **F-24** | P1 | `collect_status` upsert 漏 `nav_date_md`/`observed_at`，同日二次采集把日期写旧 | FIXED | 原始响应逐行比对 27,314 条日期不符、值 0 不符；修复后 G6 实测 stale_snapshot_date 0 |
+| **F-25** | P1 | 数值精确匹配被当作日期错位硬证据（债基连续多日同值） | FIXED | confirmed 需第三方/可靠日期字段，value_only → suspected；实测 10.15% 相邻日对完全同值、最长连续 13 日 |
+| **F-26** | P2 | `publication.context_id` 未落库，发布↔上下文在库中断链 | FIXED | commit 写 context_id + 回归用例；隔离 daily 实测 gen95 曾为 NULL → 已定位并修 |
+| **F-27** | P1 | 后台心跳用第二条连接，WAL 快照失效导致 cross_check/metrics `database is locked` | FIXED | 对照实验：带心跳 25.0s 失败 / 不带心跳 25.3s 成功；改为主连接 `beat()` 后 G6 daily 250.3s 全阶段 ok |
+| **F-28** | P1（部署后暴露） | 调度器单线程跑 daily/备份期间完全不写心跳，`/api/v1/health/daily` 判 `scheduler` fail（生产实测 503，age 7,983s） | FIXED | `deploy/docker/scheduler.py` 新增 `run_with_beat(job, beat_fn, interval=POLL_SECONDS)` 守护线程每 30s 保活 + `beat(light=True)`；BeatDuringJobTest 3 项；rc12 上线后 health/daily 由 503 → 200 |
+| **F-29** | P3（性能） | `backup.create()` 副本落盘后立刻对整份 7.6GB 算 sha256，宿主 bind mount 上多花约 12 分钟（真规模备份 22m4s 中约一半是重复读） | OPEN | 功能正确（`verify()` 依赖该 sha），优化手段=边拷边算/增量哈希；不阻断上线，本轮按不扩范围未改 |
+| **F-36** | P1（上线阻断） | `db.migrate()` 用 `conn.executescript`：隐式 COMMIT + 逐句自动提交，多语句迁移中途失败留半套 schema 且不记账，重跑撞 `duplicate column name` | FIXED | `split_statements()` + 单事务逐条执行 + 失败整份回滚 + 记录同事务；真实 8GB 生产副本复位后 0051 应用 1.081s、幂等、失败注入回滚干净；`tests/test_migration_atomic.py` 6 项 |
+| **F-37** | P1（上线阻断） | 有效净值日判定分母含「从无净值的新基金」：12-09 业务日应披露池 8,742（含当日新入库 483 只），覆盖 7,771/8,742=88.96% < 90% → 有效日回退 2026-12-04 → 跨源校验拿 12-09 快照比 12-04 净值 → 大面积 suspected → 阻断发布 | FIXED（隔离验证） | `universe.py:259-278` 日期判定改用 `eligible`（有 `first_nav_date` 的成员）作分母，对外覆盖率口径不变；隔离副本 rc25/rc26 上同一库 `nav_as_of` 由 12-04 变 12-09；`tests/test_batch_c.py::test_effective_date_ignores_funds_without_any_nav` + `test_ops_health.py` 同步 |
+| **F-39** | P1（数据正确性） | B1 全市场快照在收盘后把 `showday[0]` 改成「今天」而净值仍是上一交易日 → `collect_nav_snapshot` 直接按 `showday[0]` 写库，给今天写一行「昨天的净值」，并把「前天的净值」写到昨天（双错一天）；最新有效净值日被污染，且让跨源校验把正常数据判成日期错位（F-38 的 1,909 条即其检出） | FIXED（批次判定）→ **PARTIAL（Stage 6.5）** | 证据：raw `3b558e01…`（fetched 2026-12-09T16:30:25+08:00，4.7MB）解压后 `showday "2026-12-09","2026-12-08"`、000003 cur 0.916 / prev 0.908；TX-03 同时刻 000003 12-07=0.9080、12-08=0.9160、无 12-09。修复 `collect.py::_snapshot_label_shift`（样本≥50、相等比例≥60% 判超前 → 按 showday[1] 写、不回补 prev）。验证：`tests/test_collect_snapshot_labels.py` 4 项；rc27 回放库内 12-09 行数 0、date_issue 0.38%、发布 gen95 `1435eda8…` |
+| **F-38** | P1（上线阻断） | `validate/cross.check_daily` 用 `src_snapshot_status(business_date)` 比 `fund_nav_daily(nav_as_of)`：上游快照当天只更新一部分时，未更新基金的值仍等于上一交易日净值 → 被 `alt_hits` 命中 → 归 `date_shift_suspected`。三次真实运行 1,909–1,923 只（22%）> `date_shift_ratio_max` 5% → `publication_blocked: validation_date_alignment` | **BY-ROOT-CAUSE（并入 F-39，不计 FIXED）** | 与 F-02 的区别：F-02 是库里无当日净值，F-38 是库里有当日净值而快照滞后；改分类会直接降低 date_issue，属禁止的「靠改分类降异常率」，需先设计证据门槛（nav(as_of) 存在 + 快照自报日期==上一交易日 + 独立渠道佐证）再评审 |
+
+## 三态记录（代码实现 / 隔离验证 / 生产生效）
+
+用户要求：**FIXED ≠ 生产风险已消失**。下表是三列记录；任何一列为 ✗ 都不得在对外材料里说"已解决"。
+
+> 本节表是 **2026-12-08 22:40（部署前）快照**，保留作历史。部署后的真实三态见文末「三态记录（部署后，2026-12-08 23:50）」。
+
+| ID | 代码实现 | 隔离验证 | 生产生效 |
+| --- | --- | --- | --- |
+| F-01 门禁读对证据 | ✓ gate/cross/runcontext | ✓ 事故行回放 block + G6 实测 pass | ✗ 未部署 |
+| F-02 soft 吞日期 | ✓ 分支重排 + 证据分级 | ✓ 3,133 条复现；修复后 0.98% | ✗ 未部署 |
+| F-03 快照不可变 | ✓ run_context_v2 | ✓ test_run_snapshot 9 项 + G6 context e0543a83 | ✗ 表尚未建 |
+| F-04 有效净值日单口径 | ✓ universe.coverage_report | ✓ HealthPoolTest + G6 90.99% | ✗ 未部署 |
+| F-05 新基金永久排除 | ✓ no_nav_never 进分母 | ✓ ThreePoolTest / G6 no_nav_never 40 | ✗ 真实 236 只待部署后审计 |
+| F-06 缺口发现盲区 | ✓ discover_gaps 三类 | ✓ DiscoverGapsTest + G6 入队 2,098 | ✗ 未部署 |
+| F-07 阈值可用性 | ✓ 7 项必要阈值 | ✓ TestThresholdAvailability + G6 冻结 42 条 | ✗ 未部署 |
+| F-08 PIT | ✓ metrics/pit.py + 门禁 | ✓ test_batch_d + G6 pit_provenance pass | ✗ 历史日仍会 block（见残留） |
+| F-09 备份 | ✓ backup.py + 周期触发 | ✓ G1 生产备份 23m7.5s + 恢复 817.6s | ✗ 生产首轮自动备份待跑 |
+| F-10 raw 证据身份 | ✓ origin/replaces_sha | ✓ RawEvidenceTest + G6 original 91,440 / refetch 13 | ✗ 生产巡检待部署后 |
+| F-11 互斥 | ✓ lock.py + fence + beat | ✓ test_daily_lock 6 + LockTest 13 + G6 实测 | ✗ 锁表尚未建 |
+| F-12 空榜 | ✓ formal_only + 作用域三态 | ✓ 21 项 guard 测试 + G6 enhanced_empty | ✗ 未部署 |
+| F-13 verify 联合校验 | ✓ verify_db 13 类问题码 | ✓ VerifyDbTest 4 项 + G6 ok=true | ✗ 未部署 |
+| F-14 官方回滚 | ✓ forward_republish | ✓ RecoveryTest 7 项 | ✗ 未部署 |
+| F-15/F-22 阈值批次绑定 | ✓ 0047 + resolve_batch_id | ✓ TestBatchConfigBinding | ✗ 未部署 |
+| F-16 健康双口径 | ✓ _nav_block 重写 | ✓ test_ops_health 47 项 + G6 health 200 | ✗ 未部署 |
+| F-17 镜像卫生 | ✓ hygiene + LABEL | ✓ 构建期拦截 + rc11 121 py 全等 | ✗ 生产容器仍是 1.0.1 |
+| F-18 文档矛盾 | ✓ 三处校正 + 附录 B | ✓ 本文件与 §8 校正 | — 文档项 |
+| F-19 跨源统计 | ✓ 批次/vendor/去重 | ✓ test_validation_batch 10 项 + G6 跨源 1,415 行 | ✗ 未部署 |
+| F-20 跨源告警 | ✓ coverage_alarm | ✓ test_batch_d | ✗ 未部署 |
+| F-21 无人值守 | ✗ 未改 | ✗ | ✗ DEFERRED |
+| F-23 历史毒化行 | ✓ 三重防御 | ✓ TestBatchConfigBinding | ✗ 库内仍留 4 批（有意保留） |
+| F-24 采集日期写旧 | ✓ collect_status upsert | ✓ 原始响应逐行比对 + 修复后 0 陈旧 | ✗ 未部署 |
+| F-25 日期证据分级 | ✓ cross.check_daily | ✓ 同值率实测 10.15% + G6 疑似 29/确认 0 | ✗ 未部署 |
+| F-26 publication.context_id | ✓ commit.py | ✓ test_commit_records_context_id + rc11 | ✗ 未部署 |
+| F-27 心跳连接 | ✓ lock.Lease.beat | ✓ 对照实验 + G6 250.3s 全阶段 ok | ✗ 未部署 |
+
+### 测试数口径
+
+- 第四阶段基线：**907** 项通过（skipped 11）。
+- Stage 5.1 宿主工作树：**1,044** 收集 / 11 跳过 / 1,033 通过（193.587s），**净增 137**；最终候选镜像 rc11 内 1,044 收集 / 12 跳过 / 1,032 通过。
+- 最终候选镜像内（rc11）：**1,044 收集 / 12 跳过 / 1,032 执行全 OK**（282.1s）。
+- 部署后最终态（rc13）：镜像内 **1,049 收集 / 12 跳过 / 1,037 通过**（300.355s）；净增 1,049−907 = **142**。
+- 口径提醒：镜像内比宿主多跳 1 项（zstd 命令行用例），所以"通过数"相差 1 属正常，不要当成失败。
+- 专项测试"142 项"指 9 个新模块自身的用例合计，与全量回归的净增数不是同一概念，不要相加。
+
+## 逐项证据与残留
+
+**F-01**｜`gate.evaluate` 新增 `validation_context`、`validation_batch`；`cross.batch_for_run` 精确定位本轮批次；`summarize(batch_id=…)` 唯一入口。证据：隔离回放（生产 12-08 快照）批次 `daily-d4d0b1bf0d34f51f` rows=17,062 → 门禁可读；事故运行无批次 → block；G6 实测 `daily-c0221cc5709bb813` 17,061 行 pass。残留：历史运行永久无批次，永远走 block（设计如此，不回填）。
+
+**F-02**｜分支顺序 `pass → alt_hits → soft → latest_v`；`date_class` 九值。证据：3,136 条 soft 中 3,133 条精确等于 12-07 净值（Stage 5.1 重放复现），`comparable` 8,218→5,085，`date_issue` **37.61%**（3,273/8,703）。**Stage 5.1 校正**：该 3,133 条的根因是我们自己的 upsert 写旧了 `nav_date_md`（F-24），不是供应商错位；修复后同一批数据 `date_issue` 0.98%（85/8,703）。数值命中另一日现记 `date_shift_suspected`（`evidence=value_only`），confirmed 需第三方来源或可靠日期字段（F-25）。残留：当前库无独立第三方净值源，confirmed 恒为 0。
+
+**F-03**｜`context_id=sha1("ctx|run_id|bd")[:32]`；`link_context` 独占绑定；`mark_status` 终态不可改写。证据：`tests/test_run_snapshot.py` 9 项 + G6 实测 context `e0543a83e1d3740072564ad9df3c78d7`（universe 8,228 / covered 7,487 / 90.99%）。残留：旧 `run_context`/`universe_scope` 表保留只读核对。
+
+**F-04**｜`universe.coverage_report` 的 `primary_pool="should_disclose"`；`current`（当天实际覆盖）与 `effective_date` 分开；`conflicts` 两种码。证据：`HealthPoolTest`；G6 实测 90.99%（应披露 8,228 / 覆盖 7,487）、筛选池 7,487（当日 100%）、监控池 9,215（84.23%）。残留：90% 门槛仍是配置值，未调。
+
+**F-05**｜`no_nav_never` 进 `should_disclose`；`unknown_lifecycle` 进分母并报冲突。证据：`ThreePoolTest`；G6 实测 by_reason included 8,088 / discovered_today 514 / lifecycle_liquidated 445 / no_nav_never 40 / stale_no_nav 28 / unknown_lifecycle 99 / grace_new_fund 1。残留：真实生产 236 只身份审计在部署后跑。
+
+**F-06**｜三扫描 + 优先级（base_pass=1 / 当日 5 / 历史 20 / never 50）+ 退避 + `gave_up_at`。证据：`DiscoverGapsTest` 5 项；G6 实测入队 2,098、gave_up 0。残留：`lookback_days` 默认 5 天，跨窗口历史缺口不自动发现。
+
+**F-07**｜7 项必要阈值全在才 `usable`。证据：`TestThresholdAvailability` 四态；G6 实测 `daily-2026-12-08-v11` 冻结 42 条、freeze_status=frozen。残留：`DYNAMIC_MIN_STYLE_N=15` 与 `k=5` 沿用原策略。
+
+**F-08**｜`pit.py` 四级证据 + `pit_provenance`。证据：`test_batch_d.py`；G6 门禁 pass（"指标来自 daily 快照 as_of=2026-12-08，7,861 只/20,163 行"）。**残留（口径纠正）**：`fund_metric_snapshot` **不是空表**——实测 248,763 行、8 个季度快照（2024-12-31…2026-09-30），`fund_metric_daily` 自 2026-12-01 起才有逐日行。所以能力边界是"季度快照 + end_date 截断 + 逐日表仅近 6 个交易日"，**不是完整历史 PIT**；历史日若只落到 `recomputed` 仍会 block，这是有意的。
+
+**F-09**｜`backup.py` 全链路 + 调度自动 + 健康三判据 + **reports↔DB 交叉核对**。证据（三组数字，不要混用）：
+- **错配体**（库 gen 93 / reports gen 94）：22m2s / 7,440,270,929B → 恢复后 `verify --db` 报 `run_mismatch`，证明交叉核对必要；
+- **一致体**（drill 库 gen 93 + gen93 reports）：21m40s / 7,529,287,843B → 恢复 770.6s、`verify --db ok`；
+- **G1 生产状态包**（本次上线用）：`20261208T205752-pre-1.0.2` / **23m7.5s（1387.5s）** / 7,621,335,629B / quick_check ok / reports 与 DB 同为 gen 94 / `out_inside_production_volume=false` / 已打 `PROTECTED` 标记。
+残留：保留策略只做了逻辑测试；备份与生产同盘（出卷但非异机），外置目标待定；`restore` 不自动解包 `raw.tar.gz`。
+
+**F-10**｜巡检 + 状态机（missing/external_file/recovered/unrecoverable）+ 重取新身份。证据：`RawEvidenceTest`；G6 实测 `origin=original` 91,440 / `refetch` 13，巡检 500 只扫描、20 次重取（12 成功 / 8 失败）。残留：**原始对象永久无法恢复**，只能保留 `missing` 标记；`refetch` 是"重新取得的替代响应"，不是恢复原对象。
+
+**F-11**｜`daily_lock` + `Lease` + `fence` + `LockLost`。证据：`test_daily_lock.py` 6 项 + `LockTest` 13 项；G6 实测 owner `f68183952372:12:32fed167`、fence=1、心跳 22:20:10→22:23:50、22:25:06 释放。残留：ttl 默认 1800s；SIGKILL 后最迟 30 分钟可被接管。
+
+**F-12**｜`formal_total==0` 即分类；单榜空三态（合法空 / 未评估 / 计算失败）。证据：`TestFormalBoardBlindSpot` 7 项 + `test_publish_guard` 21 项；G6 实测 `enhanced_empty`（"增强榜为空（逐只差项见 diagnostics/enhanced_near_miss.csv）"）+ `board_ratio not_applicable`，未被判成计算失败。残留：合法空榜白名单未新增业务白名单。
+
+**F-13**｜`verify_db`。证据：`VerifyDbTest` 4 项 + G6 `verify --db ok=true`（files 252 / db gen 94 / problems []）。残留：DB 侧只校验最新 generation 与榜单计数，不逐个 revision 重算 sha。
+
+**F-14**｜`forward_republish`。证据：`RecoveryTest` 7 项。残留：向前重发按当前库重建产物，不等同恢复归档 revision。
+
+**F-15/F-22**｜0047 + `resolve_batch_id` + `load_frozen(config_hash)`。证据：`TestBatchConfigBinding`。残留：历史批次名不带配置指纹。
+
+**F-16**｜`_nav_block` 重写。证据：`test_ops_health.py` 47 项；G6 `/api/v1/health/daily` 200。残留：`ctx_vs_recomputed` 容差 0.5pp 是经验值。
+
+**F-17**｜`hygiene.py` + `.dockerignore` + Dockerfile。证据：构建期真实拦截 `backups/drill/…/fundana.db`；最终镜像 rc11 121 py 全等、LABEL 齐（version=1.0.2-rc11 / revision=stage51-rc11）。残留：生产容器 `/app/.env` 需在部署新镜像后确认消失。
+
+**F-18**｜三处文档校正 + 附录 B + 本文件三处口径纠正（FIXED 计数、测试净增、备份耗时）。
+
+**F-19**｜`_check_id` 含批次、vendor 判 pair_kind、DELETE 本批、missing 独立统计、legacy 不进分母。证据：`test_validation_batch.py` 10 项；G6 实测 `daily-c0221cc5709bb813` 17,061 行（pass 16,546 / mismatch 0 / date_class 17,061）、跨源抽样 `cross_sample-5c51b5a45c15f9ca` 1,415 行（dj_nav，mismatch 1）。残留：`check_sample` 仍是 250 天抽样。
+
+**F-20**｜`coverage_alarm` + 健康块。证据：`test_batch_d.py`；G6 门禁 cross_source pass（1,415 行 / 93 交易日 / 不一致 0.07%）。残留：`require_cross_source` 仍 false。
+
+**F-21**｜DEFERRED。事实：Docker Desktop 29.9.3，引擎随用户登录启动。不阻塞本次上线，但"无人值守自动日更"不能宣称已验证。
+
+**F-23**｜三重防御（见 §F-15）。残留：4 批历史毒化行仍在库（全 NULL、n=9），保留作审计证据。
+
+**F-24**｜`collect_status` 的 `ON CONFLICT(business_date,code) DO UPDATE` 只更新值不更新 `nav_date_md`/`observed_at`，同日 07:30 与 13:25 两轮采集后值被刷成 12-07、日期仍停 12-04。证据：12-08 的 30,099 行只引用 2 个 raw（30,000 行 `775ed21dbe16` = 13:25:02 全市场快照 4,460,218B；99 行 `cca0e48edd60` = 07:30 旧 body）；逐行比对 date_mismatch 27,314 / value_mismatch 0 / match 2,785。修复：upsert 同时更新 `nav_date_md/name/type_text/min_purchase/fee_pct/flag_code/observed_at/raw_sha256`。验证：G6 实测 `stale_snapshot_date=0`。残留：历史轮次被写旧的日期无法回填（原始响应仍在 raw，可追溯）。
+
+**F-25**｜证据分级。`cross._raw_snapshot_dates` 优先用原始响应日期；`_third_party_confirms` 要求同日同值且来源非东财系；否则 `date_shift_suspected`。实测支撑：近 10 个交易日 8,282 只基金、91,529 个相邻日对中 **9,286 对（10.15%）数值完全相同**，4,090 只有过同值对，最长连续 13 个交易日同值——数值相等不能证明日期。另实测 `ambiguous_equal_dates=4,692`（同日 pass 但数值也命中另一日），仅计数不改判。
+
+**F-26**｜`commit()` 的 INSERT 不含 `context_id`，导致 gen95 的 `publication.context_id` 为 NULL（只能靠 run_id 反查 `run_context_v2`）。修复：INSERT/ON CONFLICT 都写 `context_id=run["context_id"]`；新增 `test_commit_records_context_id`。
+
+**F-27**｜`Lease` 原用第二条 sqlite 连接做后台心跳，每 30s 一次 commit 推进 WAL，使主连接的读快照失效，主连接下一次写立即 `SQLITE_BUSY`（`database is locked`），恰好打在 cross_check→metrics 窗口。证据：对照脚本 `stage51/snapshot_conflict.py`——带心跳 25.0s 失败（12 次 beat）、不带心跳 25.3s 成功写入 17,061 行。修复：删除后台线程，改主连接 `beat()`，在 6 个阶段边界调用。验证：G6 daily 250.3s 全阶段 ok。
+
+## 仍需用户确认（不属缺陷，属决策）
+1. 生产迁移窗口（0046–0050 迁移本身 2.06s，但含备份/验证/启动/首轮 daily，整体按 40 分钟估）。
+2. ~~是否重发 generation 94~~ → 已定：**不重发**。Gen 94（`20261208T132728-screen-4553f3`）是真实成功发布（base 3075/formal 160/发布 48），从未在新门禁下运行只是"新证据缺失"，不补造 context_id/validation_batch。
+3. 备份落盘位置与是否复制到外部磁盘（当前 `fund/backups/`，外置目标待定）。
+4. 镜像回退是否保留 1.0.0（已知 raw 兼容问题，建议只保留 1.0.1 与 1.0.2）。
+
+## 三态记录（部署后，2026-12-08 23:50 实测）
+
+前提事实：23:00:48 生产迁移到 schema `0050_publication_recovery.sql`（表 67→75）；23:01 首轮 `trigger=auto` daily 成功发布 gen95；23:39 切 rc12（D-1）；23:49 切 rc13（两条告警）。api 与 scheduler 同镜像 `sha256:83446bf2…`、RestartCount 0、healthy。
+
+| ID | 代码实现 | 隔离验证 | 生产生效 |
+| --- | --- | --- | --- |
+| F-01 门禁读对证据 | ✓ | ✓ | ✓ 首轮 daily 读 `validation_batch daily-b495ca2f5143d3dd`（17,061 行）与 `run_context_v2` 上下文，非旧证据 |
+| F-02 soft 吞日期 | ✓ | ✓ | ✓ 首轮 same_day 8,273 / suspected 29 / 确认 0 / 异常率 0.98% |
+| F-03 快照不可变 | ✓ | ✓ | ✓ 表已建，1 行 context（8,228 / 7,487 / 90.99%）已绑定 run |
+| F-04 有效净值日单口径 | ✓ | ✓ | ✓ health/daily 报「有效净值日 2026-12-08（池口径 8,228 只，覆盖 90.99%…）」 |
+| F-05 新基金永久排除 | ✓ | ✓ | ✓ unknown_lifecycle 99、no_nav_never 40 进分母并单列；新基金窗口 629 只（带净值 287） |
+| F-06 缺口发现盲区 | ✓ | ✓ | ✓ 生产队列 2,098（1,486/473/139），gave_up 0 |
+| F-07 阈值可用性 | ✓ | ✓ | ✓ 首轮冻结 42 条阈值、`freeze_status=frozen` |
+| F-08 PIT | ✓ | ✓ | 部分：当日 `pit_provenance` pass（7,861 只 / 20,163 行）；历史日只到季度快照，recomputed 仍 block（有意） |
+| F-09 备份 | ✓ | ✓ | ✓ 首轮自动备份 `20261208T230705-daily`（22m4s / 7,661,597,335B / verify ok / reports↔DB 同 gen95） |
+| F-10 raw 证据身份 | ✓ | ✓ | ✓ original 91,440 / refetch 13；health 报 488 条缺失（重取 12 / 失败 8） |
+| F-11 互斥 | ✓ | ✓ | ✓ `daily_lock` fence=1，run `daily-9c738d` 正常获取与释放（23:07:04） |
+| F-12 空榜 | ✓ | ✓ | ✓ `enhanced_empty` 判合法空榜 warning，门禁 blocks `[]` |
+| F-13 verify 联合校验 | ✓ | ✓ | ✓ 迁移后 `verify --db` ok=true |
+| F-14 官方回滚 | ✓ | ✓ | 未触发；入口随镜像上线 |
+| F-15/F-22 阈值批次绑定 | ✓ | ✓ | ✓ 首轮批次 `daily-2026-12-08-v11` 带 config 指纹 |
+| F-16 健康双口径 | ✓ | ✓ | ✓ health/daily 200（warn 仅 gap 与 raw_evidence） |
+| F-17 镜像卫生 | ✓ | ✓ | ✓ 生产容器即 rc13（122 文件与工作树全等），构建期 hygiene 通过 |
+| F-18 文档矛盾 | ✓ | ✓ | — 文档项，随本轮修订 |
+| F-19 跨源统计 | ✓ | ✓ | ✓ 首轮 `cross_sample-6e223a03833c536e` 1,415 行 / 93 交易日 / 不一致 0.07% |
+| F-20 跨源告警 | ✓ | ✓ | ✓ health/daily `cross_source` ok（近 7 天 1,440 条 / 61 业务日 / 0.00%） |
+| F-21 无人值守 | ✗ | ✗ | DEFERRED（Docker Desktop 随登录，本轮不改造） |
+| F-23 历史毒化行 | ✓ | ✓ | ✓ 4 批全 NULL 行仍在库，加载侧三重防御生效（有意保留） |
+| F-24 采集日期写旧 | ✓ | ✓ | ✓ 首轮 `stale_snapshot_date=0` |
+| F-25 日期证据分级 | ✓ | ✓ | ✓ confirmed 0 / suspected 29 / undetermined 55；`ambiguous_equal_dates=4,692` 只计数不改判 |
+| F-26 publication.context_id | ✓ | ✓ | ✓ gen95 `context_id=0e7bf9fc8c729c9ca404e2d7035924b6` 非空（gen94 保持 NULL） |
+| F-27 心跳连接 | ✓ | ✓ | ✓ 首轮 daily 326.6s 全程无 `database is locked` |
+| **F-28 调度器心跳停摆** | ✓ `run_with_beat` | ✓ BeatDuringJobTest 3 项 + 该文件 24 项 OK | ✓ 23:39 起 health/daily `scheduler` ok（心跳 7s），503 → 200 |
+| **F-29 备份重复哈希** | ✗ 未改 | — | OPEN（性能项，功能正确） |
+| **F-30 同日重复发布** | ✓ rc19（signature inputs + 采集后判定） | ✓ 真实 0050 副本 daily4 → publish_skip | 代码与隔离验证完成，**生产未生效**（rc13 仍在跑旧判定） |
+
+**统计（36 项，Stage 6.2 rc22 时点）**：FIXED 33 / OPEN 1（F-29 性能）/ BY-DESIGN 1（F-34）/ DEFERRED 1（F-21）；F-31/F-32/F-33/F-35 代码已修但**未部署**（生产仍每日抛 NameError、F-30 第二层仍失效、周末快照日仍进同日判定）。生产生效列除 F-08（部分）、F-14（未触发）、F-21/F-29/F-30/F-34 外全部 ✓。
+
+> 2026-12-09 追加 F-30（A 轨自然窗口暴露，P2，冻结期不改）。
+
+## F-28 / F-29 明细
+
+**F-28（P1，部署后暴露，已修）**｜现象：23:10 起 `/api/v1/health/daily` 503，唯一 fail 项「调度器心跳已 133 分钟未更新」（age 7,983s），而 scheduler 容器本身 healthy。根因：`deploy/docker/scheduler.py` 只在主循环迭代末尾写心跳；daily 子进程 326s + 自动备份 22m 全程阻塞主线程，心跳冻结在停机前 20:56:53。修复：`run_with_beat(job, beat_fn, *, interval=POLL_SECONDS)` 用守护线程每 30s 调 `beat(light=True)`（跳过查库），任务结束/异常即停并 join；daily 与两种备份都包起来。验证：`tests/test_docker_scheduler.py` 24 项 OK（新增 3 项）；rc12 生产切换后 health/daily 200、心跳 7s。
+
+**F-29（P3，OPEN，性能）**｜`fund/fundana/backup.py:166-167` 在 SQLite 副本落盘后立即对整份 7.6GB 算 sha256，宿主 bind mount 上等于把 7.6GB 再读一遍（copy 23:07→23:19、hash 到 23:29），22m4s 里约一半是这次重复读。功能正确且 `verify()` 依赖该 sha；优化方向 = 拷贝时同步喂 hashlib。本轮按「不扩大范围」不改。
+
+## 部署后新增决策项（不属缺陷）
+
+1. **日常备份是否带 `--include-raw`**：当前调度器 argv 未带，raw.tar.gz 只在迁移前包（74,302,460B）。加一行即每日带 raw（+74MB / +1–2 分钟），默认未改，等用户定。
+2. **备份外置目标**（NAS/异机）：能力已预留（`--out` 任意路径 + manifest `out_inside_production_volume`），目标未定。
+3. **F-29 优化**：是否为 22 分钟备份做增量哈希。
+
+
+**F-30（P2，2026-12-09 自然窗口暴露；Stage 6.2 已修，代码+隔离验证，生产未生效）**｜现象：gen95（12-08 23:01 补跑）与 gen96（12-09 07:30 自然窗口）的 `nav_as_of` 同为 2026-12-08，两次都 committed，门禁只给 `stale_publication` **warning**，不阻断。根因（已定位，非推测）：`daily.py` 的 controlled_skip 判定在**采集之前**执行，用的是上一轮快照覆盖率 7,771/8,754 = 88.77%（< 90% 门槛）→ 判定要跑；采集完成后按 bond 口径 7,502/8,228 = 91.18%，但有效净值日仍是 12-08。即**决策口径（快照/全池）与发布口径（bond/应披露池）不同源**。影响：多一次发布、覆盖率 +0.19pp、榜单成员基本不变（stable 56 / core 38 与 gen95 相同），不构成数据错误。处置：A 轨冻结期不改；下一小版本二选一 ——（a）把 controlled_skip 的覆盖率判据改成与发布口径同源（同一分母、同一 bond 过滤）；（b）采集后对「有效净值日未前进」二次判定为 controlled_skip。不构成数据错误。
+
+**Stage 6.2 处置（选 b 并加强，已落盘 rc19）**：
+
+1. 第一层——不再只看「有效净值日是否前进」，改为**采集/回补/计算全部完成后**用 `publish.signature` 比对四类业务输入指纹：`nav{date,rows,sha256}`（当日全量 unit_nav）、`universe{hash,size,covered}`、`metric{rows,max_end}`（**刻意不含 computed_at**，否则每次重算都误判变化）、`thresholds{batch_id,rows,created_at}`；无变化 → `stage=publish_skip / status=controlled_skip / reason=no_material_change`，不提交发布。合法修订（净值被上游修正、阈值批次变化）仍会发布，不会被「净值日期相同」一刀切掉。
+2. 第二层（同日重复发布）——`signature.compute(business_date=nav_date)` 接入 daily；`diff()` 增 `inputs` 差异项。
+3. **修掉的真实缺陷**：`input_digests()` 原先把 `universe.context_id` 计入指纹，而 `context_id = sha1("ctx|run_id|bd")` 每轮都变 → 同日重跑永远 `material_change`。隔离卷 p62 的 daily2 因此仍发布 gen98（`publish_precheck` 同时报 `duplicate_of_current`）。修复后 `input_digests` 的 universe 只留 `{hash,size,covered}`；`tests/test_publish_signature.py` 增 `test_context_id_change_alone_is_not_material`。
+4. **验证（真实 0050 生产副本，rc19，无 --force）**：daily3 发布 gen99（旧格式签名与新格式不一致，预期）；daily4 → `publish_skip / reason=no_material_change / previous_generation=99`，DB `max(generation)=99 / count=98` 未新增；直接重算签名与已存一致（`46f3876b…`），把一只基金 `unit_nav +0.0001` 后签名变化且 `diff.changed=["inputs"]`。
+5. **生产生效状态**：✗ 未部署（生产 rc13 仍是旧判定；F-32 的 `signature_error` 也在生产持续发生）。
+
+## Stage 6 追加（2026-12-09，B 轨发现，不影响 F-01…F-30 判定）
+
+| 发现 | 级别 | 内容 | 归属 |
+|---|---|---|---|
+| 缺口队列饥饿 | P2 | `ops_health.take_gaps` 按 `priority, gap_date, attempts, fcode LIMIT 200`，`missing_on_as_of`(1/5) 与 `never_nav`(50) 占满配额 → `historical_gap`(20) 1,486 行 attempts 恒 0 | Stage 6 §7.3，待用户确认是否修 |
+| 伪缺口 99.06% | P2 | `historical_gap` 1,472/1,486 行是周披露基金的非披露日（相邻净值间隔中位数 7 天）；腾讯/蛋卷在同样日期同样无数据（0/48） | Stage 6 §7.2 |
+| 覆盖率口径 | P2 | 朴素 92.66% vs 按披露节奏有效覆盖 98.66%；未覆盖 594 只中 502 只 last_nav 在 7 天内 | Stage 6 §8 |
+| EID 披露时刻 | 不可验证 | `uploadDate`/`importDatetime` 实测为空 | Stage 6 §4 |
+| **F-31 中债基准静默停更** | **P1** | `Fetcher.post_form` 用了未声明的 `raw_origin`/`raw_replaces` → 每次 chinabond 采集抛 `NameError`，被 `collect_index` 兜成"某源失败"，上游真实错误（HTTP 405）也被掩盖；`CBC_CFZS_00` 停在 2026-12-07（6,234 行），门禁 `benchmark_index` 只在 >10 天时告警，10 天内完全静默 | 已修（工作树）+ test_fetch_cache 3 项；**未部署** |
+
+## F-32 / F-33 / F-34 / F-35 明细（Stage 6.1，2026-12-09）
+
+**F-32（P1，已修未部署）｜F-30 第二层从未生效**：`fund/fundana/publish/signature.py` 的 `board_members()` 只查 `screen_board_member`，而该表在生产与迁移后的库里**都不存在**（榜成员在 `screen_pick`，列 run_id/board/rank/fcode）。于是 `signature.compute` 恒抛 `sqlite3.OperationalError: no such table`，被 daily 记成 `signature_error`，F-30 的"同日无实质变化就 controlled_skip"永远不触发。
+- 证据（隔离集成 rc14，10:01/10:0x）：daily_first → gen95；daily_second **status=success，无 reason、无 controlled_skip** → gen96，precheck 只报 `duplicate_of_current` warning，gen95/gen96 榜单 diff 为空。这与生产 12-09 07:30 的重复发布同形态。
+- 修复：`board_members` 先查 `screen_board_member`，`sqlite3.OperationalError` 时回退 `screen_pick`（生产路径）。测试 `tests/test_publish_signature.py` 9 项（新增 `test_board_members_fall_back_to_screen_pick`）。
+- 残留：F-30 第一层（采集前用快照覆盖率做跳过判定，分母与发布口径不同源）仍未改，属下一小版本决策项。
+
+**F-33（P2，已修未部署）｜非交易日快照日期被当成日期错位**：生产批次 `daily-b03e4513f241c4ae` 的 28 条 `date_shift` 抽样 20 条里，**9 条 `date_a` 是周六/周日**（2026-09-27、2026-03-08×2、2026-03-01、2026-04-26×2、2026-10-11、2026-06-27、2026-09-12）。非交易日不可能有正式净值 → 根因是 E3 快照的 MM-DD 字段本身不可用，不是"数值属于另一交易日"。EID 复核：这 20 条里 9 条官方有该日披露行但无净值、10 条官方窗口内没有该日、1 条为货基形态（shareNetValue 恒 0.0000）。
+- 修复：`fund/fundana/validate/cross.py` 在 `check_daily` 加前置判定——`date_a` 非交易日且非货币基金 → `status=undetermined`、`basis=non_trading_snapshot_date`、`reason=snapshot_date_not_trading`，不再参与同日比较与 alt 命中。测试 `tests/test_validation_batch.py` 新增 `test_weekend_snapshot_date_is_unverifiable`（16 项全 OK）。
+- 配套：`ALT_WINDOW_DAYS=10` 窗口，跨年同月同日同值（如 2016-09-27 的 1.0000）不再算命中。
+
+**F-34（P2，Stage 6.2 定性为 BY-DESIGN，非缺陷）｜publication tracker 指针语义**：隔离集成曾观察到 gen96 的 `prev_publication_id` 指向 gen94，而它 supersede 的是 gen95。生产只读核对（`screening_snapshot` / `screening_tracker_event`）：gen96 的全部事件 `prev_publication_id=48069f31…(gen94)`，`tracker_top.appearances=16` 与 `snapshots_total=16` 相等（未被同日重发灌水）。
+
+结论：`prev_publication_id` 的语义是**「上一不同业务日（净值日）的快照」**，不是「上一代 publication」。gen95 与 gen96 同为 nav 12-08，按业务日只保留最后一份，因此 gen96→gen94 合法。代码依据：`fund/fundana/tracker.py` 的 `_rebuild()` 按 `business_date` 去重（`by_date[snap["business_date"]] = snap`，后写覆盖前写）、`_apply_snapshot()` 的 `prev_id = prev["publication_id"]` 取上一份 kept 快照。
+
+处置（rc19 已落盘）：`_apply_snapshot` docstring 写明该语义；两条事件 `detail_json` 增 `prev_basis`（`prev_business_date_snapshot`/`none`）与 `prev_business_date`，使「上一发布版本」与「上一交易日版本」在数据层可区分；`tests/test_tracker.py::test_event_records_prev_basis_and_business_date` 覆盖。同日多次发布不虚增持有天数/换手率/连续入榜次数的证据见 `production_acceptance_log.md` §8（gen95 与 gen96 六榜成员完全一致，entered=left=0）。
+
+## F-31 明细（Stage 6.1 隔离测试发现的生产缺陷）
+
+**现象**：隔离 daily（rc14 + 工作树，2026-12-09 10:01）的 `index` 阶段 `ok=false`，`chinabond` 段 `{"status":"exception","error":"name 'raw_origin' is not defined"}`。同一形态在生产 12-09 07:30 的 `run_stage`（run `20261209T073001-daily-bf3406`，seq 3）里一模一样 —— 也就是说 **rc13 生产每天在同一个地方失败**。
+
+**根因**：`fund/fundana/fetch/http.py:204` 的 `post_form()` 签名没有 `raw_origin`/`raw_replaces`，但函数体第 247/259 行把它们传给了 `db.put_raw(..., origin=raw_origin, replaces_sha=raw_replaces)`（这两个参数是 F-24 给 `get()` 加 raw 身份时引入的，只改了 `get`）。POST 成功路径与 >=400 路径都会抛 `NameError`：
+
+- 成功路径 → 整批数据丢弃，`CBC_CFZS_00` 不更新；
+- 错误路径 → 真实 HTTP 状态被 `NameError` 掩盖，`source_state.last_error` 留下的是 `HTTP 405`（`GET` 该 URL 才 405），让人误判为接口下线。
+
+**生产影响**：`market_index_daily` 里 `CBC_CFZS_00` 6,234 行、最新 2026-12-07，`source_state` 显示 `last_success_at 2026-12-07T21:30:57`、`consecutive_failures 4`。基准冻结 → 报告第 6 节只能用 ETF 参考；`gate.benchmark_index` 是 warn 且阈值 10 天，所以 12-08/12-09 两轮都显示 `pass`（"距 1 天"），**静默**。
+
+**修复**：给 `post_form` 补 `raw_origin: str = "original"` / `raw_replaces: str | None = None` 两个关键字参数并透传；新增 `tests/test_fetch_cache.py::PostFormOriginTest` 3 项（签名含两参 / 成功路径把 origin 落进 `raw_object` / 405 时 status=http_error 且 http_status=405，不再被 NameError 掩盖）。宿主实测（`.hashtmp/cb_smoke.py`，临时库 + 真实网络）：`business_ok=True`、155,238 字节、解析 6,235 行、2002-01-04…2026-12-08。
+
+**同类扫描**：`audit/2026-12-api-audit/stage6/undef_scan.py`（作用域感知的未定义名扫描）对 `fundana/` + `deploy/docker/` 共 134 个文件跑出 **0 个**同类问题（`undef_scan_result.txt`）。它抓不到 F-31 的原始形态（因为 `raw_origin` 是 `get()` 的参数），但能证明没有第二处"名字根本没定义"的漏洞。
+
+**处置建议**：随下一次小版本部署；部署后首轮 daily 会把 2026-12-08 起的缺口补齐（该接口一次返回全历史 6,235 行，不需要单独回补脚本）。
+
+
+**F-35（P1，代码已修，未部署）｜publication generation 只信 reports 卷**：`publish/commit.py` 原来只读 `publication_state.json` 的 generation 再 +1。reports 卷为空或丢失（只恢复 DB、换新卷、演练卷）时从 0 起算，于是 DB 里已有 94 代的库写出 `generation=1`，`publish_verify` 立刻报 `generation_mismatch: state=1 db=94` 并让整轮 daily exit=1（隔离卷 iso62 实测）。修复：DB `MAX(generation)` 与 state 取最大值 +1，返回值增 `generation_source`/`state_generation_gap`。验证：`tests/test_publish_generation.py` 3 项；iso63 端到端无 `--force` daily 发布 gen95 `dc416a58891a40b8976e4bfe9f893ebd`、`publish_verify` ok、problems=[]。
+
+## Stage 6.2 增补证据（2026-12-09 14:20–15:05，rc19，均未部署生产）
+
+| 项 | 结果 | 产物 |
+|---|---|---|
+| TX-01 容灾影子（350 只 / 9 请求 / 0 失败） | screening **200/200 同日同值、mismatch 0**；missing_on_as_of 60/60 值早于当日、never_nav 40/40 无行 → **同日缺口可补 0**；p50 142ms | `stage6/tx_shadow_result.json`、`tx_shadow_analysis.json` |
+| TX-03 长历史缺口回补（38 请求 / 0 失败） | 18 只 / 46 个真实缺口日 **可补 0**；缺口日腾讯同样无数据（例 006045 数据到 12-08 但 12-07/04/03/02 缺失）→ 未披露而非渠道缺失 | 同上 |
+| 全量状态包演练（rc19，含 reports+raw+state） | 14:00:43→14:24:30（**1,427s**）、**8,338,282,777B**、DB gen99 / schema 0051 / quick_check ok、reports gen99 `consistent_with_db=true`、`out_inside_production_volume=false`；`--verify` **ok=true / problems=[]** | `fund/backups/20261209T140043-rc19-rehearsal/`、`.hashtmp/p62_verify.log` |
+| 0051 缺口重分类（生产副本，可复现） | 2,087 行 → not_expected 1,362 / not_due 510 / due 215；旧排序 top200 = missing 200 / historical 0 / never 0；新配额两轮消费 215 = 110/57/48 | `stage6/gap_reclass_result.json` |
+| 候选镜像差异 | rc16→rc17 仅 `fundana/validate/cross.py`；rc18→rc19 仅 `fundana/publish/signature.py`；rc17→rc19 共 9 文件 | `stage6/stage6_production_readiness.md` §2.1 |
+| 状态包隔离恢复（新卷 `fundana-p62-restore`） | `ok=true / problems=[]`；restore_s **795.7** / db_copy_s 601.5 / reports_extract_s 4.1 / state_extract_s **1.9**；recovery_point gen99 / nav 12-08 / schema 0051 / reports_generation 99 / `reports_consistent=true`；report_files **8,873**；startable true | 本表同源命令，见 readiness §3.2 |
+| 恢复体真实 HTTP（rc19，18091） | 10 接口：9 个 200；`health/daily` 503 的**唯一 fail 项 = scheduler 心跳未更新**（隔离容器无调度器），run/nav/publish 均 ok；`publications/current` 200 = `05d7f6d7…`、`report/current` 200 = run `20261209T135646-screen-54a57e`、`universe/coverage` bond_funds 9,215 | readiness §3.2 接口表 |
+| 迁移原子性 / 失败恢复（F-36，rc21 引入 / rc22 复证） | 真实 8GB 副本复位 0050 → rc21 `bootstrap --migrate` **1.081s**、rc22 **1.125s** 应用 0051、四列+索引回归、行数 2,113 不变、`verify --db` ok；再跑 `迁移: 无新增`；失败注入 `duplicate column name: y` 后 `t_bad_mig` 不存在、`schema_migration` 无 0099、行/列/quick_check 全不变 | `tests/test_migration_atomic.py` 7 项（含调用方事务内不嵌套）；readiness §3.5 |
+| 备份镜像身份记录（m08764 §二.3） | `compose.yaml` 注入 `FUNDANA_IMAGE`/`FUNDANA_IMAGE_ID`（默认 unknown），manifest `app` 段记录；新增单测 `test_manifest_records_image_identity_from_env`（`test_batch_e` 45 项 OK） | `fund/compose.yaml`、`fund/tests/test_batch_e.py` |
+| compose 镜像可覆盖（m08764 §三.3） | `image: ${FUNDANA_IMAGE:-fundana:1.0.2}`；`docker compose config` 默认渲染 3 处 `fundana:1.0.2`，`FUNDANA_IMAGE=fundana:1.0.2.1` 渲染 3 处 1.0.2.1 | 实测输出，见 readiness §5 |
+
+**F-29 仍未关闭（OPEN，性能）**：本轮在真实规模上量化了代价 —— 8.34GB 状态包的 `backup --verify` 单次要重读全量（sha256 + DB quick_check），宿主 bind mount 上约 11 分钟；`restore` 内部还会再 `verify` 一次，等于恢复前多读一遍。功能正确、结果是可用的，但耗时属性能项，未在本轮优化。
+
+## Stage 6.3 三态记录（2026-12-09 17:15，rc26，未部署生产）
+
+| ID | 代码实现 | 隔离验证 | 生产生效 |
+| --- | --- | --- | --- |
+| F-30 第一层 | ✓ `daily.previous_effective_date` 取 `runcontext.latest_published` 的 nav_as_of | ✓ gen96 副本两次 `controlled_skip / no_new_effective_date`（prev_effective 2026-12-08，source=run_context） | ✗ rc13 仍用 freshness 口径 |
+| F-37 有效日分母 | ✓ `universe.py:259-278` eligible 分母 | ✓ 隔离副本 nav_as_of 由 12-04 变 12-09；test_batch_c 新增用例 | ✗ 生产仍 12-04 |
+| F-38 日期对齐 | ✓ 根因 F-39 已修（`collect.py::_snapshot_label_shift`） | ✓ rc27 回放 22.15%→0.38%、发布成功 | ✗ 生产仍 rc13 |
+| F-39 快照标签超前 | ✓ `collect.py::_snapshot_label_shift` + 4 项测试 | ✓ rc27 回放无 12-09 行、gen95 发布成功 | ✗ 生产仍 rc13 |
+| F-31 中债指数 | ✓ `http.post_form` 补 raw_origin | ✓ 隔离 daily `chinabond ok=true` 6,235 行 | ✗ 生产 index 仍 `name 'raw_origin' is not defined` |
+| F-32/F-33 | ✓ | ✓ signature board_sizes 8 榜非空且 sig_equal | ✗ |
+| F-35/F-36 | ✓ | ✓ generation 取 DB/state 最大值 + 硬拦截；迁移单事务 | ✗ |
+| 0052 迁移 | ✓ | ✓ 真实 0050 副本 0051+0052 应用、幂等；0045 副本一次应用 7 个 | ✗ 生产 schema 0050 |
+
+> 结论：本轮所有 FIXED 项的生产生效列均为 ✗。对外材料不得表述为「生产已修复」。
+
+
+---
+
+## Stage 6.4 更新（2026-12-09 21:20，rc30）
+
+**统计口径（44 项 = F-01…F-44；Stage 6.4 历史口径，已被 Stage 6.5 的 45 项取代）**：**FIXED 37 / OPEN 4（F-29、F-42、F-43、F-44）/ BY-DESIGN 1（F-34）/ BY-ROOT-CAUSE 1（F-38）/ DEFERRED 1（F-21）**。按用户 §十六.11 的要求，F-38 不再单列为独立成果：它是 F-39 的症状，F-39 修好后同一回放不再出现，故记 BY-ROOT-CAUSE，**不计入 FIXED 数**。
+
+### F-39 的实现已被本轮取代（总表该行描述作废）
+
+总表 F-39 行写的「`_snapshot_label_shift`（样本≥50、相等比例≥60% → 按 showday[1] 写）」是 **Stage 6.3 的批次比例方案**，已在本轮 19:22 被替换。原因正是用户 §5.2 指出的风险：批次比例会把「70% 未披露 + 30% 已披露」整体回退，把已披露的 30% 写到昨日。
+
+现行实现（`fundana/collect.py`）：
+
+1. **批次三档 verdict**（`_snapshot_write_verdict`）：用 cur/prev 双字段对 `canon[showday[1]]` 的交叉命中判 normal / suspect / unknown；normal 要求 prev≥0.90 且 cur≤0.60；混合披露（两档都高或都低）→ unknown，**整批不写**。
+2. **行级过滤**（批次 normal 之后）：`cur == canon[showday[1]]` 且 `prev != cur` ⇒ 该只未披露，`laggard_skipped` 不写今日；平盘但已披露（cur、prev 都命中参照）仍写。
+3. **写策略显式化**：`write_policy=label_verified | deferred_unverified_label`；不写时 nav_date 回落 showday[1]、`deferred_rows` 记延后行数。
+4. **测试**：`tests/test_collect_snapshot_labels.py` 19 项（覆盖 §5.4 的 16 个场景 + 平盘噪声）。
+5. **隔离证据**：12-09 20:07 实时（披露 28.6%）→ 只写 4,157 行已披露；12-08 真实 raw 回放 → verdict normal、written 7,760、laggard_skipped 2、coverage 91.2%；事故形态 raw `3b558e01…` → `labels_ahead_of_values` 整批不写。
+
+**F-39 三态**：代码 ✓（19:22）／隔离验证 ✓（19 项测试 + 三组真实 raw 回放）／**生产生效 ✗**（生产仍 rc13，无任何快照守卫）。
+
+### 新增缺陷
+
+| ID | 级别 | 缺陷 | 状态 | 证据 |
+| --- | --- | --- | --- | --- |
+| **F-40** | P1 | 备份不一致时无重试、无失败语义：raw63（DB gen94 / reports gen95）会作为「成功备份」被 latest/prune/restore 采用 | FIXED | `backup.create()` 不一致 → manifest `valid=false` + `FAILED`；`cli.cmd_backup` 重试一次后 `return 1`；`is_valid/latest/prune_old/verify/restore` 全部排除；`scheduler.run_backup` 写 `last_backup_exit` 参与健康判定 |
+| **F-41** | P1 | `restore()` 只还原 DB/reports/state，**不还原 raw.tar.gz**：备份声明含 raw，恢复后 raw 目录为空 | FIXED | rc29 实测 `raw_files=null / raw_bytes=null / raw_extract_s=null`；rc30 同一份备份 `raw_files=930 / raw_bytes=90,412,050 / raw_extract_s=0.6`；空 tar 另报 `raw_tar_empty_after_restore`；`tests/test_batch_e.py` 2 项 |
+| **F-42** | P1 | 部分披露窗口的可用性问题：21:30 时快照标签=今日、多数基金值仍为昨日 → `alt_hits` 命中另一交易日 → `date_shift_suspected` 411 行 → date_issue 6.61% > 5% → `publication_blocked: validation_date_alignment`。canonical 未被写错（F-39 已挡住），但 21:30 窗口会长期失败 | **OPEN** | 场景 A（真实 0050 副本）20:00/20:07 两次 daily 均 failed；batch `daily-39ec405841085860`：nav_rows 8,703 / comparable 7,795 / date_issue 575（suspected 411 + undetermined 164）/ missing 333 / mismatch 0 |
+| **F-43** | P2 | `input_digests` 的 nav 摘要只取 nav_as_of 当日，但 `universe.covered` 随当日新增行变化 → 同日重跑可能因极少量行差异重发（boards 相同，只报 `duplicate_of_current` warning）。缺「多少行/多少只算实质变化」的阈值 | **OPEN（观察）** | 场景 B：RUN B1 covered 7,771 → RUN B2 covered 7,773（+2 只 12-08 净值）→ `material_change/changed=["inputs"]` → gen96；tracker entered/held/returned/exited 与 B1 完全一致（5/32/19/16），无虚增 |
+| **F-44** | P2 | 关闭来源后指标残留：删除 213907 的 508 行 `dj_nav` 净值后重跑，`fund_metric` 仍有 9 行（computed_at 21:04:06），metrics 阶段 `skipped_no_nav` 不清理旧行 | **OPEN** | 隔离实测：删除后 `nav_213907=0` 而 `metric_213907=9`；当前被池语义（no_nav_never 不进筛选）挡住，但缺硬约束 |
+
+### 生产暴露补记（2026-12-09 21:30，rc13）
+
+**F-37 在生产已实际造成窗口失败，不再只是"未部署的理论风险"**：run `20261209T213002-daily-c27253` failed / `publish_exception`；12-09 覆盖 7,710/8,742 = 88.19% < 90% → 有效净值日回退 12-04 → `publication_older_than_current` 拒绝发布。gen96 未变、数据未被污染（按 prev 字段分类 6,678 已披露 / 1,059 真实平盘 / 38 无 cur / 2 异常）。
+
+该失败**不是新缺陷**，是 F-37 根因的生产表现；F-37 的"生产验收"列因此从"未发生"升级为"已发生且失败"。这也把"部署 rc30"从纯风险动作变成修复手段之一（但部署本身仍需 0052 迁移与维护窗口批准）。详见 `stage6_audit_report.md` §12.1 与 `production_acceptance_log.md` §15。
+
+### 三态记录（Stage 6.4，2026-12-09 21:20）
+
+| ID | 代码实现 | 隔离验证 | 生产生效 |
+| --- | --- | --- | --- |
+| F-39 快照日期守卫 | ✓ collect.py 19:22 | ✓ 19 项测试 + 三组真实 raw 回放 | ✗ 生产 rc13 无守卫 |
+| F-40 备份失败语义 | ✓ backup/cli/scheduler | ✓ raw63 被标 invalid + rc=1 | ✗ 未部署 |
+| F-41 restore 还原 raw | ✓ backup.py 19:52 | ✓ rc30 restore 930 文件 / 90.4MB | ✗ 未部署 |
+| F-42 部分披露阻断 | ✗ 未改（需决策） | ✓ 已复现（6.61%） | ✗ 生产 21:30 将同样阻断 |
+| F-43 签名阈值 | ✗ 未改（观察） | ✓ 已复现（+2 只 → gen96） | ✗ — |
+| F-44 指标残留 | ✗ 未改 | ✓ 已复现（9 行残留） | ✗ — |
+| F-30 同日修订不误跳 | ✓ daily.py 19:46 | ✓ SameDayRevisionTest 3 项 + A2 skip 语义 | ✗ 未部署 |
+| F-37 有效日口径 | ✓（Stage 6.3） | ✓ 生产只读实测 91.18% 不变 | ✗ 未部署 |
+| F-29 备份哈希性能 | ✗ | 量化：7.77GB sha256 约 13 分钟 | ✗ 暂缓 |
+
+### 本轮不重新打开的项
+
+F-01…F-28、F-30…F-37 本轮无新反证，维持原状态；F-08 的「完整历史 PIT」仍属暂缓（`fund_metric_snapshot` 无真实历史，不得宣称完整 PIT）。F-34 保持 BY-DESIGN。F-21 保持 DEFERRED。
+
+## Stage 6.5 更新（2026-12-10 08:02–，m11498）
+
+> 三态口径：**代码实现 / 隔离验证 / 生产生效**。Stage 6.5 的生产生效列仍全部为 ✗ —— 本轮未部署、未迁移生产、未做生产写；生产当前仍是 rc13 + schema 0050。
+
+### 新增与状态变化的项
+
+| ID | 级别 | 事实 | 本轮变化 | 证据 |
+| --- | --- | --- | --- | --- |
+| **F-37** | P0 | rc13 有效净值日仍会回退：12-09 覆盖 7,815/8,742 = 89.40% < 90% → 回退 12-04（95.08%）；12-10 08:00 窗口因此 skipped | **代码已补「日期下界」+「指标前断言」**：`runcontext.build(not_before=最新已发布 nav_as_of)`、`universe._effective` 跳过更旧日期、`daily._run_inner` 在 metrics 前判 `candidate < published` → controlled_skip `candidate_before_published` | 事故重放（productive B1 原始响应 sha 781511db…）：eligible 分母下 12-09 = 7,708/8,377 = **92.01%** → 新代码选 12-09，**不再回退 12-04**；旧口径 `should_disclose` 全量分母才有 88.17% 回退形态。tests 4 项 |
+| **F-42** | P0→决策 | 21:30 类窗口的可用性阻断。用户 m11498 决定不用"not_yet_disclosed 排除分母"（方案 A），改用**方案 D：采集时点 / 来源日期 / 目标净值日期 / 发布资格分离** | **已实现**：`daily.pending_disclosure_decision(ctx, snap, published_nav, floor=0.50)`；只有「最新候选日 ≥ 已发布日」且「覆盖率 ≥ pending_floor 但 < publish_min」时返回 `defer=True` → `status=deferred_pending_disclosure`（skipped，保留 publication，等下一窗口）；覆盖率 < floor 或快照不健康 → 仍判真实故障 | tests 6 项（含 eligible 分母、合格日不 defer）；重放里 12-09 92.01% > 90% → `no_deferral_needed`，说明它只在"确实差一点"时延后，不影响正常发布 |
+| **F-39** | P0（含残留） | 三连平盘不可辨识（今日已披露但三天同值 vs 未披露仍返回旧值，上游响应完全一致） | **已收口为行级证据**：新增 `fund_nav_daily.date_evidence`（迁移 0053）：`change`（值变了）/ `flat_unproven`（cur=prev=base，无日期证据）/ `unproven_no_reference` / `prev_pair` / `legacy`；写入仍保留原值但**不把 flat_unproven 当已证实披露**；门禁 `date_evidence` check（warn>0.25 / block>0.85）；`showday[0] > business_date` → `future_label` 拒写；`showday[0] < business_date` 且无参照 → `label_previous_day_unverified`（可补上一交易日） | 真实事故响应：change 5,371 / flat_unproven 2,328 / no_reference 9 → **unproven_ratio 0.3032**；tests 30 项（含 future_label、平盘、上一日标签、周末数值命中仍只判 suspected） |
+| **F-44** | P1 | 撤源后旧指标残留 | **已实现失效链**：迁移 0054 `fund_metric_invalid`（整行归档 + invalid_at/reason）；`metrics/consistency.py`（missing_input_rows / sig_mismatch_rows / archive / repair / sweep）；daily metrics 之后跑 sweep；门禁 `metric_input_integrity` block | DJ 撤源实测：archived 508 → sweep `stale 9 / input_row_missing / archived 9` → 指标 0 行；TX 撤源 20 只 → `stale 20 / nav_sig_mismatch / archived 20 / recomputed 2`；tests 6 项 |
+| **F-10** | P1 | raw 历史证据大范围缺失 | **口径收窄**：生产 raw 目录 910 文件 / raw_object 91,973 行 / 净值引用 8,738 个不同 SHA，其中 8,051 个缺文件（92.14% 按 SHA 计，不是行数）；`provenance_integrity` 只查 `raw_object` 行存在，**不校验文件与内容哈希** → 不得称"原始证据完整"；本轮新增采集（DJ 508 行 / TX 40 只 / 影子 118 文件）都能回查 raw_object 且 raw_missing=0 | 历史缺失列 **OPEN（历史遗留，不阻塞）**；新增采集防护 **FIXED**；DJ 融合所在卷只恢复 DB 无 raw 目录 → 文件级证据在该卷不可得（如实记录） |
+| **F-30 / F-43** | P1 / P2 | 发布前 `same_day_revisions` 只看 revision 表；签名只覆盖 nav_as_of 当日 | 本轮核查结论：`same_day_revisions` 依赖 `fund_nav_revision`，缺表/异常返回 0 会**误触发 controlled_skip**；签名已含 universe/metric/阈值输入指纹（F-30 第二层）。**F-43 维持观察**：覆盖 7,771→7,773 属真实输入变化，不是缺陷；不采用固定 0.5% 阈值 | 见 §7 与 stage6_audit_report Stage 6.5 |
+| **F-31** | P1 | 生产 index 阶段 chinabond `name 'raw_origin' is not defined` | **定性为 rc13 独有**：rc13 镜像 `fetch/http.py` 的 `post_form` 缺 `raw_origin/raw_replaces` 形参但函数体在用 → 每个 200 的 POST 都抛；工作树与 rc31/rc32/rc33 已含该形参并有 3 项测试 | rc32 隔离 daily `index` 阶段 `chinabond ok=true 6,235 行` |
+| **F-45** | P1 | 备份「假成功」：`cfg.report_root` 指向符号链接时 `tarfile.add()` 不跟随根链接 → `reports.tar.gz` 仅 243B（内容是绝对路径链接）而 manifest 仍 `valid=true`；`restore` 抛 `tarfile.AbsoluteLinkError`，即**既不能恢复又看起来正常** | **已修** `fundana/backup.py`：`create()` 先 `resolve()` 再 tar + 统计 `refiles`，manifest 写 `reports.file_count` 与 `consistency.reports_empty`，`valid` 追加 `refiles>0`；`verify()` 报 `reports_archive_empty`（判断挪出 generation 分支）；`restore()` 捕获 `tarfile/OSError` → `reports_restore_failed`、0 文件 → `reports_restore_empty`、`restored != manifest.file_count` → `reports_file_count_mismatch` | 体积卷实测：一致备份 `reports.tar.gz 58,649,033B / file_count 8,293 / consistent_with_db true`，restore 出 8,293 文件、8 接口全 200；注入 reports.generation=97 时 verify 报 `reports_db_generation_mismatch`、restore `stage=verify` 拒绝。tests：`test_empty_reports_archive_is_invalid` + `test_symlinked_reports_root_is_dereferenced`（Windows 宿主无建链权限 skip） |
+
+### 三态记录（Stage 6.5，2026-12-10）
+
+| ID | 代码实现 | 隔离验证 | 生产生效 |
+| --- | --- | --- | --- |
+| F-37 日期下界 + 指标前断言 | ✓ universe/runcontext/daily | ✓ tests 4 + 事故重放（选 12-09 92.01%） | ✗ |
+| F-42 采集与发布分离（方案 D） | ✓ daily.pending_disclosure_decision | ✓ tests 6 + 重放 `no_deferral_needed` | ✗ |
+| F-39 行级证据 + 标签守卫 | ✓ collect/migrations 0053/gate | ✓ tests 30 + 真实 raw（unproven 0.3032） | ✗ |
+| F-44 指标失效与撤源重算 | ✓ metrics/consistency + 0054 + gate | ✓ DJ 508 撤源 / TX 20 撤源 | ✗ |
+| F-31 POST raw 形参 | ✓ fetch/http.py | ✓ TestPostFormOriginTest 3 | ✗（生产 rc13 仍报错，靠 tx_index 兜住） |
+| 融合层 DJ-03 | ✓ navfusion + registry dj_nav_paged | ✓ 真实 508 行 → 指标 9 周期 → 撤源 → 再启用幂等 | ✗（隔离库） |
+| 融合层 TX-01 | ✓ navfusion tx_nav 分支 + parser tx_nav | ✓ S1–S7 真实请求闭环 | ✗（隔离库） |
+| 备份一致性/恢复 | ✓（Stage 6.4 F-40/F-41 已有） | ✓ 本轮并发触发 + 错配注入 + 恢复启动 API（见报告 §11） | ✗ 未部署 |
+| F-45 reports 符号链接/空归档 | ✓ backup.py create/verify/restore | ✓ 体积卷 8,293 文件备份→恢复→8 接口 200；tests 2 项 | ✗ 未部署 |
+| 隔离无 force daily（生产副本） | ✓（候选 rc32） | ✓ run `20261210T083117-daily-7d0820` success 443.3s / 28 阶段全 ok / nav 12-09 / gen97 / `publish_verify ok` | ✗ — |
+
+**统计（Stage 6.5，45 项 = F-01…F-45，逐行相加 = 45）**：**FIXED 37 / PARTIAL 2（F-10 新增防护已修但历史缺失未清；F-39 行级证据已落但 flat_unproven 仍占 canonical 行位）/ OPEN 2（F-29 性能、F-30 revision 表依赖）/ 观察 1（F-43，非缺陷，业务语义未定）/ BY-DESIGN 1（F-34）/ BY-ROOT-CAUSE 1（F-38，并入 F-39，不计 FIXED）/ DEFERRED 1（F-21）**。
+
+> 与 Stage 6.4 的差异说明：Stage 6.4 写 **FIXED 37**，其中 F-39 记 FIXED、F-10 记 FIXED；Stage 6.5 按用户 §九 要求把它俩降为 **PARTIAL**（F-10 不得无条件 FIXED；F-39 残留未清就不能算完全修复），F-42/F-44 由 OPEN 转 FIXED，F-30 由 FIXED 退回 OPEN（`same_day_revisions` 依赖 `fund_nav_revision`，缺表/异常返回 0 会误触发 skip，本轮未修）。**行数守恒**：37 + 2 + 2 + 1 + 1 + 1 + 1 = 45。**Stage 6.5 收尾追加 F-45**（备份 reports 符号链接/空归档的假成功，已修并实测，计入 FIXED）。
+**三态纪律**：以上 FIXED 的生产生效列**全部为 ✗**（除 F-08 部分、F-14 未触发、F-21/F-29/F-30/F-34）——本轮未部署，对外不得表述为"生产已修复"。
+
+### 数字纪律（本轮新增）
+
+* 21:30 事故的净值写入 7,710（rc13 实跑）与重放 7,708（新代码，2 只 laggard 边界差异）是两个数字，不得互换；覆盖率 7,710/8,742 = 88.19%（21:30 时点）与 7,815/8,742 = 89.40%（12-10 早间）分属两个时点。
+* 25,179 是 `fund_metric_daily` 中 as_of=12-04 的行数；21:36–21:38 被重写的是 **`fund_metric` 当前指标表**（12-04 行 4,356 → 74,331，其中 69,975 为新增键、3,041 行值变、1,315 行仅身份变）。两者不可混为"25,179 条被改值"。
+* EID「293 条 / value 205」是记录级历史统计；本轮复核的 `eid_evidence` 是**文件/窗口级 74 行**（value 26 / date_only 45 / no_record 3），两次导入 74→74 幂等。
+

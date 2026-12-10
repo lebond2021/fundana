@@ -1,0 +1,41 @@
+== S1 同一数据日：早间 daily 成功发布，晚间 daily 再跑 ==
+  [A 发布后] run_context rows=1 scope_rows=10 scope_created=2026-12-08T13:56:37+08:00..2026-12-08T13:56:37+08:00
+      {"business_date": "2026-12-07", "run_id": "daily-A", "screen_run_id": "screen-A", "nav_as_of": "2026-12-07", "metric_as_of": "2026-12-07", "universe_size": 10, "covered_on_as_of": 10, "coverage_pct": 100.0, "h": "41ae16eb73", "created_at": "2026-12-08T13:56:37+08:00"}
+  load_by_run('screen-A') -> daily-A
+  [B 建上下文后（尚未 link）] run_context rows=1 scope_rows=10 scope_created=2026-12-08T13:56:37+08:00..2026-12-08T13:56:37+08:00
+      {"business_date": "2026-12-07", "run_id": "daily-B", "screen_run_id": null, "nav_as_of": "2026-12-07", "metric_as_of": null, "universe_size": 10, "covered_on_as_of": 10, "coverage_pct": 100.0, "h": "41ae16eb73", "created_at": "2026-12-08T13:56:37+08:00"}
+  load_by_run('screen-A') -> None
+  load_by_run('daily-A')  -> None
+
+== S2 同一天多次 --force（第 3 次）==
+  [C 建上下文后] run_context rows=1 scope_rows=10 scope_created=2026-12-08T13:56:37+08:00..2026-12-08T13:56:37+08:00
+      {"business_date": "2026-12-07", "run_id": "daily-C", "screen_run_id": null, "nav_as_of": "2026-12-07", "metric_as_of": null, "universe_size": 10, "covered_on_as_of": 10, "coverage_pct": 100.0, "h": "41ae16eb73", "created_at": "2026-12-08T13:56:37+08:00"}
+  universe_hash 变化: 41ae16eb73 -> 41ae16eb73 same
+
+== S3 成功发布后，第二轮失败（未走到 link/publish）==
+  [失败轮建上下文后] run_context rows=1 scope_rows=10 scope_created=2026-12-08T13:56:37+08:00..2026-12-08T13:56:37+08:00
+      {"business_date": "2026-12-07", "run_id": "daily-D", "screen_run_id": null, "nav_as_of": "2026-12-07", "metric_as_of": null, "universe_size": 10, "covered_on_as_of": 10, "coverage_pct": 100.0, "h": "41ae16eb73", "created_at": "2026-12-08T13:56:37+08:00"}
+  已发布轮 screen-C 的上下文 -> None
+  latest() -> {"business_date": "2026-12-07", "run_id": "daily-D", "screen_run_id": null, "nav_as_of": "2026-12-07", "coverage_pct": 100.0}
+
+== S4 同一数据日基金池变化（新增 5 只当日发现的基金）==
+  [E 建上下文后] run_context rows=1 scope_rows=15 scope_created=2026-12-08T13:56:37+08:00..2026-12-08T13:56:37+08:00
+      {"business_date": "2026-12-07", "run_id": "daily-E", "screen_run_id": null, "nav_as_of": "2026-12-07", "metric_as_of": null, "universe_size": 10, "covered_on_as_of": 10, "coverage_pct": 100.0, "h": "41ae16eb73", "created_at": "2026-12-08T13:56:37+08:00"}
+  universe: 10 -> 10 by_reason: {'included': 10, 'discovered_today': 5}
+
+== S5 历史日期补跑（12-04）==
+  [F 建 12-04 上下文后] run_context rows=2 scope_rows=30 scope_created=2026-12-08T13:56:37+08:00..2026-12-08T13:56:37+08:00
+      {"business_date": "2026-12-04", "run_id": "daily-F", "screen_run_id": null, "nav_as_of": "2026-12-04", "metric_as_of": null, "universe_size": 10, "covered_on_as_of": 10, "coverage_pct": 100.0, "h": "41ae16eb73", "created_at": "2026-12-08T13:56:37+08:00"}
+      {"business_date": "2026-12-07", "run_id": "daily-E", "screen_run_id": null, "nav_as_of": "2026-12-07", "metric_as_of": null, "universe_size": 10, "covered_on_as_of": 10, "coverage_pct": 100.0, "h": "41ae16eb73", "created_at": "2026-12-08T13:56:37+08:00"}
+  12-07 的上下文还在吗: True
+
+== S6 并发/相邻：A 建、B 建、A link、B record ==
+  最终行: {"run_id": "daily-Y", "screen_run_id": "screen-X", "nav_as_of": "2026-12-07", "metric_as_of": "2026-12-07"}
+
+== S7 新一轮未完成时，健康页读到的上下文 ==
+  latest()（无 status 字段）-> {"business_date": "2026-12-07", "run_id": "daily-R", "screen_run_id": null, "nav_as_of": "2026-12-07", "coverage_pct": 100.0}
+  run_context 有 status 列吗: False
+
+== S8 覆盖率始终不足时的回退（ctx.nav_as_of or nav_date）==
+  ctx.nav_as_of = None | coverage_pct = None | by_date 空 = True
+  daily.py 的 as_of = ctx.nav_as_of or nav_date -> 2026-12-07 (回退到任务日，等于把没有覆盖率的日期当成有效日)

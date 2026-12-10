@@ -1,0 +1,221 @@
+{
+ "schema": [
+  {
+   "version": "0050_publication_recovery.sql"
+  }
+ ],
+ "publication_top": [
+  {
+   "publication_id": "ffe26fd289354032ad9611d6ac32e141",
+   "run_id": "20261208T221422-screen-85f01e",
+   "generation": 95,
+   "nav_as_of": "2026-12-08",
+   "metric_as_of": "2026-12-08",
+   "status": "committed",
+   "created_at": "2026-12-08T22:15:07+08:00"
+  },
+  {
+   "publication_id": "48069f312c1548bea388553e2815cfc2",
+   "run_id": "20261208T132728-screen-4553f3",
+   "generation": 94,
+   "nav_as_of": "2026-12-07",
+   "metric_as_of": "2026-12-07",
+   "status": "committed",
+   "created_at": "2026-12-08T13:28:09+08:00"
+  },
+  {
+   "publication_id": "63ca7dd660cc45368fed0be0a4e5b3df",
+   "run_id": "20261204T213226-screen-238bb0",
+   "generation": 93,
+   "nav_as_of": "2026-12-04",
+   "metric_as_of": "2026-12-04",
+   "status": "committed",
+   "created_at": "2026-12-04T21:33:06+08:00"
+  }
+ ],
+ "publication_context": [
+  {
+   "publication_id": "ffe26fd289354032ad9611d6ac32e141",
+   "generation": 95,
+   "context_id": null
+  },
+  {
+   "publication_id": "48069f312c1548bea388553e2815cfc2",
+   "generation": 94,
+   "context_id": null
+  },
+  {
+   "publication_id": "63ca7dd660cc45368fed0be0a4e5b3df",
+   "generation": 93,
+   "context_id": null
+  }
+ ],
+ "screen_run_top": [
+  {
+   "run_id": "20261208T221422-screen-85f01e",
+   "business_date": "2026-12-08",
+   "nav_as_of": "2026-12-08",
+   "metric_as_of": "2026-12-08",
+   "status": "done",
+   "universe_count": 8067,
+   "base_pass_count": 3077,
+   "formal_count": 169,
+   "context_id": "",
+   "batch_id": "daily-2026-12-08-v11"
+  },
+  {
+   "run_id": "20261208T215348-screen-e3a8de",
+   "business_date": "2026-12-08",
+   "nav_as_of": "2026-12-08",
+   "metric_as_of": "2026-12-07",
+   "status": "done",
+   "universe_count": 8206,
+   "base_pass_count": 3075,
+   "formal_count": 160,
+   "context_id": "08077b3dfd95b6520e3e56288d15ad7d",
+   "batch_id": "daily-2026-12-08-v11"
+  },
+  {
+   "run_id": "20261208T132728-screen-4553f3",
+   "business_date": "2026-12-08",
+   "nav_as_of": "2026-12-07",
+   "metric_as_of": "2026-12-07",
+   "status": "done",
+   "universe_count": 8078,
+   "base_pass_count": 3075,
+   "formal_count": 160,
+   "context_id": "",
+   "batch_id": "daily-2026-12-07-v11"
+  }
+ ],
+ "run_context_v2": [
+  {
+   "context_id": "08077b3dfd95b6520e3e56288d15ad7d",
+   "run_id": "20261208T215054-daily-120ca3",
+   "business_date": "2026-12-08",
+   "nav_as_of": "2026-12-08",
+   "universe_size": 8228,
+   "covered_on_as_of": 7455,
+   "coverage_pct": 90.61,
+   "status": "linked",
+   "source": "universe_v2"
+  }
+ ],
+ "run_context_v2_count": [
+  {
+   "n": 1
+  }
+ ],
+ "validation_batch": [
+  {
+   "batch_id": "daily-02addcce4fcf386e",
+   "kind": "daily",
+   "status": "running",
+   "rows": 0,
+   "run_id": "probe-cross2",
+   "nav_as_of": "2026-12-08",
+   "business_date": "2026-12-08",
+   "finished_at": null
+  },
+  {
+   "batch_id": "daily-375413a05c2d136c",
+   "kind": "daily",
+   "status": "completed",
+   "rows": 17061,
+   "run_id": "probe-cross",
+   "nav_as_of": "2026-12-08",
+   "business_date": "2026-12-08",
+   "finished_at": "2026-12-08T21:55:58+08:00"
+  },
+  {
+   "batch_id": "daily-3859f0034d475b5e",
+   "kind": "daily",
+   "status": "running",
+   "rows": 0,
+   "run_id": "20261208T215054-daily-120ca3",
+   "nav_as_of": "2026-12-08",
+   "business_date": "2026-12-08",
+   "finished_at": null
+  }
+ ],
+ "validation_batch_count": [
+  {
+   "n": 3
+  }
+ ],
+ "nav_cross_check_batch": [
+  {
+   "n": 17085,
+   "null_batch": 17085
+  }
+ ],
+ "attempts": [
+  {
+   "attempt_id": 8,
+   "run_id": "20261208T220726-daily-c6b8f0",
+   "status": "committed",
+   "generation": 95
+  },
+  {
+   "attempt_id": 7,
+   "run_id": "20261208T215054-daily-120ca3",
+   "status": "failed",
+   "generation": null
+  },
+  {
+   "attempt_id": 6,
+   "run_id": "20261208T132458-daily-d710f9",
+   "status": "committed",
+   "generation": 94
+  },
+  {
+   "attempt_id": 5,
+   "run_id": "20261204T213001-daily-35ea38",
+   "status": "committed",
+   "generation": 93
+  }
+ ],
+ "run_top": [
+  {
+   "run_id": "20261208T221422-screen-85f01e",
+   "mode": "screen",
+   "status": "success",
+   "notes": "daily",
+   "started_at": "2026-12-08T22:14:22+08:00",
+   "finished_at": "2026-12-08T22:14:38+08:00"
+  },
+  {
+   "run_id": "20261208T221406-fuse-2ad69f",
+   "mode": "fuse",
+   "status": "success",
+   "notes": "daily",
+   "started_at": "2026-12-08T22:14:06+08:00",
+   "finished_at": "2026-12-08T22:14:22+08:00"
+  },
+  {
+   "run_id": "20261208T220726-daily-c6b8f0",
+   "mode": "daily",
+   "status": "success",
+   "notes": "types=bond force=True",
+   "started_at": "2026-12-08T22:07:26+08:00",
+   "finished_at": "2026-12-08T22:15:07+08:00"
+  },
+  {
+   "run_id": "20261208T215348-screen-e3a8de",
+   "mode": "screen",
+   "status": "success",
+   "notes": "daily",
+   "started_at": "2026-12-08T21:53:48+08:00",
+   "finished_at": "2026-12-08T21:54:03+08:00"
+  }
+ ],
+ "daily_lock": [
+  {
+   "lock_name": "daily",
+   "owner": "87024eff9a14:37:9ae7c2ee",
+   "run_id": "20261208T215054-daily-120ca3",
+   "fence": 1,
+   "released_at": "2026-12-08T21:54:31+08:00"
+  }
+ ]
+}

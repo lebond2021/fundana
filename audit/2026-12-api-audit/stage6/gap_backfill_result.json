@@ -1,0 +1,599 @@
+{
+  "as_of": "2026-12-08",
+  "shadow_obs_codes": 49,
+  "groups": {
+    "missing_on_as_of": {
+      "n": 12,
+      "fillable": 0,
+      "no_tencent_data": 5,
+      "rows": [
+        {
+          "code": "008490",
+          "canonical_date": "2026-12-04",
+          "canonical_nav": 1.013,
+          "tencent_rows": 335,
+          "tencent_first": "2020-09-25",
+          "tencent_last": "2026-12-04",
+          "tencent_has_as_of": false,
+          "fillable_today": false,
+          "canonical_stale_days": null
+        },
+        {
+          "code": "030097",
+          "canonical_date": null,
+          "canonical_nav": null,
+          "tencent_rows": 0,
+          "tencent_first": null,
+          "tencent_last": null,
+          "tencent_has_as_of": false,
+          "fillable_today": false,
+          "canonical_stale_days": null
+        },
+        {
+          "code": "031106",
+          "canonical_date": null,
+          "canonical_nav": null,
+          "tencent_rows": 0,
+          "tencent_first": null,
+          "tencent_last": null,
+          "tencent_has_as_of": false,
+          "fillable_today": false,
+          "canonical_stale_days": null
+        },
+        {
+          "code": "000245",
+          "canonical_date": "2026-12-04",
+          "canonical_nav": 1.3468,
+          "tencent_rows": 2127,
+          "tencent_first": "2013-07-22",
+          "tencent_last": "2026-12-04",
+          "tencent_has_as_of": false,
+          "fillable_today": false,
+          "canonical_stale_days": null
+        },
+        {
+          "code": "006717",
+          "canonical_date": "2026-12-04",
+          "canonical_nav": 1.3342,
+          "tencent_rows": 1932,
+          "tencent_first": "2018-12-04",
+          "tencent_last": "2026-12-04",
+          "tencent_has_as_of": false,
+          "fillable_today": false,
+          "canonical_stale_days": null
+        },
+        {
+          "code": "028324",
+          "canonical_date": null,
+          "canonical_nav": null,
+          "tencent_rows": 0,
+          "tencent_first": null,
+          "tencent_last": null,
+          "tencent_has_as_of": false,
+          "fillable_today": false,
+          "canonical_stale_days": null
+        },
+        {
+          "code": "005780",
+          "canonical_date": "2026-12-04",
+          "canonical_nav": 1.0915,
+          "tencent_rows": 642,
+          "tencent_first": "2018-05-25",
+          "tencent_last": "2026-12-04",
+          "tencent_has_as_of": false,
+          "fillable_today": false,
+          "canonical_stale_days": null
+        },
+        {
+          "code": "012843",
+          "canonical_date": "2026-12-04",
+          "canonical_nav": 1.0757,
+          "tencent_rows": 889,
+          "tencent_first": "2022-03-09",
+          "tencent_last": "2026-12-04",
+          "tencent_has_as_of": false,
+          "fillable_today": false,
+          "canonical_stale_days": null
+        },
+        {
+          "code": "028987",
+          "canonical_date": null,
+          "canonical_nav": null,
+          "tencent_rows": 0,
+          "tencent_first": null,
+          "tencent_last": null,
+          "tencent_has_as_of": false,
+          "fillable_today": false,
+          "canonical_stale_days": null
+        },
+        {
+          "code": "009643",
+          "canonical_date": "2026-12-04",
+          "canonical_nav": 1.0137,
+          "tencent_rows": 1523,
+          "tencent_first": "2020-06-23",
+          "tencent_last": "2026-12-04",
+          "tencent_has_as_of": false,
+          "fillable_today": false,
+          "canonical_stale_days": null
+        },
+        {
+          "code": "029823",
+          "canonical_date": null,
+          "canonical_nav": null,
+          "tencent_rows": 0,
+          "tencent_first": null,
+          "tencent_last": null,
+          "tencent_has_as_of": false,
+          "fillable_today": false,
+          "canonical_stale_days": null
+        },
+        {
+          "code": "007870",
+          "canonical_date": "2026-12-04",
+          "canonical_nav": 1.1164,
+          "tencent_rows": 1725,
+          "tencent_first": "2019-08-29",
+          "tencent_last": "2026-12-04",
+          "tencent_has_as_of": false,
+          "fillable_today": false,
+          "canonical_stale_days": null
+        }
+      ]
+    },
+    "never_nav": {
+      "n": 12,
+      "backfillable": 1,
+      "no_data": 11,
+      "rows": [
+        {
+          "code": "213907",
+          "canonical_date": null,
+          "canonical_nav": null,
+          "tencent_rows": 0,
+          "tencent_first": null,
+          "tencent_last": null,
+          "tencent_has_as_of": false,
+          "backfillable": false
+        },
+        {
+          "code": "051011",
+          "canonical_date": null,
+          "canonical_nav": null,
+          "tencent_rows": 0,
+          "tencent_first": null,
+          "tencent_last": null,
+          "tencent_has_as_of": false,
+          "backfillable": false
+        },
+        {
+          "code": "128012",
+          "canonical_date": null,
+          "canonical_nav": null,
+          "tencent_rows": 0,
+          "tencent_first": null,
+          "tencent_last": null,
+          "tencent_has_as_of": false,
+          "backfillable": false
+        },
+        {
+          "code": "100019",
+          "canonical_date": null,
+          "canonical_nav": null,
+          "tencent_rows": 0,
+          "tencent_first": null,
+          "tencent_last": null,
+          "tencent_has_as_of": false,
+          "backfillable": false
+        },
+        {
+          "code": "519734",
+          "canonical_date": null,
+          "canonical_nav": null,
+          "tencent_rows": 0,
+          "tencent_first": null,
+          "tencent_last": null,
+          "tencent_has_as_of": false,
+          "backfillable": false
+        },
+        {
+          "code": "161020",
+          "canonical_date": null,
+          "canonical_nav": null,
+          "tencent_rows": 0,
+          "tencent_first": null,
+          "tencent_last": null,
+          "tencent_has_as_of": false,
+          "backfillable": false
+        },
+        {
+          "code": "519719",
+          "canonical_date": null,
+          "canonical_nav": null,
+          "tencent_rows": 0,
+          "tencent_first": null,
+          "tencent_last": null,
+          "tencent_has_as_of": false,
+          "backfillable": false
+        },
+        {
+          "code": "005792",
+          "canonical_date": null,
+          "canonical_nav": null,
+          "tencent_rows": 1,
+          "tencent_first": "2018-09-21",
+          "tencent_last": "2018-09-21",
+          "tencent_has_as_of": false,
+          "backfillable": true
+        },
+        {
+          "code": "161653",
+          "canonical_date": null,
+          "canonical_nav": null,
+          "tencent_rows": 0,
+          "tencent_first": null,
+          "tencent_last": null,
+          "tencent_has_as_of": false,
+          "backfillable": false
+        },
+        {
+          "code": "022872",
+          "canonical_date": null,
+          "canonical_nav": null,
+          "tencent_rows": 0,
+          "tencent_first": null,
+          "tencent_last": null,
+          "tencent_has_as_of": false,
+          "backfillable": false
+        },
+        {
+          "code": "021834",
+          "canonical_date": null,
+          "canonical_nav": null,
+          "tencent_rows": 0,
+          "tencent_first": null,
+          "tencent_last": null,
+          "tencent_has_as_of": false,
+          "backfillable": false
+        },
+        {
+          "code": "161018",
+          "canonical_date": null,
+          "canonical_nav": null,
+          "tencent_rows": 0,
+          "tencent_first": null,
+          "tencent_last": null,
+          "tencent_has_as_of": false,
+          "backfillable": false
+        }
+      ]
+    },
+    "historical_gap": {
+      "n": 12,
+      "gap_dates": 48,
+      "covered": 0,
+      "cover_pct": 0.0,
+      "codes_fully_covered": 0,
+      "rows": [
+        {
+          "code": "003450",
+          "canonical_date": "2026-12-08",
+          "canonical_nav": 1.0462,
+          "tencent_rows": 937,
+          "tencent_first": "2017-03-10",
+          "tencent_last": "2026-12-08",
+          "tencent_has_as_of": true,
+          "gap_dates": 4,
+          "covered": 0,
+          "uncovered": [
+            "2026-12-02",
+            "2026-12-03",
+            "2026-12-04",
+            "2026-12-07"
+          ]
+        },
+        {
+          "code": "005817",
+          "canonical_date": "2026-12-08",
+          "canonical_nav": 1.0177,
+          "tencent_rows": 1113,
+          "tencent_first": "2018-04-20",
+          "tencent_last": "2026-12-08",
+          "tencent_has_as_of": true,
+          "gap_dates": 4,
+          "covered": 0,
+          "uncovered": [
+            "2026-12-01",
+            "2026-12-02",
+            "2026-12-03",
+            "2026-12-07"
+          ]
+        },
+        {
+          "code": "006045",
+          "canonical_date": "2026-12-08",
+          "canonical_nav": 1.0935,
+          "tencent_rows": 1751,
+          "tencent_first": "2019-08-28",
+          "tencent_last": "2026-12-08",
+          "tencent_has_as_of": true,
+          "gap_dates": 4,
+          "covered": 0,
+          "uncovered": [
+            "2026-12-02",
+            "2026-12-03",
+            "2026-12-04",
+            "2026-12-07"
+          ]
+        },
+        {
+          "code": "006750",
+          "canonical_date": "2026-12-08",
+          "canonical_nav": 1.0949,
+          "tencent_rows": 1816,
+          "tencent_first": "2019-03-07",
+          "tencent_last": "2026-12-08",
+          "tencent_has_as_of": true,
+          "gap_dates": 4,
+          "covered": 0,
+          "uncovered": [
+            "2026-12-02",
+            "2026-12-03",
+            "2026-12-04",
+            "2026-12-07"
+          ]
+        },
+        {
+          "code": "006754",
+          "canonical_date": "2026-12-08",
+          "canonical_nav": 1.0557,
+          "tencent_rows": 1415,
+          "tencent_first": "2019-04-30",
+          "tencent_last": "2026-12-08",
+          "tencent_has_as_of": true,
+          "gap_dates": 4,
+          "covered": 0,
+          "uncovered": [
+            "2026-12-02",
+            "2026-12-03",
+            "2026-12-04",
+            "2026-12-07"
+          ]
+        },
+        {
+          "code": "007516",
+          "canonical_date": "2026-12-08",
+          "canonical_nav": 1.1565,
+          "tencent_rows": 1708,
+          "tencent_first": "2019-11-08",
+          "tencent_last": "2026-12-08",
+          "tencent_has_as_of": true,
+          "gap_dates": 4,
+          "covered": 0,
+          "uncovered": [
+            "2026-12-02",
+            "2026-12-03",
+            "2026-12-04",
+            "2026-12-07"
+          ]
+        },
+        {
+          "code": "007585",
+          "canonical_date": "2026-12-08",
+          "canonical_nav": 1.02,
+          "tencent_rows": 1325,
+          "tencent_first": "2019-11-19",
+          "tencent_last": "2026-12-08",
+          "tencent_has_as_of": true,
+          "gap_dates": 4,
+          "covered": 0,
+          "uncovered": [
+            "2026-12-01",
+            "2026-12-02",
+            "2026-12-03",
+            "2026-12-07"
+          ]
+        },
+        {
+          "code": "007852",
+          "canonical_date": "2026-12-08",
+          "canonical_nav": 1.0117,
+          "tencent_rows": 1322,
+          "tencent_first": "2019-12-25",
+          "tencent_last": "2026-12-08",
+          "tencent_has_as_of": true,
+          "gap_dates": 4,
+          "covered": 0,
+          "uncovered": [
+            "2026-12-01",
+            "2026-12-02",
+            "2026-12-03",
+            "2026-12-07"
+          ]
+        },
+        {
+          "code": "014383",
+          "canonical_date": "2026-12-08",
+          "canonical_nav": 1.0658,
+          "tencent_rows": 1089,
+          "tencent_first": "2021-12-24",
+          "tencent_last": "2026-12-08",
+          "tencent_has_as_of": true,
+          "gap_dates": 4,
+          "covered": 0,
+          "uncovered": [
+            "2026-12-02",
+            "2026-12-03",
+            "2026-12-04",
+            "2026-12-07"
+          ]
+        },
+        {
+          "code": "014823",
+          "canonical_date": "2026-12-08",
+          "canonical_nav": 1.0491,
+          "tencent_rows": 916,
+          "tencent_first": "2022-07-29",
+          "tencent_last": "2026-12-08",
+          "tencent_has_as_of": true,
+          "gap_dates": 4,
+          "covered": 0,
+          "uncovered": [
+            "2026-12-02",
+            "2026-12-03",
+            "2026-12-04",
+            "2026-12-07"
+          ]
+        },
+        {
+          "code": "014824",
+          "canonical_date": "2026-12-08",
+          "canonical_nav": 1.0434,
+          "tencent_rows": 916,
+          "tencent_first": "2022-07-29",
+          "tencent_last": "2026-12-08",
+          "tencent_has_as_of": true,
+          "gap_dates": 4,
+          "covered": 0,
+          "uncovered": [
+            "2026-12-02",
+            "2026-12-03",
+            "2026-12-04",
+            "2026-12-07"
+          ]
+        },
+        {
+          "code": "020926",
+          "canonical_date": "2026-12-08",
+          "canonical_nav": 1.0484,
+          "tencent_rows": 619,
+          "tencent_first": "2024-04-01",
+          "tencent_last": "2026-12-08",
+          "tencent_has_as_of": true,
+          "gap_dates": 4,
+          "covered": 0,
+          "uncovered": [
+            "2026-12-02",
+            "2026-12-03",
+            "2026-12-04",
+            "2026-12-07"
+          ]
+        }
+      ]
+    },
+    "new_fund": {
+      "n": 10,
+      "with_history": 4,
+      "rows": [
+        {
+          "code": "030270",
+          "canonical_date": null,
+          "canonical_nav": null,
+          "tencent_rows": 0,
+          "tencent_first": null,
+          "tencent_last": null,
+          "tencent_has_as_of": false,
+          "history_years": null
+        },
+        {
+          "code": "031279",
+          "canonical_date": null,
+          "canonical_nav": null,
+          "tencent_rows": 0,
+          "tencent_first": null,
+          "tencent_last": null,
+          "tencent_has_as_of": false,
+          "history_years": null
+        },
+        {
+          "code": "031697",
+          "canonical_date": null,
+          "canonical_nav": null,
+          "tencent_rows": 0,
+          "tencent_first": null,
+          "tencent_last": null,
+          "tencent_has_as_of": false,
+          "history_years": null
+        },
+        {
+          "code": "032115",
+          "canonical_date": "2026-12-08",
+          "canonical_nav": 1.2587,
+          "tencent_rows": 1,
+          "tencent_first": "2026-12-08",
+          "tencent_last": "2026-12-08",
+          "tencent_has_as_of": true,
+          "history_years": 0
+        },
+        {
+          "code": "030515",
+          "canonical_date": "2026-12-08",
+          "canonical_nav": 1.0794,
+          "tencent_rows": 1,
+          "tencent_first": "2026-12-08",
+          "tencent_last": "2026-12-08",
+          "tencent_has_as_of": true,
+          "history_years": 0
+        },
+        {
+          "code": "031942",
+          "canonical_date": null,
+          "canonical_nav": null,
+          "tencent_rows": 0,
+          "tencent_first": null,
+          "tencent_last": null,
+          "tencent_has_as_of": false,
+          "history_years": null
+        },
+        {
+          "code": "031005",
+          "canonical_date": "2026-12-08",
+          "canonical_nav": 1.2135,
+          "tencent_rows": 1,
+          "tencent_first": "2026-12-08",
+          "tencent_last": "2026-12-08",
+          "tencent_has_as_of": true,
+          "history_years": 0
+        },
+        {
+          "code": "032014",
+          "canonical_date": null,
+          "canonical_nav": null,
+          "tencent_rows": 0,
+          "tencent_first": null,
+          "tencent_last": null,
+          "tencent_has_as_of": false,
+          "history_years": null
+        },
+        {
+          "code": "031423",
+          "canonical_date": null,
+          "canonical_nav": null,
+          "tencent_rows": 0,
+          "tencent_first": null,
+          "tencent_last": null,
+          "tencent_has_as_of": false,
+          "history_years": null
+        },
+        {
+          "code": "030241",
+          "canonical_date": "2026-12-08",
+          "canonical_nav": 1.133,
+          "tencent_rows": 1,
+          "tencent_first": "2026-12-08",
+          "tencent_last": "2026-12-08",
+          "tencent_has_as_of": true,
+          "history_years": 0
+        }
+      ]
+    }
+  },
+  "value_agreement_on_canonical_date": {
+    "compared": 48,
+    "same": 48,
+    "diff": 0,
+    "no_tencent_row": 0,
+    "same_pct": 100.0,
+    "diffs": []
+  }
+}

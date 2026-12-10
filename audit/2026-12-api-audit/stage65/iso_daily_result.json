@@ -1,0 +1,315 @@
+{
+ "run": {
+  "run_id": "20261210T083117-daily-7d0820",
+  "started_at": "2026-12-10T08:31:17+08:00",
+  "finished_at": "2026-12-10T08:38:40+08:00",
+  "status": "success",
+  "notes": "types=bond force=False trigger=manual"
+ },
+ "context": {
+  "context_id": "c64371648cdb1fcdb880893a2a1984d9",
+  "run_id": "20261210T083117-daily-7d0820",
+  "screen_run_id": "20261210T083749-screen-5d12c8",
+  "business_date": "2026-12-09",
+  "nav_as_of": "2026-12-09",
+  "metric_as_of": "2026-12-09",
+  "universe_size": 8742,
+  "covered_on_as_of": 7817,
+  "coverage_pct": 89.42,
+  "universe_hash": "3d110c0b54117d887e0cad130ae789b7f1455626",
+  "config_hash": null,
+  "type_codes": "bond",
+  "source": "universe_v2",
+  "status": "linked",
+  "created_at": "2026-12-10T08:34:06+08:00",
+  "completed_at": null,
+  "screening_size": 7817,
+  "monitor_size": 9215,
+  "unknown_lifecycle": 319,
+  "pending_size": 1,
+  "stale_size": 28,
+  "new_fund_backfill_pct": 45.79,
+  "pools_json": "{\"business_date\": \"2026-12-09\", \"conflicts\": [\"denominator_gap: 筛选池 100.00% 达标但应披露池只有 89.42%（差 925 只无净值，被旧口径排除）\", \"unknown_lifecycle_in_denominator: 319 只生命周期未知（estab_date 缺失）已计入应披露分母，需补全档案\"], \"date_evidence\": {\"available\": true, \"by_evidence\": {\"change\": 5398, \"flat_unproven\": 2352, \"legacy\": 57, \"unproven_no_reference\": 10}, \"date\": \"2026-12-09\", \"legacy\": 57, \"proven\": 5398, \"unproven\": 2362, \"unproven_ratio\": 0.3044}, \"excluded\": {\"by_reason\": {\"grace_new_fund\": 1, \"included\": 8382, \"lifecycle_liquidated\": 445, \"no_nav_never\": 40, \"stale_no_nav\": 28, \"unknown_lifecycle\": 319}, \"grace_new_fund\": 1, \"lifecycle\": 445, \"stale_no_nav\": 28, \"unknown_lifecycle\": 319}, \"lookback_days\": 14, \"min_coverage_pct\": 90.0, \"monitor\": {\"coverage_pct\": 84.83, \"covered\": 7817, \"current_coverage_pct\": 84.83, \"effective_date\": null, \"size\": 9215}, \"new_funds\": {\"backfill_pct\": 45.79, \"size\": 629, \"window_days\": 30, \"with_nav\": 288}, \"not_before\": \"2026-12-08\", \"pools\": {\"monitor\": 9215, \"screening\": 7817, \"should_disclose\": 8742, \"unknown\": 319}, \"primary_pool\": \"should_disclose\", \"screening\": {\"coverage_pct\": 100.0, \"covered\": 7817, \"current_coverage_pct\": 100.0, \"effective_date\": \"2026-12-09\", \"size\": 7817}, \"should_disclose\": {\"by_date\": [{\"coverage_pct\": 89.42, \"coverage_pct_eligible\": 93.26, \"date\": \"2026-12-09\", \"eligible\": 8382, \"funds\": 7817}, {\"coverage_pct\": 89.61, \"coverage_pct_eligible\": 93.46, \"date\": \"2026-12-08\", \"eligible\": 8382, \"funds\": 7834}, {\"coverage_pct\": 89.43, \"coverage_pct_eligible\": 93.27, \"date\": \"2026-12-07\", \"eligible\": 8382, \"funds\": 7818}, {\"coverage_pct\": 95.08, \"coverage_pct_eligible\": 99.16, \"date\": \"2026-12-04\", \"eligible\": 8382, \"funds\": 8312}, {\"coverage_pct\": 89.45, \"coverage_pct_eligible\": 93.3, \"date\": \"2026-12-03\", \"eligible\": 8382, \"funds\": 7820}, {\"coverage_pct\": 86.33, \"coverage_pct_eligible\": 90.04, \"date\": \"2026-12-02\", \"eligible\": 8382, \"funds\": 7547}, {\"coverage_pct\": 86.4, \"coverage_pct_eligible\": 90.11, \"date\": \"2026-12-01\", \"eligible\": 8382, \"funds\": 7553}, {\"coverage_pct\": 86.33, \"coverage_pct_eligible\": 90.04, \"date\": \"2026-11-30\", \"eligible\": 8382, \"funds\": 7547}, {\"coverage_pct\": 91.75, \"coverage_pct_eligible\": 95.69, \"date\": \"2026-11-27\", \"eligible\": 8382, \"funds\": 8021}, {\"coverage_pct\": 86.11, \"coverage_pct_eligible\": 89.81, \"date\": \"2026-11-26\", \"eligible\": 8382, \"funds\": 7528}, {\"coverage_pct\": 86.0, \"coverage_pct_eligible\": 89.69, \"date\": \"2026-11-25\", \"eligible\": 8382, \"funds\": 7518}], \"by_date_denominator\": {\"eligible\": 8382, \"should_disclose\": 8742}, \"coverage_pct\": 89.42, \"covered\": 7817, \"current_coverage_pct\": 89.42, \"current_covered\": 7817, \"effective_coverage_pct\": 93.26, \"effective_date\": \"2026-12-09\", \"size\": 8742}}"
+ },
+ "publication": {
+  "publication_id": "54655dbbfb1f463b91409288b604fa52",
+  "run_id": "20261210T083749-screen-5d12c8",
+  "generation": 97,
+  "created_at": "2026-12-10T08:38:40+08:00",
+  "revision_path": "runs/20261210T083749-screen-5d12c8/revisions/54655dbbfb1f463b91409288b604fa52",
+  "manifest_sha256": "03d9b3f226dd28b74cea4bb12e509082ea01c6b405a660bddf496f625b54420f",
+  "status": "committed",
+  "screen_contract": "screen-bond-v11-2026.12.7",
+  "formula_contract": "fundana-risk-2026.11.6",
+  "nav_as_of": "2026-12-09",
+  "metric_as_of": "2026-12-09",
+  "context_id": "c64371648cdb1fcdb880893a2a1984d9"
+ },
+ "attempts": [
+  {
+   "attempt_id": 10,
+   "run_id": "20261210T083117-daily-7d0820",
+   "status": "committed",
+   "stage": "publish",
+   "generation": 97,
+   "d": null
+  },
+  {
+   "attempt_id": 9,
+   "run_id": "20261209T213002-daily-c27253",
+   "status": "failed",
+   "stage": "publish",
+   "generation": null,
+   "d": "publication_older_than_current: new run 20261209T213912-screen-4f437f nav_as_of=2026-12-04 metric_as_of=2026-12-04 < current 20261209T073753-screen-a6bbca nav_as_of=2026-12-08 metric_as_of=2026-12-08;"
+  },
+  {
+   "attempt_id": 8,
+   "run_id": "20261209T073001-daily-bf3406",
+   "status": "committed",
+   "stage": "publish",
+   "generation": 96,
+   "d": null
+  }
+ ],
+ "nav_rows": {
+  "2026-12-04": 8312,
+  "2026-12-07": 7818,
+  "2026-12-08": 7834,
+  "2026-12-09": 7817
+ },
+ "date_evidence_1209": {
+  "null": 57,
+  "change": 5398,
+  "flat_unproven": 2352,
+  "unproven_no_reference": 10
+ },
+ "snapshot": {
+  "stage": "snapshot",
+  "ok": true,
+  "detail": {
+   "ok": true,
+   "status": "ok",
+   "nav_date": "2026-12-09",
+   "showday": [
+    "2026-12-09",
+    "2026-12-08"
+   ],
+   "write_policy": "label_verified",
+   "verdict": "normal",
+   "verdict_reason": "labels_match_values_previous_day",
+   "labels_shifted": false,
+   "label_shift_ratio": 0.30348387096774193,
+   "label_shift_sample": 7771,
+   "label_shift_reason": "labels_match_values_previous_day",
+   "verdict_sample": 7771,
+   "verdict_cur_ratio": 0.30348387096774193,
+   "verdict_prev_ratio": 1.0,
+   "verdict_cur_hits": 2352,
+   "verdict_prev_hits": 7771,
+   "verdict_missing_ref": 10,
+   "laggard_skipped": 0,
+   "deferred_rows": 0,
+   "previous_date": "2026-12-08",
+   "previous_written": 7771,
+   "snapshot_rows": 25605,
+   "universe": 8754,
+   "written": 7760,
+   "revisions": 0,
+   "by_date_evidence": {
+    "change": 5398,
+    "flat_unproven": 2352,
+    "unproven_no_reference": 10
+   },
+   "unproven_rows": 2362,
+   "unproven_ratio": 0.3044,
+   "buyable_written": 8320,
+   "raw_sha256": "15057dbf8273fa80c4da287e0d7e8e736c870ebfe1b6ecbfca1872418c2e3232",
+   "declared_total": 25605
+  }
+ },
+ "gap_calendar": {
+  "stage": "gap_calendar",
+  "ok": true,
+  "checked": 3377,
+  "by_state": {
+   "not_expected": 1824,
+   "not_due": 1157,
+   "due": 396
+  },
+  "by_class": {
+   "weekly": 2220,
+   "unknown_schedule": 209,
+   "irregular": 28,
+   "daily": 134,
+   "lifecycle_pending": 786
+  }
+ },
+ "gap_queue": {
+  "stage": "nav_gap_queue",
+  "ok": true,
+  "consumed": {
+   "attempted": 316,
+   "resolved": 9,
+   "still_missing": 213,
+   "fetch_failed": 94,
+   "gave_up": 0,
+   "by_reason": {
+    "never_nav": 94,
+    "missing_on_as_of": 57,
+    "historical_gap": 165
+   },
+   "plan": {
+    "limit": 500,
+    "eligible": 316,
+    "quota": {
+     "never_nav": 100,
+     "missing_on_as_of": 250,
+     "historical_gap": 150
+    },
+    "used": {
+     "never_nav": 94,
+     "missing_on_as_of": 57,
+     "historical_gap": 165
+    },
+    "skipped_states": {
+     "not_due": 815,
+     "not_expected": 1799
+    },
+    "open_by_reason": {
+     "never_nav": 94,
+     "missing_on_as_of": 57,
+     "historical_gap": 165
+    }
+   }
+  },
+  "enqueued": 0,
+  "open": 3368,
+  "oldest": "2026-11-27",
+  "by_state": {
+   "due": 387,
+   "not_due": 1157,
+   "not_expected": 1824
+  }
+ },
+ "cross_check": {
+  "stage": "cross_check",
+  "ok": true,
+  "batch_id": "daily-fa4de6e07119c539",
+  "written": 17077,
+  "mismatch": 0,
+  "missing": 329,
+  "date_shift_confirmed": 0,
+  "date_shift_suspected": 15
+ },
+ "cross_sample": {
+  "stage": "cross_sample",
+  "ok": true,
+  "codes": 12,
+  "batch_id": "cross_sample-89d4c67b02832c8e",
+  "written": 733,
+  "degraded": 2,
+  "missing": 0,
+  "vendors": [
+   "danjuan"
+  ],
+  "mismatch": 3,
+  "sources": {
+   "dj_nav": 10
+  }
+ },
+ "metric_consistency": {
+  "stage": "metric_consistency",
+  "ok": true,
+  "stale": 200,
+  "by_reason": {
+   "nav_sig_mismatch": 200
+  },
+  "archived": 200,
+  "recomputed": 23,
+  "failed": [],
+  "codes": 23
+ },
+ "metrics": {
+  "stage": "metrics",
+  "ok": true,
+  "funds": 8742,
+  "computed": 8382,
+  "skipped_no_nav": 360,
+  "failed": 0,
+  "elapsed_s": 112.8
+ },
+ "screen": {
+  "stage": "screen",
+  "ok": true,
+  "run_id": "20261210T083749-screen-5d12c8",
+  "universe": 8720,
+  "formal": 110,
+  "locked": 9,
+  "locked_l3": 445
+ },
+ "signature": {
+  "stage": "publish_signature",
+  "ok": true,
+  "reason": "no_previous_signature",
+  "changed": [],
+  "signature": "14a8278a745bdc80afb145dff8b6733d21c41dc1b778b264f297fbcd90106f32"
+ },
+ "precheck": {
+  "stage": "publish_precheck",
+  "ok": true,
+  "counts": {
+   "bond_stable": 56,
+   "bond_enhanced": 0,
+   "bond_core": 38,
+   "bond_core10": 10,
+   "bond_long": 0,
+   "bond_watch": 61,
+   "bond_locked": 9,
+   "bond_rookie": 30
+  },
+  "warnings": [
+   "formal_board_empty[bond_enhanced]: 已评估 2887 只、无一入选（合法空榜；另一侧正式榜 56 只）"
+  ]
+ },
+ "publish": {
+  "stage": "publish",
+  "ok": true,
+  "generation": 97,
+  "publication_id": "54655dbbfb1f463b91409288b604fa52",
+  "tracker": {
+   "skipped": false,
+   "publication_id": "54655dbbfb1f463b91409288b604fa52",
+   "business_date": "2026-12-09",
+   "prev_publication_id": "25b882d696c04f74851e5d525a0e75fa",
+   "snapshots_total": 17,
+   "formal_count": 56,
+   "superseded": [],
+   "entered": 2,
+   "held": 47,
+   "returned": 7,
+   "exited": 9
+  }
+ },
+ "publish_verify": {
+  "stage": "publish_verify",
+  "ok": true,
+  "pointer_kind": "symlink",
+  "generation": 97,
+  "problems": []
+ },
+ "raw_evidence": {
+  "stage": "raw_evidence",
+  "ok": true,
+  "scanned": 500,
+  "missing": 500,
+  "external": 0,
+  "refetched": {
+   "attempted": 20,
+   "ok": 12,
+   "failed": 8,
+   "skipped": null
+  }
+ },
+ "stages_all_ok": true,
+ "stage_count": 28
+}

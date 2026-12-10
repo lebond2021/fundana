@@ -1,0 +1,26 @@
+
+import sqlite3
+c = sqlite3.connect("/app/var/db/fundana.db")
+c.row_factory = sqlite3.Row
+q = lambda s,p=(): [tuple(r) for r in c.execute(s,p)]
+print("estab_date null:", q("SELECT COUNT(*), SUM(estab_date IS NULL OR estab_date='') FROM fund")[0])
+print("estab range:", q("SELECT MIN(estab_date), MAX(estab_date) FROM fund")[0])
+print("estab by year:", q("SELECT substr(estab_date,1,4) y, COUNT(*) FROM fund WHERE estab_date IS NOT NULL GROUP BY 1 ORDER BY 1 DESC LIMIT 8"))
+print("--- 514 new on 12-08 ---")
+print("count:", q("SELECT COUNT(*) FROM fund WHERE first_seen_date='2026-12-08'")[0])
+print("estab null among new:", q("SELECT SUM(estab_date IS NULL OR estab_date='') FROM fund WHERE first_seen_date='2026-12-08'")[0])
+print("estab buckets among new:", q("SELECT CASE WHEN estab_date>='2026-09-01' THEN 'recent' WHEN estab_date>='2025-01-01' THEN '2025+' ELSE 'older' END b, COUNT(*) FROM fund WHERE first_seen_date='2026-12-08' GROUP BY 1"))
+print("new with nav 12-07:", q("SELECT COUNT(DISTINCT f.fcode) FROM fund f JOIN fund_nav_daily n ON n.fcode=f.fcode AND n.nav_date='2026-12-07' WHERE f.first_seen_date='2026-12-08'")[0])
+print("new estab recent with nav 12-07:", q("SELECT COUNT(DISTINCT f.fcode) FROM fund f JOIN fund_nav_daily n ON n.fcode=f.fcode AND n.nav_date='2026-12-07' WHERE f.first_seen_date='2026-12-08' AND f.estab_date>='2026-09-01'")[0])
+print("new estab older with nav 12-07:", q("SELECT COUNT(DISTINCT f.fcode) FROM fund f JOIN fund_nav_daily n ON n.fcode=f.fcode AND n.nav_date='2026-12-07' WHERE f.first_seen_date='2026-12-08' AND f.estab_date<'2026-09-01'")[0])
+print("--- coverage 12-07 under different denominators ---")
+print("active:", q("SELECT COUNT(*) FROM fund WHERE fund_status='active'")[0])
+print("active estab<=2026-09-08:", q("SELECT COUNT(*) FROM fund WHERE fund_status='active' AND estab_date<='2026-09-08'")[0])
+print("nav 12-07 active:", q("SELECT COUNT(DISTINCT n.fcode) FROM fund_nav_daily n JOIN fund f ON f.fcode=n.fcode WHERE n.nav_date='2026-12-07' AND f.fund_status='active'")[0])
+print("nav 12-07 estab<=09-08:", q("SELECT COUNT(DISTINCT n.fcode) FROM fund_nav_daily n JOIN fund f ON f.fcode=n.fcode WHERE n.nav_date='2026-12-07' AND f.fund_status='active' AND f.estab_date<='2026-09-08'")[0])
+print("--- lifecycle ---")
+print([r[1] for r in c.execute("PRAGMA table_info(fund_lifecycle)")])
+print(q("SELECT event_type, COUNT(*) FROM fund_lifecycle GROUP BY 1 ORDER BY 2 DESC LIMIT 10"))
+print("--- fund_coverage ---")
+print([r[1] for r in c.execute("PRAGMA table_info(fund_coverage)")])
+print(q("SELECT * FROM fund_coverage LIMIT 3"))

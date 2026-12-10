@@ -1,0 +1,327 @@
+名录 30740 行，申赎状态 30000 行
+缺口日历：2089 条 → {'not_expected': 957, 'not_due': 386, 'due': 746}
+缺口队列：重试 267 条，补上 4，未解决 2085（其中放弃重试 0）
+快照 2026-12-08：本类型写入 7771 行（全市场 25580 行），基金池 8228 只，有效净值日 2026-12-08（覆盖 91.4%）
+缺口发现：当天缺 500 只，历史单日 1564 条，从未净值 139 只，新入队 100
+跨源核对：17061 行，不一致 0，缺一侧 345
+跨源抽样：12 只，1416 行，不一致 0，降级 0
+指标：8088 只完成 / 140 只无净值跳过 / 0 只失败，63.6s
+可比性：8116 只，可比 7449，0.4s
+因子：7727 只（可靠 7533），42.6s
+MRAR：5790 只（跳过 3416），11.4s
+融合：基金 None 只，画像 None 条，冲突 0，覆盖 9042 只
+筛选：universe=8206 formal=105 locked=7
+发布前自检告警：formal_board_empty[bond_enhanced]: 已评估 2706 只、无一入选（合法空榜；另一侧正式榜 56 只）
+发布前自检告警：duplicate_of_current: 与 generation 96（run 20261209T101020-screen-e5ee35）榜单完全相同，仅当指标/报告内容有修正才需要重发
+{
+  "status": "failed",
+  "stage": "publish",
+  "run_id": "20261209T101749-daily-646271",
+  "detail": "publication_blocked: provenance_integrity",
+  "stages": [
+    {
+      "stage": "directory",
+      "ok": true,
+      "rows": 30740
+    },
+    {
+      "stage": "status",
+      "ok": true,
+      "rows": 30000
+    },
+    {
+      "stage": "index",
+      "ok": false,
+      "rows": 14948,
+      "factor_ok": true,
+      "series": {
+        "000012": {
+          "label": "国债指数",
+          "ok": true,
+          "source": "em_index_kline",
+          "rows": 5780,
+          "first": "2003-02-24",
+          "last": "2026-12-09",
+          "from_cache": true,
+          "attempts": [
+            {
+              "source": "em_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        },
+        "000013": {
+          "label": "企债指数",
+          "ok": true,
+          "source": "em_index_kline",
+          "rows": 5712,
+          "first": "2003-06-09",
+          "last": "2026-12-09",
+          "from_cache": true,
+          "attempts": [
+            {
+              "source": "em_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        },
+        "000832": {
+          "label": "中证转债",
+          "ok": true,
+          "source": "em_index_kline",
+          "rows": 3456,
+          "first": "2012-09-12",
+          "last": "2026-12-09",
+          "from_cache": false,
+          "attempts": [
+            {
+              "source": "em_index_kline",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        }
+      },
+      "chinabond": {
+        "ok": false,
+        "status": "exception",
+        "rows": 0,
+        "error": "name 'raw_origin' is not defined"
+      }
+    },
+    {
+      "stage": "snapshot",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "status": "ok",
+        "nav_date": "2026-12-08",
+        "showday": [
+          "2026-12-08",
+          "2026-12-07"
+        ],
+        "previous_date": "2026-12-07",
+        "previous_written": 7761,
+        "snapshot_rows": 25580,
+        "universe": 8754,
+        "written": 7771,
+        "revisions": 0,
+        "buyable_written": 8314,
+        "raw_sha256": "29e78bb3a848bb5a3bc172d634a7759130e3053d8e74254c260ef57a79ea44c5",
+        "declared_total": 25580
+      }
+    },
+    {
+      "stage": "nav_backfill",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "status": "not_needed",
+        "missing": [],
+        "attempted": 0,
+        "succeeded": 0,
+        "failed": 0,
+        "nav_rows": 0,
+        "candidates": 0
+      }
+    },
+    {
+      "stage": "gap_calendar",
+      "ok": true,
+      "checked": 2089,
+      "by_state": {
+        "not_expected": 957,
+        "not_due": 386,
+        "due": 746
+      },
+      "by_class": {
+        "weekly": 1230,
+        "irregular": 147,
+        "unknown_schedule": 94,
+        "daily": 497,
+        "lifecycle_pending": 121
+      }
+    },
+    {
+      "stage": "nav_gap_queue",
+      "ok": true,
+      "consumed": {
+        "attempted": 267,
+        "resolved": 4,
+        "still_missing": 263,
+        "fetch_failed": 0,
+        "gave_up": 0,
+        "by_reason": {
+          "historical_gap": 267
+        },
+        "plan": {
+          "limit": 500,
+          "eligible": 267,
+          "quota": {
+            "historical_gap": 150
+          },
+          "used": {
+            "historical_gap": 267
+          },
+          "skipped_states": {
+            "not_due": 380,
+            "not_expected": 949
+          },
+          "open_by_reason": {
+            "historical_gap": 267
+          }
+        }
+      },
+      "enqueued": 0,
+      "open": 2085,
+      "oldest": "2026-12-01",
+      "by_state": {
+        "due": 742,
+        "not_due": 386,
+        "not_expected": 957
+      }
+    },
+    {
+      "stage": "run_context",
+      "ok": true,
+      "nav_as_of": "2026-12-08",
+      "universe": 8228,
+      "coverage_pct": 91.4,
+      "universe_hash": "b51d2000d1d1",
+      "by_reason": {
+        "included": 8088,
+        "lifecycle_liquidated": 445,
+        "no_nav_never": 40,
+        "stale_no_nav": 28,
+        "unknown_lifecycle": 99,
+        "grace_new_fund": 1,
+        "discovered_today": 514
+      }
+    },
+    {
+      "stage": "nav_gap_discover",
+      "ok": true,
+      "as_of": "2026-12-08",
+      "business_date": "2026-12-08",
+      "missing_on_as_of": 500,
+      "historical_gap": 1564,
+      "never_nav": 139,
+      "enqueued": 100,
+      "skipped_over_limit": true
+    },
+    {
+      "stage": "cross_check",
+      "ok": true,
+      "batch_id": "daily-28ef4eb85fcafe7a",
+      "written": 17061,
+      "mismatch": 0,
+      "missing": 345,
+      "date_shift_confirmed": 0,
+      "date_shift_suspected": 28
+    },
+    {
+      "stage": "cross_sample",
+      "ok": true,
+      "codes": 12,
+      "batch_id": "cross_sample-2a81ca5357e5a0b8",
+      "written": 1416,
+      "degraded": 0,
+      "missing": 0,
+      "vendors": [
+        "danjuan"
+      ],
+      "mismatch": 0,
+      "sources": {
+        "dj_nav": 12
+      }
+    },
+    {
+      "stage": "metrics",
+      "ok": true,
+      "funds": 8228,
+      "computed": 8088,
+      "skipped_no_nav": 140,
+      "failed": 0,
+      "elapsed_s": 63.6
+    },
+    {
+      "stage": "comparability",
+      "ok": true,
+      "as_of": "2026-12-08",
+      "rows": 8116,
+      "comparable": 7449,
+      "flagged": {
+        "amortized_cost": 156,
+        "zero_risk": 12,
+        "sparse_nav": 464,
+        "stale_nav": 120
+      },
+      "elapsed_s": 0.4
+    },
+    {
+      "stage": "factors",
+      "ok": true,
+      "computed": 7727,
+      "reliable": 7533,
+      "skipped": 1488,
+      "elapsed_s": 42.6
+    },
+    {
+      "stage": "mrar",
+      "ok": true,
+      "computed": 5790,
+      "skipped": 3416,
+      "elapsed_s": 11.4
+    },
+    {
+      "stage": "fuse",
+      "ok": true,
+      "run_id": "20261209T102230-fuse-1a210d",
+      "funds": null,
+      "profiles": null,
+      "conflicts": 0,
+      "coverage": 9042
+    },
+    {
+      "stage": "screen",
+      "ok": true,
+      "run_id": "20261209T102245-screen-118c6b",
+      "universe": 8206,
+      "formal": 105,
+      "locked": 7,
+      "locked_l3": 431
+    },
+    {
+      "stage": "publish_signature",
+      "ok": true,
+      "reason": "signature_error",
+      "changed": null,
+      "signature": null
+    },
+    {
+      "stage": "publish_precheck",
+      "ok": true,
+      "counts": {
+        "bond_stable": 56,
+        "bond_enhanced": 0,
+        "bond_core": 38,
+        "bond_core10": 10,
+        "bond_long": 0,
+        "bond_watch": 63,
+        "bond_locked": 7,
+        "bond_rookie": 30
+      },
+      "warnings": [
+        "formal_board_empty[bond_enhanced]: 已评估 2706 只、无一入选（合法空榜；另一侧正式榜 56 只）",
+        "duplicate_of_current: 与 generation 96（run 20261209T101020-screen-e5ee35）榜单完全相同，仅当指标/报告内容有修正才需要重发"
+      ]
+    },
+    {
+      "stage": "publish",
+      "ok": false,
+      "error": "publication_blocked: provenance_integrity"
+    }
+  ]
+}

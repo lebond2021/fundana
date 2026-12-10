@@ -1,0 +1,281 @@
+{
+  "business_date": "2026-12-09",
+  "published_nav_as_of": "2026-12-08",
+  "volume_db_bytes": 7947948032,
+  "evidence": {
+    "path": "/evidence/incident_b1_20261209T2130.html",
+    "sha256": "781511dbf51ba98b97fdfdd79dfd9b2295888f5f9a1117c00784a1f295d89c07",
+    "bytes": 4769290,
+    "sha_matches": true
+  },
+  "migration": {
+    "before": "0055_nav_fusion_retraction.sql",
+    "applied": [],
+    "applied_count": 0,
+    "elapsed_s": 0.004,
+    "idempotent": true,
+    "after": "0055_nav_fusion_retraction.sql",
+    "table_count": 78,
+    "quick_check": "ok",
+    "fk_violations": 0
+  },
+  "metrics_before_replay": {
+    "2026-12-04": [
+      4356,
+      "2026-12-09T07:35:31+08:00",
+      "2026-12-09T07:36:45+08:00"
+    ],
+    "2026-12-08": [
+      67473,
+      "2026-12-09T07:35:31+08:00",
+      "2026-12-09T07:36:46+08:00"
+    ],
+    "total": 218052
+  },
+  "snapshot": {
+    "ok": true,
+    "status": "ok",
+    "nav_date": "2026-12-09",
+    "showday": [
+      "2026-12-09",
+      "2026-12-08"
+    ],
+    "written": 7708,
+    "universe": 8754,
+    "revisions": 0,
+    "laggard_skipped": 2,
+    "by_date_evidence": {
+      "change": 5371,
+      "flat_unproven": 2328,
+      "unproven_no_reference": 9
+    },
+    "unproven_rows": 2337,
+    "unproven_ratio": 0.3032,
+    "verdict": "normal",
+    "verdict_reason": "labels_match_values",
+    "raw_sha256": "781511dbf51ba98b97fdfdd79dfd9b2295888f5f9a1117c00784a1f295d89c07",
+    "fetcher_calls": 1,
+    "elapsed_s": 1.0
+  },
+  "nav_1209_rows": 7708,
+  "effective_date_old_style": {
+    "nav_as_of": "2026-12-09",
+    "min_coverage_pct": 90.0,
+    "not_before": null,
+    "universe": 8742,
+    "eligible": 8377,
+    "by_date": [
+      {
+        "date": "2026-12-09",
+        "funds": 7708,
+        "coverage_pct": 88.17,
+        "eligible": 8377,
+        "coverage_pct_eligible": 92.01
+      },
+      {
+        "date": "2026-12-08",
+        "funds": 7777,
+        "coverage_pct": 88.96,
+        "eligible": 8377,
+        "coverage_pct_eligible": 92.84
+      },
+      {
+        "date": "2026-12-07",
+        "funds": 7765,
+        "coverage_pct": 88.82,
+        "eligible": 8377,
+        "coverage_pct_eligible": 92.69
+      },
+      {
+        "date": "2026-12-04",
+        "funds": 8259,
+        "coverage_pct": 94.47,
+        "eligible": 8377,
+        "coverage_pct_eligible": 98.59
+      }
+    ],
+    "effective_date": "2026-12-09",
+    "effective_coverage_pct": 92.01,
+    "date_evidence": {
+      "available": true,
+      "date": "2026-12-09",
+      "by_evidence": {
+        "change": 5371,
+        "flat_unproven": 2328,
+        "unproven_no_reference": 9
+      },
+      "proven": 5371,
+      "unproven": 2337,
+      "legacy": 0,
+      "unproven_ratio": 0.3032
+    }
+  },
+  "effective_date_new_style": {
+    "nav_as_of": "2026-12-09",
+    "min_coverage_pct": 90.0,
+    "not_before": "2026-12-08",
+    "universe": 8742,
+    "eligible": 8377,
+    "by_date": [
+      {
+        "date": "2026-12-09",
+        "funds": 7708,
+        "coverage_pct": 88.17,
+        "eligible": 8377,
+        "coverage_pct_eligible": 92.01
+      },
+      {
+        "date": "2026-12-08",
+        "funds": 7777,
+        "coverage_pct": 88.96,
+        "eligible": 8377,
+        "coverage_pct_eligible": 92.84
+      },
+      {
+        "date": "2026-12-07",
+        "funds": 7765,
+        "coverage_pct": 88.82,
+        "eligible": 8377,
+        "coverage_pct_eligible": 92.69
+      },
+      {
+        "date": "2026-12-04",
+        "funds": 8259,
+        "coverage_pct": 94.47,
+        "eligible": 8377,
+        "coverage_pct_eligible": 98.59
+      }
+    ],
+    "effective_date": "2026-12-09",
+    "effective_coverage_pct": 92.01,
+    "date_evidence": {
+      "available": true,
+      "date": "2026-12-09",
+      "by_evidence": {
+        "change": 5371,
+        "flat_unproven": 2328,
+        "unproven_no_reference": 9
+      },
+      "proven": 5371,
+      "unproven": 2337,
+      "legacy": 0,
+      "unproven_ratio": 0.3032
+    }
+  },
+  "publish_eligibility": {
+    "defer": false,
+    "blocked_by": "no_deferral_needed",
+    "candidate_date": null,
+    "candidate_covered": null,
+    "candidate_coverage_pct": null,
+    "candidate_coverage_pct_eligible": null,
+    "published_nav_as_of": null,
+    "min_coverage_pct": null,
+    "pending_floor_pct": null,
+    "universe": null,
+    "snapshot_verdict": null,
+    "snapshot_written": null,
+    "effective_date": "2026-12-09"
+  },
+  "old_rollback_shape": {
+    "denominator_used": "should_disclose(全量)",
+    "by_date_len": 4,
+    "candidate_12_09_coverage_pct": 88.17,
+    "would_fall_back_to": "2026-12-04",
+    "fallback_coverage_pct": 94.47,
+    "why_it_happened": "12-09 按全量分母 88.17% < 90% → 选日回退到 94.47% 的 12-04"
+  },
+  "metric_recompute_sample": {
+    "codes": [
+      "000003",
+      "000004",
+      "000005",
+      "000014",
+      "000015"
+    ],
+    "rows_now_ending_1209": 45,
+    "detail": {
+      "000003": {
+        "fcode": "000003",
+        "ok": true,
+        "periods": 9,
+        "skipped": 0,
+        "undefined": [
+          "growth_reconstructed:1",
+          "growth_reconstructed:2"
+        ],
+        "first": "2013-03-20",
+        "last": "2026-12-09",
+        "nav_sig": "31b2276bbd1f965ab9be61e1fb0cf053"
+      },
+      "000004": {
+        "fcode": "000004",
+        "ok": true,
+        "periods": 9,
+        "skipped": 0,
+        "undefined": [
+          "growth_reconstructed:1",
+          "growth_reconstructed:2"
+        ],
+        "first": "2013-03-20",
+        "last": "2026-12-09",
+        "nav_sig": "8a14d2855144a90d6dfde542cef834f0"
+      },
+      "000005": {
+        "fcode": "000005",
+        "ok": true,
+        "periods": 9,
+        "skipped": 0,
+        "undefined": [
+          "growth_reconstructed:1",
+          "growth_reconstructed:2",
+          "growth_reconstructed:3"
+        ],
+        "first": "2013-03-08",
+        "last": "2026-12-09",
+        "nav_sig": "b48a987caf0b90707ba8864b9abf26d6"
+      },
+      "000014": {
+        "fcode": "000014",
+        "ok": true,
+        "periods": 9,
+        "skipped": 0,
+        "undefined": [
+          "growth_reconstructed:1",
+          "growth_reconstructed:2",
+          "growth_reconstructed:3",
+          "growth_reconstructed:4"
+        ],
+        "first": "2013-03-19",
+        "last": "2026-12-09",
+        "nav_sig": "e69e373a7147679b1fb7d3a50d55c34f"
+      },
+      "000015": {
+        "fcode": "000015",
+        "ok": true,
+        "periods": 9,
+        "skipped": 0,
+        "undefined": [],
+        "first": "2013-03-08",
+        "last": "2026-12-09",
+        "nav_sig": "5eee17543dacdc03f2d208233f61eaa7"
+      }
+    }
+  },
+  "metrics_after_replay": {
+    "2026-12-04": [
+      4356,
+      "2026-12-09T07:35:31+08:00",
+      "2026-12-09T07:36:45+08:00"
+    ],
+    "2026-12-08": [
+      67473,
+      "2026-12-09T07:35:31+08:00",
+      "2026-12-09T07:36:46+08:00"
+    ],
+    "total": 218052
+  },
+  "history_metrics_untouched": true,
+  "would_compute_metrics": true,
+  "would_publish_new_generation": true
+}

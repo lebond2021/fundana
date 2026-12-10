@@ -1,0 +1,87 @@
+[
+ {
+  "path": "/api/v1/healthz",
+  "http": 200,
+  "ok": true,
+  "keys": [
+   "status",
+   "tables",
+   "db",
+   "code_version"
+  ],
+  "status": "ok",
+  "tables": 73
+ },
+ {
+  "path": "/api/v1/health/daily",
+  "http": 200,
+  "ok": true,
+  "keys": [
+   "generated_at",
+   "status",
+   "stale_minutes",
+   "reaped",
+   "checks"
+  ],
+  "status": "warn"
+ },
+ {
+  "path": "/api/v1/publications/current",
+  "http": 200,
+  "ok": true,
+  "keys": [
+   "schema_version",
+   "publication_id",
+   "gate",
+   "run_id",
+   "generated_at",
+   "formula_contract",
+   "screen_contract",
+   "profile"
+  ],
+  "generation": 94,
+  "publication_id": "48069f312c1548bea388553e2815cfc2"
+ },
+ {
+  "path": "/api/v1/publications/summary",
+  "http": 200,
+  "ok": true,
+  "keys": [
+   "summary_md",
+   "revision"
+  ]
+ },
+ {
+  "path": "/api/v1/rankings",
+  "http": 200,
+  "ok": true,
+  "len": 36
+ },
+ {
+  "path": "/api/v1/universe/coverage",
+  "http": 200,
+  "ok": true,
+  "keys": [
+   "bond_funds",
+   "uncovered_types",
+   "nav_rows",
+   "nav_last_date",
+   "nav_effective_date",
+   "nav_max_date",
+   "nav_coverage_pct",
+   "nav_partial_latest"
+  ]
+ },
+ {
+  "path": "/api/v1/search?q=000003",
+  "http": 200,
+  "ok": true,
+  "len": 1
+ },
+ {
+  "path": "/api/v1/schema",
+  "http": 200,
+  "ok": true,
+  "len": 73
+ }
+]

@@ -1,0 +1,254 @@
+{
+ "queried_at": "2026-12-09T20:09:04",
+ "schema": "0050_publication_recovery.sql",
+ "generation": [
+  {
+   "generation": 96,
+   "publication_id": "25b882d696c04f74851e5d525a0e75fa",
+   "run_id": "20261209T073753-screen-a6bbca",
+   "nav_as_of": "2026-12-08",
+   "metric_as_of": "2026-12-08",
+   "status": "committed",
+   "created_at": "2026-12-09T07:38:29+08:00"
+  }
+ ],
+ "tables": 75,
+ "today_runs": [
+  {
+   "run_id": "20261209T073001-daily-bf3406",
+   "status": "success",
+   "notes": "types=bond force=False trigger=auto",
+   "started_at": "2026-12-09T07:30:01+08:00",
+   "finished_at": "2026-12-09T07:38:29+08:00"
+  },
+  {
+   "run_id": "20261209T073737-fuse-049ddb",
+   "status": "success",
+   "notes": "daily",
+   "started_at": "2026-12-09T07:37:37+08:00",
+   "finished_at": "2026-12-09T07:37:53+08:00"
+  },
+  {
+   "run_id": "20261209T073753-screen-a6bbca",
+   "status": "success",
+   "notes": "daily",
+   "started_at": "2026-12-09T07:37:53+08:00",
+   "finished_at": "2026-12-09T07:38:03+08:00"
+  }
+ ],
+ "latest_daily_stages_notok": [
+  {
+   "stage": "index",
+   "status": "failed",
+   "d": "{\"stage\":\"index\",\"ok\":false,\"rows\":6000,\"factor_ok\":true,\"series\":{\"000012\":{\"label\":\"国债指数\",\"ok\":true,\"source\":\"tx_index_kline\",\"rows\":2000,\"first\":\"2018-09-06\",\"last\":\"2026-12-08\",\"from_cache\":true,\"attempts\":[{\"source\":\"em_index_kline\",\"status\":\"timeout\",\"ok\":false},{\"source\":\"tx_index_kline\",\"sta"
+  }
+ ],
+ "latest_screen": [
+  {
+   "run_id": "20261209T073753-screen-a6bbca",
+   "business_date": "2026-12-09",
+   "nav_as_of": "2026-12-08",
+   "metric_as_of": "2026-12-08",
+   "universe_count": 8206,
+   "base_pass_count": 3077,
+   "formal_count": 105,
+   "locked_count": 7,
+   "published_count": 56,
+   "context_id": "b1799ce03464e95a2640773c833799d2"
+  },
+  {
+   "run_id": "20261208T230542-screen-8d1097",
+   "business_date": "2026-12-08",
+   "nav_as_of": "2026-12-08",
+   "metric_as_of": "2026-12-08",
+   "universe_count": 8206,
+   "base_pass_count": 3077,
+   "formal_count": 105,
+   "locked_count": 7,
+   "published_count": 56,
+   "context_id": "0e7bf9fc8c729c9ca404e2d7035924b6"
+  }
+ ],
+ "context": [
+  {
+   "context_id": "b1799ce03464e95a2640773c833799d2",
+   "business_date": "2026-12-08",
+   "nav_as_of": "2026-12-08",
+   "metric_as_of": "2026-12-08",
+   "universe_size": 8228,
+   "covered_on_as_of": 7502,
+   "coverage_pct": 91.18,
+   "screening_size": 7502,
+   "monitor_size": 9215,
+   "unknown_lifecycle": 99,
+   "pending_size": 1,
+   "stale_size": 28,
+   "new_fund_backfill_pct": 45.63
+  },
+  {
+   "context_id": "0e7bf9fc8c729c9ca404e2d7035924b6",
+   "business_date": "2026-12-08",
+   "nav_as_of": "2026-12-08",
+   "metric_as_of": "2026-12-08",
+   "universe_size": 8228,
+   "covered_on_as_of": 7487,
+   "coverage_pct": 90.99,
+   "screening_size": 7487,
+   "monitor_size": 9215,
+   "unknown_lifecycle": 99,
+   "pending_size": 1,
+   "stale_size": 28,
+   "new_fund_backfill_pct": 45.63
+  }
+ ],
+ "pools": [
+  {
+   "reason": "included",
+   "n": 8088
+  },
+  {
+   "reason": "discovered_today",
+   "n": 514
+  },
+  {
+   "reason": "lifecycle_liquidated",
+   "n": 445
+  },
+  {
+   "reason": "unknown_lifecycle",
+   "n": 99
+  },
+  {
+   "reason": "no_nav_never",
+   "n": 40
+  },
+  {
+   "reason": "stale_no_nav",
+   "n": 28
+  },
+  {
+   "reason": "grace_new_fund",
+   "n": 1
+  }
+ ],
+ "nav_dates": [
+  {
+   "nav_date": "2026-12-03",
+   "n": 7767
+  },
+  {
+   "nav_date": "2026-12-04",
+   "n": 8259
+  },
+  {
+   "nav_date": "2026-12-07",
+   "n": 7765
+  },
+  {
+   "nav_date": "2026-12-08",
+   "n": 7777
+  }
+ ],
+ "gaps": [
+  {
+   "open": 2096,
+   "gave_up": 0
+  }
+ ],
+ "gap_reason": [
+  {
+   "reason": "historical_gap",
+   "n": 1486
+  },
+  {
+   "reason": "missing_on_as_of",
+   "n": 471
+  },
+  {
+   "reason": "never_nav",
+   "n": 139
+  }
+ ],
+ "attempts": [
+  {
+   "generation": 96,
+   "status": "committed",
+   "n": 1
+  },
+  {
+   "generation": 95,
+   "status": "committed",
+   "n": 1
+  },
+  {
+   "generation": 94,
+   "status": "committed",
+   "n": 1
+  },
+  {
+   "generation": 93,
+   "status": "committed",
+   "n": 1
+  },
+  {
+   "generation": 92,
+   "status": "committed",
+   "n": 1
+  },
+  {
+   "generation": 91,
+   "status": "committed",
+   "n": 1
+  },
+  {
+   "generation": 90,
+   "status": "committed",
+   "n": 1
+  },
+  {
+   "generation": 89,
+   "status": "committed",
+   "n": 1
+  }
+ ],
+ "batches": [
+  {
+   "batch_id": "cross_sample-7f73a4c37acdc970",
+   "kind": "cross_sample",
+   "status": "completed",
+   "rows": 1419,
+   "run_id": "20261209T073001-daily-bf3406",
+   "nav_as_of": null,
+   "business_date": "2026-12-09"
+  },
+  {
+   "batch_id": "daily-b03e4513f241c4ae",
+   "kind": "daily",
+   "status": "completed",
+   "rows": 17061,
+   "run_id": "20261209T073001-daily-bf3406",
+   "nav_as_of": "2026-12-08",
+   "business_date": "2026-12-09"
+  },
+  {
+   "batch_id": "cross_sample-6e223a03833c536e",
+   "kind": "cross_sample",
+   "status": "completed",
+   "rows": 1415,
+   "run_id": "20261208T230138-daily-9c738d",
+   "nav_as_of": null,
+   "business_date": "2026-12-08"
+  }
+ ],
+ "lock": [
+  {
+   "lock_name": "daily",
+   "owner": "4ab0befcddae:2767:861c6d0e",
+   "run_id": "20261209T073001-daily-bf3406",
+   "acquired_at": "2026-12-09T07:30:00+08:00",
+   "heartbeat_at": "2026-12-09T07:38:03+08:00",
+   "released_at": "2026-12-09T07:39:14+08:00",
+   "fence": 2
+  }
+ ]
+}

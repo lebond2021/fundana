@@ -1,0 +1,84 @@
+{
+ "started": "2026-12-10T09:22:45+0800",
+ "dir": "/bk/20261210T091146-fast-consistent",
+ "manifest": {
+  "valid": true,
+  "elapsed_s": 306.2,
+  "total_bytes": 8016230935,
+  "consistency": {
+   "publication_during_backup": false,
+   "reports_vs_db": true,
+   "reports_empty": false
+  },
+  "db": {
+   "generation": 96,
+   "schema_version": "0055_nav_fusion_retraction.sql",
+   "quick_check": "ok",
+   "funds": 9215,
+   "nav_rows": 10450995
+  },
+  "reports": {
+   "generation": 96,
+   "consistent_with_db": true,
+   "file_count": 8293,
+   "pointer": "runs/20261209T073753-screen-a6bbca/revisions/25b882d696c04f74851e5d525a0e75fa"
+  },
+  "artifacts": [
+   {
+    "fundana.db": 7957561344
+   },
+   {
+    "reports.tar.gz": 58649033
+   },
+   {
+    "config/app.yaml": 11699
+   },
+   {
+    "config/source_registry.yaml": 7904
+   },
+   {
+    "config/field_policy.yaml": 955
+   }
+  ]
+ },
+ "verify": {
+  "elapsed_s": 173.0,
+  "ok": true,
+  "problems": []
+ },
+ "latest": "20261210T091146-fast-consistent",
+ "injected": {
+  "verify_ok": false,
+  "problems": [
+   "reports_db_generation_mismatch: reports=97 db=96"
+  ],
+  "latest": "20261210T091146-fast-consistent",
+  "restore": {
+   "ok": false,
+   "stage": "verify",
+   "problems": [
+    "reports_db_generation_mismatch: reports=97 db=96"
+   ]
+  },
+  "manifest_restored_valid": true
+ },
+ "restore": {
+  "elapsed_s": 215.4,
+  "ok": true,
+  "problems": [],
+  "restore_s": 215.4,
+  "db_copy_s": 14.2,
+  "reports_extract_s": 2.9,
+  "state_extract_s": 0.0,
+  "recovery_point": {
+   "generation": 96,
+   "nav_as_of": "2026-12-09",
+   "schema_version": "0055_nav_fusion_retraction.sql",
+   "reports_generation": 96,
+   "reports_consistent": true
+  },
+  "report_files": 8293,
+  "startable": true
+ },
+ "finished": "2026-12-10T09:29:38+0800"
+}

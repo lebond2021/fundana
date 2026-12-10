@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/s/replay_2130b.py", line 166, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/s/replay_2130b.py", line 98, in main
+    snap = collect.collect_nav_snapshot(fetcher, BUSINESS_DATE, ",".join(type_codes))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/fundana/collect.py", line 724, in collect_nav_snapshot
+    conn = fetcher.conn
+           ^^^^^^^^^^^^
+AttributeError: 'ReplayFetcher' object has no attribute 'conn'

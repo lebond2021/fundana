@@ -1,0 +1,625 @@
+{
+  "stage": "6.1",
+  "task": "后端份额（022/021 系列）净值补全可行性核验",
+  "generated_at": "2026-12-09T09:55:00+08:00",
+  "read_only": true,
+  "scope": {
+    "selection_sql": "SELECT fcode, name, type_text, estab_date, fund_status FROM fund WHERE fcode IN ('213907') OR name LIKE '%(后端)%' OR name LIKE '%后端%' LIMIT 20",
+    "selection_note": "该 SQL 实际命中 32 行，LIMIT 20 截断；213907 不在前 20 行内，按同一 WHERE 条件单独确认存在。从结果集中选 5 只，覆盖 5 家管理人、4 种代码前缀形态（213xxx/000xxx/001xxx/051xxx/041xxx）。",
+    "backend_funds_in_db": 32,
+    "db_path": "/app/var/db/fundana.db (sqlite3 mode=ro via docker exec fundana-api)"
+  },
+  "request_stats": {
+    "total_http_get": 52,
+    "all_http_200": true,
+    "by_host": {
+      "danjuanapp.com": 42,
+      "fund.eastmoney.com": 10
+    },
+    "timeouts": 0,
+    "rate_limited": 0,
+    "note": "52 个请求全部返回 HTTP 200；但其中 10 个东财请求返回的是 404 HTML 页面（HTTP 200 掩盖了业务失败），3 个蛋卷 info 请求返回 result_code=600001 业务错误。"
+  },
+  "db_context": {
+    "context_id": "b1799ce03464e95a2640773c833799d2",
+    "business_date": "2026-12-08",
+    "should_disclose_size": 8228,
+    "covered_on_as_of": 7502,
+    "coverage_pct": 91.18,
+    "no_nav_never_total": 40,
+    "no_nav_never_backend": 32,
+    "note": "pools_json.should_disclose.size=8228 = screening 7502 + should_disclose 626 + unknown 99 + pending 1；40 只 no_nav_never 中 32 只是后端份额（80%）。"
+  },
+  "per_fund": [
+    {
+      "fcode": "213907",
+      "name": "宝盈增强收益债券A/B(后端)",
+      "is_backend": true,
+      "front_code": "213007",
+      "front_name": "宝盈增强收益债券A/B",
+      "estab": "2008-05-15",
+      "dj_info": {
+        "ok": true,
+        "fd_name": "宝盈增强收益B",
+        "fd_full_name": "宝盈增强收益",
+        "fd_status": "12",
+        "fund_status": "4",
+        "sale_status": "2",
+        "unit_nav": "1.4482",
+        "nav_date": "2026-12-08",
+        "keeper": "宝盈基金管理有限公司"
+      },
+      "dj_pages": {
+        "size_1000": {
+          "p1": 508,
+          "p2": 0,
+          "p3": 0,
+          "total_items": 508,
+          "total_pages": 1
+        },
+        "default_size": {
+          "size": 20,
+          "total_items": 508,
+          "total_pages": 26
+        }
+      },
+      "dj_rows": 508,
+      "dj_range": [
+        "2024-11-06",
+        "2026-12-08"
+      ],
+      "dj_fields": [
+        "date",
+        "nav",
+        "value"
+      ],
+      "dj_has_growth_field": false,
+      "dj_value_equals_nav": true,
+      "dj_acc_nav_available": false,
+      "nav_equals_frontend": true,
+      "nav_equals_frontend_basis": "508/508 个重叠交易日 unit_nav 完全相同（0 处差异）；前端 213007 同日 unit_nav=1.4482，DB acc_nav=2.1734",
+      "em_status": "HTTP 200 但返回 404 HTML（页面未找到-东方财富网，3814 字节），无 fS_name、无 Data_netWorthTrend → provider_null",
+      "em_pzd_404": true,
+      "in_pool": true,
+      "pool": "should_disclose",
+      "pool_reason": "no_nav_never",
+      "disclosure_expected": "yes",
+      "in_nav_db": false,
+      "nav_db_rows": 0,
+      "nav_gap_queue": {
+        "gap_date": "2026-12-08",
+        "last_status": null,
+        "attempts": null
+      },
+      "verdict": "PARTIAL_SINGLE_SOURCE",
+      "verdict_detail": "唯一有净值数据的后端份额：蛋卷可提供 508 行（2024-11-06~2026-12-08），但缺 2008-05-15~2024-11-05 的 4001 个交易日，且无日增长率、无累计净值；东财完全无数据。",
+      "evidence_urls": [
+        "https://danjuanapp.com/djapi/fund/213907",
+        "https://danjuanapp.com/djapi/fund/nav/history/213907?page=1&size=1000",
+        "https://danjuanapp.com/djapi/fund/nav/history/213907?page=2&size=1000",
+        "https://danjuanapp.com/djapi/fund/nav/history/213907?page=3&size=1000",
+        "https://danjuanapp.com/djapi/fund/nav/history/213907?page=1",
+        "https://danjuanapp.com/djapi/fund/213007",
+        "https://danjuanapp.com/djapi/fund/nav/history/213007?page=1&size=1000",
+        "https://fund.eastmoney.com/pingzhongdata/213907.js",
+        "https://fund.eastmoney.com/pingzhongdata/213007.js"
+      ]
+    },
+    {
+      "fcode": "000108",
+      "name": "富国稳健增强债券A/B(后端)",
+      "is_backend": true,
+      "front_code": "000107",
+      "front_name": "富国稳健增强债券A/B",
+      "estab": "2013-05-21",
+      "dj_info": {
+        "ok": false,
+        "result_code": 600001,
+        "message": "该基金暂不销售"
+      },
+      "dj_pages": {
+        "size_1000": {
+          "p1": 0,
+          "p2": 0,
+          "p3": 0,
+          "total_items": 0,
+          "total_pages": 0
+        }
+      },
+      "dj_rows": 0,
+      "dj_range": null,
+      "dj_fields": [],
+      "dj_has_growth_field": false,
+      "nav_equals_frontend": null,
+      "nav_equals_frontend_basis": "无后端序列可比对（dj 0 行、东财无数据）",
+      "em_status": "HTTP 200 但返回 404 HTML，无 Data_netWorthTrend → provider_null",
+      "em_pzd_404": true,
+      "in_pool": true,
+      "pool": "should_disclose",
+      "pool_reason": "no_nav_never",
+      "disclosure_expected": "yes",
+      "in_nav_db": false,
+      "nav_db_rows": 0,
+      "nav_gap_queue": {
+        "gap_date": "2026-12-08",
+        "last_status": "fetch_failed"
+      },
+      "verdict": "NO_SOURCE",
+      "verdict_detail": "两个来源均无该代码的净值：蛋卷直接返回 600001「该基金暂不销售」，东财 pingzhongdata 404。前端 000107 有 3276 行完整数据，但不得复制。",
+      "evidence_urls": [
+        "https://danjuanapp.com/djapi/fund/000108",
+        "https://danjuanapp.com/djapi/fund/nav/history/000108?page=1&size=1000",
+        "https://fund.eastmoney.com/pingzhongdata/000108.js",
+        "https://danjuanapp.com/djapi/fund/000107"
+      ]
+    },
+    {
+      "fcode": "001002",
+      "name": "华夏债券A/B(后端)",
+      "is_backend": true,
+      "front_code": "001001",
+      "front_name": "华夏债券A/B",
+      "estab": "2002-10-23",
+      "dj_info": {
+        "ok": false,
+        "result_code": 600001,
+        "message": "该基金暂不销售"
+      },
+      "dj_pages": {
+        "size_1000": {
+          "p1": 0,
+          "p2": 0,
+          "p3": 0,
+          "total_items": 0,
+          "total_pages": 0
+        }
+      },
+      "dj_rows": 0,
+      "dj_range": null,
+      "dj_fields": [],
+      "dj_has_growth_field": false,
+      "nav_equals_frontend": null,
+      "nav_equals_frontend_basis": "无后端序列可比对",
+      "em_status": "HTTP 200 但返回 404 HTML，无 Data_netWorthTrend → provider_null",
+      "em_pzd_404": true,
+      "in_pool": true,
+      "pool": "should_disclose",
+      "pool_reason": "no_nav_never",
+      "disclosure_expected": "yes",
+      "in_nav_db": false,
+      "nav_db_rows": 0,
+      "nav_gap_queue": {
+        "gap_date": "2026-12-08",
+        "last_status": "fetch_failed"
+      },
+      "verdict": "NO_SOURCE",
+      "verdict_detail": "蛋卷 600001 不销售、净值 0 行；东财 404。前端 001001 有 5858 行（2002-10-22 起）。",
+      "evidence_urls": [
+        "https://danjuanapp.com/djapi/fund/001002",
+        "https://danjuanapp.com/djapi/fund/nav/history/001002?page=1&size=1000",
+        "https://fund.eastmoney.com/pingzhongdata/001002.js",
+        "https://danjuanapp.com/djapi/fund/001001"
+      ]
+    },
+    {
+      "fcode": "051011",
+      "name": "博时信用债券A/B(后端)",
+      "is_backend": true,
+      "front_code": "050011",
+      "front_name": "博时信用债券A/B",
+      "estab": "2009-06-10",
+      "dj_info": {
+        "ok": true,
+        "fd_name": "博时信用债券B（后端）",
+        "fd_full_name": "博时信用债券B",
+        "fd_status": "12",
+        "fund_status": "4",
+        "sale_status": "1",
+        "unit_nav": "0.0000",
+        "nav_date": null,
+        "keeper": "博时基金管理有限公司"
+      },
+      "dj_pages": {
+        "size_1000": {
+          "p1": 0,
+          "p2": 0,
+          "p3": 0,
+          "total_items": 0,
+          "total_pages": 0
+        }
+      },
+      "dj_rows": 0,
+      "dj_range": null,
+      "dj_fields": [],
+      "dj_has_growth_field": false,
+      "nav_equals_frontend": null,
+      "nav_equals_frontend_basis": "无后端序列可比对",
+      "em_status": "HTTP 200 但返回 404 HTML，无 Data_netWorthTrend → provider_null",
+      "em_pzd_404": true,
+      "in_pool": true,
+      "pool": "should_disclose",
+      "pool_reason": "no_nav_never",
+      "disclosure_expected": "yes",
+      "in_nav_db": false,
+      "nav_db_rows": 0,
+      "nav_gap_queue": {
+        "gap_date": "2026-12-08",
+        "last_status": null
+      },
+      "verdict": "NO_SOURCE",
+      "verdict_detail": "蛋卷有档案但 unit_nav 恒为 0.0000、净值历史 0 行（有壳无数据，比 600001 更容易误判为可补）；东财 404。前端 050011 有 4247 行。",
+      "evidence_urls": [
+        "https://danjuanapp.com/djapi/fund/051011",
+        "https://danjuanapp.com/djapi/fund/nav/history/051011?page=1&size=1000",
+        "https://fund.eastmoney.com/pingzhongdata/051011.js",
+        "https://danjuanapp.com/djapi/fund/050011"
+      ]
+    },
+    {
+      "fcode": "041009",
+      "name": "华安稳定收益债券A(后端)",
+      "is_backend": true,
+      "front_code": "040009",
+      "front_name": "华安稳定收益债券A",
+      "estab": "2008-04-30",
+      "dj_info": {
+        "ok": false,
+        "result_code": 600001,
+        "message": "该基金暂不销售"
+      },
+      "dj_pages": {
+        "size_1000": {
+          "p1": 0,
+          "p2": 0,
+          "p3": 0,
+          "total_items": 0,
+          "total_pages": 0
+        }
+      },
+      "dj_rows": 0,
+      "dj_range": null,
+      "dj_fields": [],
+      "dj_has_growth_field": false,
+      "nav_equals_frontend": null,
+      "nav_equals_frontend_basis": "无后端序列可比对",
+      "em_status": "HTTP 200 但返回 404 HTML，无 Data_netWorthTrend → provider_null",
+      "em_pzd_404": true,
+      "in_pool": true,
+      "pool": "should_disclose",
+      "pool_reason": "no_nav_never",
+      "disclosure_expected": "yes",
+      "in_nav_db": false,
+      "nav_db_rows": 0,
+      "nav_gap_queue": {
+        "gap_date": "2026-12-08",
+        "last_status": null
+      },
+      "verdict": "NO_SOURCE",
+      "verdict_detail": "蛋卷 600001、净值 0 行；东财 404。前端 040009 有 4513 行。",
+      "evidence_urls": [
+        "https://danjuanapp.com/djapi/fund/041009",
+        "https://danjuanapp.com/djapi/fund/nav/history/041009?page=1&size=1000",
+        "https://fund.eastmoney.com/pingzhongdata/041009.js",
+        "https://danjuanapp.com/djapi/fund/040009"
+      ]
+    }
+  ],
+  "cross_checks": {
+    "dj_vs_db_5date": {
+      "method": "对每只前端代码抽 2024-11-06 / 2025-01-02 / 2025-06-30 / 2026-12-07 / 2026-12-08 五个日期，比对蛋卷 nav 与 fund_nav_daily.unit_nav",
+      "result": "25/25 全部完全一致（0 处偏差）",
+      "samples": {
+        "213007": [
+          [
+            "2024-11-06",
+            1.4006,
+            1.4006
+          ],
+          [
+            "2025-01-02",
+            1.4251,
+            1.4251
+          ],
+          [
+            "2025-06-30",
+            1.4102,
+            1.4102
+          ],
+          [
+            "2026-12-07",
+            1.4481,
+            1.4481
+          ],
+          [
+            "2026-12-08",
+            1.4482,
+            1.4482
+          ]
+        ],
+        "000107": [
+          [
+            "2024-11-06",
+            1.278,
+            1.278
+          ],
+          [
+            "2025-01-02",
+            1.288,
+            1.288
+          ],
+          [
+            "2025-06-30",
+            1.306,
+            1.306
+          ],
+          [
+            "2026-12-07",
+            1.323,
+            1.323
+          ],
+          [
+            "2026-12-08",
+            1.329,
+            1.329
+          ]
+        ],
+        "001001": [
+          [
+            "2024-11-06",
+            1.3693,
+            1.3693
+          ],
+          [
+            "2025-01-02",
+            1.3927,
+            1.3927
+          ],
+          [
+            "2025-06-30",
+            1.4096,
+            1.4096
+          ],
+          [
+            "2026-12-07",
+            1.4346,
+            1.4346
+          ],
+          [
+            "2026-12-08",
+            1.4377,
+            1.4377
+          ]
+        ],
+        "050011": [
+          [
+            "2024-11-06",
+            3.1266,
+            3.1266
+          ],
+          [
+            "2025-01-02",
+            3.0967,
+            3.0967
+          ],
+          [
+            "2025-06-30",
+            3.3612,
+            3.3612
+          ],
+          [
+            "2026-12-07",
+            3.4163,
+            3.4163
+          ],
+          [
+            "2026-12-08",
+            3.456,
+            3.456
+          ]
+        ],
+        "040009": [
+          [
+            "2024-11-06",
+            1.1615,
+            1.1615
+          ],
+          [
+            "2025-01-02",
+            1.1778,
+            1.1778
+          ],
+          [
+            "2025-06-30",
+            1.1633,
+            1.1633
+          ],
+          [
+            "2026-12-07",
+            1.1294,
+            1.1294
+          ],
+          [
+            "2026-12-08",
+            1.1302,
+            1.1302
+          ]
+        ]
+      },
+      "sample_format": "[date, db_unit_nav, dj_nav]"
+    },
+    "backend_vs_frontend": {
+      "213907": {
+        "compared_dates": 508,
+        "identical": 508,
+        "differing": 0,
+        "conclusion": "逐日完全相同"
+      },
+      "000108": {
+        "compared_dates": 0,
+        "conclusion": "无后端序列"
+      },
+      "001002": {
+        "compared_dates": 0,
+        "conclusion": "无后端序列"
+      },
+      "051011": {
+        "compared_dates": 0,
+        "conclusion": "无后端序列"
+      },
+      "041009": {
+        "compared_dates": 0,
+        "conclusion": "无后端序列"
+      }
+    },
+    "dj_field_check": {
+      "frontend_213007_keys": [
+        "date",
+        "nav",
+        "percentage",
+        "value"
+      ],
+      "frontend_percentage_coverage": "1000/1000 行都有 percentage（日增长率，单位 %）",
+      "backend_213907_keys": [
+        "date",
+        "nav",
+        "value"
+      ],
+      "backend_percentage_coverage": "0/508 行有 percentage",
+      "value_field_meaning": "value 恒等于 nav，不是累计净值；213007 在 2026-12-08 的 DB acc_nav=2.1734 而 dj value=1.4482",
+      "conclusion": "蛋卷净值历史只给单位净值；日增长率仅前端代码提供，累计净值两边都没有"
+    },
+    "pagination_trap": {
+      "213007": {
+        "total_items": 4509,
+        "total_pages": 226
+      },
+      "213907": {
+        "total_items": 508,
+        "total_pages": 26
+      },
+      "default_size": 20,
+      "consequence": "不传 size 时 page=1 只拿 20 行；213907 会被截成 20/508（3.9%），213007 会被截成 20/4509（0.44%）。必须读 total_items 并翻页，或显式传 size>=total_items。",
+      "empty_page_quirk": "page 超出范围时 total_items/total_pages 返回 0（不是真实总数），不能用第 2 页的 total_items 反推总量"
+    }
+  },
+  "pool_verdict": {
+    "in_formal_pool": true,
+    "evidence": "universe_scope_v2 (context_id=b1799ce03464e95a2640773c833799d2) 中 5 只全部 pool='should_disclose' / included=1 / disclosure_expected='yes' / reason='no_nav_never'",
+    "pool_logic_source": "fundana/universe.py:161-166 —— last_nav 为 NULL 且超过宽限期即 out(True,'no_nav_never',POOL_SHOULD_DISCLOSE,'yes','active')，进分母但不进 screening",
+    "count_impact": "32 只后端份额全部落在 should_disclose 池；它们是 8228 分母中 40 只 no_nav_never 的主体（32/40=80%）",
+    "screening_excluded": "不在 screening 池（screening=7502 只，均有当日净值），因此当前不参与打分与榜单"
+  },
+  "metrics_impact": {
+    "question": "补全净值后受影响的指标重算范围",
+    "direct": "5 只自身的 fund_metric（contract.PERIODS 共 9 个周期：7/30/90/180/365/730/1095/1460/1825 自然日）与 fund_metric_daily（DAILY_PERIODS=90/365/1095）会新增行；nav_signature 变化会使已有 metric 缓存判定失效",
+    "global": "market_as_of() 取全市场 MAX(nav_date)；若补入的日期晚于当前市场日，全市场 as_of 会漂移，进而影响所有基金当轮指标口径",
+    "coverage": "分母不变（5 只已在 8228 内），分子 +1（仅 213907 可补）→ 7503/8228 = 91.19%（原 91.18%）",
+    "dependencies": [
+      {
+        "file_line": "fundana/metrics/engine.py:24",
+        "symbol": "load_series()",
+        "why": "SELECT nav_date, unit_nav, acc_nav, growth_pct FROM fund_nav_daily WHERE fcode=? AND nav_date<=? —— 所有周期指标的唯一输入"
+      },
+      {
+        "file_line": "fundana/metrics/engine.py:33",
+        "symbol": "nav_signature()",
+        "why": "用 nav_date|unit_nav|growth_pct 拼 sha256，补行即改签名，触发全周期重算"
+      },
+      {
+        "file_line": "fundana/metrics/engine.py:72",
+        "symbol": "compute_fund() → build_window()",
+        "why": "按 contract.PERIODS 逐周期切窗，缺行直接压低 n_obs"
+      },
+      {
+        "file_line": "fundana/metrics/engine.py:194",
+        "symbol": "market_as_of()",
+        "why": "SELECT MAX(n.nav_date) 决定全市场 as_of"
+      },
+      {
+        "file_line": "fundana/metrics/window.py:68",
+        "symbol": "build_window()",
+        "why": "只取 nav_date<=as_of 的观测，按自然日回推窗口起点并取 anchor 行"
+      },
+      {
+        "file_line": "fundana/metrics/window.py:100",
+        "symbol": "build_window() 间隔循环",
+        "why": "相邻 nav_date 差值用于 gap/cadence 判定与 max_gap_days 截断"
+      },
+      {
+        "file_line": "fundana/metrics/tail.py:62",
+        "symbol": "tail metrics",
+        "why": "dates=[r.nav_date for r in rows]，尾部回撤/最差周按日期定位"
+      },
+      {
+        "file_line": "fundana/metrics/tail.py:173",
+        "symbol": "worst_week_end",
+        "why": "win.rows[i+WEEK_OBS-1].nav_date 依赖连续观测"
+      },
+      {
+        "file_line": "fundana/metrics/pit.py:62",
+        "symbol": "PIT 读取",
+        "why": "按 start_date/end_date/n_obs 还原历史时点指标"
+      },
+      {
+        "file_line": "fundana/metrics/comparability.py:103",
+        "symbol": "可比性判定",
+        "why": "按 period_days=365 与 formula_contract 分组比对"
+      },
+      {
+        "file_line": "fundana/metrics/contract.py:8",
+        "symbol": "PERIODS",
+        "why": "9 个自然日周期定义，全部依赖净值日期序列长度"
+      },
+      {
+        "file_line": "fundana/screen/oos.py:164",
+        "symbol": "OOS 回测",
+        "why": "SELECT fcode, nav_date, acc_nav FROM fund_nav_daily WHERE nav_date BETWEEN ? AND ? AND acc_nav IS NOT NULL —— 蛋卷不给 acc_nav，后端份额无法进 OOS"
+      },
+      {
+        "file_line": "fundana/screen/engine.py:1332",
+        "symbol": "as_of 取披露日",
+        "why": "注释明确 as_of 必须取披露日而非 MAX(nav_date)，补数日期会改变披露日推断"
+      },
+      {
+        "file_line": "fundana/screen/pool.py:1-20",
+        "symbol": "研究池家族去重",
+        "why": "按 family_id 去重；后端 fcode 是独立 family（member_count=1），补数后会占独立名额"
+      },
+      {
+        "file_line": "fundana/universe.py:161",
+        "symbol": "classify()",
+        "why": "no_nav_never → should_disclose 分母"
+      },
+      {
+        "file_line": "fundana/navcadence.py:421",
+        "symbol": "pool 统计",
+        "why": "size=den 用应披露池做分母"
+      },
+      {
+        "file_line": "fundana/runcontext.py:125",
+        "symbol": "pools['universe']",
+        "why": "universe = should_disclose_size，覆盖率分母来源"
+      }
+    ]
+  },
+  "copy_frontend_verdict": {
+    "question": "能否把前端份额净值直接复制给后端份额",
+    "answer": "不得直接复制",
+    "evidence": [
+      "数值层面：213907 与 213007 在 508 个重叠交易日 unit_nav 完全相同（0 处差异），『后端收费不改净值』这一前提在数据上成立",
+      "覆盖层面：前端 213007 蛋卷有 4509 行（2002-10-22 起）、DB 有 4511 行（2008-05-15 起）；后端 213907 蛋卷只有 508 行（2024-11-06 起）。复制会凭空写入 4001 个无源日期，把『从无净值』的缺口伪装成完整历史",
+      "身份层面：蛋卷对 213907 的档案是 fd_name='宝盈增强收益B'、fd_status=12、fund_status=4（后端收费已终止），前端 213007 是 fd_status=1、fund_status=0。净值相同不等于份额相同，费率与申赎状态不同",
+      "计量层面：fund_family 里后端代码自成一族（member_count=1，如 '富国基金::富国稳健增强债券A/B(后端)'），screen/pool.py 的家族去重按 family_id 生效，复制后同一只基金会在研究池与评分里出现两次；fund_metric 按 fcode 存，两条序列 nav_sig 会完全相同，目前没有 nav_sig 去重校验（grep fundana/screen 无 nav_sig 引用）"
+    ],
+    "allowed_path": "若确实要补，只能以显式 provenance 标记写入（nav_source='dj_backend_mirror' + derived_from=<front_code>），且必须排除在 screening 池与覆盖率分子之外；当前代码没有这条通道"
+  },
+  "anomalies": [
+    "东财 pingzhongdata 对 5 个后端代码全部返回 HTTP 200 + 404 HTML（3814 字节，title=页面未找到-东方财富网）——生产库 fetch_log 里的 provider_null/『缺少 Data_netWorthTrend』是业务侧误判，实际是代码级 404，重试不会恢复",
+    "蛋卷 page 越界时返回 total_items=0/total_pages=0，而非真实总数；用第 2 页反推总量会得到 0",
+    "蛋卷默认 size=20，213907 需 26 页、213007 需 226 页；不传 size 只取第一页会截成 20 行",
+    "051011 是最危险的假阳性：蛋卷 /djapi/fund/051011 返回完整档案（有 keeper、费率、ipo 日期），但 unit_nav 恒为 0.0000、净值历史 0 行——只看 info 接口会误判为『可补』",
+    "蛋卷 nav history 的 value 字段恒等于 nav，不是累计净值；后端代码连 percentage（日增长率）字段都不返回",
+    "fund_share_class 把后端份额标成 is_primary=1 且 class_letter=NULL，与前端（is_primary=0, class_letter=B）割裂，家族去重失效"
+  ],
+  "conclusion": "5 只后端份额全部属于正式应披露池（universe_scope_v2 pool=should_disclose / disclosure_expected=yes），但只有 213907 存在可用净值（蛋卷 508 行，2024-11-06~2026-12-08，无日增长率、无累计净值），其余 4 只两个来源均为空。安全补全的结论是：只有 213907 可以有限补入并标注 provenance 与覆盖区间，其余 4 只应维持 no_nav_never 缺口，且任何情况下都不得用前端份额序列顶替后端份额。"
+}

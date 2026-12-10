@@ -1,0 +1,177 @@
+    # 5 校验（A1/A2/A3）：只认本轮自己的校验批次。
+    #    F-01 的教训：旧代码用 screen_run.nav_as_of 去 summarize，而 check_daily 写的是任务日，
+    #    结果当日 17,062 行校验一条没进门禁，"绿"只是看了 24 行的绿。
+    #    现在五个字段必须同时对得上：任务运行日、实际净值日、校验批次、校验执行时间、对应发布运行。
+    from ..validate import cross as cross_mod
+    run = conn.execute(
+        "SELECT run_id, business_date, nav_as_of, metric_as_of, status,"
+        " COALESCE(context_id,'') AS context_id FROM screen_run WHERE run_id=?",
+        (run_id,)).fetchone()
+    run_bd = (run["business_date"] if run else None) or None
+    run_nav_as_of = (run["nav_as_of"] if run else None) or None
+    ctx = runcontext.load_by_run(conn, run_id) or {}
+    ctx_id = ctx.get("context_id") or ""
+    ctx_nav = ctx.get("nav_as_of") or None
+    if not ctx_id:
+        checks.append(_check("validation_context", "block", "block",
+                             "该运行没有不可变上下文快照（run_context_v2 缺失），"
+                             "无法证明校验证据属于本轮",
+                             {"run_id": run_id, "business_date": run_bd,
+                              "legacy_only": bool(ctx)}))
+    elif ctx_nav != run_nav_as_of:
+        checks.append(_check("validation_context", "block", "block",
+                             "上下文净值日 %s 与 screen_run.nav_as_of %s 不一致"
+                             % (ctx_nav, run_nav_as_of),
+                             {"context_id": ctx_id, "context_nav_as_of": ctx_nav,
+                              "run_nav_as_of": run_nav_as_of}))
+    else:
+        checks.append(_check("validation_context", "block", "pass",
+                             "上下文 %s：业务日 %s / 净值日 %s / 池 %s"
+                             % (ctx_id, ctx.get("business_date"), ctx_nav,
+                                ctx.get("universe")),
+                             {"context_id": ctx_id,
+                              "business_date": ctx.get("business_date"),
+                              "nav_as_of": ctx_nav, "universe": ctx.get("universe")}))
+
+    batch = cross_mod.batch_for_run(conn, run_id, screen_run_id=run_id, kind="daily")
+    batch_problems: list[str] = []
+    if batch is None:
+        batch_problems.append("缺少本轮 daily 校验批次")
+    else:
+        if batch["business_date"] != run_bd:
+            batch_problems.append("批次任务日 %s != screen_run.business_date %s"
+                                  % (batch["business_date"], run_bd))
+        if (batch["nav_as_of"] or None) != run_nav_as_of:
+            batch_problems.append("批次净值日 %s != screen_run.nav_as_of %s"
+                                  % (batch["nav_as_of"], run_nav_as_of))
+        if batch["status"] != "completed":
+            batch_problems.append("批次状态 %s（未完成）" % batch["status"])
+        if int(batch["rows"] or 0) <= 0:
+            batch_problems.append("批次行数 0")
+    batch_id = batch["batch_id"] if batch is not None else None
+    if batch_problems:
+        checks.append(_check("validation_batch", "block", "block",
+                             "本轮校验批次不可用：" + "；".join(batch_problems),
+                             {"batch_id": batch_id, "run_id": run_id,
+                              "business_date": run_bd, "nav_as_of": run_nav_as_of,
+                              "batch": batch}))
+    else:
+        checks.append(_check("validation_batch", "block", "pass",
+                             "批次 %s：任务日 %s / 净值日 %s / %s 行 / %s 完成"
+                             % (batch_id, batch["business_date"], batch["nav_as_of"],
+                                batch["rows"], batch["finished_at"]),
+                             {"batch_id": batch_id, "run_id": run_id,
+                              "business_date": run_bd, "nav_as_of": run_nav_as_of,
+                              "started_at": batch["started_at"],
+                              "finished_at": batch["finished_at"],
+                              "rows": batch["rows"]}))
+
+    summary = (cross_mod.summarize(conn, batch_id=batch_id)
+               if batch_id and not batch_problems
+               else {"total": 0, "degraded": True, "by_status": {},
+                     "date_buckets": {}, "by_date_class": {}, "comparable": 0,
+                     "nav_rows": 0, "same_day": 0, "legacy_rows": 0})
+    ratio = summary.get("mismatch_ratio")
+    cross_batch = cross_mod.batch_for_run(conn, run_id, screen_run_id=run_id,
+                                          kind="cross_sample")
+    if cross_batch is not None:
+        cross = cross_mod.cross_source_summary(conn, batch_id=cross_batch["batch_id"])
+    else:
+        cross = {"comparable": 0, "mismatch": 0, "soft": 0, "ratio": None,
+                 "soft_ratio": None, "dates": 0, "sources": [], "batch_id": None}
+    require_cross_source = bool(gcfg.get("require_cross_source", False))
+    cross_ratio = cross.get("ratio")
+    if summary.get("total", 0) == 0:
+        checks.append(_check("validation_hard_block", "block",
+                             "block" if require_cross else "warn",
+                             "本轮批次 %s 无校验记录（nav_as_of=%s）"
+                             % (batch_id or "?", run_nav_as_of),
+                             {"degraded": True, "batch_id": batch_id}))
+    elif ratio is not None and ratio > mismatch_max:
+        checks.append(_check("validation_hard_block", "block", "block",
+                             "同日可比行不一致比例 %.2f%% > %.2f%%（分母 %s 行，"
+                             "不再用 date_shift/stale/missing 稀释）"
+                             % (100.0 * ratio, 100.0 * mismatch_max,
+                                summary.get("comparable")),
+                             {"batch_id": batch_id, "total": summary["total"],
+                              "by_status": summary["by_status"],
+                              "comparable": summary.get("comparable"),
+                              "date_buckets": summary.get("date_buckets")}))
+    else:
+        checks.append(_check("validation_hard_block", "block", "pass",
+                             "同日可比 %s 行，不一致 %.2f%%；同日对齐 %s 只（%.1f%%）；"
+                             "旧语义行 %s 不计入分母"
+                             % (summary.get("comparable"), 100.0 * (ratio or 0),
+                                summary.get("same_day", 0),
+                                100.0 * (summary.get("same_day_ratio") or 0),
+                                summary.get("legacy_rows", 0)),
+                             {"batch_id": batch_id, "total": summary["total"],
+                              "by_status": summary["by_status"],
+                              "comparable": summary.get("comparable"),
+                              "same_day": summary.get("same_day"),
+                              "same_day_ratio": summary.get("same_day_ratio"),
+                              "by_date_class": summary.get("by_date_class"),
+                              "legacy_rows": summary.get("legacy_rows"),
+                              "date_buckets": summary.get("date_buckets")}))
+    # 5a-0 三档容差的中间带：soft = 在旧容差内、但不够严（见 validate/cross.py 顶部）。
+    # 它既不冒充 pass，也不冒充 mismatch，所以单独一条 check：超预算只 warn，
+    # 不 block——中间带本来就是四舍五入差异，阻断它等于把噪声升级成发布事故。
+    checks.append(tolerance_soft_check(summary, gcfg))
+
+    # 5a 日期对齐预算：date_shift/stale/undetermined 不冒充数值冲突，但也不能被忽略。
+    #    A2 之后这三类来自 date_class，不再靠 basis 推断。
+    date_max = float(gcfg.get("date_shift_ratio_max", 0.05))
+    date_ratio = summary.get("date_ratio")
+    classes = summary.get("by_date_class") or {}
+    if summary.get("nav_rows") and date_ratio is not None and date_ratio > date_max:
+        checks.append(_check("validation_date_alignment", "block", "block",
+                             "日期错位/滞后/无法定位占 %.2f%% > %.2f%%（%s/%s；"
+                             "已证实 %s / 疑似 %s）"
+                             % (100.0 * date_ratio, 100.0 * date_max,
+                                summary.get("date_issue"), summary.get("nav_rows"),
+                                classes.get("date_shift_confirmed", 0),
+                                classes.get("date_shift_suspected", 0)),
+                             {"batch_id": batch_id,
+                              "by_date_class": classes,
+                              "date_issue": summary.get("date_issue"),
+                              "nav_rows": summary.get("nav_rows")}))
+    else:
+        checks.append(_check("validation_date_alignment", "block", "pass",
+                             "已证实错位 %s / 疑似 %s / 滞后 %s / 无法定位 %s"
+                             "（占 %s 行 %.2f%%）"
+                             % (classes.get("date_shift_confirmed", 0),
+                                classes.get("date_shift_suspected", 0),
+                                classes.get("stale", 0),
+                                classes.get("undetermined", 0),
+                                summary.get("nav_rows") or 0,
+                                100.0 * (date_ratio or 0)),
+                             {"batch_id": batch_id,
+                              "by_date_class": classes,
+                              "date_issue": summary.get("date_issue"),
+                              "nav_rows": summary.get("nav_rows")}))
+
+    # 5b 跨源证据：抽样深检没跑过就只有同源证据，必须显式说清楚。
+    #    A3：只看本轮 cross_sample 批次，且 pair_kind 按真实供应商判——蛋卷降级到东财
+    #    lsjz 属于同源，不再计入跨源分子分母。
+    if cross.get("comparable", 0) == 0:
+        checks.append(_check("validation_cross_source", "block",
+                             "block" if require_cross_source else "warn",
+                             "缺少跨供应商校验证据（本轮 cross_sample 批次=%s，"
+                             "最近 %s 起无可比样本）"
+                             % (cross.get("batch_id") or "无", run_nav_as_of or "?"),
+                             {"cross": cross}))
+    elif cross_ratio is not None and cross_ratio > mismatch_max:
+        checks.append(_check("validation_cross_source", "block", "block",
+                             "跨供应商不一致 %.2f%% > %.2f%%（%s 行 / %s 个交易日）"
+                             % (100.0 * cross_ratio, 100.0 * mismatch_max,
+                                cross["comparable"], cross["dates"]),
+                             {"cross": cross}))
+    else:
+        checks.append(_check("validation_cross_source", "block", "pass",
+                             "跨供应商可比 %s 行 / %s 个交易日，不一致 %.2f%%、"
+                             "中间带 %.2f%%（%s）"
+                             % (cross["comparable"], cross["dates"],
+                                100.0 * (cross_ratio or 0),
+                                100.0 * (cross.get("soft_ratio") or 0),
+                                ",".join(cross.get("sources") or []) or "?"),
+                             {"cross": cross}))

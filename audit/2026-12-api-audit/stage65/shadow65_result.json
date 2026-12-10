@@ -1,0 +1,2176 @@
+{
+ "as_of": "2026-12-08",
+ "started_at": "2026-12-10T01:18:59+08:00",
+ "sample": {
+  "screening": 35,
+  "gap": 15,
+  "never": 10,
+  "all": 60
+ },
+ "canonical_coverage": {
+  "codes": 60,
+  "with_as_of": 36,
+  "with_any": 44,
+  "none": [
+   "032015",
+   "031705",
+   "485205",
+   "030916",
+   "030250",
+   "029973",
+   "519681",
+   "031379",
+   "029664",
+   "032203",
+   "031972",
+   "031928",
+   "029823",
+   "030378",
+   "051011",
+   "030217"
+  ]
+ },
+ "run_id": "stage65-20261210T011859",
+ "compare_counts": {
+  "tencent": {
+   "date_mismatch": 37,
+   "missing_both": 16,
+   "same_day_match": 7
+  },
+  "danjuan": {
+   "date_mismatch": 39,
+   "missing_both": 16,
+   "same_day_match": 5
+  },
+  "eid": {
+   "shadow_missing": 44,
+   "missing_both": 16
+  }
+ },
+ "conflicts": [
+  {
+   "code": "000931",
+   "vendor": "tencent",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "000931",
+   "vendor": "danjuan",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "004043",
+   "vendor": "tencent",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "004043",
+   "vendor": "danjuan",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "024644",
+   "vendor": "tencent",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "024644",
+   "vendor": "danjuan",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "013564",
+   "vendor": "tencent",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "013564",
+   "vendor": "danjuan",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "003518",
+   "vendor": "tencent",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "003518",
+   "vendor": "danjuan",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "014713",
+   "vendor": "tencent",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "014713",
+   "vendor": "danjuan",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "022135",
+   "vendor": "tencent",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "022135",
+   "vendor": "danjuan",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "015301",
+   "vendor": "tencent",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "015301",
+   "vendor": "danjuan",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "018187",
+   "vendor": "tencent",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "018187",
+   "vendor": "danjuan",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "006954",
+   "vendor": "tencent",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "006954",
+   "vendor": "danjuan",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "009038",
+   "vendor": "tencent",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "009038",
+   "vendor": "danjuan",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "007530",
+   "vendor": "tencent",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "007530",
+   "vendor": "danjuan",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "019302",
+   "vendor": "tencent",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "019302",
+   "vendor": "danjuan",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "003978",
+   "vendor": "tencent",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "003978",
+   "vendor": "danjuan",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "027884",
+   "vendor": "tencent",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "027884",
+   "vendor": "danjuan",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "024291",
+   "vendor": "tencent",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "024291",
+   "vendor": "danjuan",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "031478",
+   "vendor": "tencent",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "031478",
+   "vendor": "danjuan",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "016359",
+   "vendor": "tencent",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "016359",
+   "vendor": "danjuan",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "015275",
+   "vendor": "tencent",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "015275",
+   "vendor": "danjuan",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "091023",
+   "vendor": "tencent",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "091023",
+   "vendor": "danjuan",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "003442",
+   "vendor": "tencent",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "003442",
+   "vendor": "danjuan",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "017309",
+   "vendor": "tencent",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "017309",
+   "vendor": "danjuan",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "003927",
+   "vendor": "tencent",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "003927",
+   "vendor": "danjuan",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "530008",
+   "vendor": "tencent",
+   "verdict": "unresolved"
+  },
+  {
+   "code": "530008",
+   "vendor": "danjuan",
+   "verdict": "unresolved"
+  }
+ ],
+ "live": {
+  "TX-01": {
+   "n": 2,
+   "ms": 201,
+   "bytes": 5001,
+   "fail": 0
+  },
+  "DJ-03": {
+   "n": 92,
+   "ms": 9569,
+   "bytes": 3978415,
+   "fail": 0
+  },
+  "EID-01": {
+   "n": 6,
+   "ms": 599,
+   "bytes": 2014,
+   "fail": 0
+  }
+ },
+ "errors": [
+  {
+   "source": "DJ-03",
+   "code": "032015",
+   "error": "DJ-03 items 为空（可能被限流或代码不存在）"
+  },
+  {
+   "source": "DJ-03",
+   "code": "031705",
+   "error": "DJ-03 items 为空（可能被限流或代码不存在）"
+  },
+  {
+   "source": "DJ-03",
+   "code": "485205",
+   "error": "DJ-03 items 为空（可能被限流或代码不存在）"
+  },
+  {
+   "source": "DJ-03",
+   "code": "030916",
+   "error": "DJ-03 items 为空（可能被限流或代码不存在）"
+  },
+  {
+   "source": "DJ-03",
+   "code": "030250",
+   "error": "DJ-03 items 为空（可能被限流或代码不存在）"
+  },
+  {
+   "source": "DJ-03",
+   "code": "029973",
+   "error": "DJ-03 items 为空（可能被限流或代码不存在）"
+  },
+  {
+   "source": "DJ-03",
+   "code": "519681",
+   "error": "DJ-03 items 为空（可能被限流或代码不存在）"
+  },
+  {
+   "source": "DJ-03",
+   "code": "031379",
+   "error": "DJ-03 items 为空（可能被限流或代码不存在）"
+  },
+  {
+   "source": "DJ-03",
+   "code": "029664",
+   "error": "DJ-03 items 为空（可能被限流或代码不存在）"
+  },
+  {
+   "source": "DJ-03",
+   "code": "032203",
+   "error": "DJ-03 items 为空（可能被限流或代码不存在）"
+  },
+  {
+   "source": "DJ-03",
+   "code": "031972",
+   "error": "DJ-03 items 为空（可能被限流或代码不存在）"
+  },
+  {
+   "source": "DJ-03",
+   "code": "031928",
+   "error": "DJ-03 items 为空（可能被限流或代码不存在）"
+  },
+  {
+   "source": "DJ-03",
+   "code": "029823",
+   "error": "DJ-03 items 为空（可能被限流或代码不存在）"
+  },
+  {
+   "source": "DJ-03",
+   "code": "030378",
+   "error": "DJ-03 items 为空（可能被限流或代码不存在）"
+  },
+  {
+   "source": "DJ-03",
+   "code": "051011",
+   "error": "DJ-03 items 为空（可能被限流或代码不存在）"
+  },
+  {
+   "source": "DJ-03",
+   "code": "030217",
+   "error": "DJ-03 items 为空（可能被限流或代码不存在）"
+  },
+  {
+   "source": "EID-01",
+   "code": "032015",
+   "error": "EID-01 该代码在窗口内没有披露值"
+  },
+  {
+   "source": "EID-01",
+   "code": "031705",
+   "error": "EID-01 该代码在窗口内没有披露值"
+  },
+  {
+   "source": "EID-01",
+   "code": "485205",
+   "error": "EID-01 该代码在窗口内没有披露值"
+  },
+  {
+   "source": "EID-01",
+   "code": "030916",
+   "error": "EID-01 该代码在窗口内没有披露值"
+  },
+  {
+   "source": "EID-01",
+   "code": "030250",
+   "error": "EID-01 该代码在窗口内没有披露值"
+  },
+  {
+   "source": "EID-01",
+   "code": "029973",
+   "error": "EID-01 该代码在窗口内没有披露值"
+  }
+ ],
+ "shadow_stats": {
+  "runs": [
+   {
+    "run_id": "stage65-20261210T011859",
+    "label": "stage65 shadow compare",
+    "started_at": "2026-12-10T01:18:59+08:00",
+    "finished_at": "2026-12-10T01:26:13+08:00",
+    "fetched": 100,
+    "parsed": 100,
+    "failed": 22,
+    "note": "stage65 compare"
+   }
+  ],
+  "raw": [
+   {
+    "vendor": "danjuan",
+    "n": 77,
+    "bytes": 3976945
+   },
+   {
+    "vendor": "eid",
+    "n": 2,
+    "bytes": 1742
+   },
+   {
+    "vendor": "tencent",
+    "n": 2,
+    "bytes": 5001
+   }
+  ],
+  "obs_by_vendor": [
+   {
+    "vendor": "danjuan",
+    "n": 53492,
+    "d0": "2014-08-18",
+    "d1": "2026-12-09",
+    "codes": 44
+   },
+   {
+    "vendor": "tencent",
+    "n": 44,
+    "d0": "2026-12-04",
+    "d1": "2026-12-09",
+    "codes": 44
+   }
+  ],
+  "obs_by_evidence": [
+   {
+    "vendor": "danjuan",
+    "date_evidence": "third_party_business_date",
+    "is_official": 0,
+    "n": 53492
+   },
+   {
+    "vendor": "tencent",
+    "date_evidence": "upstream_business_date",
+    "is_official": 0,
+    "n": 44
+   }
+  ],
+  "compare": [
+   {
+    "batch": "stage65",
+    "shadow_vendor": null,
+    "verdict": "missing_both",
+    "n": 48
+   },
+   {
+    "batch": "stage65",
+    "shadow_vendor": null,
+    "verdict": "shadow_missing",
+    "n": 44
+   },
+   {
+    "batch": "stage65",
+    "shadow_vendor": "danjuan",
+    "verdict": "date_mismatch",
+    "n": 39
+   },
+   {
+    "batch": "stage65",
+    "shadow_vendor": "danjuan",
+    "verdict": "same_day_match",
+    "n": 5
+   },
+   {
+    "batch": "stage65",
+    "shadow_vendor": "tencent",
+    "verdict": "date_mismatch",
+    "n": 37
+   },
+   {
+    "batch": "stage65",
+    "shadow_vendor": "tencent",
+    "verdict": "same_day_match",
+    "n": 7
+   }
+  ],
+  "eid": [],
+  "conflict": [
+   {
+    "batch": "stage65",
+    "verdict": "unresolved",
+    "n": 48
+   }
+  ]
+ },
+ "detail": [
+  {
+   "code": "000931",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.3788,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.379
+  },
+  {
+   "code": "000931",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.3788,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.379
+  },
+  {
+   "code": "000931",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.3788,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "004043",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.4504,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.4524
+  },
+  {
+   "code": "004043",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.4504,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.4524
+  },
+  {
+   "code": "004043",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.4504,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "024644",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.185,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.1857
+  },
+  {
+   "code": "024644",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.185,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.1857
+  },
+  {
+   "code": "024644",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.185,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "013564",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.118,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.1182
+  },
+  {
+   "code": "013564",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.118,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.1182
+  },
+  {
+   "code": "013564",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.118,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "003518",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.023,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.0222
+  },
+  {
+   "code": "003518",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.023,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.0222
+  },
+  {
+   "code": "003518",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.023,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "014713",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1646,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.1651
+  },
+  {
+   "code": "014713",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1646,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.1651
+  },
+  {
+   "code": "014713",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1646,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "022135",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1003,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.1008
+  },
+  {
+   "code": "022135",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1003,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.1008
+  },
+  {
+   "code": "022135",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1003,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "015301",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1755,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.1765
+  },
+  {
+   "code": "015301",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1755,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.1765
+  },
+  {
+   "code": "015301",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1755,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "016791",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0991,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.0992
+  },
+  {
+   "code": "016791",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0991,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.0992
+  },
+  {
+   "code": "016791",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0991,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "018187",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1476,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.1466
+  },
+  {
+   "code": "018187",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1476,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.1466
+  },
+  {
+   "code": "018187",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1476,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "003568",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1154,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.1155
+  },
+  {
+   "code": "003568",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1154,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.1155
+  },
+  {
+   "code": "003568",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1154,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "006954",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1504,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.1506
+  },
+  {
+   "code": "006954",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1504,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.1506
+  },
+  {
+   "code": "006954",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1504,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "009038",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0534,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.0537
+  },
+  {
+   "code": "009038",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0534,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.0537
+  },
+  {
+   "code": "009038",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0534,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "007530",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0975,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.0977
+  },
+  {
+   "code": "007530",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0975,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.0977
+  },
+  {
+   "code": "007530",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0975,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "019302",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0492,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.0488
+  },
+  {
+   "code": "019302",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0492,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.0488
+  },
+  {
+   "code": "019302",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0492,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "003978",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.051,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.0512
+  },
+  {
+   "code": "003978",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.051,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.0512
+  },
+  {
+   "code": "003978",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.051,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "020589",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1017,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.1018
+  },
+  {
+   "code": "020589",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1017,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.1018
+  },
+  {
+   "code": "020589",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1017,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "027884",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 0.9992,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 0.9984
+  },
+  {
+   "code": "027884",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 0.9992,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 0.9984
+  },
+  {
+   "code": "027884",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 0.9992,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "012618",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1196,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.1197
+  },
+  {
+   "code": "012618",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1196,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.1197
+  },
+  {
+   "code": "012618",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1196,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "012623",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0527,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.0527
+  },
+  {
+   "code": "012623",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0527,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.0527
+  },
+  {
+   "code": "012623",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0527,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "017725",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.049,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.049
+  },
+  {
+   "code": "017725",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.049,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.049
+  },
+  {
+   "code": "017725",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.049,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "024291",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0449,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.0454
+  },
+  {
+   "code": "024291",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0449,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.0454
+  },
+  {
+   "code": "024291",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0449,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "021226",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1163,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.1164
+  },
+  {
+   "code": "021226",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1163,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.1164
+  },
+  {
+   "code": "021226",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1163,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "031478",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0349,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.0353
+  },
+  {
+   "code": "031478",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0349,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.0353
+  },
+  {
+   "code": "031478",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0349,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "016359",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.2944,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.2936
+  },
+  {
+   "code": "016359",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.2944,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.2936
+  },
+  {
+   "code": "016359",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.2944,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "015480",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1415,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.1415
+  },
+  {
+   "code": "015480",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1415,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.1415
+  },
+  {
+   "code": "015480",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1415,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "015275",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1539,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.1542
+  },
+  {
+   "code": "015275",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1539,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.1542
+  },
+  {
+   "code": "015275",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1539,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "091023",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0828,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.0837
+  },
+  {
+   "code": "091023",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0828,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.0837
+  },
+  {
+   "code": "091023",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0828,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "008504",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0811,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.0811
+  },
+  {
+   "code": "008504",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0811,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.0811
+  },
+  {
+   "code": "008504",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0811,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "003442",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0424,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.0429
+  },
+  {
+   "code": "003442",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0424,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.0429
+  },
+  {
+   "code": "003442",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0424,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "012404",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1104,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.1105
+  },
+  {
+   "code": "012404",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1104,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.1105
+  },
+  {
+   "code": "012404",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1104,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "017309",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1108,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.1119
+  },
+  {
+   "code": "017309",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1108,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.1119
+  },
+  {
+   "code": "017309",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1108,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "003927",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0521,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.0529
+  },
+  {
+   "code": "003927",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0521,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.0529
+  },
+  {
+   "code": "003927",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.0521,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "021849",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.024,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.024
+  },
+  {
+   "code": "021849",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.024,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.024
+  },
+  {
+   "code": "021849",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.024,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "530008",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 2.087,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 2.086
+  },
+  {
+   "code": "530008",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 2.087,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 2.086
+  },
+  {
+   "code": "530008",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 2.087,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "159649",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-10-30",
+   "canonical_nav": 110.7711,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 111.0008
+  },
+  {
+   "code": "159649",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-10-30",
+   "canonical_nav": 110.7711,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 111.0008
+  },
+  {
+   "code": "159649",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-10-30",
+   "canonical_nav": 110.7711,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "032015",
+   "vendor": "tencent",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "032015",
+   "vendor": "danjuan",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "032015",
+   "vendor": "eid",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "020145",
+   "vendor": "tencent",
+   "verdict": "same_day_match",
+   "canonical_date": "2026-12-04",
+   "canonical_nav": 1.0439,
+   "shadow_date": "2026-12-04",
+   "shadow_nav": 1.0439
+  },
+  {
+   "code": "020145",
+   "vendor": "danjuan",
+   "verdict": "same_day_match",
+   "canonical_date": "2026-12-04",
+   "canonical_nav": 1.0439,
+   "shadow_date": "2026-12-04",
+   "shadow_nav": 1.0439
+  },
+  {
+   "code": "020145",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-04",
+   "canonical_nav": 1.0439,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "031705",
+   "vendor": "tencent",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "031705",
+   "vendor": "danjuan",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "031705",
+   "vendor": "eid",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "009906",
+   "vendor": "tencent",
+   "verdict": "same_day_match",
+   "canonical_date": "2026-12-04",
+   "canonical_nav": 1.0231,
+   "shadow_date": "2026-12-04",
+   "shadow_nav": 1.0231
+  },
+  {
+   "code": "009906",
+   "vendor": "danjuan",
+   "verdict": "same_day_match",
+   "canonical_date": "2026-12-04",
+   "canonical_nav": 1.0231,
+   "shadow_date": "2026-12-04",
+   "shadow_nav": 1.0231
+  },
+  {
+   "code": "009906",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-04",
+   "canonical_nav": 1.0231,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "485205",
+   "vendor": "tencent",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "485205",
+   "vendor": "danjuan",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "485205",
+   "vendor": "eid",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "014448",
+   "vendor": "tencent",
+   "verdict": "same_day_match",
+   "canonical_date": "2026-12-04",
+   "canonical_nav": 1.0841,
+   "shadow_date": "2026-12-04",
+   "shadow_nav": 1.0841
+  },
+  {
+   "code": "014448",
+   "vendor": "danjuan",
+   "verdict": "same_day_match",
+   "canonical_date": "2026-12-04",
+   "canonical_nav": 1.0841,
+   "shadow_date": "2026-12-04",
+   "shadow_nav": 1.0841
+  },
+  {
+   "code": "014448",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-04",
+   "canonical_nav": 1.0841,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "511100",
+   "vendor": "tencent",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-10-30",
+   "canonical_nav": 111.5774,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 113.0142
+  },
+  {
+   "code": "511100",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-10-30",
+   "canonical_nav": 111.5774,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 113.0142
+  },
+  {
+   "code": "511100",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-10-30",
+   "canonical_nav": 111.5774,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "005378",
+   "vendor": "tencent",
+   "verdict": "same_day_match",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1403,
+   "shadow_date": "2026-12-08",
+   "shadow_nav": 1.1403
+  },
+  {
+   "code": "005378",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1403,
+   "shadow_date": "2026-12-09",
+   "shadow_nav": 1.1404
+  },
+  {
+   "code": "005378",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-08",
+   "canonical_nav": 1.1403,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "029074",
+   "vendor": "tencent",
+   "verdict": "same_day_match",
+   "canonical_date": "2026-12-04",
+   "canonical_nav": 0.9985,
+   "shadow_date": "2026-12-04",
+   "shadow_nav": 0.9985
+  },
+  {
+   "code": "029074",
+   "vendor": "danjuan",
+   "verdict": "same_day_match",
+   "canonical_date": "2026-12-04",
+   "canonical_nav": 0.9985,
+   "shadow_date": "2026-12-04",
+   "shadow_nav": 0.9985
+  },
+  {
+   "code": "029074",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-04",
+   "canonical_nav": 0.9985,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "003313",
+   "vendor": "tencent",
+   "verdict": "same_day_match",
+   "canonical_date": "2026-12-04",
+   "canonical_nav": 1.0998,
+   "shadow_date": "2026-12-04",
+   "shadow_nav": 1.0998
+  },
+  {
+   "code": "003313",
+   "vendor": "danjuan",
+   "verdict": "same_day_match",
+   "canonical_date": "2026-12-04",
+   "canonical_nav": 1.0998,
+   "shadow_date": "2026-12-04",
+   "shadow_nav": 1.0998
+  },
+  {
+   "code": "003313",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-04",
+   "canonical_nav": 1.0998,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "007224",
+   "vendor": "tencent",
+   "verdict": "same_day_match",
+   "canonical_date": "2026-12-04",
+   "canonical_nav": 1.0401,
+   "shadow_date": "2026-12-04",
+   "shadow_nav": 1.0401
+  },
+  {
+   "code": "007224",
+   "vendor": "danjuan",
+   "verdict": "date_mismatch",
+   "canonical_date": "2026-12-04",
+   "canonical_nav": 1.0401,
+   "shadow_date": "2026-12-01",
+   "shadow_nav": 1.0401
+  },
+  {
+   "code": "007224",
+   "vendor": "eid",
+   "verdict": "shadow_missing",
+   "canonical_date": "2026-12-04",
+   "canonical_nav": 1.0401,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "030916",
+   "vendor": "tencent",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "030916",
+   "vendor": "danjuan",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "030916",
+   "vendor": "eid",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "030250",
+   "vendor": "tencent",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "030250",
+   "vendor": "danjuan",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "030250",
+   "vendor": "eid",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "029973",
+   "vendor": "tencent",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "029973",
+   "vendor": "danjuan",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "029973",
+   "vendor": "eid",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "519681",
+   "vendor": "tencent",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "519681",
+   "vendor": "danjuan",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "519681",
+   "vendor": "eid",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "031379",
+   "vendor": "tencent",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "031379",
+   "vendor": "danjuan",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "031379",
+   "vendor": "eid",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "029664",
+   "vendor": "tencent",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "029664",
+   "vendor": "danjuan",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "029664",
+   "vendor": "eid",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "032203",
+   "vendor": "tencent",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "032203",
+   "vendor": "danjuan",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "032203",
+   "vendor": "eid",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "031972",
+   "vendor": "tencent",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "031972",
+   "vendor": "danjuan",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "031972",
+   "vendor": "eid",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "031928",
+   "vendor": "tencent",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "031928",
+   "vendor": "danjuan",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "031928",
+   "vendor": "eid",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "029823",
+   "vendor": "tencent",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "029823",
+   "vendor": "danjuan",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "029823",
+   "vendor": "eid",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "030378",
+   "vendor": "tencent",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "030378",
+   "vendor": "danjuan",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "030378",
+   "vendor": "eid",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "051011",
+   "vendor": "tencent",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "051011",
+   "vendor": "danjuan",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "051011",
+   "vendor": "eid",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "030217",
+   "vendor": "tencent",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "030217",
+   "vendor": "danjuan",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  },
+  {
+   "code": "030217",
+   "vendor": "eid",
+   "verdict": "missing_both",
+   "canonical_date": null,
+   "canonical_nav": null,
+   "shadow_date": null,
+   "shadow_nav": null
+  }
+ ],
+ "coverage": {
+  "tx_obs": 44,
+  "dj_obs": 44,
+  "eid_obs": 0,
+  "tx_latest_dates": {},
+  "both_shadow": 44,
+  "shadow_only": 0,
+  "canonical_only": 0
+ },
+ "finished_at": "2026-12-10T01:26:14+08:00",
+ "shadow_date_hist": {
+  "tencent": {
+   "2026-12-09": 37,
+   "2026-12-08": 1,
+   "2026-12-04": 6
+  },
+  "danjuan": {
+   "2026-12-09": 38,
+   "2026-12-04": 5,
+   "2026-12-01": 1
+  },
+  "eid": {}
+ }
+}

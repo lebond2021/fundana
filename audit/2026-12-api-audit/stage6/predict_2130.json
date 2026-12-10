@@ -1,0 +1,39 @@
+{
+ "meta": {
+  "purpose": "预测 2026-12-09 21:30 自然窗口在 rc13（无 F-39 守卫）下的写入形态",
+  "queried_at": "2026-12-09T21:21:35+08:00",
+  "source": "生产 fundana-api 容器内实时 GET B1 快照（read-only）+ 只读 DB",
+  "url": "https://fund.eastmoney.com/Data/Fund_JJJZ_Data.aspx?t=1&lx=1&page=1,50000&onlySale=0&js=reData&sort=fcode,asc",
+  "bytes": 4765732
+ },
+ "snapshot": {
+  "showday": [
+   "2026-12-09",
+   "2026-12-08"
+  ],
+  "rows": 25602,
+  "declared_total": 25602
+ },
+ "universe": {
+  "codes_with_1208_nav": 7777,
+  "codes_in_snapshot": 7777
+ },
+ "value_evidence": {
+  "cur_differs_from_1208": 6595,
+  "cur_equals_1208": 1033,
+  "prev_equals_1208": 7771,
+  "prev_equals_1207": 931,
+  "disclosed_but_equals_1207": 75
+ },
+ "interpretation": {
+  "label_state": "prev 字段 7,771/7,777 精确等于 12-08 正式净值 → 标签未超前（showday[0]=12-09 与值一致）",
+  "disclosure_state": "6,595/7,777 = 84.8% 已有 12-09 新值；1,033 只仍等于 12-08 值",
+  "ambiguity": "1,033 只中一部分是真实平盘（历史相邻日同值率约 11.9%），不能全部判为未披露；需按基金逐一核对 TX-03/EID 才能定性",
+  "rc13_behavior": "生产 rc13 无 F-39 守卫，会按 showday[0]=12-09 写入全部行；rc30 的批次判定为 normal（cur_ratio 0.133 ≤ 0.60、prev_ratio 1.0），行级过滤对 prev==cur 的行按已披露平盘放行 → 两者写入行数预期相同"
+ },
+ "risk": {
+  "phantom_rows_upper_bound": 1033,
+  "ratio_of_universe": 0.1328,
+  "why_upper_bound": "只有既未披露又恰好与 12-08 同值的基金才算幻影行；平盘基金写入是正确的"
+ }
+}

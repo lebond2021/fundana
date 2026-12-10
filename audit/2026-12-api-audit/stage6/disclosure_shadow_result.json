@@ -1,0 +1,425 @@
+{
+ "business_date": "2026-12-08",
+ "as_of": "2026-12-08",
+ "db_mode": "ro",
+ "evaluate": {
+  "business_date": "2026-12-08",
+  "as_of": "2026-12-08",
+  "pool": {
+   "name": "should_disclose",
+   "size": 8228,
+   "screening": 7502,
+   "monitor": 9215
+  },
+  "window": {
+   "lookback_days": 180,
+   "sixty_natural_days_start": "2026-10-09",
+   "sixty_natural_days_trading": 42,
+   "overdue_window_days": 30
+  },
+  "classes": {
+   "daily": 7649,
+   "weekly": 331,
+   "irregular": 47,
+   "lifecycle_pending": 121,
+   "unknown_schedule": 80
+  },
+  "class_detail": [
+   {
+    "class": "daily",
+    "n": 7649,
+    "nav_on_as_of": 7454,
+    "expected_on_as_of": 7649,
+    "overdue": 195,
+    "usable": 7579
+   },
+   {
+    "class": "weekly",
+    "n": 331,
+    "nav_on_as_of": 31,
+    "expected_on_as_of": 0,
+    "overdue": 0,
+    "usable": 331
+   },
+   {
+    "class": "irregular",
+    "n": 47,
+    "nav_on_as_of": 11,
+    "expected_on_as_of": 0,
+    "overdue": 0,
+    "usable": 47
+   },
+   {
+    "class": "lifecycle_pending",
+    "n": 121,
+    "nav_on_as_of": 1,
+    "expected_on_as_of": 0,
+    "overdue": 0,
+    "usable": 19
+   },
+   {
+    "class": "unknown_schedule",
+    "n": 80,
+    "nav_on_as_of": 5,
+    "expected_on_as_of": 0,
+    "overdue": 0,
+    "usable": 27
+   }
+  ],
+  "coverage": {
+   "exact_date": {
+    "num": 7502,
+    "den": 8228,
+    "pct": 91.18
+   },
+   "expected_disclosure": {
+    "num": 7454,
+    "den": 7649,
+    "pct": 97.45
+   },
+   "usable_nav": {
+    "num": 8003,
+    "den": 8228,
+    "pct": 97.27
+   },
+   "overdue_disclosure_rate": {
+    "num": 195,
+    "den": 7980,
+    "pct": 2.44
+   },
+   "unknown_schedule_count": 80,
+   "unknown_schedule_usable": 27
+  },
+  "weekly_justification": {
+   "n": 331,
+   "median_obs": 27,
+   "median_gap_natural": 7.0,
+   "share_4_7_td_median": 0.8519,
+   "share_4_7_td_min": 0.1375,
+   "obs_10_29": 174,
+   "cadence_weekday_top": [
+    [
+     4,
+     331
+    ]
+   ]
+  },
+  "samples": [
+   {
+    "fcode": "000003",
+    "schedule_class": "daily",
+    "obs": 121,
+    "reason": "consecutive_trading_days",
+    "median_gap_td": 1.0,
+    "median_gap_natural": 1.0,
+    "share_le3_td": 0.9917,
+    "share_4_7_td": 0.0083,
+    "last_nav_date": "2026-12-08",
+    "cadence_weekday": null,
+    "recent_median_gap_td": 1.0,
+    "recent_share_4_7_td": 0.0,
+    "trailing_weekly_run": 0,
+    "cadence_days": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "nav_on_as_of": true
+   },
+   {
+    "fcode": "000004",
+    "schedule_class": "daily",
+    "obs": 121,
+    "reason": "consecutive_trading_days",
+    "median_gap_td": 1.0,
+    "median_gap_natural": 1.0,
+    "share_le3_td": 0.9917,
+    "share_4_7_td": 0.0083,
+    "last_nav_date": "2026-12-08",
+    "cadence_weekday": null,
+    "recent_median_gap_td": 1.0,
+    "recent_share_4_7_td": 0.0,
+    "trailing_weekly_run": 0,
+    "cadence_days": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "nav_on_as_of": true
+   },
+   {
+    "fcode": "000005",
+    "schedule_class": "daily",
+    "obs": 121,
+    "reason": "consecutive_trading_days",
+    "median_gap_td": 1.0,
+    "median_gap_natural": 1.0,
+    "share_le3_td": 0.9917,
+    "share_4_7_td": 0.0083,
+    "last_nav_date": "2026-12-08",
+    "cadence_weekday": null,
+    "recent_median_gap_td": 1.0,
+    "recent_share_4_7_td": 0.0,
+    "trailing_weekly_run": 0,
+    "cadence_days": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "nav_on_as_of": true
+   },
+   {
+    "fcode": "000014",
+    "schedule_class": "daily",
+    "obs": 121,
+    "reason": "consecutive_trading_days",
+    "median_gap_td": 1.0,
+    "median_gap_natural": 1.0,
+    "share_le3_td": 0.9917,
+    "share_4_7_td": 0.0083,
+    "last_nav_date": "2026-12-08",
+    "cadence_weekday": null,
+    "recent_median_gap_td": 1.0,
+    "recent_share_4_7_td": 0.0,
+    "trailing_weekly_run": 0,
+    "cadence_days": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "nav_on_as_of": true
+   },
+   {
+    "fcode": "000015",
+    "schedule_class": "daily",
+    "obs": 122,
+    "reason": "consecutive_trading_days",
+    "median_gap_td": 1,
+    "median_gap_natural": 1,
+    "share_le3_td": 0.9917,
+    "share_4_7_td": 0.0083,
+    "last_nav_date": "2026-12-08",
+    "cadence_weekday": null,
+    "recent_median_gap_td": 1.0,
+    "recent_share_4_7_td": 0.0,
+    "trailing_weekly_run": 0,
+    "cadence_days": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "nav_on_as_of": true
+   }
+  ]
+ },
+ "evaluate_60d": {
+  "classes": {
+   "daily": 7626,
+   "weekly": 375,
+   "irregular": 25,
+   "lifecycle_pending": 121,
+   "unknown_schedule": 81
+  },
+  "coverage": {
+   "exact_date": {
+    "num": 7502,
+    "den": 8228,
+    "pct": 91.18
+   },
+   "expected_disclosure": {
+    "num": 7459,
+    "den": 7626,
+    "pct": 97.81
+   },
+   "usable_nav": {
+    "num": 8002,
+    "den": 8228,
+    "pct": 97.25
+   },
+   "overdue_disclosure_rate": {
+    "num": 171,
+    "den": 8001,
+    "pct": 2.14
+   },
+   "unknown_schedule_count": 81,
+   "unknown_schedule_usable": 27
+  },
+  "weekly_justification": {
+   "n": 375,
+   "median_obs": 9,
+   "median_gap_natural": 7.0,
+   "share_4_7_td_median": 1.0,
+   "share_4_7_td_min": 0.2941,
+   "obs_10_29": 87,
+   "cadence_weekday_top": [
+    [
+     4,
+     375
+    ]
+   ]
+  }
+ },
+ "gap_states": {
+  "total": 2096,
+  "by_reason_state": [
+   {
+    "reason": "historical_gap",
+    "state": "due",
+    "n": 536
+   },
+   {
+    "reason": "historical_gap",
+    "state": "not_due",
+    "n": 18
+   },
+   {
+    "reason": "historical_gap",
+    "state": "not_expected",
+    "n": 932
+   },
+   {
+    "reason": "missing_on_as_of",
+    "state": "due",
+    "n": 179
+   },
+   {
+    "reason": "missing_on_as_of",
+    "state": "not_due",
+    "n": 279
+   },
+   {
+    "reason": "missing_on_as_of",
+    "state": "not_expected",
+    "n": 13
+   },
+   {
+    "reason": "never_nav",
+    "state": "due",
+    "n": 50
+   },
+   {
+    "reason": "never_nav",
+    "state": "not_due",
+    "n": 89
+   }
+  ],
+  "by_reason_class_state": [
+   {
+    "reason": "historical_gap",
+    "schedule_class": "daily",
+    "state": "due",
+    "n": 365
+   },
+   {
+    "reason": "historical_gap",
+    "schedule_class": "irregular",
+    "state": "due",
+    "n": 105
+   },
+   {
+    "reason": "historical_gap",
+    "schedule_class": "lifecycle_pending",
+    "state": "not_due",
+    "n": 18
+   },
+   {
+    "reason": "historical_gap",
+    "schedule_class": "unknown_schedule",
+    "state": "due",
+    "n": 58
+   },
+   {
+    "reason": "historical_gap",
+    "schedule_class": "weekly",
+    "state": "due",
+    "n": 8
+   },
+   {
+    "reason": "historical_gap",
+    "schedule_class": "weekly",
+    "state": "not_expected",
+    "n": 932
+   },
+   {
+    "reason": "missing_on_as_of",
+    "schedule_class": "daily",
+    "state": "due",
+    "n": 137
+   },
+   {
+    "reason": "missing_on_as_of",
+    "schedule_class": "irregular",
+    "state": "due",
+    "n": 36
+   },
+   {
+    "reason": "missing_on_as_of",
+    "schedule_class": "lifecycle_pending",
+    "state": "not_due",
+    "n": 1
+   },
+   {
+    "reason": "missing_on_as_of",
+    "schedule_class": "lifecycle_pending",
+    "state": "not_expected",
+    "n": 13
+   },
+   {
+    "reason": "missing_on_as_of",
+    "schedule_class": "unknown_schedule",
+    "state": "due",
+    "n": 6
+   },
+   {
+    "reason": "missing_on_as_of",
+    "schedule_class": "weekly",
+    "state": "not_due",
+    "n": 278
+   },
+   {
+    "reason": "never_nav",
+    "schedule_class": "lifecycle_pending",
+    "state": "not_due",
+    "n": 89
+   },
+   {
+    "reason": "never_nav",
+    "schedule_class": "unknown_schedule",
+    "state": "due",
+    "n": 50
+   }
+  ],
+  "by_reason": {
+   "historical_gap": 1486,
+   "missing_on_as_of": 471,
+   "never_nav": 139
+  },
+  "state_totals": {
+   "not_expected": 945,
+   "due": 765,
+   "not_due": 386
+  }
+ },
+ "quota_preview": {
+  "limit_200": {
+   "historical_gap": 185,
+   "missing_on_as_of": 13,
+   "never_nav": 2
+  },
+  "limit_500": {
+   "historical_gap": 485,
+   "missing_on_as_of": 13,
+   "never_nav": 2
+  }
+ }
+}

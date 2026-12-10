@@ -1,0 +1,156 @@
+{
+  "comparable_rows": 193450,
+  "db": "/app/var/db/fundana.db",
+  "distribution": {
+    "same_day_cross": {
+      "delta_abs": {
+        "max": 0.0024999999999999467,
+        "mean": 2.5e-07,
+        "n": 9925,
+        "p50": 0.0,
+        "p90": 0.0,
+        "p99": 0.0
+      },
+      "delta_rel": {
+        "max": 0.002476228209191706,
+        "mean": 2.5e-07,
+        "n": 9925,
+        "p50": 0.0,
+        "p90": 0.0,
+        "p99": 0.0
+      },
+      "nonzero_rows": 1
+    },
+    "same_day_same_source": {
+      "delta_abs": {
+        "max": 0.5926000000000045,
+        "mean": 0.0001765,
+        "n": 175293,
+        "p50": 0.0,
+        "p90": 9.999999999998899e-05,
+        "p99": 0.0036999999999998145
+      },
+      "delta_rel": {
+        "max": 0.049932349719734634,
+        "mean": 0.00014484,
+        "n": 175293,
+        "p50": 0.0,
+        "p90": 9.107468123860562e-05,
+        "p99": 0.003208244215438323
+      },
+      "nonzero_rows": 19511
+    }
+  },
+  "has_pair_kind_column": false,
+  "null_value_rows": 3196,
+  "pairs": {
+    "em_pzd×dj_nav": {
+      "R0": 9525,
+      "R0_mismatch": 0,
+      "R1": 9524,
+      "R1_mismatch": 1,
+      "R4_pass": 9524,
+      "R4_soft": 1,
+      "kind": "cross_source",
+      "rel_only_R0": 1,
+      "rows": 9525
+    },
+    "em_pzd×em_lsjz": {
+      "R0": 400,
+      "R0_mismatch": 0,
+      "R1": 400,
+      "R1_mismatch": 0,
+      "R4_pass": 400,
+      "R4_soft": 0,
+      "kind": "cross_source",
+      "rel_only_R0": 0,
+      "rows": 400
+    },
+    "em_status_snapshot×em_nav_snapshot": {
+      "R0": 174910,
+      "R0_mismatch": 383,
+      "R1": 169815,
+      "R1_mismatch": 5478,
+      "R4_pass": 169815,
+      "R4_soft": 5095,
+      "kind": "same_source",
+      "rel_only_R0": 5591,
+      "rows": 175293
+    }
+  },
+  "same_day_keys": 175293,
+  "sampled_rows": 9925,
+  "schema_max_version": "0043_publication_attempt.sql",
+  "sets": {
+    "ALL": {
+      "R0_abs_only": 185341,
+      "R0_current": 192892,
+      "R0_mismatch": 558,
+      "R0_pass_not_R1": 6944,
+      "R0_rel_only": 7551,
+      "R1_abs_only": 181801,
+      "R1_candidate": 185948,
+      "R1_mismatch": 7502,
+      "R1_pass_not_R0": 0,
+      "R1_rel_only": 4147,
+      "R2_abs_0.001": 185341,
+      "R3_abs_0.0005": 181801,
+      "R4_tiers": {
+        "mismatch": 558,
+        "pass": 185948,
+        "soft": 6944
+      },
+      "rows": 193450
+    },
+    "SAME_DAY": {
+      "R0_abs_only": 179243,
+      "R0_current": 184835,
+      "R0_mismatch": 383,
+      "R0_pass_not_R1": 5096,
+      "R0_rel_only": 5592,
+      "R1_abs_only": 176275,
+      "R1_candidate": 179739,
+      "R1_mismatch": 5479,
+      "R1_pass_not_R0": 0,
+      "R1_rel_only": 3464,
+      "R2_abs_0.001": 179243,
+      "R3_abs_0.0005": 176275,
+      "R4_tiers": {
+        "mismatch": 383,
+        "pass": 179739,
+        "soft": 5096
+      },
+      "rows": 185218
+    },
+    "SAME_DAY_CROSS": {
+      "R0_abs_only": 9924,
+      "R0_current": 9925,
+      "R0_mismatch": 0,
+      "R0_pass_not_R1": 1,
+      "R0_rel_only": 1,
+      "R1_abs_only": 9924,
+      "R1_candidate": 9924,
+      "R1_mismatch": 1,
+      "R1_pass_not_R0": 0,
+      "R1_rel_only": 0,
+      "R2_abs_0.001": 9924,
+      "R3_abs_0.0005": 9924,
+      "R4_tiers": {
+        "mismatch": 0,
+        "pass": 9924,
+        "soft": 1
+      },
+      "rows": 9925
+    }
+  },
+  "stored_pass_rows": 184835,
+  "unaligned": {
+    "note": "无同日 nav_date pass 行：日期未对齐，不参与数值容差判定",
+    "rows": 8232
+  },
+  "unit_nav_rows": 196646,
+  "verdict": {
+    "contradiction_cause": "旧报告的 184,835 取自 status='pass' 计数（同日集），185,948 取自按 delta 套新规则的全行计数，样本集合不同。",
+    "subset_holds": true
+  }
+}

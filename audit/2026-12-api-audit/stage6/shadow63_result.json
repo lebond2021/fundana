@@ -1,0 +1,305 @@
+{
+  "run_id": "stage63-20261209T160230",
+  "nav_as_of": "2026-12-08",
+  "started_at": "2026-12-09T16:02:30",
+  "codes": 177,
+  "dj_codes": 36,
+  "targets": [
+    "028480",
+    "028481",
+    "029576",
+    "029577",
+    "213907"
+  ],
+  "tx": {
+    "obs": 154,
+    "codes": 154
+  },
+  "dj": {
+    "obs": 25493,
+    "codes": 32,
+    "paging": {
+      "000003": {
+        "pages": 5,
+        "rows": 3318,
+        "stop_reason": "empty_page",
+        "repeated_pages": 0,
+        "total_items": null,
+        "revisions": 0,
+        "errors": []
+      },
+      "028480": {
+        "pages": 2,
+        "rows": 1,
+        "stop_reason": "empty_page",
+        "repeated_pages": 0,
+        "total_items": null,
+        "revisions": 0,
+        "errors": []
+      },
+      "028481": {
+        "pages": 2,
+        "rows": 1,
+        "stop_reason": "empty_page",
+        "repeated_pages": 0,
+        "total_items": null,
+        "revisions": 0,
+        "errors": []
+      },
+      "029576": {
+        "pages": 2,
+        "rows": 1,
+        "stop_reason": "empty_page",
+        "repeated_pages": 0,
+        "total_items": null,
+        "revisions": 0,
+        "errors": []
+      },
+      "029577": {
+        "pages": 2,
+        "rows": 1,
+        "stop_reason": "empty_page",
+        "repeated_pages": 0,
+        "total_items": null,
+        "revisions": 0,
+        "errors": []
+      },
+      "213907": {
+        "pages": 2,
+        "rows": 508,
+        "stop_reason": "empty_page",
+        "repeated_pages": 0,
+        "total_items": null,
+        "revisions": 0,
+        "errors": []
+      }
+    }
+  },
+  "eid": {
+    "requested": 20,
+    "value": 14,
+    "date_only": 0,
+    "no_record": 6,
+    "errors": 0,
+    "codes": [
+      "030123",
+      "030492",
+      "002279",
+      "051011",
+      "519719",
+      "008039",
+      "012398",
+      "023578",
+      "007566",
+      "009443",
+      "022786",
+      "005471",
+      "014087",
+      "030329",
+      "000107",
+      "031476",
+      "128012",
+      "010486",
+      "013169",
+      "026204"
+    ]
+  },
+  "obs_unique": {
+    "tx": 154,
+    "dj": 25493,
+    "total": 25647
+  },
+  "comparisons": {
+    "same_day_match": 143,
+    "same_day_mismatch": 0,
+    "date_mismatch": 0,
+    "shadow_only": 11,
+    "not_comparable": 0,
+    "by_source": {
+      "tx_jj": {
+        "same_day_match": 126,
+        "same_day_mismatch": 0,
+        "date_mismatch": 0,
+        "shadow_only": 5,
+        "not_comparable": 0
+      },
+      "dj_nav": {
+        "same_day_match": 17,
+        "same_day_mismatch": 0,
+        "date_mismatch": 0,
+        "shadow_only": 6,
+        "not_comparable": 0
+      }
+    }
+  },
+  "examples": [
+    {
+      "source": "tx_jj",
+      "code": "159112",
+      "nav_date": "2026-12-08",
+      "verdict": "shadow_only",
+      "detail": null
+    },
+    {
+      "source": "tx_jj",
+      "code": "159116",
+      "nav_date": "2026-12-08",
+      "verdict": "shadow_only",
+      "detail": null
+    },
+    {
+      "source": "tx_jj",
+      "code": "511130",
+      "nav_date": "2026-12-08",
+      "verdict": "shadow_only",
+      "detail": null
+    },
+    {
+      "source": "tx_jj",
+      "code": "511200",
+      "nav_date": "2026-12-08",
+      "verdict": "shadow_only",
+      "detail": null
+    },
+    {
+      "source": "tx_jj",
+      "code": "551520",
+      "nav_date": "2026-12-08",
+      "verdict": "shadow_only",
+      "detail": null
+    },
+    {
+      "source": "dj_nav",
+      "code": "000003",
+      "nav_date": "2026-12-08",
+      "verdict": "shadow_only",
+      "detail": null
+    },
+    {
+      "source": "dj_nav",
+      "code": "028480",
+      "nav_date": "2026-12-08",
+      "verdict": "shadow_only",
+      "detail": null
+    },
+    {
+      "source": "dj_nav",
+      "code": "028481",
+      "nav_date": "2026-12-08",
+      "verdict": "shadow_only",
+      "detail": null
+    },
+    {
+      "source": "dj_nav",
+      "code": "029576",
+      "nav_date": "2026-12-08",
+      "verdict": "shadow_only",
+      "detail": null
+    },
+    {
+      "source": "dj_nav",
+      "code": "029577",
+      "nav_date": "2026-12-08",
+      "verdict": "shadow_only",
+      "detail": null
+    },
+    {
+      "source": "dj_nav",
+      "code": "213907",
+      "nav_date": "2026-12-08",
+      "verdict": "shadow_only",
+      "detail": null
+    }
+  ],
+  "health": {
+    "TX-01": {
+      "requests": 5,
+      "errors": 0,
+      "bytes": 14308,
+      "p50_ms": 40,
+      "p95_ms": 394
+    },
+    "DJ-03": {
+      "requests": 45,
+      "errors": 0,
+      "bytes": 1884099,
+      "p50_ms": 99,
+      "p95_ms": 134
+    },
+    "EID-01": {
+      "requests": 20,
+      "errors": 0,
+      "bytes": 33413,
+      "p50_ms": 108,
+      "p95_ms": 136
+    }
+  },
+  "errors": [
+    {
+      "source": "DJ-03",
+      "code": "000003",
+      "page": 5,
+      "error": "DJ-03 items 为空（可能被限流或代码不存在）"
+    },
+    {
+      "source": "DJ-03",
+      "code": "000108",
+      "page": 1,
+      "error": "DJ-03 items 为空（可能被限流或代码不存在）"
+    },
+    {
+      "source": "DJ-03",
+      "code": "000160",
+      "page": 1,
+      "error": "DJ-03 items 为空（可能被限流或代码不存在）"
+    },
+    {
+      "source": "DJ-03",
+      "code": "000582",
+      "page": 1,
+      "error": "DJ-03 items 为空（可能被限流或代码不存在）"
+    },
+    {
+      "source": "DJ-03",
+      "code": "002343",
+      "page": 1,
+      "error": "DJ-03 items 为空（可能被限流或代码不存在）"
+    },
+    {
+      "source": "DJ-03",
+      "code": "028480",
+      "page": 2,
+      "error": "DJ-03 items 为空（可能被限流或代码不存在）"
+    },
+    {
+      "source": "DJ-03",
+      "code": "028481",
+      "page": 2,
+      "error": "DJ-03 items 为空（可能被限流或代码不存在）"
+    },
+    {
+      "source": "DJ-03",
+      "code": "029576",
+      "page": 2,
+      "error": "DJ-03 items 为空（可能被限流或代码不存在）"
+    },
+    {
+      "source": "DJ-03",
+      "code": "029577",
+      "page": 2,
+      "error": "DJ-03 items 为空（可能被限流或代码不存在）"
+    },
+    {
+      "source": "DJ-03",
+      "code": "213907",
+      "page": 2,
+      "error": "DJ-03 items 为空（可能被限流或代码不存在）"
+    }
+  ],
+  "finished_at": "2026-12-09T16:05:42",
+  "store": {
+    "nav_obs_v2": 25661,
+    "fetch_event": 70,
+    "raw": 56
+  }
+}

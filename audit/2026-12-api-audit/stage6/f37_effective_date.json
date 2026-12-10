@@ -1,0 +1,105 @@
+{
+ "business_date": "2026-12-08",
+ "as_of": "2026-12-08",
+ "pool": {
+  "name": "should_disclose",
+  "size": 8228,
+  "screening": 7502,
+  "monitor": 9215
+ },
+ "classes": {
+  "daily": 7544,
+  "weekly": 468,
+  "irregular": 15,
+  "lifecycle_pending": 121,
+  "unknown_schedule": 80
+ },
+ "class_detail": [
+  {
+   "class": "daily",
+   "n": 7544,
+   "nav_on_as_of": 7447,
+   "expected_on_as_of": 7544,
+   "overdue": 97,
+   "usable": 7478
+  },
+  {
+   "class": "weekly",
+   "n": 468,
+   "nav_on_as_of": 38,
+   "expected_on_as_of": 7,
+   "overdue": 5,
+   "usable": 463
+  },
+  {
+   "class": "irregular",
+   "n": 15,
+   "nav_on_as_of": 11,
+   "expected_on_as_of": 0,
+   "overdue": 0,
+   "usable": 15
+  },
+  {
+   "class": "lifecycle_pending",
+   "n": 121,
+   "nav_on_as_of": 1,
+   "expected_on_as_of": 0,
+   "overdue": 0,
+   "usable": 19
+  },
+  {
+   "class": "unknown_schedule",
+   "n": 80,
+   "nav_on_as_of": 5,
+   "expected_on_as_of": 0,
+   "overdue": 0,
+   "usable": 27
+  }
+ ],
+ "coverage": {
+  "exact_date": {
+   "num": 7502,
+   "den": 8228,
+   "pct": 91.18
+  },
+  "expected_disclosure": {
+   "num": 7454,
+   "den": 7551,
+   "pct": 98.72
+  },
+  "usable_nav": {
+   "num": 8002,
+   "den": 8228,
+   "pct": 97.25
+  },
+  "overdue_disclosure_rate": {
+   "num": 102,
+   "den": 8012,
+   "pct": 1.27
+  },
+  "unknown_schedule_count": 80,
+  "unknown_schedule_usable": 27
+ },
+ "weekly_justification": {
+  "n": 468,
+  "median_obs": 33.0,
+  "median_gap_natural": 7.0,
+  "share_4_7_td_median": 0.6875,
+  "share_4_7_td_min": 0.0268,
+  "obs_10_29": 174,
+  "cadence_weekday_top": [
+   [
+    4,
+    459
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    0,
+    2
+   ]
+  ]
+ }
+}

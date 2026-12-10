@@ -1,0 +1,275 @@
+{
+ "queried_at": "2026-12-09T21:40:38",
+ "schema": "0050_publication_recovery.sql",
+ "generation": [
+  {
+   "generation": 96,
+   "publication_id": "25b882d696c04f74851e5d525a0e75fa",
+   "run_id": "20261209T073753-screen-a6bbca",
+   "nav_as_of": "2026-12-08",
+   "metric_as_of": "2026-12-08",
+   "status": "committed",
+   "created_at": "2026-12-09T07:38:29+08:00"
+  }
+ ],
+ "tables": 75,
+ "today_runs": [
+  {
+   "run_id": "20261209T073001-daily-bf3406",
+   "status": "success",
+   "notes": "types=bond force=False trigger=auto",
+   "started_at": "2026-12-09T07:30:01+08:00",
+   "finished_at": "2026-12-09T07:38:29+08:00"
+  },
+  {
+   "run_id": "20261209T073737-fuse-049ddb",
+   "status": "success",
+   "notes": "daily",
+   "started_at": "2026-12-09T07:37:37+08:00",
+   "finished_at": "2026-12-09T07:37:53+08:00"
+  },
+  {
+   "run_id": "20261209T073753-screen-a6bbca",
+   "status": "success",
+   "notes": "daily",
+   "started_at": "2026-12-09T07:37:53+08:00",
+   "finished_at": "2026-12-09T07:38:03+08:00"
+  },
+  {
+   "run_id": "20261209T213002-daily-c27253",
+   "status": "failed",
+   "notes": "publish_exception",
+   "started_at": "2026-12-09T21:30:02+08:00",
+   "finished_at": "2026-12-09T21:39:54+08:00"
+  },
+  {
+   "run_id": "20261209T213856-fuse-5fe5f3",
+   "status": "success",
+   "notes": "daily",
+   "started_at": "2026-12-09T21:38:56+08:00",
+   "finished_at": "2026-12-09T21:39:12+08:00"
+  },
+  {
+   "run_id": "20261209T213912-screen-4f437f",
+   "status": "success",
+   "notes": "daily",
+   "started_at": "2026-12-09T21:39:12+08:00",
+   "finished_at": "2026-12-09T21:39:23+08:00"
+  }
+ ],
+ "latest_daily_stages_notok": [
+  {
+   "stage": "index",
+   "status": "failed",
+   "d": "{\"stage\":\"index\",\"ok\":false,\"rows\":6000,\"factor_ok\":true,\"series\":{\"000012\":{\"label\":\"国债指数\",\"ok\":true,\"source\":\"tx_index_kline\",\"rows\":2000,\"first\":\"2018-09-06\",\"last\":\"2026-12-08\",\"from_cache\":true,\"attempts\":[{\"source\":\"em_index_kline\",\"status\":\"timeout\",\"ok\":false},{\"source\":\"tx_index_kline\",\"sta"
+  }
+ ],
+ "latest_screen": [
+  {
+   "run_id": "20261209T213912-screen-4f437f",
+   "business_date": "2026-12-09",
+   "nav_as_of": "2026-12-04",
+   "metric_as_of": "2026-12-04",
+   "universe_count": 8722,
+   "base_pass_count": 3066,
+   "formal_count": 101,
+   "locked_count": 9,
+   "published_count": 56,
+   "context_id": "7758a0fad469ae2cc735d9c8528724a0"
+  },
+  {
+   "run_id": "20261209T073753-screen-a6bbca",
+   "business_date": "2026-12-09",
+   "nav_as_of": "2026-12-08",
+   "metric_as_of": "2026-12-08",
+   "universe_count": 8206,
+   "base_pass_count": 3077,
+   "formal_count": 105,
+   "locked_count": 7,
+   "published_count": 56,
+   "context_id": "b1799ce03464e95a2640773c833799d2"
+  }
+ ],
+ "context": [
+  {
+   "context_id": "7758a0fad469ae2cc735d9c8528724a0",
+   "business_date": "2026-12-09",
+   "nav_as_of": "2026-12-04",
+   "metric_as_of": "2026-12-04",
+   "universe_size": 8742,
+   "covered_on_as_of": 8259,
+   "coverage_pct": 94.47,
+   "screening_size": 7710,
+   "monitor_size": 9215,
+   "unknown_lifecycle": 322,
+   "pending_size": 1,
+   "stale_size": 28,
+   "new_fund_backfill_pct": 44.99
+  },
+  {
+   "context_id": "b1799ce03464e95a2640773c833799d2",
+   "business_date": "2026-12-08",
+   "nav_as_of": "2026-12-08",
+   "metric_as_of": "2026-12-08",
+   "universe_size": 8228,
+   "covered_on_as_of": 7502,
+   "coverage_pct": 91.18,
+   "screening_size": 7502,
+   "monitor_size": 9215,
+   "unknown_lifecycle": 99,
+   "pending_size": 1,
+   "stale_size": 28,
+   "new_fund_backfill_pct": 45.63
+  }
+ ],
+ "pools": [
+  {
+   "reason": "included",
+   "n": 8379
+  },
+  {
+   "reason": "lifecycle_liquidated",
+   "n": 445
+  },
+  {
+   "reason": "unknown_lifecycle",
+   "n": 322
+  },
+  {
+   "reason": "no_nav_never",
+   "n": 40
+  },
+  {
+   "reason": "stale_no_nav",
+   "n": 28
+  },
+  {
+   "reason": "grace_new_fund",
+   "n": 1
+  }
+ ],
+ "nav_dates": [
+  {
+   "nav_date": "2026-12-03",
+   "n": 7767
+  },
+  {
+   "nav_date": "2026-12-04",
+   "n": 8259
+  },
+  {
+   "nav_date": "2026-12-07",
+   "n": 7765
+  },
+  {
+   "nav_date": "2026-12-08",
+   "n": 7779
+  },
+  {
+   "nav_date": "2026-12-09",
+   "n": 7710
+  }
+ ],
+ "gaps": [
+  {
+   "open": 3428,
+   "gave_up": 0
+  }
+ ],
+ "gap_reason": [
+  {
+   "reason": "historical_gap",
+   "n": 1975
+  },
+  {
+   "reason": "missing_on_as_of",
+   "n": 954
+  },
+  {
+   "reason": "never_nav",
+   "n": 499
+  }
+ ],
+ "attempts": [
+  {
+   "generation": 96,
+   "status": "committed",
+   "n": 1
+  },
+  {
+   "generation": 95,
+   "status": "committed",
+   "n": 1
+  },
+  {
+   "generation": 94,
+   "status": "committed",
+   "n": 1
+  },
+  {
+   "generation": 93,
+   "status": "committed",
+   "n": 1
+  },
+  {
+   "generation": 92,
+   "status": "committed",
+   "n": 1
+  },
+  {
+   "generation": 91,
+   "status": "committed",
+   "n": 1
+  },
+  {
+   "generation": 90,
+   "status": "committed",
+   "n": 1
+  },
+  {
+   "generation": 89,
+   "status": "committed",
+   "n": 1
+  }
+ ],
+ "batches": [
+  {
+   "batch_id": "cross_sample-1471d9899a6b6afd",
+   "kind": "cross_sample",
+   "status": "completed",
+   "rows": 1422,
+   "run_id": "20261209T213002-daily-c27253",
+   "nav_as_of": null,
+   "business_date": "2026-12-09"
+  },
+  {
+   "batch_id": "daily-e17592600f653e14",
+   "kind": "daily",
+   "status": "completed",
+   "rows": 17077,
+   "run_id": "20261209T213002-daily-c27253",
+   "nav_as_of": "2026-12-04",
+   "business_date": "2026-12-09"
+  },
+  {
+   "batch_id": "cross_sample-7f73a4c37acdc970",
+   "kind": "cross_sample",
+   "status": "completed",
+   "rows": 1419,
+   "run_id": "20261209T073001-daily-bf3406",
+   "nav_as_of": null,
+   "business_date": "2026-12-09"
+  }
+ ],
+ "lock": [
+  {
+   "lock_name": "daily",
+   "owner": "4ab0befcddae:7820:da16ec33",
+   "run_id": "20261209T213002-daily-c27253",
+   "acquired_at": "2026-12-09T21:30:00+08:00",
+   "heartbeat_at": "2026-12-09T21:39:24+08:00",
+   "released_at": "2026-12-09T21:39:54+08:00",
+   "fence": 3
+  }
+ ]
+}

@@ -1,0 +1,396 @@
+{
+ "schema": "0050_publication_recovery.sql",
+ "runs_recent": [
+  {
+   "run_id": "20261208T222339-screen-0589ea",
+   "mode": "screen",
+   "status": "success",
+   "started_at": "2026-12-08T22:23:39+08:00",
+   "finished_at": "2026-12-08T22:23:50+08:00",
+   "notes": "daily"
+  },
+  {
+   "run_id": "20261208T222323-fuse-608d4c",
+   "mode": "fuse",
+   "status": "success",
+   "started_at": "2026-12-08T22:23:23+08:00",
+   "finished_at": "2026-12-08T22:23:39+08:00",
+   "notes": "daily"
+  },
+  {
+   "run_id": "20261208T222010-daily-66bd58",
+   "mode": "daily",
+   "status": "success",
+   "started_at": "2026-12-08T22:20:10+08:00",
+   "finished_at": "2026-12-08T22:24:21+08:00",
+   "notes": "types=bond force=False trigger=manual"
+  },
+  {
+   "run_id": "20261208T132728-screen-4553f3",
+   "mode": "screen",
+   "status": "success",
+   "started_at": "2026-12-08T13:27:28+08:00",
+   "finished_at": "2026-12-08T13:27:42+08:00",
+   "notes": "daily"
+  }
+ ],
+ "publications_recent": [
+  {
+   "publication_id": "eed2509b1b3f449d89036fe036272765",
+   "run_id": "20261208T222339-screen-0589ea",
+   "generation": 95,
+   "created_at": "2026-12-08T22:24:20+08:00",
+   "nav_as_of": "2026-12-08",
+   "metric_as_of": "2026-12-08",
+   "status": "committed",
+   "context_id": null
+  },
+  {
+   "publication_id": "48069f312c1548bea388553e2815cfc2",
+   "run_id": "20261208T132728-screen-4553f3",
+   "generation": 94,
+   "created_at": "2026-12-08T13:28:09+08:00",
+   "nav_as_of": "2026-12-07",
+   "metric_as_of": "2026-12-07",
+   "status": "committed",
+   "context_id": null
+  },
+  {
+   "publication_id": "63ca7dd660cc45368fed0be0a4e5b3df",
+   "run_id": "20261204T213226-screen-238bb0",
+   "generation": 93,
+   "created_at": "2026-12-04T21:33:06+08:00",
+   "nav_as_of": "2026-12-04",
+   "metric_as_of": "2026-12-04",
+   "status": "committed",
+   "context_id": null
+  }
+ ],
+ "attempts": [
+  {
+   "attempt_id": 7,
+   "run_id": "20261208T222010-daily-66bd58",
+   "started_at": "2026-12-08T22:23:50+08:00",
+   "finished_at": "2026-12-08T22:24:21+08:00",
+   "status": "committed",
+   "generation": 95,
+   "revision_id": "eed2509b1b3f449d89036fe036272765",
+   "stage": "publish",
+   "detail": null
+  },
+  {
+   "attempt_id": 6,
+   "run_id": "20261208T132458-daily-d710f9",
+   "started_at": "2026-12-08T13:27:42+08:00",
+   "finished_at": "2026-12-08T13:28:09+08:00",
+   "status": "committed",
+   "generation": 94,
+   "revision_id": "48069f312c1548bea388553e2815cfc2",
+   "stage": "publish",
+   "detail": null
+  },
+  {
+   "attempt_id": 5,
+   "run_id": "20261204T213001-daily-35ea38",
+   "started_at": "2026-12-04T21:32:41+08:00",
+   "finished_at": "2026-12-04T21:33:07+08:00",
+   "status": "committed",
+   "generation": 93,
+   "revision_id": "63ca7dd660cc45368fed0be0a4e5b3df",
+   "stage": "publish",
+   "detail": null
+  },
+  {
+   "attempt_id": 4,
+   "run_id": "20261204T160658-daily-8e4411",
+   "started_at": "2026-12-04T16:09:35+08:00",
+   "finished_at": "2026-12-04T16:10:02+08:00",
+   "status": "committed",
+   "generation": 92,
+   "revision_id": "47431e32232e4647a481b9fbfdbec99d",
+   "stage": "publish",
+   "detail": null
+  }
+ ],
+ "contexts": [
+  {
+   "context_id": "e0543a83e1d3740072564ad9df3c78d7",
+   "run_id": "20261208T222010-daily-66bd58",
+   "screen_run_id": "20261208T222339-screen-0589ea",
+   "business_date": "2026-12-08",
+   "nav_as_of": "2026-12-08",
+   "metric_as_of": "2026-12-08",
+   "universe_size": 8228,
+   "covered_on_as_of": 7487,
+   "coverage_pct": 90.99,
+   "universe_hash": "b51d2000d1d182d1752e9b23f5cc3baa8a0c6a77",
+   "config_hash": null,
+   "type_codes": "bond",
+   "source": "universe_v2",
+   "status": "linked",
+   "created_at": "2026-12-08T22:20:23+08:00",
+   "completed_at": null,
+   "screening_size": 7487,
+   "monitor_size": 9215,
+   "unknown_lifecycle": 99,
+   "pending_size": 1,
+   "stale_size": 28,
+   "new_fund_backfill_pct": 45.63,
+   "pools_json": "{\"business_date\": \"2026-12-08\", \"conflicts\": [\"unknown_lifecycle_in_denominator: 99 只生命周期未知（estab_date 缺失）已计入应披露分母，需补全档案\"], \"excluded\": {\"by_reason\": {\"discovered_today\": 514, \"grace_new_fund\": 1, \"included\": 8088, \"lifecycle_liquidated\": 445, \"no_nav_never\": 40, \"stale_no_nav\": 28, \"unknown_lifecycle\": 99}, \"grace_new_fund\": 1, \"lifecycle\": 445, \"stale_no_nav\": 28, \"unknown_lifecycle\": 99}, \"lookback_days\": 14, \"min_coverage_pct\": 90.0, \"monitor\": {\"coverage_pct\": 84.23, \"covered\": 7762, \"current_coverage_pct\": 84.23, \"effective_date\": null, \"size\": 9215}, \"new_funds\": {\"backfill_pct\": 45.63, \"size\": 629, \"window_days\": 30, \"with_nav\": 287}, \"pools\": {\"monitor\": 9215, \"screening\": 7487, \"should_disclose\": 8228, \"unknown\": 99}, \"primary_pool\": \"should_disclose\", \"screening\": {\"coverage_pct\": 100.0, \"covered\": 7487, \"current_coverage_pct\": 100.0, \"effective_date\": \"2026-12-08\", \"size\": 7487}, \"should_disclose\": {\"by_date\": [{\"coverage_pct\": 90.99, \"date\": \"2026-12-08\", \"funds\": 7487}, {\"coverage_pct\": 91.08, \"date\": \"2026-12-07\", \"funds\": 7494}, {\"coverage_pct\": 97.0, \"date\": \"2026-12-04\", \"funds\": 7981}, {\"coverage_pct\": 91.12, \"date\": \"2026-12-03\", \"funds\": 7497}, {\"coverage_pct\": 91.05, \"date\": \"2026-12-02\", \"funds\": 7492}, {\"coverage_pct\": 91.1, \"date\": \"2026-12-01\", \"funds\": 7496}, {\"coverage_pct\": 91.04, \"date\": \"2026-11-30\", \"funds\": 7491}, {\"coverage_pct\": 96.84, \"date\": \"2026-11-27\", \"funds\": 7968}, {\"coverage_pct\": 90.82, \"date\": \"2026-11-26\", \"funds\": 7473}, {\"coverage_pct\": 90.7, \"date\": \"2026-11-25\", \"funds\": 7463}, {\"coverage_pct\": 90.74, \"date\": \"2026-11-24\", \"funds\": 7466}], \"coverage_pct\": 90.99, \"covered\": 7487, \"current_coverage_pct\": 90.99, \"current_covered\": 7487, \"effective_coverage_pct\": 90.99, \"effective_date\": \"2026-12-08\", \"size\": 8228}}"
+  }
+ ],
+ "screen_runs": [
+  {
+   "run_id": "20261208T222339-screen-0589ea",
+   "profile": "bond_v1",
+   "config_hash": "abad5e6704bd73f61e83f1c08fb96bb0a2339076d77bd75fd1cc882292956200",
+   "code_version": "0.1.0",
+   "formula_contract": "fundana-risk-2026.11.6",
+   "universe_count": 8206,
+   "base_pass_count": 3077,
+   "formal_count": 105,
+   "locked_count": 7,
+   "status": "done",
+   "created_at": "2026-12-08T22:23:47+08:00",
+   "business_date": "2026-12-08",
+   "batch_id": "daily-2026-12-08-v11",
+   "board_diff_path": "/app/reports/screen/20261208T222339-screen-0589ea/board_diff.json",
+   "screen_contract": "screen-bond-v11-2026.12.7",
+   "ranking_profile": null,
+   "protocol_version": null,
+   "nav_as_of": "2026-12-08",
+   "metric_as_of": "2026-12-08",
+   "freshness_json": "{\"status\": \"ok\", \"as_of\": \"2026-12-08\", \"business_date\": \"2026-12-08\", \"nav\": {\"status\": \"ok\", \"as_of\": \"2026-12-08\", \"effective_date\": \"2026-12-08\", \"effective_coverage_pct\": 90.99, \"max_date\": \"2026-12-08\", \"max_coverage_pct\": 90.99, \"universe\": 8228, \"min_coverage_pct\": 90.0, \"lookback_days\": 14, \"lag_days\": 0, \"by_date\": [{\"date\": \"2026-12-08\", \"funds\": 7487, \"coverage_pct\": 90.99}, {\"date\": \"2026-12-07\", \"funds\": 7494, \"coverage_pct\": 91.08}, {\"date\": \"2026-12-04\", \"funds\": 7981, \"coverage_pct\": 97.0}, {\"date\": \"2026-12-03\", \"funds\": 7497, \"coverage_pct\": 91.12}, {\"date\": \"2026-12-02\", \"funds\": 7492, \"coverage_pct\": 91.05}, {\"date\": \"2026-12-01\", \"funds\": 7496, \"coverage_pct\": 91.1}, {\"date\": \"2026-11-30\", \"funds\": 7491, \"coverage_pct\": 91.04}, {\"date\": \"2026-11-27\", \"funds\": 7968, \"coverage_pct\": 96.84}, {\"date\": \"2026-11-26\", \"funds\": 7473, \"coverage_pct\": 90.82}, {\"date\": \"2026-11-25\", \"funds\": 7463, \"coverage_pct\": 90.7}, {\"date\": \"2026-11-24\", \"funds\": 7466, \"coverage_pct\": 90.74}], \"recomputed_effective_date\": \"2026-12-08\", \"as_of_frozen\": true, \"business_lag_days\": 0}, \"metric\": {\"status\": \"ok\", \"as_of\": \"2026-12-08\", \"metric_as_of\": \"2026-12-08\", \"metric_max_date\": \"2026-12-08\", \"current_pct\": 96.46, \"fresh_pct\": 0.0, \"older_pct\": 0.0, \"missing_pct\": 3.54, \"current\": 7487, \"fresh\": 0, \"older\": 0, \"missing\": 275, \"denominator\": 7762, \"tolerance_days\": 7, \"lookahead_rows\": 0, \"by_end_date\": [[\"2026-12-08\", 7487]]}, \"warnings\": [\"metric_missing\"], \"publication_ok\": true, \"universe_source\": \"run_context\", \"frozen_as_of\": \"2026-12-08\"}",
+   "l9_pass_count": 105,
+   "published_count": 56,
+   "board_trim_json": "{\"family_rep_lost\": {\"n\": 21, \"boards\": {\"bond_stable\": 21}, \"examples\": [\"003157\", \"013865\", \"004322\", \"014457\", \"014670\", \"015351\", \"016211\", \"016608\", \"016800\", \"018692\", \"004127\", \"019369\", \"019756\", \"019909\", \"014059\", \"019977\", \"000206\", \"020317\", \"040045\", \"019317\"]}, \"company_cap\": {\"n\": 28, \"boards\": {\"bond_stable\": 28}, \"examples\": [\"017305\", \"006980\", \"011953\", \"008411\", \"261002\", \"009655\", \"000147\", \"003156\", \"006684\", \"017054\", \"018798\", \"002868\", \"019954\", \"006834\", \"006596\", \"015893\", \"006870\", \"008211\", \"014785\", \"004555\"]}}",
+   "context_id": "e0543a83e1d3740072564ad9df3c78d7"
+  },
+  {
+   "run_id": "20261208T132728-screen-4553f3",
+   "profile": "bond_v1",
+   "config_hash": "abad5e6704bd73f61e83f1c08fb96bb0a2339076d77bd75fd1cc882292956200",
+   "code_version": "0.1.0",
+   "formula_contract": "fundana-risk-2026.11.6",
+   "universe_count": 8078,
+   "base_pass_count": 3075,
+   "formal_count": 160,
+   "locked_count": 12,
+   "status": "done",
+   "created_at": "2026-12-08T13:27:37+08:00",
+   "business_date": "2026-12-08",
+   "batch_id": "daily-2026-12-07-v11",
+   "board_diff_path": "/app/reports/screen/20261208T132728-screen-4553f3/board_diff.json",
+   "screen_contract": "screen-bond-v11-2026.12.7",
+   "ranking_profile": null,
+   "protocol_version": null,
+   "nav_as_of": "2026-12-07",
+   "metric_as_of": "2026-12-07",
+   "freshness_json": "{\"status\": \"ok\", \"as_of\": \"2026-12-07\", \"business_date\": \"2026-12-08\", \"nav\": {\"status\": \"ok\", \"as_of\": \"2026-12-08\", \"effective_date\": \"2026-12-07\", \"effective_coverage_pct\": 92.64, \"max_date\": \"2026-12-07\", \"max_coverage_pct\": 92.64, \"universe\": 8089, \"min_coverage_pct\": 90.0, \"lookback_days\": 14, \"lag_days\": 0, \"by_date\": [{\"date\": \"2026-12-07\", \"funds\": 7494, \"coverage_pct\": 92.64}, {\"date\": \"2026-12-04\", \"funds\": 7981, \"coverage_pct\": 98.66}, {\"date\": \"2026-12-03\", \"funds\": 7497, \"coverage_pct\": 92.68}, {\"date\": \"2026-12-02\", \"funds\": 7492, \"coverage_pct\": 92.62}, {\"date\": \"2026-12-01\", \"funds\": 7496, \"coverage_pct\": 92.67}, {\"date\": \"2026-11-30\", \"funds\": 7491, \"coverage_pct\": 92.61}, {\"date\": \"2026-11-27\", \"funds\": 7968, \"coverage_pct\": 98.5}, {\"date\": \"2026-11-26\", \"funds\": 7473, \"coverage_pct\": 92.38}, {\"date\": \"2026-11-25\", \"funds\": 7463, \"coverage_pct\": 92.26}, {\"date\": \"2026-11-24\", \"funds\": 7466, \"coverage_pct\": 92.3}], \"recomputed_effective_date\": \"2026-12-07\", \"as_of_frozen\": true, \"business_lag_days\": 1}, \"metric\": {\"status\": \"ok\", \"as_of\": \"2026-12-07\", \"metric_as_of\": \"2026-12-07\", \"metric_max_date\": \"2026-12-07\", \"current_pct\": 96.53, \"fresh_pct\": 0.0, \"older_pct\": 0.0, \"missing_pct\": 3.47, \"current\": 7494, \"fresh\": 0, \"older\": 0, \"missing\": 269, \"denominator\": 7763, \"tolerance_days\": 7, \"lookahead_rows\": 0, \"by_end_date\": [[\"2026-12-07\", 7494]]}, \"warnings\": [\"nav_behind_business_date\", \"metric_missing\"], \"publication_ok\": true, \"universe_source\": \"run_context\", \"frozen_as_of\": \"2026-12-07\"}",
+   "l9_pass_count": 160,
+   "published_count": 48,
+   "board_trim_json": "{\"family_rep_lost\": {\"n\": 37, \"boards\": {\"bond_stable\": 32, \"bond_enhanced\": 5}, \"examples\": [\"000944\", \"003157\", \"005139\", \"006208\", \"007920\", \"011659\", \"011660\", \"013865\", \"004322\", \"014457\", \"014670\", \"015370\", \"016211\", \"016482\", \"016597\", \"016608\", \"016800\", \"017306\", \"018137\", \"018569\"]}, \"company_cap\": {\"n\": 39, \"boards\": {\"bond_stable\": 39}, \"examples\": [\"008411\", \"261002\", \"017054\", \"008875\", \"009655\", \"006834\", \"006980\", \"019204\", \"110051\", \"000943\", \"011953\", \"018138\", \"003156\", \"014785\", \"005531\", \"019396\", \"002868\", \"161820\", \"040026\", \"000147\"]}, \"formal_target_trim\": {\"n\": 36, \"boards\": {\"bond_stable\": 36}, \"examples\": [\"020092\", \"006070\", \"040040\", \"008646\", \"005350\", \"002864\", \"011880\", \"018804\", \"019369\", \"018880\", \"004555\", \"020060\", \"006073\", \"020135\", \"000015\", \"013951\", \"014297\", \"530021\", \"012395\", \"003193\"]}}",
+   "context_id": null
+  }
+ ],
+ "batches": [
+  {
+   "batch_id": "cross_sample-5c51b5a45c15f9ca",
+   "run_id": "20261208T222010-daily-66bd58",
+   "screen_run_id": "20261208T222339-screen-0589ea",
+   "business_date": "2026-12-08",
+   "nav_as_of": null,
+   "kind": "cross_sample",
+   "status": "completed",
+   "rows": 1415,
+   "started_at": "2026-12-08T22:20:53+08:00",
+   "finished_at": "2026-12-08T22:21:04+08:00",
+   "detail_json": "{\"batch_id\": \"cross_sample-5c51b5a45c15f9ca\", \"written\": 1415, \"rows\": 1415, \"codes\": 12, \"degraded\": 0, \"missing\": 0, \"sources\": {\"dj_nav\": 12}, \"vendors\": [\"danjuan\"], \"mismatch\": 1, \"soft\": 0, \"pass\": 1414}"
+  },
+  {
+   "batch_id": "daily-c0221cc5709bb813",
+   "run_id": "20261208T222010-daily-66bd58",
+   "screen_run_id": "20261208T222339-screen-0589ea",
+   "business_date": "2026-12-08",
+   "nav_as_of": "2026-12-08",
+   "kind": "daily",
+   "status": "completed",
+   "rows": 17061,
+   "started_at": "2026-12-08T22:20:23+08:00",
+   "finished_at": "2026-12-08T22:20:53+08:00",
+   "detail_json": "{\"funds\": 8703, \"date_class\": {\"same_day\": 8273, \"date_shift_suspected\": 29, \"undetermined\": 55, \"missing\": 345, \"stale\": 1}, \"stale_snapshot_date\": 0, \"ambiguous_equal_dates\": 4692}"
+  }
+ ],
+ "locks": [
+  {
+   "lock_name": "daily",
+   "owner": "f68183952372:12:32fed167",
+   "run_id": "20261208T222010-daily-66bd58",
+   "host": "f68183952372",
+   "pid": 12,
+   "acquired_at": "2026-12-08T22:20:10+08:00",
+   "heartbeat_at": "2026-12-08T22:23:50+08:00",
+   "ttl_seconds": 1800,
+   "released_at": "2026-12-08T22:25:06+08:00",
+   "fence": 1
+  }
+ ],
+ "gap_stats": {
+  "queue": 2098,
+  "gave_up": 0,
+  "by_reason": [
+   {
+    "reason": "historical_gap",
+    "n": 1486
+   },
+   {
+    "reason": "missing_on_as_of",
+    "n": 473
+   },
+   {
+    "reason": "never_nav",
+    "n": 139
+   }
+  ]
+ },
+ "nav_dates": [
+  {
+   "nav_date": "2026-12-01",
+   "n": 7496
+  },
+  {
+   "nav_date": "2026-12-02",
+   "n": 7492
+  },
+  {
+   "nav_date": "2026-12-03",
+   "n": 7759
+  },
+  {
+   "nav_date": "2026-12-04",
+   "n": 8259
+  },
+  {
+   "nav_date": "2026-12-07",
+   "n": 7763
+  },
+  {
+   "nav_date": "2026-12-08",
+   "n": 7762
+  }
+ ],
+ "cross_by_batch": [
+  {
+   "batch_id": null,
+   "business_date": "2026-12-07",
+   "n": 24,
+   "p": 24,
+   "m": 0,
+   "dc": 0
+  },
+  {
+   "batch_id": null,
+   "business_date": "2026-12-08",
+   "n": 17062,
+   "p": 13356,
+   "m": 2,
+   "dc": 0
+  },
+  {
+   "batch_id": "cross_sample-5c51b5a45c15f9ca",
+   "business_date": "2026-12-07",
+   "n": 24,
+   "p": 24,
+   "m": 0,
+   "dc": 24
+  },
+  {
+   "batch_id": "cross_sample-5c51b5a45c15f9ca",
+   "business_date": "2026-12-08",
+   "n": 24,
+   "p": 24,
+   "m": 0,
+   "dc": 24
+  },
+  {
+   "batch_id": "daily-c0221cc5709bb813",
+   "business_date": "2026-12-08",
+   "n": 17061,
+   "p": 16546,
+   "m": 0,
+   "dc": 17061
+  }
+ ],
+ "metric_daily": [
+  {
+   "as_of": "2026-12-08",
+   "n": 24264
+  },
+  {
+   "as_of": "2026-12-07",
+   "n": 24348
+  },
+  {
+   "as_of": "2026-12-04",
+   "n": 24342
+  }
+ ],
+ "thresholds": [
+  {
+   "batch_id": "daily-2026-12-08-v11",
+   "n": 42
+  },
+  {
+   "batch_id": "daily-2026-12-07-v11",
+   "n": 42
+  },
+  {
+   "batch_id": "daily-2026-12-04-v11",
+   "n": 42
+  },
+  {
+   "batch_id": "daily-2026-12-03-v11",
+   "n": 42
+  }
+ ],
+ "screen_batch": [
+  {
+   "batch_id": "daily-2026-12-08-v11",
+   "profile": "bond_v1",
+   "anchor_business_date": "2026-12-08",
+   "config_hash": "abad5e6704bd73f61e83f1c08fb96bb0a2339076d77bd75fd1cc882292956200",
+   "formula_contract": "fundana-risk-2026.11.6",
+   "frozen_at": "2026-12-08T22:23:41+08:00",
+   "status": "frozen",
+   "note": null,
+   "screen_contract": "screen-bond-v11-2026.12.7",
+   "baseline_run_id": "20261204T213226-screen-238bb0",
+   "freeze_status": "frozen",
+   "freeze_detail_json": null
+  },
+  {
+   "batch_id": "daily-2026-12-07-v11",
+   "profile": "bond_v1",
+   "anchor_business_date": "2026-12-04",
+   "config_hash": "abad5e6704bd73f61e83f1c08fb96bb0a2339076d77bd75fd1cc882292956200",
+   "formula_contract": "fundana-risk-2026.11.6",
+   "frozen_at": "2026-12-08T13:27:30+08:00",
+   "status": "frozen",
+   "note": null,
+   "screen_contract": "screen-bond-v11-2026.12.7",
+   "baseline_run_id": "20261204T213226-screen-238bb0",
+   "freeze_status": "frozen",
+   "freeze_detail_json": null
+  }
+ ],
+ "raw_origin": [
+  {
+   "origin": "original",
+   "n": 91440
+  },
+  {
+   "origin": "refetch",
+   "n": 13
+  }
+ ]
+}

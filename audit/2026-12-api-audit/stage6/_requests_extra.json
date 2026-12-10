@@ -1,0 +1,46 @@
+[
+ {
+  "tag": "x_213907_nav_default",
+  "url": "https://danjuanapp.com/djapi/fund/nav/history/213907?page=1",
+  "status": 200,
+  "bytes": 1178,
+  "ms": 344,
+  "items": 20,
+  "total_items": 508,
+  "total_pages": 26,
+  "size": 20,
+  "first": {
+   "date": "2026-12-08",
+   "nav": "1.4482",
+   "value": "1.4482"
+  },
+  "last": {
+   "date": "2026-11-11",
+   "nav": "1.4537",
+   "value": "1.4537"
+  }
+ },
+ {
+  "tag": "x_213007_nav_default",
+  "url": "https://danjuanapp.com/djapi/fund/nav/history/213007?page=1",
+  "status": 200,
+  "bytes": 1588,
+  "ms": 82,
+  "items": 20,
+  "total_items": 4509,
+  "total_pages": 226,
+  "size": 20,
+  "first": {
+   "date": "2026-12-08",
+   "nav": "1.4482",
+   "percentage": "0.01",
+   "value": "1.4482"
+  },
+  "last": {
+   "date": "2026-11-11",
+   "nav": "1.4537",
+   "percentage": "-0.14",
+   "value": "1.4537"
+  }
+ }
+]

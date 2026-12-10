@@ -1,0 +1,23 @@
+summary: {"total_endpoints": 22, "by_status": {"BLOCKED": 1, "EMPTY": 1, "PARTIAL": 4, "PASS": 15, "STALE": 1}, "blocking_findings": ["TX-05 腾讯估值接口已业务关停（code 21 interface offline）", "EM-02 东财 F10DataApi 恒返回空壳 'var apidata='，同族可用接口是 api.fund.eastmoney.com/f10/lsjz（EM-02b）", "EID-01 官方净值最新只到 2026-12-04，落后一个交易日", "THS-01 date 参数语义不一致，不能当指定日期快照", "000198（货币基金）在 TX-03/DJ-01/EM-01 上结构不同或缺失，需专门分支", "EM-03 盘中估值只覆盖指数/ETF/联接类（82%），主动基金约 2% —— 主动债基仍无盘中估值可用"]}
+TX-01 | PASS | 腾讯基金净值（单码 v_jj） | 
+TX-02 | PASS | 腾讯基金净值（多码批量） | 
+TX-03 | PASS | 腾讯基金历史净值（年内全量 JS） | 
+TX-04 | PASS | 腾讯证券代码/名称联想 | 
+TX-05 | BLOCKED | 腾讯基金盘中估值（涨跌幅估算） | 
+DJ-01 | PARTIAL | 蛋卷基金详情（含 fund_derived 最新净值） | 
+DJ-02 | PASS | 蛋卷基金档案/公司/持仓文本 | 
+DJ-03 | PASS | 蛋卷净值分页历史 | 
+DJ-04 | PASS | 蛋卷收益曲线（含基准/同类对比） | 
+DJ-05 | PASS | 蛋卷阶段业绩/最大回撤 | 
+DJ-06 | PASS | 蛋卷资产配置（股票/债券/现金占比） | 
+DJ-07 | PASS | 蛋卷基金经理列表 | 
+DJ-08 | PASS | 蛋卷申购/赎回确认日（交易规则） | 
+DJ-09 | PASS | 蛋卷派生指标（区间收益/排名） | 
+EID-01 | STALE | 证监会电子披露-公募净值（官方） | 
+THS-01 | PARTIAL | 同花顺分类批量净值（JSONP 全市场） | 
+SN-01 | PASS | 新浪场内基金行情（ETF/LOF/封基） | 
+SN-02 | PARTIAL | 新浪个股/基金 K 线（压缩 JS） | 
+EM-01 | PASS | 东财基金档案 pingzhongdata.js（全量净值序列） | 
+EM-02 | EMPTY | 东财 F10 历史净值 DataApi（任务书给的老接口） | 
+EM-02b | PASS | 东财 api.fund lsjz（项目在用接口，作为 EM-02 对照） | 
+EM-03 | PARTIAL | 东财基金估值 FundValuationLast（含 GSZ/GSZZL） | 

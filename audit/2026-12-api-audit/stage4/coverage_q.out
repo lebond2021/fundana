@@ -1,0 +1,28 @@
+== A. 池口径（2026-12-07 universe_scope）==
+   {'reason': 'included', 'n': 8088, 'inc': 8088}
+   {'reason': 'discovered_today', 'n': 514, 'inc': 0}
+   {'reason': 'lifecycle_liquidated', 'n': 445, 'inc': 0}
+   {'reason': 'no_nav_never', 'n': 139, 'inc': 0}
+   {'reason': 'stale_no_nav', 'n': 28, 'inc': 0}
+   {'reason': 'grace_new_fund', 'n': 1, 'inc': 1}
+== B. 514 只新发现基金（first_seen=2026-12-08）==
+  total 514
+   {'estab_null': 514, 'no_nav': 236, 'nav_1207': 269, 'nav_1204': 9, 'older': 0}
+== C. 模拟 bd=2026-12-09 的分类（纯 SQL 复刻 classify 规则，grace=90 stale=365）==
+   {'included': 8366, 'no_nav_never': 375, 'stale_no_nav': 28, 'grace_new_fund': 1, 'lifecycle_liquidated': 445} included= 8367
+  其中 12-08 新发现 514 只的归类：
+   {'no_nav_never': 236, 'included': 278}
+== D. 139 no_nav_never / 28 stale_no_nav 明细（12-07 池）==
+   {'reason': 'no_nav_never', 'n': 139, 'estab_null': 99, 'min_estab': '2002-10-23', 'max_estab': '2025-11-27', 'null_lastnav': 139, 'min_last': None, 'max_last': None}
+   {'reason': 'stale_no_nav', 'n': 28, 'estab_null': 0, 'min_estab': '2015-08-17', 'max_estab': '2025-09-01', 'null_lastnav': 0, 'min_last': '2016-09-27', 'max_last': '2025-09-17'}
+  no_nav_never 中确实从无任何净值的： 139
+  stale_no_nav 的 last_nav 分布： [{'last_nav_date': '2025-09-17', 'n': 1}, {'last_nav_date': '2024-08-01', 'n': 1}, {'last_nav_date': '2024-05-27', 'n': 1}, {'last_nav_date': '2023-12-18', 'n': 1}, {'last_nav_date': '2023-04-06', 'n': 1}, {'last_nav_date': '2022-08-01', 'n': 1}, {'last_nav_date': '2022-06-27', 'n': 1}, {'last_nav_date': '2022-01-21', 'n': 1}]
+== E. 覆盖率口径 ==
+  全部 fund 9215 | active 8770 | 池 8089 | 池内 12-07 有净值 7494 | 覆盖率(池) 92.64 | 全市场 12-07 有净值 7763 | 覆盖率(active) 88.52
+== F. 连续未取得净值 / 待补全 ==
+  active 中 last_nav < 2026-12-07 的： 1007
+  active 中从无净值的： 376
+  12-04→12-07 池内缺口(fcode,date) 估算： 491
+== G. nav_gap_queue ==
+  rows 0 open 0 resolved 0
+  oldest open: []

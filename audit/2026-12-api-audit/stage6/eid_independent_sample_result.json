@@ -1,0 +1,3810 @@
+{
+  "generated_at": "2026-12-09T11:05:00+08:00",
+  "business_date": "2026-12-08",
+  "window": [
+    "2026-11-28",
+    "2026-12-18"
+  ],
+  "gap_s": 6.0,
+  "tolerance": 0.0005,
+  "source": "eid.csrc.gov.cn (official disclosure, independent channel)",
+  "elapsed_s": 1219.1,
+  "overall": {
+    "n": 200,
+    "unique_funds": 199,
+    "value_channel": 127,
+    "comparable": 127,
+    "match": 127,
+    "mismatch": 0,
+    "date_only": 6,
+    "no_record": 67,
+    "errors": 0
+  },
+  "by_stratum": {
+    "screening": {
+      "n": 120,
+      "unique_funds": 120,
+      "value_channel": 120,
+      "comparable": 120,
+      "match": 120,
+      "mismatch": 0,
+      "date_only": 0,
+      "no_record": 0,
+      "errors": 0
+    },
+    "missing_on_as_of": {
+      "n": 30,
+      "unique_funds": 30,
+      "value_channel": 0,
+      "comparable": 0,
+      "match": 0,
+      "mismatch": 0,
+      "date_only": 1,
+      "no_record": 29,
+      "errors": 0
+    },
+    "never_nav": {
+      "n": 20,
+      "unique_funds": 20,
+      "value_channel": 0,
+      "comparable": 0,
+      "match": 0,
+      "mismatch": 0,
+      "date_only": 4,
+      "no_record": 16,
+      "errors": 0
+    },
+    "historical_gap": {
+      "n": 20,
+      "unique_funds": 20,
+      "value_channel": 0,
+      "comparable": 0,
+      "match": 0,
+      "mismatch": 0,
+      "date_only": 0,
+      "no_record": 20,
+      "errors": 0
+    },
+    "new_fund": {
+      "n": 10,
+      "unique_funds": 10,
+      "value_channel": 7,
+      "comparable": 7,
+      "match": 7,
+      "mismatch": 0,
+      "date_only": 1,
+      "no_record": 2,
+      "errors": 0
+    }
+  },
+  "errors": {},
+  "items": [
+    {
+      "stratum": "screening",
+      "fcode": "009593",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0427,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "79cb80d1b68bd53e720ed4d723b0439e2531e6fe04cc8178e6809c6e5d81a4ea",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0427,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "025050",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.021,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "ee7d160507b995c198db2a84d06e3a88f0e1897e69ad36d2bb84999ca93bc0a1",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.021,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "025062",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0743,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "c54d38db45fdcd0366724337281c534a6385675acea53eb0e3e8a21e10be4986",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0743,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "023025",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.123,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "074e24e4bdad5792d9216029e88223a79c8287815d8cf327fd9f4cb0c3fb0031",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.123,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "013807",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.1749,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "63eb947f3782d3d4e967a42542c3a1d09fc35e7507549c3d07ffa7886b40a746",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.1749,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "015502",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0794,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "c138c56141aaf29c1d8b0788f175ccca5cd675e9641f9c7614b6c9350cce6b0d",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0794,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "019287",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.1187,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "53705129d0eb92e573e7e8ccc838a8146c712a0d7a02d9666dcaa0041d03ccdb",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.1187,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "024093",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 0.9578,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "40b1ed685293d980e290d5bfc513b21d2fdca611f91c4c56fe52e7bed5600017",
+      "eid_records": 7,
+      "eid_value_on_bd": 0.9578,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "009235",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.085,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "2fb6d058b1aa003ab2ae82d6ce2ae5b13f4ef9be3ff770d0bfcbe548b2958bf7",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.085,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "021422",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.1692,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "5fc18cf078f0a87e573acb40070a17f187c598574605638f87f8c6df5ffd1ec3",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.1692,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "021342",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0536,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "53c92c299ef92fa407b898ae368c983b994a82e3a6f71d8525bff5bd9db2c1bf",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0536,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "020928",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.1019,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "5c77727a5be13c0145a8a5aebfa968cd5b06a72bba300d075d0b2327ceaffef8",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.1019,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "025099",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0071,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "0f7da2ffc3e777f42d962480c13146d4dc3cf7c1ca88f4f78feb84659c0aa715",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0071,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "012035",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0236,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "a554fa36814cb08b55afd98984b54a631a313a7818e58b927602e59e23322982",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0236,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "022404",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0458,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "72b50ee049363b22fba62d7a4afbe2112179527c658e7df7d01a3ea229fc663c",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0458,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "026013",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 0.9794,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "b7058577972ede9140fce7e95d9cb86cf8fcbbaf95f2d0319f248bbbbb0059a3",
+      "eid_records": 7,
+      "eid_value_on_bd": 0.9794,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "001086",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.1561,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "0342f77f7fa1faccc9feb7ac5093ef230bd2a3f470102d90fa2314956665580d",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.1561,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "025110",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0399,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "0bc30e3e8ba677e451c3ceb89b55945a84613983f7584d0cfe9da32164684a5d",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0399,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "008243",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0697,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "8b564697a1fd5465d6a1ae5688bc2d37e2d0d918a03bf82dcbf98fba1674f56d",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0697,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "028298",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 0.9987,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "7c03baf93c65be579e14e75f1b27059edde0e4f2beba58fe44dba8d9c59156c4",
+      "eid_records": 7,
+      "eid_value_on_bd": 0.9987,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "024115",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.006,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "c8278f24835f8e0aa165de7ab133d57a2162e28200fb04ace1cc94cdd34322c7",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.006,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "007186",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0774,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "e3bb082d8aad0b237b68169d71e848d5541d4faec4004dc53ab4920d2b678711",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0774,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "023788",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0296,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "ce1bbe7f92c5cc8e5e8e3bb0338b359ea2e0392460e42d6e3cca880d3c24fd01",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0296,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "007175",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0792,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "b163bfcd1f5eeb0eae947b65859b91e0f5d84c27bfdb91a323d7e4c99bedb241",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0792,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "007967",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0251,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "d3516b990b7d05619832f33dcc706a7036ced9cecc377eaa124a5ef3972b181d",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0251,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "291007",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.1116,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "1dff6b7d97f4b030755916a36b415dd01ecac8ebdaf86dc35f7fd0330734f3d1",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.1116,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "008483",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0378,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "53620457ec45f4b2a64ec6bc5dec14d783a86cae4493123c552d2c9583e63400",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0378,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "006571",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0218,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "acebcf54483bfd72955d898855bd5449c33d010893859c4d5631bfd760e2a702",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0218,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "008799",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.2468,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "3b6e8458482ea6fb31aac5a320ccae6c50a489dc6849c40dfebc8c1c29695495",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.2468,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "540005",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.1214,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "5ac7608ee1e0d0c7312d17f722eb67431812f6ae923d6a2fcf6aec5c2d61f84f",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.1214,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "006988",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.1275,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "7b93da0b97b7c5c59cb374298b759a2b36b8e427be7bd89e7fed6fc955e5f6c2",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.1275,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "023802",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0059,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "78957c443fd55b256b9ded06641b1cb53176d8ef030aea205744b494ccbc44f2",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0059,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "027941",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0025,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "d1c42a75d2e7f4e05ac62bbd592c834c2f6c3916b01e54ab170b17aac4682f6a",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0025,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "015832",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0134,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "96187b20a9b33a70d79d25052c806f18642b6e7b5b4c5377567a37872743879a",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0134,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "023072",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.1983,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "c3924ff2108fe228a203a331f4e061d6f09b54149c81809d497d6b13cbb787d2",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.1983,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "021236",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0481,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "917e9a5314efeced156540ec90f36acaf3114e6fecf3d4423ade5c73e9a74519",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0481,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "002721",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.2306,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "9b94e75978f01dca4eb617018b88711ef3280f1b3bc76d0183dad726a7257ca8",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.2306,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "009220",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0626,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "dfb481acb591b6e2bc0c7b040e057f68f3cac169ec5df354c0bdfb7bcd9b137c",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0626,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "022012",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0423,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "eeeab29bb654a653ac083befa2817538d445dad40505780b65b493dc4e685bd5",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0423,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "019968",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.1547,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "52ca42336f30e2bd3d8d1c16795530d02fe4df0f28f84b0e420554d1a134d68a",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.1547,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "014675",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0744,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "5c5d2ef3e7e11757d0ff7ff604dd4a26c5a9619a7231d0f2a97cdd6853e96949",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0744,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "015992",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.1016,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "28634510de86e2453940c81bc612a0d66273f32208e8ac6823343523664736d2",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.1016,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "027336",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 0.9989,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "b26bc8cbf2de1ffec587595e6a4d85dcde3682573d21544f24ee5d2260c25417",
+      "eid_records": 7,
+      "eid_value_on_bd": 0.9989,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "008536",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.1402,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "dc23ce25bdbdee688700f52130cc1420351d79c4476c273430a0a0e75661bcc0",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.1402,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "015376",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0934,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "6c47e2f100cc5568d9304990d913cab085a248b215e56216a0b6b1d4a04a62dd",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0934,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "009001",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0168,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "20d9c877fb98cb1afd3c75b4bff74f961e9b292f862109f0c1bfdc88ce5d7b58",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0168,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "008206",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0815,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "8f4361252c92ac9967ca00be72b9fced920f90c968c38b4006ed306d6d535645",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0815,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "015612",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0898,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "bb8191f4c2f542cf8eb6dfe2ea9ca9b3724ead96754520019302052076d9c63c",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0898,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "026409",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0047,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "4981b8eaf4289add19219413f54f0c65b5cdf162ba1995a287611e4127896e20",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0047,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "021131",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.086,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "db6da037a469973916be138436f67788d45f11f8b68373e6f89e53a6b6287f9b",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.086,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "006452",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0929,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "ffcf51cbf3106d3cba32598e8bf6baac3bffbdaffb11cec5f0ef164cc4145765",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0929,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "016210",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0986,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "f32999c53632d60d80c1520188be2ed834a6ccc5bdc3df23b2b9a9aa3d5cbb3f",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0986,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "024489",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.127,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "e5f75dee61ee6091cf31ad408a08e7ff2bf91632dd72064eef63d4db39870dfd",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.127,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "020239",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0535,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "39bd327a41e4e646807e02be2657aa9739c9ea766114e6c3183c1890c13f936d",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0535,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "019963",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0546,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "9cf25a4e8e125a2f0e596b548cd9e5b8aa8d7e1ba9630b2674273717ab2702ef",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0546,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "020528",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0497,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "651a2c889682d76210138538c0c887646882ac09afecce28808cb2e9877c9a51",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0497,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "005338",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0433,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "db315d100224348c8272bd5d7361c5c614b33fe811900e7bab5c54a1e1bcf075",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0433,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "519078",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.184,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "8e37f4d9b45610fa12ba04b52aaf24c4db082e7b336e6042eb4f4889ea8aae27",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.184,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "004807",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.3956,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "78705ccbb2d5f9590d2ded40153a0702cf89e37f308dc41cfdb60d08c0840def",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.3956,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "519323",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0422,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "928360368f9ef1b61d3394047c367493148ccf31535d65073fc830ef27c06a2c",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0422,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "007545",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0867,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "84a0d91d6f592c7a56b7798af1b6f87120f6fe9a3a2324891c524ba3036d21fc",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0867,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "013946",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0906,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "c89382b8ced1e9537c4ef105957b06c16f3348d370d2a038a8ddd00ad4db9b17",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0906,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "010502",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.1898,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "640b96ac5bbf18708d7c73333a2b8352a36d76b2080a484d54d90609dc00c783",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.1898,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "002406",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.5531,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "7efe7be7dd34be6bf4b62098cfaa149aeb24bc3332b86e6b1074a15232427f44",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.5531,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "003181",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.1776,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "3a887fbd14539fe2ffd6b33620ec637ef159ccd82dc0daa1d60e27e0a8399f10",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.1776,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "020257",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0497,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "9344fef76391d575d01e425c980d60995bbb6bbd4d37812b5025252efbe8cbaa",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0497,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "006841",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0504,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "8fa8803fa2b55ea6e5ee17ced1203c08312a6a7cda091622e63063f6caf645dd",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0504,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "026011",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.1395,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "be422155b481c8e14c67a7e58e0fd393332af6484e402cc94d77cc09365b13ac",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.1395,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "000182",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.234,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "2c5ef7555cc90e2819d80be31ed7ebf4c3380bda1e017764f6e74b7aa9abd63c",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.234,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "018100",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0467,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "611102fb0d5286050e5d205c8a24aae48e027cdad4925f17530bdcaaf23877e5",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0467,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "005048",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.1169,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "2a61dcb7bd50bb900e78fb764a63a2fb28e68ef1bf6e89b8d4ebc7eb50f455f5",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.1169,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "020453",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0555,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "9684aeed50b37151263548e3dbdd6ff92799bf237a813d8420417334fadc7cf5",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0555,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "023266",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0208,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "39af19fd0e582552813bdc1476f21ff77c1b6eb32ea28be7033e14077fb0c751",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0208,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "007100",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.4553,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "860d0bc3cfc59bcfcaaef196d4e58c3719a3c0b50ed9db38af9a824e7b99127c",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.4553,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "019267",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.1532,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "29a88f41c98549d7a736baaa5f1a7dcf2f766055cb111013b5f6429dc02b4527",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.1532,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "012424",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0886,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "72ec760a6772c112ef3a812403321a4bed640d0592473e04047e121ab43e9a51",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0886,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "018278",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.1382,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "757187469b7219b482814163969b82ea1aa8ee20a98ea5d62dbebd16b437a877",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.1382,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "007124",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0458,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "2149807a282be97b061e18fe1612650200e0192aedcf589a04db92b866d571ec",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0458,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "013664",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.129,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "19a2c05abf34997bfd20baa7fd279b865eb963592ff49b4fac5deeb6e65c485d",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.129,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "020349",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0845,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "19db046cc1d9ce2c90c3f2fafb5c95092bac14c12f66c6e291862db9c22ed065",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0845,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "003860",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.4274,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "1523c0e0df9e1a4eaceea45ef35cbe4b88dd71f228daeaff416d2f7c0794bb9a",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.4274,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "009578",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0257,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "ba8f38c3b979307de113b280e1f1791fa550856bab78a27837986ce16ada2c34",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0257,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "024305",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.1265,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "22b2e6ee02ef44ecd6fb58bb6907774311af6f7efcd3aeeb6166211104561bdf",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.1265,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "014493",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0107,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "4d2664829a73f96098fc86304ae81772b885a46eb8b17ab0ff8ba7d98c4af794",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0107,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "022788",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0294,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "3e3e8d8058f4a182fe34eff87ef3b42261b4ba7446edb32a0b72e639aa1fb847",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0294,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "100035",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 2.105,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "7b6374dc1d08879526d27bc7e3f9c56cda988eb668c3733635d5fc08c48ddadc",
+      "eid_records": 7,
+      "eid_value_on_bd": 2.105,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "690202",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.3056,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "ba4c5d4fa59d71cd333446e99339a65d3efb27a961d04b2d61476940fa3fcb59",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.3056,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "485005",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.144,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "0c701d7df2926b0c2d4dde78203e4a2661984e13f702210e9cb91c45a4b98313",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.144,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "005921",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.2904,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "49837413e4b10395c4e32b505d9be39eb0e33a6cefda5ec7573f3316b9ce3eb9",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.2904,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "519989",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.361,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "fbc49c9ed5e303e18d58b61227e70187b41b1acb84fcb1b9f3075165ea650526",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.361,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "023257",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0131,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "33946f0ec5f72ffcecc58553b1bf51004a7c98e4a22ea3f2f959d1f751271887",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0131,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "006758",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0448,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "fcd84dccac14a2a281fba5961332a7a65b1423ca8d7c975c30c0232b467c2452",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0448,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "020577",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0307,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "5a754db20dc7759f36cf98c98e8f7e3251867dce2c0c62cc5d205491ef46c41c",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0307,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "017783",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 0.9739,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "7a10b04a4d1a284bba5f4a20e15fc2eb2b1d5a6eb1e299438fb6b58b4ab49d0c",
+      "eid_records": 7,
+      "eid_value_on_bd": 0.9739,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "009315",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0639,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "fa86756bf8ea76ecf60c252965cfa019cd71e0bfff7ed7802a7fb9b286772fe5",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0639,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "021320",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0275,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "6af00eeaf1120df435de16827ef3afb50877286c411d492a349603cd4f429454",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0275,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "050016",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.5381,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "a39a6a93d46eebbe5f38d31e414cbc19ff2241035430e407ad5388feffd713c8",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.5381,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "090021",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.1358,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "36fe198ea2a209be8e3344948100047e2904efb0a08a1b4c040ff924cd2a8081",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.1358,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "025625",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0494,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "47e32d0b89f8b02f4eb8defbdbabaada584f31812521379879f7be6ef2f4e69a",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0494,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "024134",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0279,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "91464f4387743f402d2c04d3c11dbb73e5954570a7e2c9f75d6ce0a17c4733c9",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0279,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "005200",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0174,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "ccb596afbe2f440a953a6e2f8c4afa457246dd022080d3509c9879ae51d44e46",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0174,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "022760",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.093,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "e12edc6e2e6c3a27763178fcbf132e3ade1c04277d31febf483635b8a6e60a98",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.093,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "007201",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.1069,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "cbd8b39839a2320715f9a2284a8687780e423095afb70361b7bb999adb646a8f",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.1069,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "008845",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0502,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "4aa899934a38c3d46701019cce567276323f969d9f8e086d02e83ac97c0d2d08",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0502,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "014251",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.1309,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "d9d41efa09d0c34f2ea96048a8bae83a91fddca72d9188fe2a75ecfd995c0c9d",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.1309,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "006654",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0619,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "18abd92859c5edf64b9dbd127e3ddb7e90c63b9f1606c65c370edbf10d0177ae",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0619,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "025229",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0724,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "1936918a2d5b0db2db78b2d896e7b1e8b9d3068c7ebe56808f1529c7e23b12f1",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0724,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "021424",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0368,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "a4f367930b87491c0668c721cb0673531920cec95d5d0704b1877b906cc3e734",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0368,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "002528",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.1044,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "3eb550e8366dbd2cc7f1fe2008b990bf5da869757f8700701a45f7d0fa14557f",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.1044,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "025204",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.183,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "e5b260bccdf42395bcb58e2c12c92ba72160442cf0a1bc297973b53d021e0f61",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.183,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "025121",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0186,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "76fb97b6f82c6f37d7eaea88cdf4016c51424889e0344ff9bfa64e79e7a28e9c",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0186,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "006177",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.1743,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "0b5f3f70fd398781cfe1abbdac67892ce19587c2334cceaebca6d69e77f69319",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.1743,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "013236",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.1478,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "a570e197b0dc2ffb3d6e053ef8b9b3d086d7aceab3af112a6abbc4f691eeda2c",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.1478,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "019980",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0479,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "cbc522625cf9855b9cd825fad6a10c240c2e95603a401b944c8513ef795ffff7",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0479,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "012803",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0493,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "ffa45b62fa89bed8f19eb8032c20ed41cecf5949180b45a96d72e4f45cd57091",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0493,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "018255",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0253,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "4ae863a833600c47e9ad6971afdc81e1d9640e0dac421aa61f9223b3e09eb278",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0253,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "160128",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.021,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "03214645f108d69a38d714b8e5c5418dab87ecb512bd3dc5048a09104c7683cd",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.021,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "016816",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.1258,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "514bd936690a6f1ed17e16498e1d7a405340737e0618b017156bd6086294141d",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.1258,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "005862",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0399,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "30d564d334cc823dd2c2f64e4114776f133d3c82626a870cfb9bcc768cc2690e",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0399,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "screening",
+      "fcode": "009953",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.1306,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "09a41895bdf06405edd74aa2cfcbf53ecd1cbfdc75ba7147f6a28737c25b55d7",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.1306,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "missing_on_as_of",
+      "fcode": "016108",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "1d07dd33062aad5f130afee344cfbf84817c20cd5abc7bb62b5ccc2ec85a1faf",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "missing_on_as_of",
+      "fcode": "016745",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "066716b2fe48b30b216fbae53f6ada4fa279faf4cc866d00db5e5d65c8ca53af",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "missing_on_as_of",
+      "fcode": "010627",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "ad5bfa619c3e3bb7231ce7bca04aac07dfd7e629f17c5c91e74d01d759a97465",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "missing_on_as_of",
+      "fcode": "009552",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "d517f7f395b8228eedc16e420fb0594a47067a6e13f13f0bc7db44bb9c25e106",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "missing_on_as_of",
+      "fcode": "009732",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "37f65d7d654384b7ba25fd975f63d401a86d5ab7037173eb22e48a85d7171261",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "missing_on_as_of",
+      "fcode": "005525",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "7010667ad2705c5fed0c86a8ea41e2a455363d54e1fd02b377d24ec10faee4bc",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "missing_on_as_of",
+      "fcode": "006393",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "3882ade8652b9a15f778ecb9906ab6621e1ab4d063546646a874b6e5da48357b",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "missing_on_as_of",
+      "fcode": "008968",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "67bc02b51e62a3d2d467e102db33f276939f255cccdf114acb1837f1b0c0b264",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "missing_on_as_of",
+      "fcode": "011642",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "bf82dde9acd90eb175a4ec3a9aff453ff01acc08849889ffa58cb34121503150",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "missing_on_as_of",
+      "fcode": "008560",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "f5371d60c6a2454ef7b4fe8e85d01d56c257829a625d59935df5c488fe030b70",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "missing_on_as_of",
+      "fcode": "017596",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "74b689dc6e347e4ed11a430a7e597b5c83180d48fb03b88a2488211c30d909af",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "missing_on_as_of",
+      "fcode": "013333",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "0b3dfde998aef69e3e98f587dd9346422db4bb36946498a0666fbe62b124505b",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "missing_on_as_of",
+      "fcode": "009452",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "9c2d4cd430800d5366d97b74d3c6e0e68c9f2b215f2b38178e827d4088f02c13",
+      "eid_records": 5,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 5,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "missing_on_as_of",
+      "fcode": "006958",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "31b7640b35d8925c7d0629d3be203b0fc70496141f3b7c87b612f2b786e8015c",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "missing_on_as_of",
+      "fcode": "007091",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "00d436d84221af533a81da7d95c40a615fecdb8cd0070ee289a476f8f7045204",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "missing_on_as_of",
+      "fcode": "001019",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "87c4f1a27c1664cdd6c60b0358aa3e5a4ca3f29ee8c795dfc36d1bb4b5a4ad72",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "missing_on_as_of",
+      "fcode": "006096",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "8c8e7e8bfc7a20e0bd0846f1fc51d97b620688d3049ec14e900829462e853f36",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "missing_on_as_of",
+      "fcode": "002254",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "8391065f289b33de12fe26130eda810a52f496a5a0463e689f2508d69dedce3c",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "missing_on_as_of",
+      "fcode": "010485",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0461,
+      "canonical_source": "em_pzd",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "5cca92781367fa3f63f8c3cd8ad154957c3d83b6024be759068da63130cd521b",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "missing_on_as_of",
+      "fcode": "005836",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "36cd70d54a15c99b1ba5114533294fa9b61190171cca43b3ee83e51d8168c84c",
+      "eid_records": 5,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 5,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "missing_on_as_of",
+      "fcode": "003572",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-10-30",
+      "eid_sha256": "fc5b7e0e3ce5f46cf59e81c7c710ed45dbb161cb01363f820cf856f4913e8ea6",
+      "eid_records": 7,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 0,
+      "channel": "date_only",
+      "comparable": false
+    },
+    {
+      "stratum": "missing_on_as_of",
+      "fcode": "011083",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "46887ecf580b922780a85ecb2a6aaf55138766d3b3e982d043b8d8376d5c8e7c",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "missing_on_as_of",
+      "fcode": "024945",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-03",
+      "eid_sha256": "18bb89dae069e67e6599b2107e2d81375d74a7b388be081ec0213c33a29a89d6",
+      "eid_records": 4,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 4,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "missing_on_as_of",
+      "fcode": "004723",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "2f290a1c9d3d20d5712582afcd3a19db21d91930d94fe7cf8b49ac7d3b2f4a58",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "missing_on_as_of",
+      "fcode": "005783",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "e835ceb9fbba01d2f79cde7bbe7f76f5ebebcabc8177c6a1d651d1362d4ad4d7",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "missing_on_as_of",
+      "fcode": "005685",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "dab8be49b639fade0b8017ee8d8bcb2efc97d6b895bf6a818496822b030c2793",
+      "eid_records": 5,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 5,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "missing_on_as_of",
+      "fcode": "005548",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "a6b94e5d5b2e1b81ef0b7363460d53c2ab048f31770341423ce3b36b36edca9d",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "missing_on_as_of",
+      "fcode": "003310",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "cb546c5a91765b0556ccaddfd7d4d320ed8b0ec6886f02286b2dca5246e4f5f5",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "missing_on_as_of",
+      "fcode": "005529",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "48605adbcbd6de592c08b91949692638885c1b4651ca10a27fa915bcb85e3e0d",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "missing_on_as_of",
+      "fcode": "014266",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "0a3f8d479579f0f3d53e8b3ba30d2c2f8e87f83024fc06afde47707c26a97e6e",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "never_nav",
+      "fcode": "031977",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": null,
+      "eid_sha256": "cad7e8d22b6e71686f0fd6ca9951d4076146de88f8306cdf6442b5aed425e1a8",
+      "eid_records": 0,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 0,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "never_nav",
+      "fcode": "027928",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": null,
+      "eid_sha256": "cad7e8d22b6e71686f0fd6ca9951d4076146de88f8306cdf6442b5aed425e1a8",
+      "eid_records": 0,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 0,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "never_nav",
+      "fcode": "031417",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": null,
+      "eid_sha256": "cad7e8d22b6e71686f0fd6ca9951d4076146de88f8306cdf6442b5aed425e1a8",
+      "eid_records": 0,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 0,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "never_nav",
+      "fcode": "031545",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": null,
+      "eid_sha256": "2876d5a67100459d220d8eeaeff2781d1f709a9c83f865c6f3ba700145811999",
+      "eid_records": 7,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 0,
+      "channel": "date_only",
+      "comparable": false
+    },
+    {
+      "stratum": "never_nav",
+      "fcode": "029823",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": null,
+      "eid_sha256": "cad7e8d22b6e71686f0fd6ca9951d4076146de88f8306cdf6442b5aed425e1a8",
+      "eid_records": 0,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 0,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "never_nav",
+      "fcode": "027962",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": null,
+      "eid_sha256": "cad7e8d22b6e71686f0fd6ca9951d4076146de88f8306cdf6442b5aed425e1a8",
+      "eid_records": 0,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 0,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "never_nav",
+      "fcode": "030212",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": null,
+      "eid_sha256": "62d79e55be65938ca991ce93e9bfe9b45f24a9363915206524fa3c93a86f0635",
+      "eid_records": 7,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 0,
+      "channel": "date_only",
+      "comparable": false
+    },
+    {
+      "stratum": "never_nav",
+      "fcode": "029861",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": null,
+      "eid_sha256": "cad7e8d22b6e71686f0fd6ca9951d4076146de88f8306cdf6442b5aed425e1a8",
+      "eid_records": 0,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 0,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "never_nav",
+      "fcode": "031305",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": null,
+      "eid_sha256": "cad7e8d22b6e71686f0fd6ca9951d4076146de88f8306cdf6442b5aed425e1a8",
+      "eid_records": 0,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 0,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "never_nav",
+      "fcode": "031387",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": null,
+      "eid_sha256": "cad7e8d22b6e71686f0fd6ca9951d4076146de88f8306cdf6442b5aed425e1a8",
+      "eid_records": 0,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 0,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "never_nav",
+      "fcode": "005471",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": null,
+      "eid_sha256": "0532c33a7e9fc276d49e2dc2b1e8dc48671af59883a4939bc4f035857b7c9340",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 0,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "never_nav",
+      "fcode": "511080",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": null,
+      "eid_sha256": "cad7e8d22b6e71686f0fd6ca9951d4076146de88f8306cdf6442b5aed425e1a8",
+      "eid_records": 0,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 0,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "never_nav",
+      "fcode": "031380",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": null,
+      "eid_sha256": "cad7e8d22b6e71686f0fd6ca9951d4076146de88f8306cdf6442b5aed425e1a8",
+      "eid_records": 0,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 0,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "never_nav",
+      "fcode": "030097",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": null,
+      "eid_sha256": "42afc56a8edc713923ee0e621e9858c5e6be3fb3db3b22ce08c78b2e7276667e",
+      "eid_records": 7,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 0,
+      "channel": "date_only",
+      "comparable": false
+    },
+    {
+      "stratum": "never_nav",
+      "fcode": "031619",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": null,
+      "eid_sha256": "48b10b72234d0a7f1465e5686784baf935db5feaefb3c902d913309d7994fc6a",
+      "eid_records": 7,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 0,
+      "channel": "date_only",
+      "comparable": false
+    },
+    {
+      "stratum": "never_nav",
+      "fcode": "100019",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": null,
+      "eid_sha256": "cad7e8d22b6e71686f0fd6ca9951d4076146de88f8306cdf6442b5aed425e1a8",
+      "eid_records": 0,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 0,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "never_nav",
+      "fcode": "161020",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": null,
+      "eid_sha256": "cad7e8d22b6e71686f0fd6ca9951d4076146de88f8306cdf6442b5aed425e1a8",
+      "eid_records": 0,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 0,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "never_nav",
+      "fcode": "519724",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": null,
+      "eid_sha256": "cad7e8d22b6e71686f0fd6ca9951d4076146de88f8306cdf6442b5aed425e1a8",
+      "eid_records": 0,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 0,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "never_nav",
+      "fcode": "029873",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": null,
+      "eid_sha256": "cad7e8d22b6e71686f0fd6ca9951d4076146de88f8306cdf6442b5aed425e1a8",
+      "eid_records": 0,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 0,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "never_nav",
+      "fcode": "022828",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": null,
+      "eid_sha256": "cad7e8d22b6e71686f0fd6ca9951d4076146de88f8306cdf6442b5aed425e1a8",
+      "eid_records": 0,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 0,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "historical_gap",
+      "fcode": "011619",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "960e986c9016e92adb53c22867ef9f35b25ee3bf24c3fdae4d507bd51a593aa3",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "historical_gap",
+      "fcode": "027908",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "231e380a6ec17eea72cfe87bf82bb1612b1685f0f0b488e33715e326eb82c1dc",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "historical_gap",
+      "fcode": "010983",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "fd27f078ca482f25ebb62f9bb5d41561c61b48181304644c853cc857251a502f",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "historical_gap",
+      "fcode": "013333",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "0b3dfde998aef69e3e98f587dd9346422db4bb36946498a0666fbe62b124505b",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "historical_gap",
+      "fcode": "008289",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "fc99e31d2aa35b9272f1ed6c247db4a544289b9c4896e0097d3f9bf94c757a05",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "historical_gap",
+      "fcode": "003471",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "2812707a7497e48b448da66153694bbf16c43052a9a76bd1ccec9b66832bbd2e",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "historical_gap",
+      "fcode": "028602",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "036e72cb93af2fe03fed5476a0470331c4ba79366f31deb0308528e5bfc8d6af",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "historical_gap",
+      "fcode": "014284",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "2d65314e3f46288e02132bb4cb3888881a03d84720b17ce7ce14981270865dfc",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "historical_gap",
+      "fcode": "007420",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "202cb772f0453a573473bbd0ba614bcd450cb1c8177c8fa9651528a68ae926fe",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "historical_gap",
+      "fcode": "003213",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "61238f2adb4e06a7d81b8c18aacc956c590766e77c9c09ec7c50f4706c3e28b5",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "historical_gap",
+      "fcode": "013744",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "3042fddd6e7312a759e3ab99a391b8219a9e60f92c9414ad91cd08b6eb2a54f0",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "historical_gap",
+      "fcode": "008606",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "1e469a6bc5cd8a3f63724af02d00316be5bc5869f7a2f4e087010e378adaa4d5",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "historical_gap",
+      "fcode": "007957",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "734bfb0f16b8ff2e03b2e92fab82743a138ea6dc3add544b720c17bbd744a676",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "historical_gap",
+      "fcode": "009544",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "4c5be84919ba23063ec7551a965c643d0f46e3c684da5b8de974178b4e502196",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "historical_gap",
+      "fcode": "009450",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "f486463e650f848ad1cdc8a2033c17775dbb6c7476df0a6f25b383de6739f134",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "historical_gap",
+      "fcode": "009237",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "1de6c7cd8da7218ecf5287bd68f73c89e977dd734cf19047b44d9f5d167230eb",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "historical_gap",
+      "fcode": "519632",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "85f1a11a9559981784b391c446942560bcecd38b523002a8c6bf1ca67407dc5a",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "historical_gap",
+      "fcode": "022356",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "d227b16ba5a078c9eac6c4cfb3d278fed074fc1f47e9bfcb32822b7b08f14611",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "historical_gap",
+      "fcode": "018458",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "a1b94b1ed425a2c69908344812989fcec11cd9d0d195c9d29e8f355d2383ebbb",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "historical_gap",
+      "fcode": "008102",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": "2026-12-04",
+      "eid_sha256": "6be17582999880ea7b550c964188ec5b61bf924575768d82f2923bfe741faea6",
+      "eid_records": 1,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 1,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "new_fund",
+      "fcode": "031257",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.623,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "f41fc898f3caf0c3c6163c0d3a5c4935fe82c0f59c4eac76f0a454190d1d04e6",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.623,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "new_fund",
+      "fcode": "030237",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": null,
+      "eid_sha256": "cad7e8d22b6e71686f0fd6ca9951d4076146de88f8306cdf6442b5aed425e1a8",
+      "eid_records": 0,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 0,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "new_fund",
+      "fcode": "030411",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.1726,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "8b66114b74c78e856f074cc3df5301eac2863b393f33ff32c15cb74b0cc50093",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.1726,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "new_fund",
+      "fcode": "031005",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.2135,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "99f1ce6b66af6342cf7dc3229eefc24f6d878503f1421c475616d5129c60b590",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.2135,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 6,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "new_fund",
+      "fcode": "030407",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": null,
+      "eid_sha256": "29592d9dec060a85d5e05449407013cd0a04a2ce812e958a6ea882f20a8e1860",
+      "eid_records": 7,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 0,
+      "channel": "date_only",
+      "comparable": false
+    },
+    {
+      "stratum": "new_fund",
+      "fcode": "030400",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": null,
+      "canonical_source": null,
+      "last_nav_date": null,
+      "eid_sha256": "cad7e8d22b6e71686f0fd6ca9951d4076146de88f8306cdf6442b5aed425e1a8",
+      "eid_records": 0,
+      "eid_value_on_bd": null,
+      "eid_disclosed_on_bd": false,
+      "eid_value_dates": 0,
+      "channel": "none",
+      "comparable": false
+    },
+    {
+      "stratum": "new_fund",
+      "fcode": "030515",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0794,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "9dc1ecba5833863a4dce1bcf9e5ddf841d4c15246f411392097f3ddb13193746",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0794,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "new_fund",
+      "fcode": "030651",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.0,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "13e4dc3b7a6bd9ac6413339c5ad48ef50942e4a715ff4eba01f1eefbf0383e66",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.0,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "new_fund",
+      "fcode": "031185",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.2115,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "6b3b196d6646cd1fd0e830b807c4b1bea8371c831ad9ddf0275fb6df7466905d",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.2115,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    },
+    {
+      "stratum": "new_fund",
+      "fcode": "031598",
+      "window": [
+        "2026-11-28",
+        "2026-12-18"
+      ],
+      "canonical_on_bd": 1.4559,
+      "canonical_source": "em_b1",
+      "last_nav_date": "2026-12-08",
+      "eid_sha256": "6d2bf0ecf9897fb3cc08af78a593fa42b77c1d5d3a5df0cf4b73097fbff043eb",
+      "eid_records": 7,
+      "eid_value_on_bd": 1.4559,
+      "eid_disclosed_on_bd": true,
+      "eid_value_dates": 7,
+      "channel": "value",
+      "comparable": true,
+      "match": true
+    }
+  ]
+}

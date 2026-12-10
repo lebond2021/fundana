@@ -1,0 +1,502 @@
+[
+ {
+  "n": 1,
+  "tag": "be_213907_info",
+  "url": "https://danjuanapp.com/djapi/fund/213907",
+  "status": 200,
+  "bytes": 3277,
+  "ms": 328,
+  "err": null,
+  "file": "be_213907_info.txt"
+ },
+ {
+  "n": 2,
+  "tag": "be_213907_nav_p1",
+  "url": "https://danjuanapp.com/djapi/fund/nav/history/213907?page=1&size=1000",
+  "status": 200,
+  "bytes": 27531,
+  "ms": 86,
+  "err": null,
+  "file": "be_213907_nav_p1.txt"
+ },
+ {
+  "n": 3,
+  "tag": "be_213907_nav_p2",
+  "url": "https://danjuanapp.com/djapi/fund/nav/history/213907?page=2&size=1000",
+  "status": 200,
+  "bytes": 98,
+  "ms": 80,
+  "err": null,
+  "file": "be_213907_nav_p2.txt"
+ },
+ {
+  "n": 4,
+  "tag": "be_213907_nav_p3",
+  "url": "https://danjuanapp.com/djapi/fund/nav/history/213907?page=3&size=1000",
+  "status": 200,
+  "bytes": 98,
+  "ms": 79,
+  "err": null,
+  "file": "be_213907_nav_p3.txt"
+ },
+ {
+  "n": 5,
+  "tag": "be_213907_em",
+  "url": "https://fund.eastmoney.com/pingzhongdata/213907.js",
+  "status": 200,
+  "bytes": 3814,
+  "ms": 177,
+  "err": null,
+  "file": "be_213907_em.txt"
+ },
+ {
+  "n": 6,
+  "tag": "fr_213007_info",
+  "url": "https://danjuanapp.com/djapi/fund/213007",
+  "status": 200,
+  "bytes": 5910,
+  "ms": 151,
+  "err": null,
+  "file": "fr_213007_info.txt"
+ },
+ {
+  "n": 7,
+  "tag": "fr_213007_nav_p1",
+  "url": "https://danjuanapp.com/djapi/fund/nav/history/213007?page=1&size=1000",
+  "status": 200,
+  "bytes": 74476,
+  "ms": 109,
+  "err": null,
+  "file": "fr_213007_nav_p1.txt"
+ },
+ {
+  "n": 8,
+  "tag": "fr_213007_nav_p2",
+  "url": "https://danjuanapp.com/djapi/fund/nav/history/213007?page=2&size=1000",
+  "status": 200,
+  "bytes": 74493,
+  "ms": 108,
+  "err": null,
+  "file": "fr_213007_nav_p2.txt"
+ },
+ {
+  "n": 9,
+  "tag": "fr_213007_nav_p3",
+  "url": "https://danjuanapp.com/djapi/fund/nav/history/213007?page=3&size=1000",
+  "status": 200,
+  "bytes": 74369,
+  "ms": 100,
+  "err": null,
+  "file": "fr_213007_nav_p3.txt"
+ },
+ {
+  "n": 10,
+  "tag": "fr_213007_em",
+  "url": "https://fund.eastmoney.com/pingzhongdata/213007.js",
+  "status": 200,
+  "bytes": 634792,
+  "ms": 177,
+  "err": null,
+  "file": "fr_213007_em.txt"
+ },
+ {
+  "n": 11,
+  "tag": "be_000108_info",
+  "url": "https://danjuanapp.com/djapi/fund/000108",
+  "status": 200,
+  "bytes": 42,
+  "ms": 86,
+  "err": null,
+  "file": "be_000108_info.txt"
+ },
+ {
+  "n": 12,
+  "tag": "be_000108_nav_p1",
+  "url": "https://danjuanapp.com/djapi/fund/nav/history/000108?page=1&size=1000",
+  "status": 200,
+  "bytes": 98,
+  "ms": 78,
+  "err": null,
+  "file": "be_000108_nav_p1.txt"
+ },
+ {
+  "n": 13,
+  "tag": "be_000108_nav_p2",
+  "url": "https://danjuanapp.com/djapi/fund/nav/history/000108?page=2&size=1000",
+  "status": 200,
+  "bytes": 98,
+  "ms": 79,
+  "err": null,
+  "file": "be_000108_nav_p2.txt"
+ },
+ {
+  "n": 14,
+  "tag": "be_000108_nav_p3",
+  "url": "https://danjuanapp.com/djapi/fund/nav/history/000108?page=3&size=1000",
+  "status": 200,
+  "bytes": 98,
+  "ms": 80,
+  "err": null,
+  "file": "be_000108_nav_p3.txt"
+ },
+ {
+  "n": 15,
+  "tag": "be_000108_em",
+  "url": "https://fund.eastmoney.com/pingzhongdata/000108.js",
+  "status": 200,
+  "bytes": 3814,
+  "ms": 97,
+  "err": null,
+  "file": "be_000108_em.txt"
+ },
+ {
+  "n": 16,
+  "tag": "fr_000107_info",
+  "url": "https://danjuanapp.com/djapi/fund/000107",
+  "status": 200,
+  "bytes": 5753,
+  "ms": 218,
+  "err": null,
+  "file": "fr_000107_info.txt"
+ },
+ {
+  "n": 17,
+  "tag": "fr_000107_nav_p1",
+  "url": "https://danjuanapp.com/djapi/fund/nav/history/000107?page=1&size=1000",
+  "status": 200,
+  "bytes": 74189,
+  "ms": 116,
+  "err": null,
+  "file": "fr_000107_nav_p1.txt"
+ },
+ {
+  "n": 18,
+  "tag": "fr_000107_nav_p2",
+  "url": "https://danjuanapp.com/djapi/fund/nav/history/000107?page=2&size=1000",
+  "status": 200,
+  "bytes": 74173,
+  "ms": 106,
+  "err": null,
+  "file": "fr_000107_nav_p2.txt"
+ },
+ {
+  "n": 19,
+  "tag": "fr_000107_nav_p3",
+  "url": "https://danjuanapp.com/djapi/fund/nav/history/000107?page=3&size=1000",
+  "status": 200,
+  "bytes": 73732,
+  "ms": 97,
+  "err": null,
+  "file": "fr_000107_nav_p3.txt"
+ },
+ {
+  "n": 20,
+  "tag": "fr_000107_em",
+  "url": "https://fund.eastmoney.com/pingzhongdata/000107.js",
+  "status": 200,
+  "bytes": 503030,
+  "ms": 60,
+  "err": null,
+  "file": "fr_000107_em.txt"
+ },
+ {
+  "n": 21,
+  "tag": "be_001002_info",
+  "url": "https://danjuanapp.com/djapi/fund/001002",
+  "status": 200,
+  "bytes": 42,
+  "ms": 79,
+  "err": null,
+  "file": "be_001002_info.txt"
+ },
+ {
+  "n": 22,
+  "tag": "be_001002_nav_p1",
+  "url": "https://danjuanapp.com/djapi/fund/nav/history/001002?page=1&size=1000",
+  "status": 200,
+  "bytes": 98,
+  "ms": 85,
+  "err": null,
+  "file": "be_001002_nav_p1.txt"
+ },
+ {
+  "n": 23,
+  "tag": "be_001002_nav_p2",
+  "url": "https://danjuanapp.com/djapi/fund/nav/history/001002?page=2&size=1000",
+  "status": 200,
+  "bytes": 98,
+  "ms": 77,
+  "err": null,
+  "file": "be_001002_nav_p2.txt"
+ },
+ {
+  "n": 24,
+  "tag": "be_001002_nav_p3",
+  "url": "https://danjuanapp.com/djapi/fund/nav/history/001002?page=3&size=1000",
+  "status": 200,
+  "bytes": 98,
+  "ms": 83,
+  "err": null,
+  "file": "be_001002_nav_p3.txt"
+ },
+ {
+  "n": 25,
+  "tag": "be_001002_em",
+  "url": "https://fund.eastmoney.com/pingzhongdata/001002.js",
+  "status": 200,
+  "bytes": 3814,
+  "ms": 129,
+  "err": null,
+  "file": "be_001002_em.txt"
+ },
+ {
+  "n": 26,
+  "tag": "fr_001001_info",
+  "url": "https://danjuanapp.com/djapi/fund/001001",
+  "status": 200,
+  "bytes": 6086,
+  "ms": 102,
+  "err": null,
+  "file": "fr_001001_info.txt"
+ },
+ {
+  "n": 27,
+  "tag": "fr_001001_nav_p1",
+  "url": "https://danjuanapp.com/djapi/fund/nav/history/001001?page=1&size=1000",
+  "status": 200,
+  "bytes": 74310,
+  "ms": 93,
+  "err": null,
+  "file": "fr_001001_nav_p1.txt"
+ },
+ {
+  "n": 28,
+  "tag": "fr_001001_nav_p2",
+  "url": "https://danjuanapp.com/djapi/fund/nav/history/001001?page=2&size=1000",
+  "status": 200,
+  "bytes": 74261,
+  "ms": 106,
+  "err": null,
+  "file": "fr_001001_nav_p2.txt"
+ },
+ {
+  "n": 29,
+  "tag": "fr_001001_nav_p3",
+  "url": "https://danjuanapp.com/djapi/fund/nav/history/001001?page=3&size=1000",
+  "status": 200,
+  "bytes": 73725,
+  "ms": 101,
+  "err": null,
+  "file": "fr_001001_nav_p3.txt"
+ },
+ {
+  "n": 30,
+  "tag": "fr_001001_em",
+  "url": "https://fund.eastmoney.com/pingzhongdata/001001.js",
+  "status": 200,
+  "bytes": 740082,
+  "ms": 51,
+  "err": null,
+  "file": "fr_001001_em.txt"
+ },
+ {
+  "n": 31,
+  "tag": "be_051011_info",
+  "url": "https://danjuanapp.com/djapi/fund/051011",
+  "status": 200,
+  "bytes": 3185,
+  "ms": 143,
+  "err": null,
+  "file": "be_051011_info.txt"
+ },
+ {
+  "n": 32,
+  "tag": "be_051011_nav_p1",
+  "url": "https://danjuanapp.com/djapi/fund/nav/history/051011?page=1&size=1000",
+  "status": 200,
+  "bytes": 98,
+  "ms": 88,
+  "err": null,
+  "file": "be_051011_nav_p1.txt"
+ },
+ {
+  "n": 33,
+  "tag": "be_051011_nav_p2",
+  "url": "https://danjuanapp.com/djapi/fund/nav/history/051011?page=2&size=1000",
+  "status": 200,
+  "bytes": 98,
+  "ms": 80,
+  "err": null,
+  "file": "be_051011_nav_p2.txt"
+ },
+ {
+  "n": 34,
+  "tag": "be_051011_nav_p3",
+  "url": "https://danjuanapp.com/djapi/fund/nav/history/051011?page=3&size=1000",
+  "status": 200,
+  "bytes": 98,
+  "ms": 88,
+  "err": null,
+  "file": "be_051011_nav_p3.txt"
+ },
+ {
+  "n": 35,
+  "tag": "be_051011_em",
+  "url": "https://fund.eastmoney.com/pingzhongdata/051011.js",
+  "status": 200,
+  "bytes": 3814,
+  "ms": 114,
+  "err": null,
+  "file": "be_051011_em.txt"
+ },
+ {
+  "n": 36,
+  "tag": "fr_050011_info",
+  "url": "https://danjuanapp.com/djapi/fund/050011",
+  "status": 200,
+  "bytes": 5946,
+  "ms": 101,
+  "err": null,
+  "file": "fr_050011_info.txt"
+ },
+ {
+  "n": 37,
+  "tag": "fr_050011_nav_p1",
+  "url": "https://danjuanapp.com/djapi/fund/nav/history/050011?page=1&size=1000",
+  "status": 200,
+  "bytes": 74458,
+  "ms": 114,
+  "err": null,
+  "file": "fr_050011_nav_p1.txt"
+ },
+ {
+  "n": 38,
+  "tag": "fr_050011_nav_p2",
+  "url": "https://danjuanapp.com/djapi/fund/nav/history/050011?page=2&size=1000",
+  "status": 200,
+  "bytes": 74473,
+  "ms": 108,
+  "err": null,
+  "file": "fr_050011_nav_p2.txt"
+ },
+ {
+  "n": 39,
+  "tag": "fr_050011_nav_p3",
+  "url": "https://danjuanapp.com/djapi/fund/nav/history/050011?page=3&size=1000",
+  "status": 200,
+  "bytes": 74382,
+  "ms": 100,
+  "err": null,
+  "file": "fr_050011_nav_p3.txt"
+ },
+ {
+  "n": 40,
+  "tag": "fr_050011_em",
+  "url": "https://fund.eastmoney.com/pingzhongdata/050011.js",
+  "status": 200,
+  "bytes": 600543,
+  "ms": 169,
+  "err": null,
+  "file": "fr_050011_em.txt"
+ },
+ {
+  "n": 41,
+  "tag": "be_041009_info",
+  "url": "https://danjuanapp.com/djapi/fund/041009",
+  "status": 200,
+  "bytes": 42,
+  "ms": 81,
+  "err": null,
+  "file": "be_041009_info.txt"
+ },
+ {
+  "n": 42,
+  "tag": "be_041009_nav_p1",
+  "url": "https://danjuanapp.com/djapi/fund/nav/history/041009?page=1&size=1000",
+  "status": 200,
+  "bytes": 98,
+  "ms": 81,
+  "err": null,
+  "file": "be_041009_nav_p1.txt"
+ },
+ {
+  "n": 43,
+  "tag": "be_041009_nav_p2",
+  "url": "https://danjuanapp.com/djapi/fund/nav/history/041009?page=2&size=1000",
+  "status": 200,
+  "bytes": 98,
+  "ms": 80,
+  "err": null,
+  "file": "be_041009_nav_p2.txt"
+ },
+ {
+  "n": 44,
+  "tag": "be_041009_nav_p3",
+  "url": "https://danjuanapp.com/djapi/fund/nav/history/041009?page=3&size=1000",
+  "status": 200,
+  "bytes": 98,
+  "ms": 80,
+  "err": null,
+  "file": "be_041009_nav_p3.txt"
+ },
+ {
+  "n": 45,
+  "tag": "be_041009_em",
+  "url": "https://fund.eastmoney.com/pingzhongdata/041009.js",
+  "status": 200,
+  "bytes": 3814,
+  "ms": 114,
+  "err": null,
+  "file": "be_041009_em.txt"
+ },
+ {
+  "n": 46,
+  "tag": "fr_040009_info",
+  "url": "https://danjuanapp.com/djapi/fund/040009",
+  "status": 200,
+  "bytes": 5902,
+  "ms": 151,
+  "err": null,
+  "file": "fr_040009_info.txt"
+ },
+ {
+  "n": 47,
+  "tag": "fr_040009_nav_p1",
+  "url": "https://danjuanapp.com/djapi/fund/nav/history/040009?page=1&size=1000",
+  "status": 200,
+  "bytes": 74474,
+  "ms": 102,
+  "err": null,
+  "file": "fr_040009_nav_p1.txt"
+ },
+ {
+  "n": 48,
+  "tag": "fr_040009_nav_p2",
+  "url": "https://danjuanapp.com/djapi/fund/nav/history/040009?page=2&size=1000",
+  "status": 200,
+  "bytes": 74406,
+  "ms": 107,
+  "err": null,
+  "file": "fr_040009_nav_p2.txt"
+ },
+ {
+  "n": 49,
+  "tag": "fr_040009_nav_p3",
+  "url": "https://danjuanapp.com/djapi/fund/nav/history/040009?page=3&size=1000",
+  "status": 200,
+  "bytes": 74366,
+  "ms": 106,
+  "err": null,
+  "file": "fr_040009_nav_p3.txt"
+ },
+ {
+  "n": 50,
+  "tag": "fr_040009_em",
+  "url": "https://fund.eastmoney.com/pingzhongdata/040009.js",
+  "status": 200,
+  "bytes": 631280,
+  "ms": 173,
+  "err": null,
+  "file": "fr_040009_em.txt"
+ }
+]

@@ -1,0 +1,181 @@
+{
+  "comparable_rows": 8993,
+  "date_buckets": {
+    "date_shift": 80,
+    "stale": 1,
+    "undetermined": 58
+  },
+  "db": "/app/var/db/fundana.db",
+  "distribution": {
+    "same_day_cross": {
+      "delta_abs": {
+        "max": 0.0,
+        "mean": 0.0,
+        "n": 720,
+        "p50": 0.0,
+        "p90": 0.0,
+        "p99": 0.0
+      },
+      "delta_rel": {
+        "max": 0.0,
+        "mean": 0.0,
+        "n": 720,
+        "p50": 0.0,
+        "p90": 0.0,
+        "p99": 0.0
+      },
+      "nonzero_rows": 0
+    },
+    "same_day_same_source": {
+      "delta_abs": {
+        "max": 0.29879999999999995,
+        "mean": 0.00133326,
+        "n": 8219,
+        "p50": 0.0008000000000000229,
+        "p90": 0.0028999999999999027,
+        "p99": 0.008600000000000163
+      },
+      "delta_rel": {
+        "max": 0.01642036124794747,
+        "mean": 0.00112813,
+        "n": 8219,
+        "p50": 0.0007412287926207568,
+        "p90": 0.002553092723685714,
+        "p99": 0.00725492509142384
+      },
+      "nonzero_rows": 7441
+    }
+  },
+  "has_pair_kind_column": true,
+  "measurement": "post_fix",
+  "null_value_rows": 3434,
+  "pairs": {
+    "em_pzd×dj_nav": {
+      "R0": 720,
+      "R0_mismatch": 0,
+      "R1": 720,
+      "R1_mismatch": 0,
+      "R4_pass": 720,
+      "R4_soft": 0,
+      "kind": "cross_source",
+      "rel_only_R0": 0,
+      "rows": 720
+    },
+    "em_status_snapshot×em_nav_snapshot": {
+      "R0": 8217,
+      "R0_mismatch": 2,
+      "R1": 5081,
+      "R1_mismatch": 3138,
+      "R4_pass": 5081,
+      "R4_soft": 3136,
+      "kind": "same_source",
+      "rel_only_R0": 3449,
+      "rows": 8219
+    }
+  },
+  "same_day_keys": 8939,
+  "sampled_rows": 720,
+  "schema_max_version": "0045_run_context_screen_link.sql",
+  "sets": {
+    "ALL": {
+      "R0_abs_only": 5488,
+      "R0_current": 8937,
+      "R0_mismatch": 56,
+      "R0_pass_not_R1": 3136,
+      "R0_rel_only": 3449,
+      "R1_abs_only": 3769,
+      "R1_candidate": 5801,
+      "R1_mismatch": 3192,
+      "R1_pass_not_R0": 0,
+      "R1_rel_only": 2032,
+      "R2_abs_0.001": 5488,
+      "R3_abs_0.0005": 3769,
+      "R4_tiers": {
+        "mismatch": 56,
+        "pass": 5801,
+        "soft": 3136
+      },
+      "rows": 8993
+    },
+    "SAME_DAY": {
+      "R0_abs_only": 5488,
+      "R0_current": 8937,
+      "R0_mismatch": 2,
+      "R0_pass_not_R1": 3136,
+      "R0_rel_only": 3449,
+      "R1_abs_only": 3769,
+      "R1_candidate": 5801,
+      "R1_mismatch": 3138,
+      "R1_pass_not_R0": 0,
+      "R1_rel_only": 2032,
+      "R2_abs_0.001": 5488,
+      "R3_abs_0.0005": 3769,
+      "R4_tiers": {
+        "mismatch": 2,
+        "pass": 5801,
+        "soft": 3136
+      },
+      "rows": 8939
+    },
+    "SAME_DAY_CROSS": {
+      "R0_abs_only": 720,
+      "R0_current": 720,
+      "R0_mismatch": 0,
+      "R0_pass_not_R1": 0,
+      "R0_rel_only": 0,
+      "R1_abs_only": 720,
+      "R1_candidate": 720,
+      "R1_mismatch": 0,
+      "R1_pass_not_R0": 0,
+      "R1_rel_only": 0,
+      "R2_abs_0.001": 720,
+      "R3_abs_0.0005": 720,
+      "R4_tiers": {
+        "mismatch": 0,
+        "pass": 720,
+        "soft": 0
+      },
+      "rows": 720
+    }
+  },
+  "status_by_basis": {
+    "cross_source/same_day": {
+      "pass": 720
+    },
+    "same_source/no_nav": {
+      "undetermined": 57
+    },
+    "same_source/no_snapshot_date": {
+      "undetermined": 1
+    },
+    "same_source/same_day": {
+      "mismatch": 2,
+      "pass": 5081,
+      "soft": 3136
+    },
+    "same_source/same_day_label_conflict": {
+      "date_shift": 54
+    },
+    "same_source/shifted": {
+      "date_shift": 26
+    },
+    "same_source/stale": {
+      "stale": 1
+    },
+    "same_source/value_only": {
+      "missing": 343,
+      "missing_a": 2
+    }
+  },
+  "stored_pass_rows": 182639,
+  "unaligned": {
+    "note": "basis != 'same_day'：日期未对齐，不进 mismatch 分母",
+    "rows": 54
+  },
+  "unit_nav_rows": 197880,
+  "verdict": {
+    "same_day_definition": "basis='same_day'（新代码按两侧自报日期严格对齐后写入）",
+    "scope": "仅统计 pair_kind 非空的新语义行（回放当天写入），不含历史旧行",
+    "subset_holds": true
+  }
+}
