@@ -133,9 +133,23 @@ def _load_candidates(conn, business_date: str, formula_contract: str,
         cand["metrics"] = metrics.get(r["fcode"], {})
         cand["pit_source"] = pit_meta.get("source")
         m365 = cand["metrics"].get(365) or {}
-        cand["metric_end_date"] = (str(m365.get("end_date"))[:10]
-                                   if m365.get("end_date") else None)
+        # F-65：metric_end_date 必须来自指标行自己的窗口末日。日常 PIT 命中
+        # fund_metric_daily（source=daily），而这张表历史上没有 end_date 列 ——
+        # 迁移 0059 之后新行都会带；旧行仍为 null，用 metric_end_date_reason 说明，
+        # 绝不用 as_of / 今天 / MAX(nav_date) 顶替窗口末日。
+        end_raw = m365.get("end_date")
+        cand["metric_end_date"] = str(end_raw)[:10] if end_raw else None
+        cand["metric_end_date_reason"] = (
+            None if end_raw else ("metric_row_without_end_date"
+                                  if m365 else "no_365d_metric"))
+        cand["metric_as_of"] = str(m365.get("as_of"))[:10] if m365.get("as_of") else None
         cand["metric_stale_days"] = None
+        if cand["metric_end_date"]:
+            try:
+                cand["metric_stale_days"] = (
+                    date.fromisoformat(as_of) - date.fromisoformat(cand["metric_end_date"])).days
+            except ValueError:
+                cand["metric_stale_days"] = None
         cand["style_code"] = cand["style_code"] or "bond_pure"
         # 规模优先用 as-of 历史（family 汇总，report_period<=as_of-45 天）；
         # 没有历史才回退 profile 当前值，并标记 profile_current，正式榜会拒绝。
@@ -1036,7 +1050,8 @@ def data_quality(cand: Candidate, scores: dict[str, Any] | None = None) -> tuple
     total = round(total, 3)
     tier = ("high" if total >= T.DATA_QUALITY_HIGH
             else ("mid" if total >= T.DATA_QUALITY_MID else "low"))
-    return total, {"tier": tier, "items": detail, "max_possible": 100.0}
+    return total, {"tier": tier, "items": detail, "max_possible": 100.0,
+                   "scope": "data_quality_score"}
 
 
 # ── 批次冻结（ADR-050）：同一 batch 内所有 run 共用一套分位阈值 ──────────
@@ -1521,9 +1536,22 @@ def run_screen(conn, cfg, run_id: str, business_date: str, formula_contract: str
     l1_pass: list[Candidate] = []
     for c in cands:
         layer, reasons = base_gate(c, as_of, nav_age)
+        # F-64（D-66）：`confidence` 不是概率，是 0–100 的数据质量分，且旧实现只在
+        # L2/L3 路径赋值 → 5,639 条 NULL、其余 1,631 条挤在上限 80.954。这里对**每个**
+        # 候选都算一次（输入是 cand 自身的净值/缺口/新鲜度/指标/画像完整度），并把
+        # 语义写进 confidence_scope，前端不再把它当"置信概率"展示。
+        _dq, _dq_detail = data_quality(c)
         decisions[c["fcode"]] = {"layer_reached": layer, "passed": 0, "reasons": list(reasons),
                                  "style_code": c["style_code"],
+                                 "confidence": _dq,
+                                 "confidence_detail": _dq_detail,
+                                 "confidence_scope": "data_quality_score",
+                                 "confidence_available": 1,
+                                 "confidence_unavailable_reason": None,
                                  "data_flags": {"metric_end_date": c.get("metric_end_date"),
+                                                "metric_end_date_reason": c.get("metric_end_date_reason"),
+                                                "metric_as_of": c.get("metric_as_of"),
+                                                "metric_source": pit_meta.get("source"),
                                                 "metric_stale_days": c.get("metric_stale_days"),
                                                 "scale_source": c.get("scale_source"),
                                                 "scale_asof": c.get("scale_asof"),
@@ -1808,6 +1836,7 @@ def run_screen(conn, cfg, run_id: str, business_date: str, formula_contract: str
         d["quality_passed"] = 1 if ok else 0
         d["thresholds"] = ths
         d["scores"] = sc_watch
+        # 数据质量分已在 decisions 创建时统一算过（F-64），这里只刷新明细，不改变语义。
         d["confidence"], d["confidence_detail"] = data_quality(c, sc_watch)
         if ok:
             d["board"] = T.BOARD_WATCH if d["layer_reached"] == "L2" else T.BOARD_LOCKED
@@ -2465,30 +2494,57 @@ def _persist(conn, cfg, run_id: str, decisions: dict[str, dict[str, Any]],
              pcts_all: dict | None = None,
              freshness_info: dict[str, Any] | None = None) -> None:
     now = db.now_iso()
+    # F-64：confidence 的语义列（0059）。旧库/测试桩没有这些列时退回旧 12 列写法，
+    # 不因为缺列把整轮落库搞崩，但也不会把语义字段塞进 confidence 冒充概率。
+    has_dq_cols = metrics_engine._has_columns(
+        conn, "screen_decision",
+        ("confidence_scope", "confidence_available", "confidence_unavailable_reason",
+         "data_quality_score"))
     rows = []
     for code, d in decisions.items():
-        rows.append((run_id, code, d["layer_reached"], d.get("passed", 0),
-                     json.dumps(d.get("reasons", []), ensure_ascii=False), d.get("style_code"),
-                     json.dumps(d.get("thresholds"), ensure_ascii=False, default=str)
-                     if d.get("thresholds") else None,
-                     json.dumps(d.get("scores"), ensure_ascii=False) if d.get("scores") else None,
-                     d.get("confidence"),
-                     json.dumps(d.get("relief"), ensure_ascii=False) if d.get("relief") else None,
-                     json.dumps(d.get("risk"), ensure_ascii=False, default=str)
-                     if d.get("risk") else None,
-                     json.dumps(d.get("data_flags"), ensure_ascii=False, default=str)
-                     if d.get("data_flags") else None))
-    conn.executemany(
-        "INSERT INTO screen_decision(run_id, fcode, layer_reached, passed, reason_codes_json,"
-        " style_code, thresholds_json, scores_json, confidence, relief_json, risk_json,"
-        " data_flags_json)"
-        " VALUES(?,?,?,?,?,?,?,?,?,?,?,?)"
-        " ON CONFLICT(run_id, fcode) DO UPDATE SET layer_reached=excluded.layer_reached,"
-        " passed=excluded.passed, reason_codes_json=excluded.reason_codes_json,"
-        " style_code=excluded.style_code, thresholds_json=excluded.thresholds_json,"
-        " scores_json=excluded.scores_json, confidence=excluded.confidence,"
-        " relief_json=excluded.relief_json, risk_json=excluded.risk_json,"
-        " data_flags_json=excluded.data_flags_json", rows)
+        row = [run_id, code, d["layer_reached"], d.get("passed", 0),
+               json.dumps(d.get("reasons", []), ensure_ascii=False), d.get("style_code"),
+               json.dumps(d.get("thresholds"), ensure_ascii=False, default=str)
+               if d.get("thresholds") else None,
+               json.dumps(d.get("scores"), ensure_ascii=False) if d.get("scores") else None,
+               d.get("confidence"),
+               json.dumps(d.get("relief"), ensure_ascii=False) if d.get("relief") else None,
+               json.dumps(d.get("risk"), ensure_ascii=False, default=str)
+               if d.get("risk") else None,
+               json.dumps(d.get("data_flags"), ensure_ascii=False, default=str)
+               if d.get("data_flags") else None]
+        if has_dq_cols:
+            row += [d.get("confidence_scope"), d.get("confidence_available"),
+                    d.get("confidence_unavailable_reason"), d.get("confidence")]
+        rows.append(tuple(row))
+    if has_dq_cols:
+        sql = ("INSERT INTO screen_decision(run_id, fcode, layer_reached, passed,"
+               " reason_codes_json, style_code, thresholds_json, scores_json, confidence,"
+               " relief_json, risk_json, data_flags_json, confidence_scope,"
+               " confidence_available, confidence_unavailable_reason, data_quality_score)"
+               " VALUES(" + ",".join("?" * 16) + ")"
+               " ON CONFLICT(run_id, fcode) DO UPDATE SET layer_reached=excluded.layer_reached,"
+               " passed=excluded.passed, reason_codes_json=excluded.reason_codes_json,"
+               " style_code=excluded.style_code, thresholds_json=excluded.thresholds_json,"
+               " scores_json=excluded.scores_json, confidence=excluded.confidence,"
+               " relief_json=excluded.relief_json, risk_json=excluded.risk_json,"
+               " data_flags_json=excluded.data_flags_json,"
+               " confidence_scope=excluded.confidence_scope,"
+               " confidence_available=excluded.confidence_available,"
+               " confidence_unavailable_reason=excluded.confidence_unavailable_reason,"
+               " data_quality_score=excluded.data_quality_score")
+    else:
+        sql = ("INSERT INTO screen_decision(run_id, fcode, layer_reached, passed,"
+               " reason_codes_json, style_code, thresholds_json, scores_json, confidence,"
+               " relief_json, risk_json, data_flags_json)"
+               " VALUES(?,?,?,?,?,?,?,?,?,?,?,?)"
+               " ON CONFLICT(run_id, fcode) DO UPDATE SET layer_reached=excluded.layer_reached,"
+               " passed=excluded.passed, reason_codes_json=excluded.reason_codes_json,"
+               " style_code=excluded.style_code, thresholds_json=excluded.thresholds_json,"
+               " scores_json=excluded.scores_json, confidence=excluded.confidence,"
+               " relief_json=excluded.relief_json, risk_json=excluded.risk_json,"
+               " data_flags_json=excluded.data_flags_json")
+    conn.executemany(sql, rows)
     pick_rows = []
     for board, items in picks.items():
         if board.startswith("_"):

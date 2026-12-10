@@ -52,6 +52,10 @@ def _empty_meta(as_of: str, mode: str) -> dict[str, Any]:
 # fund_metric 的最新一期按 (fcode, period) 补齐。补出来的值仍受 end_date<=as_of 约束，
 # 但不能冒充"当时落盘的快照"——meta 里单列 filled_rows/filled_fields。
 FILL_FIELDS = ("positive_ratio_pct", "flat_ratio_pct")
+# 日快照需要透传给筛选层的证据列（存在才取）。
+DAILY_EXTRA_COLUMNS = ("positive_ratio_pct", "flat_ratio_pct", "end_date", "start_date",
+                       "return_basis", "basis_quality", "mdd_observed_only",
+                       "max_gap_days", "obs_freq_days", "risk_estimable")
 
 
 def _latest_index(conn, as_of: str, formula_contract: str
@@ -135,7 +139,10 @@ def load_as_of(conn, as_of: str, formula_contract: str) -> tuple[dict[str, dict[
     if not metrics and _has_table(conn, DAILY_TABLE):
         cols = _columns(conn, DAILY_TABLE)
         extra = ""
-        for name in FILL_FIELDS:
+        # F-65：日快照的窗口起止日与口径列必须一起取出来。旧实现只投影 15 个固定列，
+        # end_date 根本到不了调用方 → screen_decision.data_flags.metric_end_date 恒 null。
+        # 这里按"表里真的有这一列"动态拼接，旧库/旧行缺列时不会报错，也不会伪造值。
+        for name in DAILY_EXTRA_COLUMNS:
             if name in cols:
                 extra += ", " + name
         rows = conn.execute(

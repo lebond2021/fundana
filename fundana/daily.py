@@ -987,17 +987,23 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
     _maybe_collect_lifecycle(conn, fetcher, today=db.today_cn(), stages=stages)
 
     # §15 前瞻：发布成功后冻结 cohort（正式 vs 同风格对照 vs 风险匹配对照）。
-    # 评估只取 cohort.business_date 之后的净值，所以今天必然是 not_ready —— 这正是设计。
+    # 新 cohort 当天必然 not_ready；**老 cohort 必须每次日更重新评估**，否则永远不成熟（F-67）。
     try:
         from . import forward as forward_mod
         co = forward_mod.create_cohort(conn, cfg, screen_run, business_date=as_of,
                                        publication_id=built["revision_id"], source="live")
-        ev = forward_mod.evaluate(conn, cfg, cohort_id=co.get("cohort_id"))
+        ev_new = forward_mod.evaluate(conn, cfg, cohort_id=co.get("cohort_id"))
+        ev_due = forward_mod.evaluate(conn, cfg, due_only=True)
         stages.append({"stage": "forward", "ok": True, "cohort": co.get("cohort_id"),
-                       "members": co.get("members"), "matured": ev.get("matured"),
-                       "not_ready": ev.get("not_ready")})
-        say(f"前瞻 cohort {co.get('cohort_id')}：成员 {co.get('members')} 只，"
-            f"已到期 {ev.get('matured')} 条，未到期 {ev.get('not_ready')} 条")
+                       "members": co.get("members"), "matured": ev_new.get("matured"),
+                       "not_ready": ev_new.get("not_ready"),
+                       "refresh_matured": ev_due.get("matured"),
+                       "refresh_not_ready": ev_due.get("not_ready"),
+                       "refresh_unverifiable": ev_due.get("unverifiable"),
+                       "refresh_skipped": ev_due.get("skipped")})
+        say(f"前瞻 cohort {co.get('cohort_id')}：成员 {co.get('members')} 只；"
+            f"历史 cohort 刷新——新成熟 {ev_due.get('matured')} 条、"
+            f"未到期 {ev_due.get('not_ready')} 条、不可验证 {ev_due.get('unverifiable')} 条")
     except Exception as exc:                                 # noqa: BLE001
         stages.append({"stage": "forward", "ok": False, "error": str(exc)[:200]})
         say(f"前瞻 cohort 建立失败（不阻断）：{exc}")

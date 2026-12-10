@@ -1016,6 +1016,12 @@ class Handler(BaseHTTPRequestHandler):
                                               ).get("metric_as_of"),
                          },
                          "freshness_derived": views["derived"],
+                         # F-64（D-66）：`confidence` 列是 0–100 的数据质量分（饱和值
+                         # 80.954），不是置信概率，也不是批次/风格级统计。语义写进 meta，
+                         # 前端徽章据此标注，旧字段名保留兼容。
+                         "confidence_scope": "data_quality_score",
+                         "confidence_note": "数据质量分（0-100，越高表示净值/缺口/新鲜度/"
+                                            "指标/画像越完整），不参与排序，不代表收益概率",
                          "sort": sort_key, "order": order,
                          "sort_spec": [{"key": k, "order": o} for k, o in spec],
                          "strategy": strategy_evidence.snapshot(

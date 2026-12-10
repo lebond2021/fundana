@@ -57,6 +57,17 @@ class Window:
         first = self.anchor_date or self.rows[0].nav_date
         return (date.fromisoformat(self.rows[-1].nav_date) - date.fromisoformat(first)).days
 
+    # 注意：`max_gap_days` 是 dataclass 字段，由 build_window 在扫描窗口时写入
+    # （包含边界锚点到首行的间隔）。F-66 复用它判断"跨缺口回撤"，不要再加同名
+    # property —— dataclass 初始化会给字段赋值，property 没有 setter 会直接崩。
+
+    @property
+    def obs_freq_days(self) -> float | None:
+        """平均观测间隔（自然日）。日频基金约 1.4，周频约 7。"""
+        if len(self.rows) < 2:
+            return None
+        return round(self.span_days / (len(self.rows) - 1), 3)
+
     @property
     def return_span_days(self) -> int:
         """收益序列真实跨度：首个收益的基期日 -> 最后一个观测日。"""

@@ -1330,7 +1330,7 @@ def cmd_forward(args: argparse.Namespace) -> int:
         out["created"] = fwd.create_cohort(
             conn, cfg, args.run_id or row[0], business_date=args.business_date,
             publication_id=(pub[0] if pub else None), source=args.source)
-    out["evaluated"] = fwd.evaluate(conn, cfg, cohort_id=args.cohort)
+    out["evaluated"] = fwd.evaluate(conn, cfg, cohort_id=args.cohort, due_only=args.due_only)
     summary = fwd.summary(conn, args.cohort)
     if not args.rows:
         summary.pop("rows", None)
@@ -1919,6 +1919,8 @@ def build_parser() -> argparse.ArgumentParser:
     fw.add_argument("--source", default="live", choices=["live", "retro"])
     fw.add_argument("--cohort", help="只看某个 cohort_id")
     fw.add_argument("--rows", action="store_true", help="输出逐 horizon 明细")
+    fw.add_argument("--due-only", action="store_true",
+                    help="只评估已到期 horizon 且跳过已 matured（日常刷新用）")
     fw.set_defaults(func=cmd_forward)
 
     p2_p = sub.add_parser("phase2", help="Phase 2 影子研究：5年倾斜/暴露/杠杆/基准匹配（只读）")

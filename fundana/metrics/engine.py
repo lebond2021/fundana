@@ -72,6 +72,33 @@ def nav_signature(rows: Iterable[window_mod.NavRow]) -> str:
     return h.hexdigest()[:32]
 
 
+# F-66：回撤只可能在"已观测点"上算出来。日频基金相邻观测间隔约 1.4 自然日
+# （周末 3 天、春节/长假 4~5 天），超过 5 天即说明窗口内至少漏掉一个应披露日；
+# 平均间隔超过 2.5 天则说明披露节奏本身比日频粗（周频约 7）。
+# 这两个阈值只是**证据标记**的门槛，不改变任何已观测回撤数值。
+GAP_OBSERVED_ONLY_DAYS = 5
+FREQ_OBSERVED_ONLY_DAYS = 2.5
+
+
+def _risk_evidence(win, metrics: dict[str, Any], unusable: bool) -> dict[str, Any]:
+    """给出"风险指标可估计到什么程度"的证据字段（F-66）。"""
+    max_gap = win.max_gap_days
+    freq = win.obs_freq_days
+    base = {"max_gap_days": float(max_gap), "obs_freq_days": freq}
+    if unusable:
+        return {**base, "mdd_observed_only": None, "risk_estimable": 0,
+                "risk_estimable_reason": "insufficient_observations"}
+    parts = []
+    if win.dropped_obs:
+        parts.append("dropped_obs_%d" % int(win.dropped_obs))
+    if max_gap > GAP_OBSERVED_ONLY_DAYS:
+        parts.append("max_gap_%dd" % int(max_gap))
+    if (freq or 0) > FREQ_OBSERVED_ONLY_DAYS:
+        parts.append("freq_%.1fd" % float(freq))
+    return {**base, "mdd_observed_only": 1 if parts else 0, "risk_estimable": 1,
+            "risk_estimable_reason": "+".join(parts) if parts else None}
+
+
 def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = False,
                  dry_run: bool = False) -> dict[str, Any]:
     series = load_series(conn, fcode, as_of)
@@ -91,6 +118,10 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
                                   ("return_basis", "basis_quality", "return_span_days", "dropped_obs"))
     has_basis_daily_cols = daily_ok and _has_columns(
         conn, "fund_metric_daily", ("return_basis", "basis_quality"))
+    # 迁移 0059 的风险证据列：同上，老库/测试桩没有就降级写入。
+    has_risk_cols = _has_columns(conn, "fund_metric",
+                                 ("mdd_observed_only", "max_gap_days", "obs_freq_days",
+                                  "risk_estimable", "risk_estimable_reason"))
     fee_pct = None
     if daily_ok:
         try:
@@ -142,6 +173,8 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
             metrics["p75_gap_days"] = win.p75_gap_days
             metrics["min_points_used"] = win.min_points_used
             metrics["undefined_reasons"] = list(metrics.get("undefined_reasons") or []) + win.reasons
+        risk_meta = _risk_evidence(win, metrics, bool(fatal or not returns))
+        metrics.update(risk_meta)
         reasons = metrics.get("undefined_reasons") or []
         if basis not in ("daily_growth_pct", "none"):
             reasons.append(f"return_basis:{basis}")
@@ -197,6 +230,11 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
         if has_basis_cols:
             cols += list(basis_meta)
             vals += [basis_meta[k] for k in basis_meta]
+        if has_risk_cols:
+            risk_cols = ("mdd_observed_only", "max_gap_days", "obs_freq_days",
+                         "risk_estimable", "risk_estimable_reason")
+            cols += list(risk_cols)
+            vals += [metrics.get(k) for k in risk_cols]
         sql = ("INSERT INTO fund_metric(%s) VALUES(%s)"
                " ON CONFLICT(fcode, period_days, formula_contract) DO UPDATE SET %s"
                % (",".join(cols), ",".join("?" * len(cols)),
@@ -206,7 +244,9 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
         if daily_ok and period_days in DAILY_PERIODS:
             _write_daily(conn, fcode, as_of, period_days, contract_id, metrics, fee_pct,
                          undefined=bool(fatal or not returns),
-                         basis_meta=basis_meta if has_basis_daily_cols else None)
+                         basis_meta=basis_meta if has_basis_daily_cols else None,
+                         start_date=(win.rows[0].nav_date if win.rows else None),
+                         end_date=(win.rows[-1].nav_date if win.rows else None))
         written += 1
     if dry_run:
         return {"fcode": fcode, "ok": True, "periods": len(dry), "dry": dry,
@@ -220,7 +260,8 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
 
 def _write_daily(conn, fcode: str, as_of: str, period_days: int, contract_id: str,
                  metrics: dict[str, Any], fee_pct: float | None, *, undefined: bool,
-                 basis_meta: dict[str, Any] | None = None) -> None:
+                 basis_meta: dict[str, Any] | None = None,
+                 start_date: str | None = None, end_date: str | None = None) -> None:
     """写一行指标日快照（P1-7）。undefined=1 表示该窗口无效（不得当 0 参与统计）。"""
     cols = ["fcode", "as_of", "period_days", "formula_contract", "n_obs", "years",
             "total_return_pct", "annual_dec", "vol_dec", "sharpe", "sortino", "calmar_dec",
@@ -239,6 +280,10 @@ def _write_daily(conn, fcode: str, as_of: str, period_days: int, contract_id: st
     if basis_meta:
         cols += ["return_basis", "basis_quality"]
         vals += [basis_meta.get("return_basis"), basis_meta.get("basis_quality")]
+    # F-65：窗口起止日必须随日快照落库，否则下游只能拿 as_of 猜（那会伪造末日）。
+    if _has_columns(conn, "fund_metric_daily", ("start_date", "end_date")):
+        cols += ["start_date", "end_date"]
+        vals += [start_date, end_date]
     sql = ("INSERT INTO fund_metric_daily(%s) VALUES(%s)"
            " ON CONFLICT(fcode, as_of, period_days, formula_contract) DO UPDATE SET %s"
            % (",".join(cols), ",".join("?" * len(cols)),

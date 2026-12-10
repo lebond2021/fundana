@@ -229,7 +229,9 @@ DATA_QUALITY_ITEMS = {
     "nav_points": (700, 30.0, "higher"),      # 近 3 年日频约 730 点
     "gap_max_days": (3, 20.0, "lower"),       # 最大采样间隔
     "freshness_days": (5, 20.0, "lower"),     # 净值新鲜度
-    "metrics_filled": (10, 15.0, "higher"),   # 8 项核心指标非空计数
+    # F-64：目标值必须等于实际可填项数（8 项）。旧值 10 永远达不到 → 每只基金
+    # 白扣 3 分，满分被压成 97，报表里的"80.954 上限"其实是这个错配的产物。
+    "metrics_filled": (8, 15.0, "higher"),   # 8 项核心指标非空计数
     "profile_filled": (3, 15.0, "higher"),    # 规模/经常性费率/经理 三项非空
 }
 DATA_QUALITY_HIGH = 80.0

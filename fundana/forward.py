@@ -158,14 +158,16 @@ def _chain(rows: list[dict]) -> tuple[float | None, float | None, int]:
 
 
 def _observe(conn, cohort: dict, fcode: str, horizon: int, min_ratio: float,
-             grace_days: int) -> dict[str, Any]:
+             grace_days: int, rows: list[dict] | None = None,
+             today: str | None = None) -> dict[str, Any]:
     start = cohort["business_date"][:10]
     try:
         target = (date.fromisoformat(start) + timedelta(days=horizon)).isoformat()
     except ValueError:
         return {"status": "not_ready", "reason_code": "bad_business_date"}
-    today = db.today_cn()
-    rows = _series(conn, fcode, start, target)
+    today = today or db.today_cn()
+    if rows is None:
+        rows = _series(conn, fcode, start, target)
     if not rows:
         return {"status": "not_ready", "reason_code": "no_nav_after_cohort"}
     end = rows[-1]["nav_date"]
@@ -196,22 +198,54 @@ def _observe(conn, cohort: dict, fcode: str, horizon: int, min_ratio: float,
     return base
 
 
-def evaluate(conn, cfg, cohort_id: str | None = None) -> dict[str, Any]:
+def evaluate(conn, cfg, cohort_id: str | None = None, *, due_only: bool = False,
+             today: str | None = None) -> dict[str, Any]:
+    """评估 cohort。
+
+    `due_only=True` 是日常路径：只处理**已经到期**的 horizon，并跳过已 matured 的行。
+    历史缺陷（F-67）：daily 只评估"刚建立的 cohort"，而刚建立的 cohort 必然拿不到
+    business_date 之后的净值，于是全部停留在 not_ready/no_nav_after_cohort，永不成熟。
+    """
     horizons = [int(h) for h in _f(cfg, "horizons_days", [30, 90, 180, 365])]
     min_ratio = float(_f(cfg, "min_points_ratio", 0.8))
     grace = int(_f(cfg, "grace_days", 10))
+    today_s = today or db.today_cn()
+    today_d = date.fromisoformat(today_s)
     if cohort_id:
         cohorts = [dict(r) for r in conn.execute("SELECT * FROM forward_cohort WHERE cohort_id=?",
                                                  (cohort_id,))]
     else:
         cohorts = [dict(r) for r in conn.execute("SELECT * FROM forward_cohort ORDER BY created_at")]
     counts = {"matured": 0, "not_ready": 0, "unverifiable": 0}
+    skipped = {"horizon_not_due": 0, "already_matured": 0, "bad_cohort_date": 0}
     for co in cohorts:
+        try:
+            base_d = date.fromisoformat(str(co["business_date"])[:10])
+        except (TypeError, ValueError):
+            skipped["bad_cohort_date"] += 1
+            continue
+        targets = {h: base_d + timedelta(days=h) for h in horizons}
+        due = [h for h in horizons if (targets[h] <= today_d)] if due_only else list(horizons)
+        skipped["horizon_not_due"] += len(horizons) - len(due)
+        if not due:
+            continue
         members = [dict(r) for r in conn.execute(
             "SELECT fcode, role FROM forward_member WHERE cohort_id=?", (co["cohort_id"],))]
+        done: set[tuple] = set()
+        if due_only:
+            done = {(r["fcode"], int(r["horizon_days"])) for r in conn.execute(
+                "SELECT fcode, horizon_days FROM forward_observation"
+                " WHERE cohort_id=? AND status='matured'", (co["cohort_id"],))}
+        max_target = max(targets[h] for h in due).isoformat()
         for m in members:
-            for h in horizons:
-                obs = _observe(conn, co, m["fcode"], h, min_ratio, grace)
+            series = _series(conn, m["fcode"], str(co["business_date"])[:10], max_target)
+            for h in due:
+                if (m["fcode"], h) in done:
+                    skipped["already_matured"] += 1
+                    continue
+                tgt = targets[h].isoformat()
+                rows = [r for r in series if r["nav_date"] <= tgt]
+                obs = _observe(conn, co, m["fcode"], h, min_ratio, grace, rows=rows, today=today_s)
                 counts[obs["status"]] = counts.get(obs["status"], 0) + 1
                 conn.execute(
                     "INSERT OR REPLACE INTO forward_observation(cohort_id, fcode, horizon_days,"
@@ -224,7 +258,7 @@ def evaluate(conn, cfg, cohort_id: str | None = None) -> dict[str, Any]:
                      obs.get("annual_dec"), obs.get("mdd_dec"), obs.get("reason_code"),
                      db.now_iso()))
         conn.commit()
-    return {"cohorts": len(cohorts), **counts}
+    return {"cohorts": len(cohorts), **counts, "skipped": skipped}
 
 
 def _stats(values: list[float]) -> dict[str, Any]:

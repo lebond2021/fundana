@@ -125,6 +125,12 @@ INTERNAL_COLUMNS = {
         "basis_quality": "收益证据等级：primary / proxy_accum / proxy_price / none",
         "return_span_days": "收益序列真实跨度（年化分母）；与窗口 span 可能不同",
         "dropped_obs": "无法还原而被丢弃的观测数（禁止零补齐的留痕）",
+        # F-66（Stage 6.10）：跨缺口回撤证据，只做证据留痕与可比性限制，不替换已观测值。
+        "mdd_observed_only": "1=窗口内观测不连续，最大回撤只是已观测点上的回撤",
+        "max_gap_days": "窗口内相邻观测最大日历间隔（含边界锚点）",
+        "obs_freq_days": "平均观测间隔（自然日，日频≈1.4 / 周频≈7）",
+        "risk_estimable": "1=观测足以估计风险指标；0=不足（不得当 0 风险）",
+        "risk_estimable_reason": "不可估计/跨缺口的具体原因",
     },
     "fund_tail_metric": {
         "fcode": "主键", "window_days": "窗口", "formula_contract": "口径版本",
