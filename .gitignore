@@ -38,3 +38,6 @@ r2.json
 tx_sh*.json
 .img_hash.txt
 .tree_hash*.txt
+
+# 部署切换时的 .env 备份
+.env.bak*

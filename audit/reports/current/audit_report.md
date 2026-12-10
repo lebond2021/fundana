@@ -1,10 +1,12 @@
-# Stage 6.6 审计报告（自主交付 · 故障修复上线 · 指标恢复 · 多源试点 · 资源治理）
+# Stage 6.7 审计报告（生产故障修复 · 1.0.4/1.0.5 部署 · 多源受控试点 · 基金分析能力评估）
 
-- 任务来源：用户 m13154（2026-12-10 10:26 +08:00），19 节，条件部署授权 + 8 项判定
-- 执行窗口：2026-12-10 10:27 → 13:05（+08:00，逐处标注实际时刻）
-- 仓库：`C:/Users/nick/Documents/fund/fund`，分支 `main`，HEAD `e2183c35022b3f881f68097f5d922fa2a5430cb6`
-- 生产：`fundana:1.0.3`（= rc38 `sha256:709bc96031de924023e8d97337f215b7e2e6371ba4345a868091799fd5a09b1d`），schema 0055，generation 96
-- **本轮生产变更：已执行**（迁移 0050→0055、切换镜像 1.0.2→1.0.3、指标重建、scheduler 重启）
+- 任务来源：用户 m14193（Stage 6.7，13 节）+ m14399（核心业务目标与长期开发要求）
+- 执行窗口：2026-12-10 13:56 → 15:05（+08:00，逐处标注实际时刻）
+- 仓库：`C:/Users/nick/Documents/fund/fund`，分支 `main`，HEAD `f1c7db8`（已推送）
+- 生产：`fundana:1.0.4` → `fundana:1.0.5`（`sha256:87a1cf0492f4c5555f31d1fe99f20902f4272fc7a7c5cee3ab8ebe6efc51d877`），schema 0055，generation 96
+- **本轮生产变更：已执行**（切镜像 1.0.3→1.0.4→1.0.5、无 force daily、TX-01 与 DJ-03 受控融合试点；未迁移、未改门禁）
+
+> Stage 6.6 的历史结论保留在 §2–§14（当时镜像 1.0.3、迁移 0050→0055、指标重建）；Stage 6.7 的新事实与判定在 §0 与 §16。
 
 > 三态口径（沿用 m11498 §四）：`代码实现` = 工作树/镜像代码；`隔离验证` = 副本卷内证据；`生产生效` = 生产容器实际行为。三者分开记，不合并。
 
@@ -12,16 +14,31 @@
 
 ## 0. 判定摘要
 
+### 0.1 Stage 6.7 判定（当前）
+
 | 判定项 | 结果 | 依据 |
 | --- | --- | --- |
-| Git | **COMMITTED / PUSH BLOCKED** | 5 个提交落本地，`git push` 无凭据（§1.2） |
-| Production | **DEPLOYED** | 1.0.3 双容器 healthy，迁移 0055，verify --db ok（§3） |
-| Date Integrity | **PARTIAL** | 12-09 行级证据 `flat_unproven` 归零，但 57 行 legacy NULL 未回溯（§6） |
-| Metric Integrity | **PARTIAL** | 污染已重建修复（12-08 70,416 行），但历史 PIT 仍不可验证（§4） |
-| Backup & Restore | **PASS** | 迁移前状态包 8.16GB 含 raw，verify ok，恢复卷启动 API 8 接口通过（§8） |
-| Source Pilot | **PARTIAL** | DJ 文件级证据通过但无法补当日缺口；TX 已能证实 2,302 条当日披露；均未开启生产写 canonical（§9） |
-| Resource Governance | **PASS** | 卷 218GB→42.8GB、镜像 45→18、缓存 32.6GB→15GB（§11） |
-| Natural Window Acceptance | **1/3 交易日（重新起算）** | 12-10 07:30 漏跑（宿主未运行）、12-10 21:30 起为观察窗口（§10） |
+| Git | **COMMITTED / PUSHED** | `c66bd2e`（Stage 6.7 代码）+ `f1c7db8`（锁泄漏修复）已推送到 `lebond2021/fundana.git` |
+| Production | **DEPLOYED** | 1.0.4 `sha256:702144ca…` 部署 → 发现 F-51 锁泄漏 → 1.0.5 `sha256:87a1cf04…` 切换；schema 未变（0055） |
+| Date Integrity | **PARTIAL** | 未证实净值不再进指标、证据继承按值降级、nav-fuse 逐行 `provider_dated`；但 12-09 仍 89.42% 无法发布，历史 legacy NULL 未回溯（§16.4） |
+| Metric Integrity | **PARTIAL** | `metric_consistency` 撤源/缺输入自动归档重算已生效；12-04 的 25,179 行经复算证实为合法 PIT 快照；完整历史 PIT 仍不可验证（§16.5） |
+| Backup & Restore | **PASS** | 迁移前状态包 8,451,263,349B 含 raw，`verify` ok，PROTECTED；Stage 6.6 恢复演练（restore 477.8s / 8 接口 200）仍有效 |
+| Source Pilot | **PARTIAL** | DJ-03 生产真实融合 **509 行**（2024-11-06…2026-12-09，`provider_dated`，raw_missing 0）；TX-01 补 **1** 只（其余 39 只 daily 已自采）；EID 25/25 一致（§16.6） |
+| Resource Governance | **PASS** | 无新增全尺寸副本；临时卷 fundana-s65* 已清理；宿主可用 400G+ |
+| Natural Window Acceptance | **0/3 交易日** | 12-10 07:30 漏跑（宿主未运行）、12-10 21:30 尚未发生；连续合格交易日从 1.0.5 起算（§16.7） |
+
+### 0.2 Stage 6.6 判定（历史，2026-12-10 13:05 时点）
+
+| 判定项 | 结果 | 依据 |
+| --- | --- | --- |
+| Git | COMMITTED / PUSH BLOCKED | 当时远程仍是旧地址且无 https 凭据；13:56 后已改用 `lebond2021/fundana.git` 并推送成功 |
+| Production | DEPLOYED | 1.0.3 双容器 healthy，迁移 0055，verify --db ok（§3） |
+| Date Integrity | PARTIAL | 12-09 行级证据 `flat_unproven` 归零，但 57 行 legacy NULL 未回溯（§6） |
+| Metric Integrity | PARTIAL | 污染已重建修复（12-08 70,416 行），但历史 PIT 仍不可验证（§4） |
+| Backup & Restore | PASS | 迁移前状态包 8.16GB 含 raw，verify ok，恢复卷启动 API 8 接口通过（§8） |
+| Source Pilot | PARTIAL | DJ 文件级证据通过但无法补当日缺口；TX 已能证实 2,302 条当日披露；均未开启生产写 canonical（§9） |
+| Resource Governance | PASS | 卷 218GB→42.8GB、镜像 45→18、缓存 32.6GB→15GB（§11） |
+| Natural Window Acceptance | 1/3 交易日（重新起算） | 12-10 07:30 漏跑（宿主未运行）、12-10 21:30 起为观察窗口（§10） |
 
 ---
 
@@ -343,3 +360,139 @@ generation 仍 96，pointer/state 未变
 ## 14. 历史阶段指针
 
 Stage 6.5 及更早证据保留在 git 提交 `3ceb521` 的同一文件中（本文件为 Stage 6.6 重写版），结构化数据在 `source_test_results.json` 的 `stage64`/`stage65` 段，逐项缺陷在 `reports/current/findings_closure_matrix.md`。
+## 15. 基金分析与筛选能力现状（m14399 长期目标首次评估）
+
+本节回答"Fundana 是否只是一个抓取 + 排行榜工具"。结论：**指标体系工程完整，但收益还原链与阈值体系存在影响实际筛选质量的结构性问题；策略有效性证据不足，按 AGENTS.md §10.3 只能标为研究/观察**。
+
+### 15.1 指标层
+
+- 产物落 `fund_metric_daily`，只落 90/365/1095 三个周期（`fundana/metrics/engine.py:13`），筛选层再取 24 个键（`fundana/screen/engine.py:311-338`），公式契约 `fundana-risk-2026.11.6`。
+- 收益还原优先级 `daily_growth_pct > accum_nav 代理 > unit_nav 价格代理`（`fundana/metrics/window.py:181-206`）。价格代理不含分红，只在 `undefined_reasons` 留 `return_basis:price_return_proxy`（`engine.py:123-126`），**不产生可比性旗标**，因此可通过 `base_gate`（`engine.py:240-243`）进入分位母体甚至上榜。
+- **缺失行按 0 收益补齐**：`window.py:176`（`(g or 0.0)/100`）与 `window.py:215`（`cur is None → append(0.0)`）。缺失越多 → 波动与回撤被压得越低 → sharpe/calmar 越高，**数据质量差反而得分高**。
+- 口径瑕疵两处（方向明确、幅度较小）：`sortino` 分子扣无风险利率、分母下行阈值 `mar=0`（`risk.py:130-138`），0~1.64% 的收益被算作下行；`annual_dec` 的 D 用 `span_days`（`risk.py:91`），起点含最长 45 天的 anchor 滞后（`window.py:41-43`），年化系统性偏低。
+- 零回撤基金 `calmar_dec=NULL` → `fixed_checks` 判 missing 直接失败（`engine.py:529`），"越稳越出局"。
+
+### 15.2 榜单层
+
+| 榜 | 排序键 | 主要门槛 | 已知问题 |
+|---|---|---|---|
+| bond_stable | `rank_score`=0.85·composite+0.15·return_6m | fixed 9 项 + 动态 q70 + 风格地板 | 短周期动量进最终排序 |
+| bond_enhanced | 同上 | 8 项相对 + 风格 40/总 110 | 生产长期为空 |
+| bond_core | 同上 | 份额≥2 亿、tenure≥730 天、3y 完整、风格配额 | 无相关性约束 |
+| bond_core10 | `rank_score-50·max_corr` | 贪心去相关、`max_corr>0.85` 硬拒 | 有效 bet 1.716 < 目标 1.8 |
+| bond_long | `0.6·long_formal+0.4·long_core` | 5y 覆盖≥0.60 | 影子榜 |
+| bond_watch / bond_locked | `rank_score` | L2 / L3 失败 | 无风险约束 |
+| bond_rookie | `rookie_score` | `data_quality≥70` | 与 `nav_points700` 权重冲突 |
+
+- **6 个榜共用同一排序键**（`thresholds.py:269`），差异只来自过滤条件，`stable ⊃ core ⊃ core10`，同一只基金可同时出现在 4 个榜（`engine.py:1959-2136` 无互斥）。
+- 阈值三层混用：`FIXED` 硬编码（`thresholds.py:70-85`）→ `max(FIXED, 批次 q70)`（`engine.py:754-826`）→ `STYLE_FLOORS` 兜底（`:155-178`）；实测 `q70=55.3053 < floor=62`，动态层未生效，全部退回硬编码线。同一基金跨批次可能翻转，榜单不可从产物反查阈值。
+
+### 15.3 策略有效性
+
+- 验收线：IC 自助 95% CI 下界 > 0 **且** DSR ≥ 0.95（`fundana/audit/walkforward.py:587-602`、`audit/dsr.py:150`）。
+- 现状：rank IC 0.3722（无 CI）；DSR 为 null（6 个半年队列不足以估计，代码已禁止复用旧 0.660）；12 队列前瞻 rank→年化 IC **+0.011**、rank→MDD IC **-0.025**；成熟前瞻 cohort **0**（LEVEL_1）。
+- 未通过的结构性原因：季度队列 6 年只有 24 个点（IC 标准误≈0.21，t≈1.8）；季度队列 + 12 个月前瞻使相邻 4 个队列共享收益；`n_trials` 口径不一致（10 vs 256）且未含阈值/配额调参维度；幸存者偏差校正只把 0.3780 调到 0.3712（可校正样本仅 12 只）。
+- `gate.py:361` 的 `dsr_skill_check` 恒为 warn，未验证策略照常发布；产物里没有 `evidence_level` 字段，读者无法从榜单判断证据强度。
+
+### 15.4 最影响筛选质量的五项（按影响排序）
+
+1. **F-46 收益还原链按 0 补齐 + 价格代理无旗标** → 指标系统性偏乐观（`window.py:176/215`、`comparability.py:62-89`）。
+2. **F-47 两处口径错误**：sortino 分子分母口径不一致；年化用含 anchor 滞后的 `span_days`（`risk.py:91/130-138`）。
+3. **F-48 阈值三层混用不可复现**（`thresholds.py:70-85/105-123/155-178`）。
+4. **F-49 榜单冗余**：6 榜同键、core 无相关性约束（`thresholds.py:269`、`engine.py:1959-2136`）。
+5. **F-50 策略证据不进产物**：`dsr_skill_check` 恒 warn、无 `evidence_level`（`gate.py:361`、`forward.py:298-305`）。
+
+### 15.5 与"可信数据"的关系
+上述问题不影响本轮的数据完整性结论（净值日期证据、覆盖率、provenance），但**会影响排名结论的可信度**：在 F-46 修好之前，榜单分数只能作为研究方向，不能作为投资建议输出。这一点写进 next_phase_plan 的退出条件。
+
+---
+
+## 16. Stage 6.7 执行记录（2026-12-10 13:56 → 15:05）
+
+### 16.1 提交、镜像与回归
+
+| 项 | 事实 |
+| --- | --- |
+| `c66bd2e` | Stage 6.7 主改动：未证实净值不进指标、证据继承按值降级、`nav-fuse`/`nav-retract` CLI、连续窗口停滞告警、AGENTS.md §10 业务目标 |
+| `f1c7db8` | `fix(lock)`：`Lease.release()` 显式释放（F-55，生产事故修复） |
+| 镜像 1.0.4 | `sha256:702144ca3ce0d45f156daee775d4a926ae5fa27b3db5e48edd9eeee5a400dbeb`，LABEL revision `c66bd2e` |
+| 镜像 1.0.5 | `sha256:87a1cf0492f4c5555f31d1fe99f20902f4272fc7a7c5cee3ab8ebe6efc51d877`，LABEL revision `f1c7db8` |
+| 文件一致性 | 1.0.5 镜像内 **134** 个 `fundana/**/*.py` 与工作树 sha256 全等（`PY_IDENTICAL`） |
+| 宿主回归 | 1.0.4 前 1,349 / skipped 12 / OK 120.3s；锁修复后 **1,353 / skipped 12 / OK 121.6s** |
+| 镜像内回归 | 1.0.4 1,350 / skipped 12 / OK 127.1s；**1.0.5 1,353 / skipped 12 / OK 132.9s** |
+| 净增用例 | +17（`tests/test_stage67.py`：证据继承 4、指标序列证据 3、缺口选择 4、停滞告警 3、锁释放 3） |
+
+### 16.2 部署与生产运行
+
+| 步骤 | 实际 |
+| --- | --- |
+| 迁移前状态包 | `backups/prod-pre104/20261210T140017-pre-1.0.4`：**8,451,263,349B**，27 分钟，`verify` ok=true problems=[]，`raw.tar.gz` 109,261,817B、`reports.tar.gz` 58,750,075B、`state.tar.gz` 176,263,471B，标 **PROTECTED** |
+| 停写 | `docker stop fundana-scheduler`（12:40 前已停；API 保持只读服务） |
+| 切镜像 | `.env` 固定 `FUNDANA_IMAGE` + 完整 image id（旧文件备份 `.env.bak-1.0.3`）→ `docker compose config` 三处 image 一致 → `docker compose up -d --no-build api` |
+| 部署后接口（1.0.4） | healthz 200 / **health/daily 503**（scheduler 停止，预期语义）/ funds/000003 200 / rankings 200 / publications/current 200 / universe/coverage 200 / operations/status 200 |
+| 无 force daily（14:42:13–14:44:18） | run `20261210T144213-daily-ea919b` **skipped**，stage `deferred_pending_disclosure`，reason `coverage_below_publish_threshold`，candidate 12-09 **89.42%**（7,817/8,742）、eligible **93.26%**、published_nav_as_of 12-08、context `8862a19a8bf4d83b21c31739ec2495fe`；**gen 96 未变** |
+| 1.0.5 切换（14:56） | api/scheduler 双容器 `fundana:1.0.5` healthy；`health/daily` **200** |
+| scheduler 恢复 | 14:56:53 `scheduler up: slots=07:30,21:30 tz=Asia/Shanghai catchup=12.0h`，`next run at 2026-12-10 21:30:00`，未重复执行 07:30（`last_slot=2026-12-10T07:30`） |
+
+### 16.3 覆盖率口径的结构性结论（F-56）
+
+按 `navcadence.expected_on(schedule_class, day, cadence_weekday)` 计算"当日应披露"分母（只读生产库）：
+
+| 交易日 | 应披露池 | 覆盖 | 全量池覆盖率 | 应披露覆盖率 |
+| --- | --- | --- | --- | --- |
+| 2026-12-03 | 7,552 | 7,503 | 89.33% | **99.35%** |
+| 2026-12-04（周五） | 8,000 | 7,977 | **94.95%** | **99.71%** |
+| 2026-12-07 | — | — | 89.31% | **99.35%** |
+| 2026-12-08 | — | — | 89.49% | **99.42%** |
+| 2026-12-09 | — | — | 89.30% | **99.35%** |
+
+池构成（12-09）：daily 7,810（覆盖 7,759）、weekly 466、irregular 17、unknown 70、no_series 391（全部 0 覆盖）。
+
+**结论**：90% 全量池门禁在非周五结构性不可达（周更基金集中在周五披露），而按各基金自身披露节奏衡量，覆盖率稳定在 99.3%–99.7%。用户 P0-1 明确禁止"缩分母"，因此本轮**不改门禁**，把它作为 F-56 决策项上报（选项见 `next_phase_plan.md`）。
+
+### 16.4 Date Integrity（F-39 / F-51 / F-52）
+
+- **F-51（新，已修）**：`metrics/engine.py::load_series` 原来只在 `nav_date = as_of` 当天排除未证实行，历史日期上的 `flat_unproven` 仍进指标。改为**任意日期**都排除（NULL 历史行保留），回归 `MetricSeriesEvidenceTest` 3 项。
+- **F-52（新，已修）**：`collect.write_nav_payload` 的证据继承 CASE 增加 `AND fund_nav_daily.unit_nav = excluded.unit_nav`——同一天净值被修订后不再继承旧的 `provider_dated`，降级为按值判定的弱证据；弱→强可升级。回归 `EvidenceInheritanceTest` 4 项。
+- 生产实测（12-09，run `20261210T144213`）：`flat_unproven` 0、`provider_dated` 2,362、legacy NULL 57；12-09 仍 89.42% 无法发布，属**真实披露不足**（周更/稀疏基金），非采集故障。
+
+### 16.5 Metric Integrity
+
+- `metric_consistency.sweep` 已接入 daily metrics 阶段：缺输入 → 整行归档进 `fund_metric_invalid` 并按当前输入重算，重算不出即让指标不存在（不按 fcode 删历史）。
+- **12-04 的 25,179 行 `fund_metric_daily` 经复算证实为合法 PIT 快照**：抽 8 只 × 3 周期（90/365/1095）用当前代码 dry-run 重算，与库内值逐字段一致（diffs 全空）；`load_series` 本身带 `nav_date <= as_of` 约束。
+- 仍不可验证：完整历史 PIT（`fund_metric_snapshot` 无真实历史），按 AGENTS.md §10.3 记为能力缺口，不伪造。
+
+### 16.6 多源受控试点（生产，真实请求 + 真实 raw）
+
+| 源 | 命令 | 结果 | 证据 |
+| --- | --- | --- | --- |
+| TX-01 | `nav-fuse --source tx_nav --from-missing --limit 40 --as-of 2026-12-09` | codes 40 / **inserted 1** / skipped_existing 39 / conflicts 0 / pages 40 / raw_missing 0 | run `20261210T144440-nav-fuse-d2eb56` |
+| DJ-03 | `nav-fuse --source dj_nav --codes 213907 --as-of 2026-12-09` | codes 1 / **inserted 509**（2024-11-06…2026-12-09）/ conflicts 0 / pages 2 / raw_missing 0 | run `20261210T144856-nav-fuse-e5b`、`fusion_event` 2 行 |
+| EID-01 | 生产只读 + 官方接口，25 只 × 12-01..12-09 | **25/25 value_match**（shareNetValue 与 canonical 12-09 逐位一致） | `stage67/eid_probe67_result.json` |
+
+- DJ 509 行的证据级别全部为 `provider_dated`（蛋卷自报日期），`acc_nav` 一律 NULL（DJ 不给累计净值，不编造）；`growth_pct` NULL。
+- TX 只补进 1 只：14:42 的 daily 采集已把 12-09 补齐（14:00 探针时还缺 220 只），说明**当日缺口多数是披露时点问题，不是渠道缺失**。
+- 两个试点都**没有**覆盖 canonical 的既有行（`ON CONFLICT DO NOTHING`），`conflicts` 0。
+
+### 16.7 自然窗口验收
+
+| 窗口 | 状态 |
+| --- | --- |
+| 12-10 07:30 | 宿主未运行漏跑，08:00 catch-up 补跑 → `skipped / no_new_effective_date`（F-21 实证） |
+| 12-10 21:30 | **未发生**（15:05 时点，next_run 21:30） |
+| 连续三个真实交易日 | **0/3**，自 1.0.5（14:56）起算 |
+
+### 16.8 F-55 锁泄漏（本轮生产发现并修复）
+
+- 现象：14:44:53 TX 试点结束，`daily_lock` 仍 `released_at=null`（fence 7）；14:45:05 DJ 试点被 `lock_held` 正确拒绝，run 记 `skipped`。
+- 根因：`fundana/cli.py` 的 finally 调 `lease.release()`，而 `lock.Lease` 只有 `__exit__`、**没有 `release` 方法**；`except Exception: pass` 把 `AttributeError` 吞掉，锁一直挂到 TTL（1800s）。
+- 修复：`lock.Lease.release()` 真正释放并清 owner（`__exit__` 同步清）；CLI 的 finally 释放失败打到 stderr 不再静默；`LeaseReleaseTest` 3 项守护。
+- 生产验证（1.0.5，14:56:24）：dry-run 融合后 `released_at=2026-12-10T14:56:24`，`daily_lock_event` 有 `released` 记录。
+- 期间用 `force_release` 清掉两次残留（14:48:44、14:49:13，note 标明原因），未手工改表。
+
+### 16.9 待用户决策
+
+1. **F-56 覆盖率门禁分母**：全量池（现行，非周五不可达）vs 应披露池（实测 99.3%+）。涉及发布资格定义，需用户裁决。
+2. TX-01 / DJ-03 是否从"受控试点"转为常态化（定时 `nav-fuse`，目前只有手动 CLI）。
+3. F-46…F-50 五项分析缺陷的修复优先级（见 `next_phase_plan.md`）。
+

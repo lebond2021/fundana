@@ -431,3 +431,35 @@ F-01…F-28、F-30…F-37 本轮无新反证，维持原状态；F-08 的「完�
 **新增观察（本轮生产日志）**：
 1. 12-10 07:30 漏跑后 catch-up 正确补跑但 `skipped`，说明"漏跑 + 数据不足"叠加时窗口被静默消耗——建议下一轮增加"连续 N 个窗口无新有效净值日"告警（用户 §十一 建议项）。
 2. `health/daily` 在 scheduler 停止时返回 503，scheduler 启动后 200 warn，语义正确但需在运维手册写明"503 ≠ 数据故障"。
+
+---
+
+## Stage 6.7 更新（2026-12-10 15:05，生产 1.0.5 / `sha256:87a1cf04…` / schema 0055 / generation 96）
+
+Stage 6.7 新增 6 项（F-51…F-56），其中 5 项本轮修复并在生产验证，1 项（F-56）需用户决策。Stage 6.6 的 45 项沿用，§15 的五项分析缺陷（F-46…F-50）仍为 OPEN。
+
+| ID | 级别 | 缺陷 | 代码实现 | 隔离验证 | 生产生效 | 状态 |
+| --- | --- | --- | --- | --- | --- | --- |
+| **F-51** | P1 | `metrics/engine.py::load_series` 只在 `nav_date = as_of` 当天排除未证实行，历史日期上的 `flat_unproven` 仍进指标 → 指标可能基于未证实日期 | ✓ 任意日期排除，NULL 历史行保留 | ✓ `MetricSeriesEvidenceTest` 3 项 | ✓ 1.0.4 起 | **FIXED** |
+| **F-52** | P1 | 净值同日被修订后仍继承旧 `provider_dated`（证据继承 CASE 只看日期） | ✓ CASE 增 `unit_nav = excluded.unit_nav`；弱→强可升级 | ✓ `EvidenceInheritanceTest` 4 项 | ✓ 1.0.4 起 | **FIXED** |
+| **F-53** | P1 | 无受控融合入口：无法用真实采集把第三方净值写进 canonical，也无法撤源 | ✓ `nav-fuse`/`nav-retract`/`nav-fusion-events` + `navfusion.select_missing` + 日更锁互斥 | ✓ `tests/test_navfusion.py` 21 项 | ✓ DJ 509 行 / TX 1 只 | **FIXED** |
+| **F-54** | P2 | 连续窗口无成功时无告警，12-09/12-10 停滞只能靠人工看日志 | ✓ `ops_health._stall_block`（连续非 success 计数 + reason + last_success_at） | ✓ `StallBlockTest` 3 项 | ✓ 已进 `health/daily` checks | **FIXED** |
+| **F-55** | P0 | `lock.Lease` 缺 `release()`，`cmd_nav_fuse` 的 finally 抛 `AttributeError` 被吞 → 融合后日更锁挂到 TTL，后续 daily/融合全部 `lock_held` | ✓ `Lease.release()` + finally 打 stderr + `__exit__` 清 owner | ✓ `LeaseReleaseTest` 3 项 | ✓ 14:56:24 `released_at` 与 `released` 事件 | **FIXED** |
+| **F-56** | P0→决策 | 90% 全量应披露池门禁**结构性不可达**：非周五全量覆盖恒 89.3%–89.5%，而按各自披露节奏为 99.3%–99.7% | ✗ 未改（用户 P0-1 禁止缩分母） | ✓ 5 个交易日实测（报告 §16.3） | ✗ | **OPEN（待决策）** |
+
+**统计（56 项 = F-01…F-56）**：**FIXED 44 / PARTIAL 3（F-10、F-39、F-42 的"正常发布路径仅受控场景验证"）/ OPEN 7（F-29、F-46、F-47、F-48、F-49、F-50、F-56）/ BY-DESIGN 1（F-34）/ DEFERRED 1（F-21）**。
+
+> 与 Stage 6.6 的差异：45 项 → 56 项，新增 §15 的 F-46…F-50（五项分析缺陷，OPEN）与本节 F-51…F-56（六项，5 修 1 决策）。
+> F-56 是**产品口径问题**，不是工程缺陷：修它等于改发布资格定义，必须用户裁决；在裁决前生产会持续 `deferred_pending_disclosure`，这是**正确行为**（保留 gen 96，不伪造覆盖率）。
+
+**三态核对（Stage 6.7）**
+
+| 项 | 代码实现 | 隔离验证 | 生产生效 |
+| --- | --- | --- | --- |
+| F-51 未证实净值不入历史指标 | ✓ | ✓ | ✓ |
+| F-52 证据继承按值降级 | ✓ | ✓ | ✓ |
+| F-53 受控融合 CLI | ✓ | ✓ | ✓（DJ 509 / TX 1） |
+| F-54 停滞告警 | ✓ | ✓ | ✓ |
+| F-55 锁释放 | ✓ | ✓ | ✓ |
+| F-56 门禁分母 | ✗ | ✓ | ✗ |
+

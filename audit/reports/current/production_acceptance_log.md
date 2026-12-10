@@ -8,7 +8,9 @@
 - 必须区分 `trigger=auto`（调度器触发）与 `trigger=manual`（人工）；
 - 每个窗口记录：run_id、notes、耗时、发布代号、覆盖率、缺口、备份、门禁状态。
 
-生产镜像：`fundana:1.0.2` = `sha256:83446bf28205a9e4b3b049285a529dded083e3cc810eecaed0ebf967be041821`（LABEL `1.0.2-rc13` / `stage51-rc13`），api 与 scheduler 同 ID、RestartCount 0、healthy。部署过程 rc11→rc12（D-1 心跳）→rc13（两条告警），见文末变更记录。
+**当前生产镜像（2026-12-10 14:56 起）**：`fundana:1.0.5` = `sha256:87a1cf0492f4c5555f31d1fe99f20902f4272fc7a7c5cee3ab8ebe6efc51d877`（LABEL `1.0.5` / `f1c7db8`），api 与 scheduler 同 ID、healthy。
+
+历史：Stage 5.1 生产为 `fundana:1.0.2` = `sha256:83446bf28205…`（rc13）→ 12-10 12:48 升 1.0.3（rc38 `sha256:709bc960…`）→ 14:47 升 1.0.4（`sha256:702144ca…`）→ 14:56 升 1.0.5（锁泄漏修复）。
 
 ---
 
@@ -384,7 +386,7 @@ rc13 **没有** F-37 的 eligible 分母修正：12-09 当日覆盖 7,710 / 8,74
 
 ---
 
-## 17. 2026-12-10 部署 1.0.3 与验收重新起算（Stage 6.6）
+## 18A. 2026-12-10 部署 1.0.3 与验收重新起算（Stage 6.6；原编号与 §17 冲突，此处改名保留原文）
 
 ### 17.1 部署记录（实际时刻，+08:00）
 
@@ -415,7 +417,7 @@ rc13 **没有** F-37 的 eligible 分母修正：12-09 当日覆盖 7,710 / 8,74
 
 **连续合格交易日：0/3（从 12-10 21:30 起重新起算）**。12-09 07:30 的成功属于 rc13，不并入新版验收；12-09 21:30 与 12-10 07:30 永久保留为失败/漏跑记录，不改写。
 
-### 17.3 部署后状态快照（12:52 只读）
+### 18A.3 部署后状态快照（12:52 只读）
 
 - 容器：`fundana-api` / `fundana-scheduler` 均 `fundana:1.0.3` `sha256:709bc960…`，healthy，RestartCount 0。
 - schema 0055 / 78 表 / generation 96 `25b882d696c04f74851e5d525a0e75fa` / nav=metric 2026-12-08。
@@ -424,3 +426,44 @@ rc13 **没有** F-37 的 eligible 分母修正：12-09 当日覆盖 7,710 / 8,74
 - 缺口：未解决 3,377 → 按 state 分类 due 387（historical 156 / missing 135 / never 96）、not_due 1,157、not_expected 1,824。
 - `daily_lock` fence 5，run `20261210T124419-daily-44371a`，12:44:19 取锁 / 12:48:08 释放（正常）。
 - 备份：迁移前状态包 PROTECTED；部署后自动备份将由 21:30 轮触发（`FUNDANA_BACKUP_DIR=/backup`，最小间隔 20h）。
+
+---
+
+## 19. Stage 6.7：1.0.4 / 1.0.5 部署与 12-10 21:30 前状态（2026-12-10 15:05）
+
+### 19.1 部署台账
+
+| 时刻 | 动作 | 证据 |
+| --- | --- | --- |
+| 13:56–14:00 | 提交 `c66bd2e` 并 push | 远程 `lebond2021/fundana.git` |
+| 14:00 | 迁移前状态包 `backups/prod-pre104/20261210T140017-pre-1.0.4` | 8,451,263,349B / 27min / `verify` ok / PROTECTED |
+| 14:20 | 构建 `fundana:1.0.4` `sha256:702144ca…` | 宿主 1,349/12 OK；镜像内 1,350/12 OK |
+| 14:40 | 停 scheduler → `.env` 固定镜像 → `compose up -d --no-build api` | api healthy；7 接口 6×200 + health/daily 503（scheduler 停，预期） |
+| 14:42:13–14:44:18 | **无 force daily**（trigger=manual） | run `20261210T144213-daily-ea919b` skipped / `deferred_pending_disclosure` / 89.42% / eligible 93.26% / gen 96 保持 |
+| 14:44:40–14:44:53 | TX-01 受控融合 | run `…-nav-fuse-d2eb56`：40 只 / inserted 1 / skipped 39 / conflicts 0 |
+| 14:48:44 | `force_release` 清掉融合泄漏的日更锁（F-55 现场） | `daily_lock_event` 记 `force_released`，note 写明原因 |
+| 14:48:56–14:48:58 | DJ-03 受控融合 | run `…-nav-fuse-e5376d`：213907 / **inserted 509**（2024-11-06…2026-12-09）/ conflicts 0 |
+| 14:52 | 提交 `f1c7db8`（锁修复）并 push | 宿主 1,353/12 OK |
+| 14:56 | 构建并切换 `fundana:1.0.5` `sha256:87a1cf04…` | 镜像内 1,353/12 OK；134 py 与工作树全等 |
+| 14:56:24 | 生产验证锁释放 | dry-run 融合后 `released_at=2026-12-10T14:56:24`，事件 `released` |
+| 14:56:53 | scheduler 恢复 | `slots=07:30,21:30` / `next run at 2026-12-10 21:30:00` / 未重复 07:30 |
+| 14:57 | `health/daily` | **200**（warn：run skipped、stall、gap） |
+
+### 19.2 窗口台账（更新）
+
+| # | 窗口 | 结果 |
+| --- | --- | --- |
+| 1 | 12-09 07:30 | 成功（gen96，rc13） |
+| 2 | 12-09 21:30 | 失败（F-37，rc13） |
+| 3 | 12-10 07:30 | 漏跑 → 08:00 catch-up `skipped / no_new_effective_date`（F-21） |
+| 4 | 12-10 21:30 | **PENDING**（1.0.5 首个观察窗口，15:05 时点未发生） |
+| 5–6 | 12-11 07:30 / 21:30 | PENDING |
+
+**连续合格真实交易日：0/3**（自 1.0.5 起算；12-09 07:30 属 rc13 不并入，12-09 21:30 与 12-10 07:30 永久保留为失败/漏跑记录）。
+
+### 19.3 12-10 21:30 观察要点
+
+1. 预期仍 `deferred_pending_disclosure`（12-09 全量 89.42%，12-10 净值尚未披露）——F-56 决策前这是**正确行为**，不是故障。
+2. 确认项：① `daily_lock` 是否在 21:40 前 `released_at` 非空；② 心跳 `last_exit` 与 `last_duration_s`；③ 是否出现 `database is locked`；④ 是否重复执行已完成窗口；⑤ 备份是否 `verify` ok。
+3. 若连续 3 个窗口都是 `coverage_below_publish_threshold`，`health/daily` 的 `stall` 块应转 warn —— F-54 的验收点。
+
