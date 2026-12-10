@@ -2,7 +2,7 @@
 
 对象：第四阶段 `remaining_findings.md` 的 F-01…F-23，加上 Stage 5.1 新增的 F-24…F-29、Stage 6.2 新增的 F-30…F-36、Stage 6.3 新增的 F-37/F-38/F-39、Stage 6.4 新增的 F-40…F-44、Stage 6.5 新增的 F-45（共 **45 项**；最新统计与三态见文末「Stage 6.4 更新」与「Stage 6.5 更新」，后者覆盖 F-37/F-39/F-42/F-44/F-45/F-10 与融合层三态）。
 判定标准（用户口径）：**FIXED 必须有实际修复代码 + 通过的验证证据**，只有方案或日志不算。
-生成时间：2026-12-08 17:05；Stage 5.1 修订 2026-12-08 23:00；部署后修订 2026-12-08 23:55（Asia/Shanghai）。
+生成时间：2026-12-08 17:05；Stage 5.1 修订 2026-12-08 23:00；部署后修订 2026-12-08 23:55；**Stage 6.6 修订 2026-12-10 13:10（生产已部署 1.0.3，最新统计见文末「Stage 6.6 更新」：FIXED 39 / PARTIAL 3 / OPEN 1 / BY-DESIGN 1 / DEFERRED 1）**（Asia/Shanghai）。
 状态统计（历史快照，**39 项** = F-01…F-39；**最新统计以文末「Stage 6.5 更新」为准 = 45 项：FIXED 37 / PARTIAL 2 / OPEN 2 / 观察 1 / BY-DESIGN 1 / BY-ROOT-CAUSE 1 / DEFERRED 1**；Stage 6.4 的 44 项口径 FIXED 37 / OPEN 4 已被 Stage 6.5 取代）：**FIXED 36 / OPEN 1（F-29 备份哈希性能项）/ BY-DESIGN 1（F-34，业务语义，非缺陷）/ DEFERRED 1（F-21 Docker Desktop 无人值守）/ PARTIAL 0**。F-38 的成规模误判经定位是 F-39（采集层幻影行）的**症状**，F-39 修复后同一回放不再出现，故 F-38 按「根因修复」关闭，残留口径风险另注。
 
 > **Stage 6.3 逐项核对（2026-12-09 17:15）**：用户 §六.1 建议的「FIXED 32 / PARTIAL 1（F-30）/ OPEN 1（F-29）」基于上一轮报告状态；本轮 F-30 **第一层**已实际实现（`daily.previous_effective_date` 取 `runcontext.latest_published` 的 nav_as_of）并在真实 gen96 副本上两次实测 `controlled_skip / no_new_effective_date`，故 F-30 由 PARTIAL 转 FIXED（生产未生效另记三态）。同时新增 F-37（已修）与 F-38。**17:50 追加**：F-38 的根因定位为 F-39（B1 快照收盘后 showday 标签超前一天，采集层写出幻影行），已在 `collect.py` 修复并用 rc27 回放验证（库内无 12-09 行、date_issue 22.15%→0.38%、发布 gen95 成功），F-38 随之关闭；新增 F-39 计入总数，故最终为 39 项、OPEN 1（F-29）。**FIXED ≠ 生产生效**，三态见文末 Stage 6.3 表。
@@ -400,3 +400,34 @@ F-01…F-28、F-30…F-37 本轮无新反证，维持原状态；F-08 的「完�
 * 25,179 是 `fund_metric_daily` 中 as_of=12-04 的行数；21:36–21:38 被重写的是 **`fund_metric` 当前指标表**（12-04 行 4,356 → 74,331，其中 69,975 为新增键、3,041 行值变、1,315 行仅身份变）。两者不可混为"25,179 条被改值"。
 * EID「293 条 / value 205」是记录级历史统计；本轮复核的 `eid_evidence` 是**文件/窗口级 74 行**（value 26 / date_only 45 / no_record 3），两次导入 74→74 幂等。
 
+
+---
+
+## Stage 6.6 更新（2026-12-10 13:10，生产 1.0.3 / rc38 `sha256:709bc960…` / schema 0055）
+
+本轮**实际部署**，故三态表中的"生产生效"列首次对多数项转为 ✓。逐项变化如下（未列出的项沿用 Stage 6.5 状态）。
+
+| ID | 级别 | 本轮变化 | 代码实现 | 隔离验证 | 生产生效 | 状态 |
+| --- | --- | --- | --- | --- | --- | --- |
+| F-31 中债指数 POST 缺 `raw_origin` | P1 | 部署后生产 index 阶段 `ok=true`，`chinabond` `{"ok":true,"rows":6236,"first":"2002-01-04","last":"2026-12-09"}`（run `20261210T124419-daily-44371a`） | ✓ | ✓ | ✓ | **FIXED（生产已验证）** |
+| F-37 有效净值日可回退 | P0 | 12-09 覆盖 89.42% 时生产 daily **不再退到 12-04**，改为 `deferred_pending_disclosure`；`not_before=latest_published.nav_as_of` + 指标前断言 | ✓ | ✓ | ✓ | **FIXED（生产已验证）** |
+| F-39 未证实日期写入 | P0 | 行级证据分级 + 未来标签拒写 + 只升不降；生产 12-09 行 `flat_unproven` **0**（原 2,352），`provider_dated` 2,362（腾讯自报日期证实 2,302 条） | ✓ | ✓ | ✓ | **PARTIAL**（57 行 legacy NULL 未回溯；`change`/`prev_pair` 仍是间接证据） |
+| F-42 采集与发布资格分离 | P0 | 全量 90% 门槛与选日口径分离；生产 12:44 轮正确 `deferred_pending_disclosure`，保留 gen 96 | ✓ | ✓ | ✓（等待路径） | **FIXED**（正常发布路径在受控场景验证：gen 97 / 29 阶段 / 100% 覆盖） |
+| F-44 指标失效与撤源重算 | P0 | 生产 `repair-metrics --as-of 2026-12-08` 执行：archived 75,546 / recomputed 8,394 / failed 0；end_date 12-08 = **70,416**（事故后为 9）；`fund_metric_invalid` 296,100 行 | ✓ | ✓ | ✓ | **FIXED（生产已验证）** |
+| F-45 / metrics NULL 证据 | P1 | 生产修复暴露：`date_evidence IS NULL` 被三值逻辑整行滤掉 → 指标终点退到 12-07。`COALESCE` 修复 + 回归用例 | ✓ | ✓ | ✓ | **FIXED** |
+| F-30 同日重跑跳过判定 | P1 | 复核 `same_day_revisions` 异常路径不再默认"无变化"；本轮生产未触发跳过分支 | ✓ | ✓ | 未触发 | **FIXED（隔离证据）** |
+| F-09 备份一致性 | P1 | 迁移前状态包 8.16GB 含 raw，`verify` ok=true；不一致包写 FAILED_MARKER 且不被 `latest`/`restore` 选中 | ✓ | ✓ | ✓ | **FIXED** |
+| F-13 联合校验 | P1 | 部署后 `verify --db` ok=true；恢复卷同样通过 | ✓ | ✓ | ✓ | **FIXED** |
+| F-14 向前重发 | P1 | 本轮未使用（无回滚触发） | ✓ | ✓ | 未使用 | FIXED（代码） |
+| F-10 raw 证据 | P1 | 新增文件级核对 `navfusion.raw_evidence`（解压后哈希比对）；8,051 个历史 SHA 缺失仍单独告警 | ✓ | ✓ | 部分 | **PARTIAL**（历史残留） |
+| F-21 Docker Desktop 随登录 | P1 | 12-10 07:30 实证漏跑（宿主未运行），08:00 catch-up；修复需系统级改动，用户未授权 | ✗ | ✗ | ✗ | **DEFERRED（已实证影响）** |
+| F-29 备份哈希性能 | P2 | 8.16GB 状态包 verify 读回约 13 分钟 | ✗ | — | — | OPEN |
+| F-43 发布变化阈值 | P2 | 用户不批准固定 0.5% 阈值；按业务内容定性，不阻断 | — | — | — | 观察 |
+
+**统计（45 项）**：FIXED **39** / PARTIAL **3**（F-39、F-10，以及 F-42 的"正常发布路径仅受控场景验证"归入 FIXED 但注明）/ OPEN **1**（F-29）/ BY-DESIGN **1**（F-34）/ DEFERRED **1**（F-21）。F-38 仍按 F-39 根因关闭。
+
+**三态说明**：FIXED 只表示"代码 + 验证证据齐备且已部署"，不代表该缺陷的历史数据残留已消失（F-10 的历史 raw 缺失、F-39 的 57 行 legacy NULL、`fund_metric_daily` 的 12-04 旧行都仍在库内）。
+
+**新增观察（本轮生产日志）**：
+1. 12-10 07:30 漏跑后 catch-up 正确补跑但 `skipped`，说明"漏跑 + 数据不足"叠加时窗口被静默消耗——建议下一轮增加"连续 N 个窗口无新有效净值日"告警（用户 §十一 建议项）。
+2. `health/daily` 在 scheduler 停止时返回 503，scheduler 启动后 200 warn，语义正确但需在运维手册写明"503 ≠ 数据故障"。

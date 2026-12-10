@@ -1,0 +1,48 @@
+{
+ "purpose": "受控发布场景：把隔离库宇宙裁剪为 12-09 有正式净值的 7,818 只，验证达标时无 force 正常发布",
+ "fixture": {
+  "volume": "fundana-s66",
+  "trim": "DELETE FROM fund WHERE fcode NOT IN (SELECT fcode FROM fund_nav_daily WHERE nav_date='2026-12-09')",
+  "fund_before": 9215,
+  "fund_after": 7818,
+  "removed": 1397
+ },
+ "run": {
+  "run_id": "20261210T113514-daily-1ae2c1",
+  "command": "python -m fundana daily --source manual --business-date 2026-12-09 --quiet",
+  "exit": 0,
+  "stages_ok": 29,
+  "stages_total": 29
+ },
+ "publication": {
+  "generation": 97,
+  "publication_id": "ddecaaee135f4b0ab514c02a00f9ed85",
+  "run_id": "20261210T114221-screen-fd4297",
+  "nav_as_of": "2026-12-09",
+  "status": "committed",
+  "attempt_id": 10,
+  "attempt_status": "committed"
+ },
+ "pointer": "runs/20261210T114221-screen-fd4297/revisions/ddecaaee135f4b0ab514c02a00f9ed85",
+ "state": {
+  "generation": 97,
+  "publication_id": "ddecaaee135f4b0ab514c02a00f9ed85",
+  "revision_path": "runs/20261210T114221-screen-fd4297/revisions/ddecaaee135f4b0ab514c02a00f9ed85"
+ },
+ "coverage": {
+  "universe": 7818,
+  "covered": 7818,
+  "coverage_pct": 100,
+  "context_id": "fc9862f1bff6f5c1725e46e53d2f9917"
+ },
+ "boards": {
+  "bond_stable": 56,
+  "bond_core": 38,
+  "bond_core10": 10,
+  "bond_watch": 59,
+  "bond_locked": 9,
+  "bond_rookie": 30
+ },
+ "verify_db_ok": true,
+ "note": "该场景只证明发布链路在数据达标时可用；不改变生产 90% 全量门禁，也不代表生产 12-09 数据已达标（生产实测 89.42%）"
+}

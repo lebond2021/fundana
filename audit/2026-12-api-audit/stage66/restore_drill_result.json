@@ -1,0 +1,70 @@
+{
+ "purpose": "P0-4：用迁移前完整状态包（含 raw）实际恢复并启动 API，验证可启动性与内容一致性",
+ "package": "backups/prod-pre103/20261210T115624-pre-1.0.3",
+ "package_bytes": 8162956038,
+ "target_volume": "fundana-s66r",
+ "first_attempt": {
+  "result": "failed",
+  "error": "PermissionError: '/restore/var' (volume root-owned, container user 10001)",
+  "lesson": "恢复必须 --user 0，恢复后 chown 10001 才能以服务用户启动"
+ },
+ "restore": {
+  "ok": true,
+  "problems": [],
+  "restore_s": 477.8,
+  "db_copy_s": 466.2,
+  "reports_extract_s": 3.6,
+  "state_extract_s": 1.2,
+  "raw_extract_s": 1.4,
+  "report_files": 8293,
+  "raw_files": 1862,
+  "raw_bytes": 106540265,
+  "startable": true
+ },
+ "recovery_point": {
+  "generation": 96,
+  "nav_as_of": "2026-12-09",
+  "schema_version": "0050_publication_recovery.sql",
+  "reports_generation": 96,
+  "reports_consistent": true
+ },
+ "post_restore_migration": {
+  "applied": [
+   "0051_gap_schedule_state.sql",
+   "0052_gap_evidence.sql",
+   "0053_nav_date_evidence.sql",
+   "0054_metric_invalidation.sql",
+   "0055_nav_fusion_retraction.sql"
+  ],
+  "tables": 78,
+  "table_set_identical_to_production": true
+ },
+ "api_start": {
+  "image": "fundana:1.0.3",
+  "port": 18093,
+  "root_override": "fundana.config.ROOT=/r + /r/config -> /app/config",
+  "endpoints": {
+   "healthz": 200,
+   "publications/current": 200,
+   "rankings": 200,
+   "funds/000003": 200,
+   "universe/coverage": 200,
+   "report/current": 200
+  }
+ },
+ "content_checks": {
+  "publications_current": {
+   "generation": 96,
+   "publication_id": "25b882d696c04f74851e5d525a0e75fa",
+   "run_id": "20261209T073753-screen-a6bbca"
+  },
+  "rankings_rows": 50,
+  "fund_000003_metrics": 9,
+  "fund_000003_metric_end_date_sample": "2026-12-04（恢复包为 11:56 状态，指标修复发生在部署之后，符合预期）"
+ },
+ "notes": [
+  "恢复包与生产报告一致（reports gen 96 = db gen 96）",
+  "指标为修复前状态属预期：恢复点定义在迁移/修复之前",
+  "本次未对恢复库执行 repair-metrics（回滚场景不要求）"
+ ]
+}

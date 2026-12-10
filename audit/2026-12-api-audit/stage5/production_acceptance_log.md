@@ -381,3 +381,46 @@ rc13 **没有** F-37 的 eligible 分母修正：12-09 当日覆盖 7,710 / 8,74
 | 本轮隔离侧新增 | rc34 最终候选（`sha256:f1cb8da6...`）；F-45 修复 + 2 项测试；rc34 复证 restore 8,293 文件 + 8 接口 200；DJ-03/TX-01 融合闭环；影子双目标日 compare | 全部不触生产 |
 
 **结论**：生产变更仍为 0（开发侧零写入）；停滞态未解除。解除条件与上一节相同，候选版本由 rc32 更新为 **rc34**；是否部署仍待用户批准（D-1）。
+
+---
+
+## 17. 2026-12-10 部署 1.0.3 与验收重新起算（Stage 6.6）
+
+### 17.1 部署记录（实际时刻，+08:00）
+
+| 步骤 | 时刻 | 结果 |
+| --- | --- | --- |
+| 停写 | 11:56 | `docker compose stop scheduler api`，确认无活跃 run、锁 fence 4 已释放 |
+| 状态包 | 11:56:24 起，1,380.2s | `backups/prod-pre103/20261210T115624-pre-1.0.3`，8,162,956,038B，含 raw |
+| 状态包校验 | 约 12:32 | `verify` ok=true、problems=[]；`touch PROTECTED` |
+| 迁移 | 约 12:33 | applied 0051–0055，schema 0055，78 表，generation 仍 96 |
+| 切镜像 | 约 12:37 / 12:41 | tag `fundana:1.0.3`（rc37 → rc38），`.env` 持久化 FUNDANA_IMAGE |
+| API 验证 | 约 12:40 | 7 接口 200，`verify --db` ok=true；`health/daily` 503（scheduler 停） |
+| 指标修复 | 约 12:41–12:43 | rc38 `repair-metrics --as-of 2026-12-08`：archived 75,546 / recomputed 8,394 / failed 0 |
+| scheduler 启动 | 约 12:43 | 心跳 next_run 2026-12-10T21:30，last_exit 0 |
+| 部署后 daily（无 force） | 12:44:19–12:48:08 | `skipped / coverage_below_publish_threshold`，gen 96 保留 |
+
+维护窗口实际占用约 **52 分钟**（含 23 分钟备份 + 13 分钟哈希校验）。
+
+### 17.2 自然窗口台账（更新）
+
+| # | 窗口 | 版本 | trigger | 结果 | 说明 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 12-09 07:30 | rc13 | auto | **成功** | gen96，nav 12-08，91.18% |
+| 2 | 12-09 21:30 | rc13 | auto | **FAILED** | 回退 12-04，publication_older_than_current 拒绝（F-37） |
+| 3 | 12-10 07:30 | rc13 | auto（catch-up 08:00） | **skipped** | 宿主未运行导致漏跑；补跑时 12-09 覆盖 89.40% → 退 12-04 → no_new_effective_date |
+| — | 12-10 12:44 | **1.0.3** | manual（部署验证） | skipped | `coverage_below_publish_threshold`，89.42%，**不冒充自然窗口** |
+| 4 | 12-10 21:30 | 1.0.3 | auto | **PENDING** | 新版本首个自然窗口 |
+| 5 | 12-11 07:30 / 21:30 | 1.0.3 | auto | **PENDING** | |
+
+**连续合格交易日：0/3（从 12-10 21:30 起重新起算）**。12-09 07:30 的成功属于 rc13，不并入新版验收；12-09 21:30 与 12-10 07:30 永久保留为失败/漏跑记录，不改写。
+
+### 17.3 部署后状态快照（12:52 只读）
+
+- 容器：`fundana-api` / `fundana-scheduler` 均 `fundana:1.0.3` `sha256:709bc960…`，healthy，RestartCount 0。
+- schema 0055 / 78 表 / generation 96 `25b882d696c04f74851e5d525a0e75fa` / nav=metric 2026-12-08。
+- `fund_metric` end_date：12-08 **70,416** / 12-04 4,437 / null 315；`fund_metric_invalid` 296,100。
+- 12-09 净值 7,817 行；证据 `change` 5,398 / `provider_dated` 2,362 / NULL 57；`flat_unproven` 0。
+- 缺口：未解决 3,377 → 按 state 分类 due 387（historical 156 / missing 135 / never 96）、not_due 1,157、not_expected 1,824。
+- `daily_lock` fence 5，run `20261210T124419-daily-44371a`，12:44:19 取锁 / 12:48:08 释放（正常）。
+- 备份：迁移前状态包 PROTECTED；部署后自动备份将由 21:30 轮触发（`FUNDANA_BACKUP_DIR=/backup`，最小间隔 20h）。
