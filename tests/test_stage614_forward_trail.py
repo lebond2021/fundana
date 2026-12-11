@@ -363,3 +363,40 @@ class EvaluateTrailTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class SummaryRevisionExposureTest(unittest.TestCase):
+    """§8：汇总必须暴露留痕规模与最近重算时间，否则前端把 matured 当定论。"""
+
+    def _seed(self, conn, revision_no=2):
+        conn.execute("INSERT INTO forward_cohort(cohort_id, run_id, publication_id, business_date,"
+                     " source, strategy_version, formula_contract, universe_count, investable_count,"
+                     " freeze_json, created_at, is_revision, revision_of)"
+                     " VALUES ('c1','r1','pub-1','2026-10-30','live','v1','f1',10,5,NULL,"
+                     " '2026-10-30T14:00:00+08:00',0,NULL)")
+        conn.execute("INSERT INTO forward_member(cohort_id, fcode, role) VALUES ('c1','000001','formal')")
+        conn.execute("INSERT INTO forward_observation(cohort_id, fcode, horizon_days, status,"
+                     " start_date, end_date, n_obs, max_gap_days, start_lag_days, total_return_pct,"
+                     " annual_dec, mdd_dec, reason_code, computed_at, revision_no, last_computed_at)"
+                     " VALUES ('c1','000001',30,'matured','2026-11-01','2026-11-30',30,1,1,"
+                     " 1.234,0.5,0.004,NULL,'2026-12-11T07:50:00+08:00',?,'2026-12-11T07:50:00+08:00')",
+                     (revision_no,))
+        conn.commit()
+
+    def test_summary_exposes_revision_block(self):
+        conn = _conn()
+        self._seed(conn)
+        _record(conn, _matured(), stamp="2026-12-11T07:50:00+08:00")
+        conn.commit()
+        out = forward.summary(conn)
+        self.assertTrue(out["revisions"]["trail_available"])
+        self.assertEqual(out["revisions"]["revision_rows"], 1)
+        self.assertEqual(out["revisions"]["revised_observations"], 1)
+        self.assertEqual(out["revisions"]["last_computed_at"], "2026-12-11T07:50:00+08:00")
+        self.assertEqual(out["rows"][0]["revised_observations"], 1)
+
+    def test_summary_without_trail_table_still_works(self):
+        conn = _conn(with_trail=False)
+        self._seed(conn, revision_no=0)
+        out = forward.summary(conn)
+        self.assertFalse(out["revisions"]["trail_available"])
+        self.assertEqual(out["rows"][0]["revised_observations"], 0)

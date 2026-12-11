@@ -10,7 +10,7 @@
  "generation": 100,
  "data_as_of": "2026-12-10",
  "metric_as_of": "2026-12-10",
- "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+ "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 127.0.0.1:8091)",
  "fixture_or_real": "real",
  "captured_at": "2026-12-11T08:55:39.872Z",
  "coverage_status": "unverified",
@@ -34,7 +34,7 @@
    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
    "generation": 100,
    "data_as_of": "2026-12-10",
-   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 127.0.0.1:8091)",
    "fixture_or_real": "real"
   },
   {
@@ -53,7 +53,7 @@
    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
    "generation": 100,
    "data_as_of": "2026-12-10",
-   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 127.0.0.1:8091)",
    "fixture_or_real": "real"
   },
   {
@@ -71,7 +71,7 @@
    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
    "generation": 100,
    "data_as_of": "2026-12-10",
-   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 127.0.0.1:8091)",
    "fixture_or_real": "real"
   },
   {
@@ -89,7 +89,7 @@
    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
    "generation": 100,
    "data_as_of": "2026-12-10",
-   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 127.0.0.1:8091)",
    "fixture_or_real": "real"
   },
   {
@@ -107,7 +107,7 @@
    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
    "generation": 100,
    "data_as_of": "2026-12-10",
-   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 127.0.0.1:8091)",
    "fixture_or_real": "real"
   },
   {
@@ -126,7 +126,7 @@
    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
    "generation": 100,
    "data_as_of": "2026-12-10",
-   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 127.0.0.1:8091)",
    "fixture_or_real": "real"
   },
   {
@@ -144,7 +144,7 @@
    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
    "generation": 100,
    "data_as_of": "2026-12-10",
-   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 127.0.0.1:8091)",
    "fixture_or_real": "real"
   },
   {
@@ -162,7 +162,7 @@
    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
    "generation": 100,
    "data_as_of": "2026-12-10",
-   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 127.0.0.1:8091)",
    "fixture_or_real": "real"
   },
   {
@@ -180,7 +180,7 @@
    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
    "generation": 100,
    "data_as_of": "2026-12-10",
-   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 127.0.0.1:8091)",
    "fixture_or_real": "real"
   },
   {
@@ -198,7 +198,7 @@
    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
    "generation": 100,
    "data_as_of": "2026-12-10",
-   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 127.0.0.1:8091)",
    "fixture_or_real": "real"
   },
   {
@@ -216,7 +216,7 @@
    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
    "generation": 100,
    "data_as_of": "2026-12-10",
-   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 127.0.0.1:8091)",
    "fixture_or_real": "real"
   },
   {
@@ -234,7 +234,7 @@
    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
    "generation": 100,
    "data_as_of": "2026-12-10",
-   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 127.0.0.1:8091)",
    "fixture_or_real": "real"
   },
   {
@@ -252,7 +252,7 @@
    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
    "generation": 100,
    "data_as_of": "2026-12-10",
-   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 127.0.0.1:8091)",
    "fixture_or_real": "real"
   },
   {
@@ -270,7 +270,7 @@
    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
    "generation": 100,
    "data_as_of": "2026-12-10",
-   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 127.0.0.1:8091)",
    "fixture_or_real": "real"
   },
   {
@@ -288,7 +288,7 @@
    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
    "generation": 100,
    "data_as_of": "2026-12-10",
-   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 127.0.0.1:8091)",
    "fixture_or_real": "real"
   },
   {
@@ -306,7 +306,7 @@
    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
    "generation": 100,
    "data_as_of": "2026-12-10",
-   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 127.0.0.1:8091)",
    "fixture_or_real": "real"
   },
   {
@@ -324,7 +324,7 @@
    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
    "generation": 100,
    "data_as_of": "2026-12-10",
-   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 127.0.0.1:8091)",
    "fixture_or_real": "real"
   },
   {
@@ -342,7 +342,7 @@
    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
    "generation": 100,
    "data_as_of": "2026-12-10",
-   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 127.0.0.1:8091)",
    "fixture_or_real": "real"
   },
   {
@@ -360,7 +360,7 @@
    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
    "generation": 100,
    "data_as_of": "2026-12-10",
-   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 127.0.0.1:8091)",
    "fixture_or_real": "real"
   },
   {
@@ -378,7 +378,7 @@
    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
    "generation": 100,
    "data_as_of": "2026-12-10",
-   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 127.0.0.1:8091)",
    "fixture_or_real": "real"
   },
   {
@@ -396,7 +396,7 @@
    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
    "generation": 100,
    "data_as_of": "2026-12-10",
-   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 127.0.0.1:8091)",
    "fixture_or_real": "real"
   },
   {
@@ -414,7 +414,7 @@
    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
    "generation": 100,
    "data_as_of": "2026-12-10",
-   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 127.0.0.1:8091)",
    "fixture_or_real": "real"
   },
   {
@@ -432,7 +432,7 @@
    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
    "generation": 100,
    "data_as_of": "2026-12-10",
-   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 127.0.0.1:8091)",
    "fixture_or_real": "real"
   },
   {
@@ -450,7 +450,7 @@
    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
    "generation": 100,
    "data_as_of": "2026-12-10",
-   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 127.0.0.1:8091)",
    "fixture_or_real": "real"
   }
  ],

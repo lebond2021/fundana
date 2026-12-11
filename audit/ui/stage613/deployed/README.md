@@ -12,7 +12,7 @@
 | 应用版本（healthz code_version） | 1.0.22 |
 | 发布 | generation 100 / publication 19d13f5a71a5469fa7a93078370b418a |
 | 数据截止 | 净值 2026-12-10 / 指标 2026-12-10 |
-| 环境 | deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091) |
+| 环境 | deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 127.0.0.1:8091) |
 | 数据性质 | real |
 | 视口 | 桌面 1440x900，移动 390x844 |
 | 截图数 | 24 |

@@ -542,6 +542,18 @@ def summary(conn, cohort_id: str | None = None, *,
             "SELECT * FROM forward_cohort WHERE 1=1" + ("" if include_revisions else _revision_filter(conn))
             + " ORDER BY created_at")]
     out: list[dict[str, Any]] = []
+    # Stage 6.14 §8：matured 不等于终值。1,722/26,862 条成熟观测在重算后数值变化，
+    # 所以汇总必须同时暴露留痕规模与最近一次重算时间，否则前端会把它当定论。
+    rev = {"trail_available": False, "revision_rows": 0, "revised_observations": 0,
+           "last_computed_at": None}
+    try:
+        row = conn.execute(
+            "SELECT COUNT(*), COUNT(DISTINCT observation_id), MAX(computed_at)"
+            " FROM forward_observation_revision").fetchone()
+        rev.update({"trail_available": True, "revision_rows": row[0] or 0,
+                    "revised_observations": row[1] or 0, "last_computed_at": row[2]})
+    except Exception:                                          # noqa: BLE001
+        pass
     matured_formal_total = 0
     months: set[str] = set()
     excess_positive = False
@@ -590,7 +602,9 @@ def summary(conn, cohort_id: str | None = None, *,
                         "progress_pct": (max(0.0, min(100.0, round(100.0 * elapsed / h, 1)))
                                          if target and h > 0 else None),
                         "status_counts": {s: sum(1 for r in rows if r["status"] == s)
-                                          for s in ("matured", "not_ready", "unverifiable")}})
+                                          for s in ("matured", "not_ready", "unverifiable")},
+                        "revised_observations": sum(1 for r in rows
+                                                    if (r.get("revision_no") or 0) > 0)})
     if not cohorts:
         level = 0
     elif matured_formal_total == 0:
@@ -606,7 +620,7 @@ def summary(conn, cohort_id: str | None = None, *,
     nxt = min(pending, key=lambda r: (r["days_to_maturity"], r["horizon_days"])) if pending else None
     return {"evidence_level": level, "evidence_label": "LEVEL_%d" % level,
             "cohorts": len(cohorts), "matured_formal_observations": matured_formal_total,
-            "distinct_decision_months": len(months), "rows": out,
+            "distinct_decision_months": len(months), "rows": out, "revisions": rev,
             "next_maturity_date": nxt.get("maturity_date") if nxt else None,
             "next_maturity_days": nxt.get("days_to_maturity") if nxt else None,
             "next_maturity_horizon_days": nxt.get("horizon_days") if nxt else None,

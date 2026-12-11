@@ -15,7 +15,7 @@ META = {
     "generation": env["publication"]["generation"],
     "data_as_of": env["publication"]["nav_as_of"],
     "metric_as_of": env["publication"]["metric_as_of"],
-    "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+    "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 127.0.0.1:8091)",
     "fixture_or_real": "real",
     "captured_at": facts["captured_at"],
     "coverage_status": env["coverage"].get("status"),
