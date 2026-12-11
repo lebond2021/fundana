@@ -302,13 +302,22 @@ def assess_publication(evidence: dict[str, Any], *, publication_id: str,
                        run_id: str, nav_as_of: str | None, business_date: str | None,
                        basis: str = "reconstructed") -> dict[str, Any]:
     res = verify(evidence, nav_as_of=nav_as_of, business_date=business_date)
+    if res["ok"]:
+        verdict = "qualified"
+    elif evidence.get("qualified"):
+        verdict = "date_mismatch"
+    else:
+        # 不能把"没有读数"判成"不合格"：unbound/incomplete 是证据不足，
+        # inconsistent 是快照自相矛盾，只有明确未过线才是 unqualified。
+        verdict = str(evidence.get("status") or STATUS_UNQUALIFIED)
+        if verdict not in (STATUS_UNBOUND, STATUS_INCOMPLETE, STATUS_INCONSISTENT):
+            verdict = STATUS_UNQUALIFIED
     return {
         "publication_id": publication_id,
         "run_id": run_id,
         "assessed_at": None,
         "basis": basis,
-        "verdict": "qualified" if res["ok"] else (
-            "unqualified" if not evidence.get("qualified") else "date_mismatch"),
+        "verdict": verdict,
         "codes": res["codes"],
         "evidence_id": evidence.get("evidence_id"),
         "target_nav_date": evidence.get("target_nav_date"),
