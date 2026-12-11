@@ -215,7 +215,11 @@ def points(conn, *, include_unverified: bool = False) -> list[dict[str, Any]]:
         sql += " WHERE verified=1"
     sql += " ORDER BY created_at DESC, point_id DESC"
     try:
-        return [dict(r) for r in conn.execute(sql)]
+        cur = conn.execute(sql)
+        cols = [c[0] for c in cur.description]
+        # 不依赖 conn.row_factory：测试桩库与脚本连接常是默认 tuple 工厂，
+        # 旧写法 dict(tuple) 会抛 TypeError 被 except 吞掉，表现成"台账里没有恢复点"。
+        return [dict(zip(cols, r)) for r in cur.fetchall()]
     except Exception:                                          # noqa: BLE001
         return []
 
@@ -500,3 +504,64 @@ def retention_plan(items: list[dict[str, Any]], *, keep_daily: int = 3,
     return {"keep": keep, "prune": prune, "reason": reason,
             "counts": {"total": len(items), "keep": len(keep), "prune": len(prune),
                        "protected_kept": sum(1 for p in keep if reason.get(p) == "protected")}}
+
+# ---------------------------------------------------------------------------
+# F-80 第二层：重大"非迁移"写入同样要有恢复点
+# ---------------------------------------------------------------------------
+# 迁移守卫只管 schema。真正会把生产数据改坏的还有一批命令：整体重建指标、
+# 批量重写持仓、回填公司行为、撤源、修复发布、重算费率、生命周期重分类。
+# 它们不该靠"操作者记得先备份"，而应该在入口处就被技术前置条件挡住。
+WRITE_RISK = {
+    "repair-metrics": RISK_CRITICAL,
+    "publish": RISK_CRITICAL,
+    "republish": RISK_CRITICAL,
+    "prune-contracts": RISK_CRITICAL,
+    "holdings-repair": RISK_HIGH,
+    "corporate-actions": RISK_HIGH,
+    "nav-retract": RISK_HIGH,
+    "nav-fuse": RISK_HIGH,
+    "lifecycle-sync": RISK_MEDIUM,
+    "fees-recompute": RISK_MEDIUM,
+}
+
+
+def guard_write(conn, *, kind: str, dry_run: bool = False,
+                now: datetime | None = None) -> dict[str, Any]:
+    """重大非迁移写入的前置守卫。
+
+    * dry_run=True 不写库，直接放行（但仍然把风险级回给调用方，便于日志一致）；
+    * 台账不存在 -> BLOCK_LEDGER_UNAVAILABLE（不是"没要求"，而是无法证明有恢复点）；
+    * 找不到满足该风险级的恢复点 -> BLOCK_RECOVERY_MISSING / _STALE 由调用方细化。
+
+    返回 {"ok": True, "risk": ..., "point": {...}, "skipped": None|"dry_run"|"low_risk"}
+    """
+    risk = WRITE_RISK.get(kind, RISK_MEDIUM)
+    if dry_run:
+        return {"ok": True, "risk": risk, "kind": kind, "skipped": "dry_run", "point": None}
+    if risk == RISK_NONE:
+        return {"ok": True, "risk": risk, "kind": kind, "skipped": "low_risk", "point": None}
+    if not ledger_available(conn):
+        raise GuardBlocked(
+            BLOCK_LEDGER_UNAVAILABLE,
+            "%s 属 %s 风险写入，但恢复点台账不存在（schema 未到 0064）："
+            "无法证明存在可用恢复点" % (kind, risk), kind=kind, risk=risk)
+    point = select_recovery_point(conn, risk, now=now)
+    if point is None:
+        raise GuardBlocked(
+            BLOCK_RECOVERY_MISSING,
+            "%s 属 %s 风险写入，但没有满足要求的恢复点（%s）"
+            % (kind, risk, _requirement_text(risk)), kind=kind, risk=risk)
+    return {"ok": True, "risk": risk, "kind": kind, "skipped": None, "point": point}
+
+
+def _requirement_text(risk: str) -> str:
+    req = REQUIREMENTS.get(risk) or {}
+    if not req:
+        return "低风险，无需恢复点"
+    bits = ["%dh 内" % int(req["max_age_hours"])]
+    if req.get("need_raw"):
+        bits.append("含 raw")
+    if req.get("need_protected"):
+        bits.append("PROTECTED")
+    return "、".join(bits)
+

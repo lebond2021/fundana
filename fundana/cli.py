@@ -16,6 +16,20 @@ from .fetch import parsers
 from .fetch.http import Fetcher
 
 
+def _guard_write(conn, kind: str, *, dry_run: bool = False) -> dict | None:
+    """F-80：重大非迁移写入的前置守卫。
+
+    被拒时打印结构化原因并返回 None，调用方 return 4——不静默降级、不"先跑完再说"。
+    """
+    try:
+        return guards.guard_write(conn, kind=kind, dry_run=dry_run)
+    except guards.GuardBlocked as exc:
+        print(json.dumps({"blocked": exc.code, "detail": exc.detail,
+                          "extra": exc.extra, "kind": kind},
+                         ensure_ascii=False, indent=2, default=str))
+        return None
+
+
 def cmd_bootstrap(args: argparse.Namespace) -> int:
     cfg = load_config()
     print(f"config_hash={cfg.config_hash}")
@@ -394,6 +408,8 @@ def cmd_corporate_actions(args: argparse.Namespace) -> int:
     from . import corporate as corporate_mod
     cfg = load_config()
     conn = db.connect(cfg)
+    if _guard_write(conn, "corporate-actions", dry_run=bool(args.dry_run)) is None:
+        return 4
     run_id = db.start_run(conn, "corporate-actions", cfg.config_hash, cfg.code_version,
                           notes=f"limit={args.limit} dry_run={bool(args.dry_run)}")
     codes = [c.strip() for c in (args.codes or "").split(",") if c.strip()]
@@ -425,6 +441,8 @@ def cmd_lifecycle_sync(args: argparse.Namespace) -> int:
     from . import lifecycle_state as lifecycle_mod
     cfg = load_config()
     conn = db.connect(cfg)
+    if _guard_write(conn, "lifecycle-sync") is None:
+        return 4
     run_id = db.start_run(conn, "lifecycle-sync", cfg.config_hash, cfg.code_version,
                           notes="as_of=%s" % (args.as_of or db.today_cn()))
     codes = [c.strip() for c in (args.codes or "").split(",") if c.strip()]
@@ -453,6 +471,8 @@ def cmd_fees_recompute(args: argparse.Namespace) -> int:
     from .fees import holding
     cfg = load_config()
     conn = db.connect(cfg)
+    if _guard_write(conn, "fees-recompute") is None:
+        return 4
     run_id = db.start_run(conn, "fees-recompute", cfg.config_hash, cfg.code_version,
                           notes="redemption_1y_pct/3y from fund_fee_tier")
     changed = unchanged = unknown = 0
@@ -493,6 +513,8 @@ def cmd_holdings_repair(args: argparse.Namespace) -> int:
     from . import holdings_repair
     cfg = load_config()
     conn = db.connect(cfg)
+    if _guard_write(conn, "holdings-repair", dry_run=bool(args.dry_run)) is None:
+        return 4
     run_id = db.start_run(conn, "holdings-repair", cfg.config_hash, cfg.code_version,
                           notes=f"year={args.year} dry_run={bool(args.dry_run)}")
     codes = [c.strip() for c in (args.codes or "").split(",") if c.strip()]
@@ -663,6 +685,8 @@ def cmd_prune_contracts(args: argparse.Namespace) -> int:
     cfg = load_config()
     conn = db.connect(cfg)
     guards.ensure_schema(conn)
+    if _guard_write(conn, "prune-contracts", dry_run=not args.apply) is None:
+        return 4
     risk = cfg.get("risk", "formula_contract", default=metric_contract.FORMULA_CONTRACT)
     keep = {"fund_metric": risk, "fund_tail_metric": tail_mod.TAIL_CONTRACT}
     report: dict = {}
@@ -917,6 +941,8 @@ def cmd_publish(args: argparse.Namespace) -> int:
         print(f"[FAIL] 日更正在运行，拒绝手工发布：{exc}")
         return 1
     try:
+        if _guard_write(conn, "publish") is None:
+            return 4
         return _cmd_publish(args, cfg, conn, lease)
     finally:
         lease.__exit__(None, None, None)
@@ -1024,6 +1050,8 @@ def cmd_repair_metrics(args: argparse.Namespace) -> int:
     cfg = load_config()
     conn = db_mod.connect(cfg)
     try:
+        if _guard_write(conn, "repair-metrics", dry_run=bool(args.dry_run)) is None:
+            return 4
         as_of = args.as_of
         if not as_of:
             print("必须给 --as-of（应等于当前已发布 publication 的 nav_as_of）")
@@ -1247,6 +1275,8 @@ def cmd_republish(args: argparse.Namespace) -> int:
     from .publish import recovery as recovery_mod
     cfg = load_config()
     conn = db.connect(cfg)
+    if _guard_write(conn, "republish", dry_run=bool(args.dry_run)) is None:
+        return 4
     expect = None
     if args.expect_backup:
         try:
@@ -1281,6 +1311,8 @@ def cmd_nav_fuse(args: argparse.Namespace) -> int:
         print(json.dumps({"ok": True, "codes": 0, "note": "没有符合条件的目标基金"},
                          ensure_ascii=False))
         return 0
+    if _guard_write(conn, "nav-fuse", dry_run=bool(args.dry_run)) is None:
+        return 4
     run_id = db.start_run(conn, "nav-fuse", cfg.config_hash, cfg.code_version,
                           notes="source=%s as_of=%s n=%d" % (args.source, as_of, len(codes)))
     lease = lock_mod.Lease(conn, lock_mod.DAILY_LOCK, run_id=run_id, ttl=lock_mod.DEFAULT_TTL)
@@ -1321,6 +1353,8 @@ def cmd_nav_retract(args: argparse.Namespace) -> int:
     cfg = load_config()
     conn = db.connect(cfg)
     guards.ensure_schema(conn)
+    if _guard_write(conn, "nav-retract") is None:
+        return 4
     res = navfusion.retract_source(conn, cfg, source=args.source, reason=args.reason,
                                    as_of=args.as_of, sweep=not args.no_sweep)
     print(json.dumps(res, ensure_ascii=False, indent=2, default=str))
