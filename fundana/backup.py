@@ -286,17 +286,20 @@ def create(cfg, out_root, *, keep_daily: int = KEEP_DAILY, keep_weekly: int = KE
         (target / FAILED_MARKER).write_text(
             json.dumps(manifest["failure"], ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8")
-    (target / MANIFEST).write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-
-    # 迁移前/里程碑备份独立保护：prune 永远跳过带标记的目录。
+    # 含 raw / 受保护这两件事必须落到 manifest 里：恢复前置守卫（guards）读的是
+    # 磁盘上的 manifest，只在内存里改一个字段等于没写——0064 首次迁移就被这一点
+    # 卡住过一次（包里有 raw.tar.gz、目录里有 PROTECTED，manifest 却是空的）。
+    manifest["includes_raw"] = any(a["name"] == RAW_TAR for a in artifacts)
     if label and label.startswith(PRE_PROTECT_PREFIXES):
+        # 迁移前/里程碑备份独立保护：prune 永远跳过带标记的目录。
         protect(target)
         manifest["protected"] = True
 
     if prune:
         manifest["pruned"] = prune_old(out_root, keep_daily=keep_daily,
                                        keep_weekly=keep_weekly, keep=name)
+    (target / MANIFEST).write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return manifest
 
 
@@ -590,6 +593,16 @@ def protect(path) -> Path:
         raise FileNotFoundError("备份目录不存在: %s" % path)
     (path / PROTECT_MARKER).write_text(
         "protected_at=%s\n" % db_mod.now_iso(), encoding="utf-8")
+    # manifest 也同步一份：守卫/运维读 manifest 时不至于看到 protected 为空。
+    mpath = path / MANIFEST
+    if mpath.is_file():
+        try:
+            manifest = json.loads(mpath.read_text(encoding="utf-8"))
+            manifest["protected"] = True
+            mpath.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+                             encoding="utf-8")
+        except (OSError, ValueError):
+            pass
     return path
 
 

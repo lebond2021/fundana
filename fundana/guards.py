@@ -180,14 +180,15 @@ def record(conn, path, manifest: dict[str, Any], *, kind: str = "manual",
     total = manifest.get("total_bytes") or 0
     import hashlib as _hashlib
     point_id = _hashlib.sha256(path.encode("utf-8")).hexdigest()[:32]
+    facts = manifest_facts(manifest, path)
     payload = {"point_id": point_id,
                "kind": kind, "path": path, "created_at": manifest.get("created_at") or "",
                "total_bytes": int(total), "schema_version": manifest.get("schema_version"),
                "generation": manifest.get("generation"),
                "verified": 1 if verified else 0,
                "verified_at": manifest.get("created_at") or "",
-               "protected": 1 if manifest.get("protected") else 0,
-               "includes_raw": 1 if manifest.get("raw") or manifest.get("includes_raw") else 0,
+               "protected": 1 if facts["protected"] else 0,
+               "includes_raw": 1 if facts["includes_raw"] else 0,
                "notes": json.dumps({"sha_ok": manifest.get("valid") is not False,
                                     "manifest": manifest.get("stamp") or ""},
                                    ensure_ascii=False)}
@@ -279,17 +280,18 @@ def recovery_point_from_disk(root, risk: str, *, now: datetime | None = None):
         age = _age_hours(manifest.get("created_at"), now)
         if age is not None and age > req["max_age_hours"]:
             continue
-        has_raw = bool(manifest.get("raw") or manifest.get("includes_raw"))
+        facts = item.get("facts") or manifest_facts(manifest, item["path"])
+        has_raw = bool(facts["includes_raw"])
         if req["need_raw"] and not has_raw:
             continue
-        if req["need_protected"] and not manifest.get("protected"):
+        if req["need_protected"] and not facts["protected"]:
             continue
         if not Path(item["path"]).exists():
             continue
         return {"risk": risk, "required": req, "path": item["path"],
                 "created_at": manifest.get("created_at"),
                 "age_hours": round(age, 2) if age is not None else None,
-                "includes_raw": has_raw, "protected": bool(manifest.get("protected")),
+                "includes_raw": has_raw, "protected": bool(facts["protected"]),
                 "schema_version": manifest.get("schema_version"),
                 "generation": manifest.get("generation"),
                 "basis": "disk_manifest_bootstrap"}
@@ -360,21 +362,64 @@ def assert_migrations_applied(conn, cfg=None, *, pending: list[str] | None = Non
     return {"pending": [], "ok": True}
 
 
-def scan_backups(root) -> list[dict[str, Any]]:
-    """扫磁盘上的备份目录，补登 0064 之前打的包（只读 manifest，不校验 sha）。"""
+RAW_ARTIFACT = "raw.tar.gz"
+PROTECT_MARKER = "PROTECTED"
+
+
+def manifest_facts(manifest: dict[str, Any], path) -> dict[str, Any]:
+    """从 manifest 目录里读出"含 raw / 受保护"两个事实。
+
+    备份工具把这两件事分别记在三处：manifest 的显式字段、artifacts 清单、
+    以及目录里的 PROTECTED 标记文件。只认其中一处会让守卫把一份带 raw 且已
+    保护的包判成"不够格"，反过来又逼人去放宽规则——所以这里统一读。
+    """
+    manifest = manifest or {}
+    arts = [a.get("name") for a in (manifest.get("artifacts") or []) if isinstance(a, dict)]
+    paths = manifest.get("paths") or {}
+    has_raw = bool(manifest.get("raw") or manifest.get("includes_raw")
+                   or RAW_ARTIFACT in arts or (isinstance(paths, dict) and paths.get("raw")))
+    protected = bool(manifest.get("protected") or (Path(path) / PROTECT_MARKER).is_file())
+    return {"includes_raw": has_raw, "protected": protected}
+
+
+def scan_backups(root, *, depth: int = 2) -> list[dict[str, Any]]:
+    """扫磁盘上的备份目录，补登 0064 之前打的包（只读 manifest，不校验 sha）。
+
+    depth=2：既支持"直接给包目录"，也支持"给包目录的父目录"（备份命令用
+    --out <父目录> 时会多一层时间戳）。只往下走一层，不做无限递归。
+    """
     root = Path(root)
     out = []
     if not root.is_dir():
         return out
-    for path in sorted(root.iterdir()):
+    seen = set()
+
+    def _emit(path: Path) -> bool:
         mpath = path / "manifest.json"
         if not mpath.is_file():
-            continue
+            return False
         try:
             manifest = json.loads(mpath.read_text(encoding="utf-8"))
         except (OSError, ValueError):
+            return False
+        if str(path) in seen:
+            return False
+        seen.add(str(path))
+        out.append({"path": str(path), "manifest": manifest,
+                    "facts": manifest_facts(manifest, path)})
+        return True
+
+    if _emit(root):
+        return out
+    for path in sorted(root.iterdir()):
+        if not path.is_dir():
             continue
-        out.append({"path": str(path), "manifest": manifest})
+        if _emit(path):
+            continue
+        if depth > 1:
+            for sub in sorted(path.iterdir()):
+                if sub.is_dir():
+                    _emit(sub)
     return out
 
 

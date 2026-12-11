@@ -418,6 +418,71 @@ class GuardsTest(_DbBase):
         self.assertIn("d5", plan["keep"])
         self.assertIn("d0", plan["prune"])
 
+class ManifestFactsTest(unittest.TestCase):
+    """生产包的真实形态：manifest 里没有 raw/protected 字段，事实分散在
+    artifacts 清单和 PROTECTED 标记文件里，而且 --out 父目录会多一层时间戳。
+    这三件事任一漏读，0064 的首次迁移就会被自己的守卫挡住。
+    """
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+
+    def _package(self, parent: Path, *, with_marker=True, artifacts=("fundana.db", "raw.tar.gz")):
+        pkg = parent / "20261211T134056-pre-1.0.19"
+        pkg.mkdir(parents=True)
+        (pkg / "manifest.json").write_text(json.dumps({
+            "created_at": db.now_iso(), "valid": True, "schema_version": "0063_fund_lifecycle.sql",
+            "generation": 100, "total_bytes": 123,
+            "artifacts": [{"name": a, "bytes": 1} for a in artifacts]}, ensure_ascii=False),
+            encoding="utf-8")
+        (pkg / "raw.tar.gz").write_bytes(b"x")
+        if with_marker:
+            (pkg / "PROTECTED").write_text("protected_at=now\n", encoding="utf-8")
+        return pkg
+
+    def test_disk_claim_reads_artifacts_marker_and_nested_dir(self):
+        outer = self.root / "20261211T134800-pre-1.0.19"
+        pkg = self._package(outer)
+        point = guards.recovery_point_from_disk(self.root, guards.RISK_CRITICAL)
+        self.assertIsNotNone(point, "父目录包（多一层时间戳）必须能被认领")
+        self.assertEqual(Path(point["path"]), pkg)
+        self.assertTrue(point["includes_raw"])
+        self.assertTrue(point["protected"])
+        self.assertEqual(point["basis"], "disk_manifest_bootstrap")
+
+    def test_marker_supplies_protection_when_manifest_lacks_it(self):
+        pkg = self._package(self.root / "b")
+        facts = guards.manifest_facts({"artifacts": [{"name": "raw.tar.gz"}]}, pkg)
+        self.assertTrue(facts["protected"])
+        self.assertTrue(facts["includes_raw"])
+
+    def test_raw_artifact_is_required_for_critical_claim(self):
+        self._package(self.root / "b", artifacts=("fundana.db",))
+        self.assertIsNone(guards.recovery_point_from_disk(self.root, guards.RISK_CRITICAL))
+
+    def test_record_persists_raw_and_protected_from_files(self):
+        pkg = self._package(self.root / "b")
+        conn = sqlite3.connect(":memory:")
+        conn.row_factory = sqlite3.Row
+        conn.executescript("""
+        CREATE TABLE recovery_point(point_id TEXT PRIMARY KEY, kind TEXT, path TEXT, created_at TEXT,
+          total_bytes INTEGER, schema_version TEXT, generation INTEGER, verified INTEGER,
+          verified_at TEXT, protected INTEGER, includes_raw INTEGER, notes TEXT);
+        """)
+        guards.record(conn, pkg, json.loads((pkg / "manifest.json").read_text(encoding="utf-8")))
+        row = conn.execute("SELECT protected, includes_raw FROM recovery_point").fetchone()
+        self.assertEqual(row["includes_raw"], 1)
+        self.assertEqual(row["protected"], 1)
+
+    def test_protect_updates_manifest(self):
+        from fundana import backup as backup_mod
+        pkg = self._package(self.root / "b", with_marker=False)
+        backup_mod.protect(pkg)
+        manifest = json.loads((pkg / "manifest.json").read_text(encoding="utf-8"))
+        self.assertTrue(manifest.get("protected"))
+
 
 if __name__ == "__main__":
     unittest.main()
