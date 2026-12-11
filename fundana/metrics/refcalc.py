@@ -145,6 +145,7 @@ def compute(series: RefSeries, *, rf: float = 0.0, mar: float = 0.0) -> dict[str
 
 
 TOLERANCE = 1e-9
+CAPS = {"sharpe": 5.0, "sortino": 10.0, "calmar": 20.0}  # 与 metrics/contract.py 同步
 
 
 def compare_with_metric(conn: sqlite3.Connection, fcode: str, *, as_of: str,
@@ -167,12 +168,20 @@ def compare_with_metric(conn: sqlite3.Connection, fcode: str, *, as_of: str,
             "annual_dec": row[3], "vol_dec": row[4], "mdd_dec": row[5], "sharpe": row[6],
             "sortino": row[7], "calmar": row[8], "undefined": row[9]}
     diffs: dict[str, Any] = {}
+    capped: dict[str, int] = {}
     for key in ("total_return_pct", "annual_dec", "vol_dec", "mdd_dec", "sharpe",
                 "sortino", "calmar"):
         a, b = mine.get(key), prod.get(key)
         if a is None or b is None:
             diffs[key] = None
-        else:
-            diffs[key] = round(float(a) - float(b), 12)
+            continue
+        cap = CAPS.get(key)
+        # 生产把 sharpe/sortino/calmar 截断在 contract.CAPS（sharpe 5.0 / sortino 10.0 / calmar 20）。
+        # 参考实现同一口径截断后再比，否则"生产触顶 5.0、参考 8.3"会被误记成 3.3 的误差。
+        if cap is not None:
+            if abs(float(b) - float(cap)) < 1e-9 or float(a) > float(cap):
+                capped[key] = capped.get(key, 0) + 1
+            a = min(float(a), float(cap))
+        diffs[key] = round(float(a) - float(b), 12)
     return {"fcode": fcode, "ref": mine, "prod": prod, "diff": diffs,
-            "status": "ok" if mine.get("ok") else "ref_unavailable"}
+            "capped": capped, "status": "ok" if mine.get("ok") else "ref_unavailable"}
