@@ -51,6 +51,31 @@ STALE_RUN_SECONDS = float(os.environ.get("FUNDANA_STALE_RUN_SECONDS", str(2 * 86
 _stop = False
 
 
+def _health_mod():
+    """fundana.health 的分层判据（F-96）。导入失败时返回 None，调用方退回旧判据。"""
+    try:
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        from fundana import health as health_mod
+        return health_mod
+    except Exception:                             # noqa: BLE001 - 心跳不能因导入崩
+        return None
+
+
+def classify_outcome(status: object, reason: object = None,
+                     blocked_by: object = None) -> dict:
+    """把一轮 daily 的返回分成 成功/受控跳过/并发占用/技术异常。"""
+    mod = _health_mod()
+    if mod is not None:
+        return mod.classify(status, reason=reason, blocked_by=blocked_by)
+    text = str(status or "").lower()
+    outcome = ("success" if text in ("ok", "success", "done")
+               else "controlled_skip" if text in ("skipped", "controlled_skip")
+               else "failed")
+    return {"outcome": outcome, "status": text or None, "reason": reason,
+            "blocked_by": list(blocked_by or []), "label": outcome}
+
+
 def log(message: str) -> None:
     print("[%s] %s" % (datetime.now().strftime("%Y-%m-%d %H:%M:%S"), message), flush=True)
 
@@ -127,7 +152,10 @@ def beat_payload(prev: dict, *, slots: list[str], next_run: str,
         "last_run_at_local": (datetime.fromtimestamp(last_run_at).isoformat(timespec="seconds")
                               if isinstance(last_run_at, (int, float)) else None),
     }
-    for key in ("last_duration_s", "last_slot"):
+    # F-96：一轮 daily 的分层结论必须跨轮保留，否则 30 秒后的轮询会把
+    # "受控跳过"覆盖成缺省值，healthcheck 又回去只看 last_exit。
+    for key in ("last_duration_s", "last_slot", "last_outcome", "last_status",
+                "last_reason", "last_blocked_by", "last_outcome_label"):
         if prev.get(key) is not None:
             payload[key] = prev[key]
     payload.update(extra or {})
@@ -179,6 +207,51 @@ def run_backup(label: str = "daily") -> tuple[int, float]:
         log("backup timeout after %ss" % BACKUP_TIMEOUT)
         code = 124
     return code, time.time() - started
+
+
+def latest_daily_run_row() -> tuple[str, str] | None:
+    """库内最近一轮 daily 的 (status, notes)，只读。用于补齐旧心跳缺失的分层结论。"""
+    if not DB_PATH.exists():
+        return None
+    try:
+        import sqlite3
+        conn = sqlite3.connect("file:%s?mode=ro" % DB_PATH.as_posix(), uri=True, timeout=5)
+        try:
+            row = conn.execute(
+                "SELECT status, notes FROM run WHERE mode='daily'"
+                " ORDER BY started_at DESC LIMIT 1").fetchone()
+        finally:
+            conn.close()
+    except Exception:                             # noqa: BLE001 - 心跳不能因库异常崩
+        return None
+    if not row:
+        return None
+    return (str(row[0] or ""), str(row[1] or ""))
+
+
+def _notes_json(notes: str | None) -> dict:
+    body = (notes or "").strip()
+    if not body.startswith("{"):
+        return {}
+    try:
+        data = json.loads(body)
+    except ValueError:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _notes_field(notes: str | None, key: str) -> str | None:
+    value = _notes_json(notes).get(key)
+    return str(value) if value not in (None, "") else None
+
+
+def _notes_list(notes: str | None, key: str) -> list[str]:
+    value = _notes_json(notes).get(key)
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, list):
+        return [str(v) for v in value]
+    return []
 
 
 def latest_daily_success_epoch() -> float | None:
@@ -258,13 +331,37 @@ def daily_argv() -> list[str]:
     return [sys.executable, "-m", "fundana", "daily", "--quiet", "--source", "auto", *extra]
 
 
-def run_daily() -> tuple[int, float]:
+def parse_daily_output(text: str | None) -> dict:
+    """daily --quiet 会把结果 JSON 打到 stdout；取最后一段能解析的对象。"""
+    body = (text or "").strip()
+    if not body:
+        return {}
+    start = body.find("{")
+    while start >= 0:
+        try:
+            data = json.loads(body[start:])
+        except ValueError:
+            start = body.find("{", start + 1)
+            continue
+        return data if isinstance(data, dict) else {}
+    return {}
+
+
+def run_daily() -> tuple[int, float, dict]:
     argv = daily_argv()
     log("daily start: %s" % " ".join(argv))
     started = time.time()
+    payload: dict = {}
     try:
-        proc = subprocess.run(argv, cwd=str(ROOT), timeout=MAX_RUN_SECONDS)
+        # 必须收 stdout：status/reason/blocked_by 是"门禁正常拦截"与"程序失败"
+        # 的唯一区分依据（F-96）。输出同时写进日志，方便事后复核。
+        proc = subprocess.run(argv, cwd=str(ROOT), timeout=MAX_RUN_SECONDS,
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                              text=True, encoding="utf-8", errors="replace")
         code = proc.returncode
+        payload = parse_daily_output(proc.stdout)
+        if proc.stdout:
+            log("daily output tail: %s" % proc.stdout.strip().splitlines()[-1][:300])
     except subprocess.TimeoutExpired:
         log("daily timeout after %ss, 放弃本次" % MAX_RUN_SECONDS)
         code = 124
@@ -272,8 +369,9 @@ def run_daily() -> tuple[int, float]:
         log("daily 起不来: %r" % (exc,))
         code = 127
     elapsed = time.time() - started
-    log("daily done: exit=%s elapsed=%.1fs" % (code, elapsed))
-    return code, elapsed
+    log("daily done: exit=%s status=%s elapsed=%.1fs"
+        % (code, payload.get("status"), elapsed))
+    return code, elapsed, payload
 
 
 def due_slot(now: datetime, slots: list[dtime], last_run_at: float | None) -> datetime | None:
@@ -331,9 +429,16 @@ def check_health() -> int:
         problems.append("最近一轮日更已是 %.1f 天前"
                         % ((time.time() - float(last_run)) / 86400.0))
 
+    # F-96：只有"技术异常"才判死。受控跳过（门禁拦截/无新有效日/等披露）与
+    # 并发占用都是正常业务状态，判死会让容器长期 unhealthy，把真故障淹没。
+    # 旧心跳没有分层字段时才退回 exit 判据，并在信息行标 legacy。
+    outcome = beat.get("last_outcome")
     last_exit = beat.get("last_exit")
-    if last_exit is not None and int(last_exit) != 0:
-        problems.append("最近一轮 daily exit=%s" % last_exit)
+    if outcome == "failed":
+        problems.append("最近一轮 daily 技术异常（%s）"
+                        % (beat.get("last_reason") or "无原因码"))
+    elif outcome is None and last_exit is not None and int(last_exit) != 0:
+        problems.append("最近一轮 daily exit=%s（旧心跳无分层结论）" % last_exit)
 
     # F-09：备份"配置了但没跑成"必须让容器不健康，否则没人会发现备份断了。
     if BACKUP_DIR:
@@ -354,8 +459,9 @@ def check_health() -> int:
         print("FAIL " + "；".join(problems), flush=True)
         return 1
     print(
-        "ok age=%.0fs next_run=%s last_run=%s last_exit=%s"
-        % (age, next_run, beat.get("last_run_at_local"), last_exit),
+        "ok age=%.0fs next_run=%s last_run=%s last_exit=%s outcome=%s"
+        % (age, next_run, beat.get("last_run_at_local"), last_exit,
+           beat.get("last_outcome") or "legacy"),
         flush=True,
     )
     return 0
@@ -386,11 +492,37 @@ def main(argv: list[str] | None = None) -> int:
     last_exit = beat.get("last_exit")
     last_backup_at = beat.get("last_backup_at") if isinstance(beat.get("last_backup_at"), (int, float)) else None
     last_backup_exit = beat.get("last_backup_exit")
+    # F-96：重启后心跳里可能只有旧字段（生产 1.0.24 留下的 last_exit=1）。
+    # 用库内最近一轮的 status/notes 补出分层结论，避免"历史误记"贯穿整轮心跳。
+    run_outcome: dict | None = None
+    if beat.get("last_outcome"):
+        run_outcome = {"outcome": beat.get("last_outcome"),
+                       "status": beat.get("last_status"),
+                       "reason": beat.get("last_reason"),
+                       "blocked_by": list(beat.get("last_blocked_by") or []),
+                       "label": beat.get("last_outcome_label")}
+    else:
+        row = latest_daily_run_row()
+        if row is not None:
+            run_outcome = classify_outcome(row[0], _notes_field(row[1], "reason"),
+                                           _notes_list(row[1], "blocked_by"))
+            log("heartbeat legacy(last_exit=%s) → 库内最近一轮 %s 判为 %s"
+                % (last_exit, row[0], run_outcome.get("outcome")))
     slots_text = ",".join(at.strftime("%H:%M") for at in slots)
     log("scheduler up: slots=%s tz=%s catchup=%sh timeout=%ss heartbeat=%s"
         % (slots_text, os.environ.get("TZ", "?"), CATCHUP_HOURS, MAX_RUN_SECONDS, HEARTBEAT))
 
     def beat(light: bool = False, **extra: object) -> None:
+        fields = dict(extra, last_backup_at=last_backup_at,
+                      last_backup_exit=last_backup_exit,
+                      backup_dir=BACKUP_DIR or None,
+                      started_at=STARTED_AT)
+        if run_outcome:
+            fields.update(last_outcome=run_outcome.get("outcome"),
+                          last_status=run_outcome.get("status"),
+                          last_reason=run_outcome.get("reason"),
+                          last_blocked_by=run_outcome.get("blocked_by"),
+                          last_outcome_label=run_outcome.get("label"))
         # light=True 供长任务期间的保活心跳：不查库（daily 正在写库，没必要为心跳
         # 再开一条只读连接），只推进 updated_at / next_run。
         write_heartbeat(**beat_payload(
@@ -399,10 +531,7 @@ def main(argv: list[str] | None = None) -> int:
             next_run=next_target(datetime.now(), slots).isoformat(timespec="seconds"),
             last_run_at=last_run_at,
             last_exit=(last_exit if light else effective_last_exit(last_run_at, last_exit)),
-            extra=dict(extra, last_backup_at=last_backup_at,
-                       last_backup_exit=last_backup_exit,
-                       backup_dir=BACKUP_DIR or None,
-                       started_at=STARTED_AT),
+            extra=fields,
         ))
 
     while not _stop:
@@ -410,8 +539,13 @@ def main(argv: list[str] | None = None) -> int:
         due = due_slot(now, slots, last_run_at)
         if due is not None:
             log("触发 %s 窗口（现在 %s）" % (due.strftime("%H:%M"), now.strftime("%H:%M")))
-            code, elapsed = run_with_beat(run_daily, lambda: beat(light=True))
+            code, elapsed, payload = run_with_beat(run_daily, lambda: beat(light=True))
             last_run_at, last_exit = time.time(), code
+            run_outcome = classify_outcome(payload.get("status"), payload.get("reason"),
+                                          payload.get("blocked_by"))
+            log("本轮结论：%s（status=%s reason=%s）"
+                % (run_outcome.get("outcome"), payload.get("status"),
+                   run_outcome.get("reason")))
             # 日更成功后立刻打一份卷外备份：这是"数据刚变过"的时刻，也是
             # 唯一能保证备份内容与发布点一致的时刻（F-09）。
             if code == 0 and BACKUP_DIR:

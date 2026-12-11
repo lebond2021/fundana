@@ -604,6 +604,29 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
                 f"本轮受控跳过，保留已发布 {published_nav}")
             return {"status": "controlled_skip", "run_id": run_id, "nav_date": nav_date,
                     "published_nav_as_of": published_nav, **block, "stages": stages}
+        # F-96：覆盖率证据自己判了不合格（status 非 qualified 且有明确原因码，例如
+        # due_coverage_below_97）时，这是**发布资格门禁拦截**而不是程序故障：
+        # 采集已完成，本该记 skipped。2026-12-11 21:30 就是这一支被记成 failed，
+        # 让 healthcheck 长期判死。真异常（异常抛出/日期冲突）不走这里。
+        from . import coverage_evidence as coverage_evidence_mod
+        _ev = ctx.get("coverage_evidence") or {}
+        _ev_codes = [str(c) for c in (_ev.get("blocked_by") or []) if c]
+        if _ev and _ev.get("status") not in (None, coverage_evidence_mod.STATUS_QUALIFIED) \
+                and _ev_codes:
+            detail.update({"reason": "coverage_below_publish_threshold",
+                           "coverage_evidence_id": _ev.get("evidence_id"),
+                           "coverage_evidence_status": _ev.get("status"),
+                           "coverage_evidence_blocked_by": _ev_codes,
+                           "target_nav_date": _ev.get("target_nav_date")})
+            stages.append({"stage": "run_context", "ok": True, "blocked": True, **detail})
+            db.finish_run(conn, run_id, "skipped",
+                          notes=json.dumps(detail, ensure_ascii=False)[:900])
+            say(f"快照 {nav_date} 覆盖证据不合格（{','.join(_ev_codes)}），"
+                f"本轮受控跳过，保留已发布 {published_nav}")
+            return {"status": "controlled_skip", "run_id": run_id, "nav_date": nav_date,
+                    "published_nav_as_of": published_nav,
+                    "reason": "coverage_below_publish_threshold",
+                    "blocked_by": _ev_codes, "stages": stages}
         detail["reason"] = "no_effective_nav_date"
         stages.append({"stage": "run_context", "ok": False, **detail})
         db.finish_run(conn, run_id, "failed",

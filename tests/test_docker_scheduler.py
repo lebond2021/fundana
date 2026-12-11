@@ -152,6 +152,55 @@ class TestHealth(SchedulerBase):
                    last_run_at=time.time() - 3 * 86400, last_exit=0)
         self.assertEqual(self.mod.check_health(), 1)
 
+    # F-96：受控跳过（门禁拦截/无新有效日/等披露）不是技术故障。
+    def test_controlled_skip_is_healthy(self):
+        self._beat(next_run=datetime.now().isoformat(timespec="seconds"),
+                   last_run_at=time.time() - 3600, last_exit=0,
+                   last_outcome="controlled_skip", last_status="skipped",
+                   last_reason="coverage_below_publish_threshold")
+        self.assertEqual(self.mod.check_health(), 0)
+
+    def test_busy_lock_is_healthy(self):
+        self._beat(next_run=datetime.now().isoformat(timespec="seconds"),
+                   last_run_at=time.time() - 3600, last_exit=0,
+                   last_outcome="busy", last_status="locked_out",
+                   last_reason="lock_held")
+        self.assertEqual(self.mod.check_health(), 0)
+
+    def test_technical_failure_is_unhealthy(self):
+        self._beat(next_run=datetime.now().isoformat(timespec="seconds"),
+                   last_run_at=time.time() - 3600, last_exit=1,
+                   last_outcome="failed", last_status="failed",
+                   last_reason="source_failure")
+        self.assertEqual(self.mod.check_health(), 1)
+
+    def test_legacy_heartbeat_without_outcome_still_fails(self):
+        # 旧心跳没有分层字段：保留原判据，并在信息行标 legacy（不静默改历史）
+        self._beat(next_run=datetime.now().isoformat(timespec="seconds"),
+                   last_run_at=time.time() - 3600, last_exit=2)
+        self.assertEqual(self.mod.check_health(), 1)
+
+
+class DailyOutputTest(SchedulerBase):
+    """daily 的 JSON 结果必须被解析出 status/reason/blocked_by（F-96 的前提）。"""
+
+    def test_parse_daily_output_takes_last_object(self):
+        text = ('progress line\n{"status": "skipped", "reason":'
+                ' "coverage_below_publish_threshold", "blocked_by": ["due_coverage_below_97"]}\n')
+        out = self.mod.parse_daily_output(text)
+        self.assertEqual(out["status"], "skipped")
+        self.assertEqual(out["blocked_by"], ["due_coverage_below_97"])
+
+    def test_parse_daily_output_empty(self):
+        self.assertEqual(self.mod.parse_daily_output(""), {})
+        self.assertEqual(self.mod.parse_daily_output(None), {})
+
+    def test_classify_outcome_maps_status(self):
+        self.assertEqual(self.mod.classify_outcome("skipped")["outcome"],
+                         "controlled_skip")
+        self.assertEqual(self.mod.classify_outcome("failed")["outcome"], "failed")
+        self.assertEqual(self.mod.classify_outcome("success")["outcome"], "success")
+
 
 class ExitHandoverTest(SchedulerBase):
     """手工补跑成功后，心跳里的 exit=1 必须被清掉（否则健康页永远红）。"""
