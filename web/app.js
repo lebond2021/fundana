@@ -1326,175 +1326,297 @@ function riskTitle(r) {
   return parts.join("；") || "无风险旗标";
 }
 
-function riskBadge(r) {
+function riskInner(r) {
   var s = r.risk_status;
   var title = riskTitle(r);
   if (s === "block" || r.risk_blocked) {
-    return '<td class="small"><span class="badge bad" title="' + esc("已因独立风险门退出正式榜；" + title) + '">拦截</span></td>';
+    return '<span class="badge bad" title="' + esc("已因独立风险门退出正式榜；" + title) + '">拦截</span>';
   }
   if (s === "watch") {
-    return '<td class="small"><span class="badge warn" title="' + esc(title || "有观察项") + '">关注</span></td>';
+    return '<span class="badge warn" title="' + esc(title || "有观察项") + '">关注</span>';
   }
   if (s === "unknown") {
-    return '<td class="small"><span class="badge warn" title="' + esc("持仓数据不足，不能证明集中度安全；" + title) + '">未知</span></td>';
+    return '<span class="badge warn" title="' + esc("持仓数据不足，不能证明集中度安全；" + title) + '">未知</span>';
   }
-  if (s === "ok") return '<td class="small"><span class="badge good" title="' + esc(title) + '">通过</span></td>';
-  return '<td class="small"><span class="muted">—</span></td>';
+  if (s === "ok") return '<span class="badge good" title="' + esc(title) + '">通过</span>';
+  return '<span class="muted">—</span>';
 }
 
-/* UI-03：核心列默认可见，其余列折叠到「全部列」开关；不删除任何一列。
-   12 个核心列：排名 / 代码 / 名称 / 风格 / 近一年年化 / 近一年最大回撤 /
-   Sharpe / Sortino / Calmar / 费率 / 可申购 / 所在榜单。 */
+function riskBadge(r) { return '<td class="small">' + riskInner(r) + "</td>"; }
+
+/* UI-03 / F-91（Stage 6.14）：榜单列的**唯一来源**。
+   表头、单元格、格式、排序键、可见性、列计数全部由 RANK_COLUMN_SPECS 派生。
+   旧实现表头用 th()/sortTh() 拼一遍、单元格用 td()/cell() 再拼一遍，两处各写一份
+   核心列标记：annual_1y 的表头是 core=true，而 cell() 固定传 core=false，于是折叠
+   模式（.cols-compact）隐藏了收益单元格却保留表头，整行从「近1年年化」起左移一列
+   （472007 的 0.15% 其实是回撤，2.93 是 Sharpe，10.00* 是 Sortino，19.43 是 Calmar）。
+   现在一个 spec 同时决定表头与单元格的 class，结构上不可能再错位。 */
+var RANK_CORE_KEYS = ["idx", "rank", "code", "name", "style", "annual_1y", "mdd",
+  "sharpe", "sortino", "calmar", "fee", "buyable", "board"];
+
 function rankColsPref() {
   try { return localStorage.getItem("fundana.rankAllCols") === "1"; } catch (e) { return false; }
 }
 function saveRankColsPref(v) {
   try { localStorage.setItem("fundana.rankAllCols", v ? "1" : "0"); } catch (e) { /* 隐私模式忽略 */ }
 }
+/* 按钮文字表达「当前视图」，不是「点击后会做什么」；aria-pressed 同步给读屏。 */
+function syncRankColsButton(visible, total) {
+  var btn = document.getElementById("col-toggle");
+  if (!btn) return;
+  btn.textContent = state.rankAllCols ? "核心视图" : "全部字段";
+  btn.setAttribute("aria-pressed", state.rankAllCols ? "true" : "false");
+  btn.title = state.rankAllCols
+    ? "当前显示全部字段（" + visible + "/" + total + " 列）；点击回到核心视图"
+    : "当前是核心视图（" + visible + "/" + total + " 列）；点击展开全部字段，不删除任何列";
+}
 function toggleRankCols() {
   state.rankAllCols = !state.rankAllCols;
   saveRankColsPref(state.rankAllCols);
-  var btn = document.getElementById("col-toggle");
-  if (btn) {
-    btn.textContent = state.rankAllCols ? "核心列" : "全部列";
-    btn.title = state.rankAllCols ? "收起非常用列，只保留 12 个核心列" : "展开全部列（不删除任何列）";
-  }
+  syncRankColsButton(RANK_CORE_KEYS.length, RANK_COLUMN_SPECS.length);
   loadRankings();
 }
 
 /* 可申购：榜单接口没有申赎状态时显示「未提供」，不猜、不映射成正常/可买。 */
-function buyableCell(r) {
+function buyableInner(r) {
   var st = r.buyable_state || r.purchase_status;
-  if (!st) {
-    return '<td class="small" data-col="buyable" title="榜单接口未返回申赎状态；以基金详情页的当日申赎快照为准">' +
-      '<span class="muted">未提供</span></td>';
-  }
+  if (!st) return {
+    html: '<span class="muted">未提供</span>',
+    title: "榜单接口未返回申赎状态；以基金详情页的当日申赎快照为准",
+  };
   var cls = st === "confirmed_yes" ? "good" : (st === "confirmed_no" ? "bad" : "warn");
-  return '<td class="small" data-col="buyable"><span class="badge ' + cls + '">' +
-    esc(r.buyable_label || labelOf("buyable", st, st)) + "</span></td>";
+  return {
+    html: '<span class="badge ' + cls + '">' + esc(r.buyable_label || labelOf("buyable", st, st)) + "</span>",
+    title: "申赎快照日 " + (r.buyable_as_of || "—") + "；状态 " + st,
+  };
+}
+
+/* 区间列：annual=true 时显示年化（小数→%），否则显示区间累计收益（接口已是百分点）。 */
+function rankPeriodCell(ctx, total, ann) {
+  var v = ctx.annual ? (ann == null ? null : ann * 100) : total;
+  var txt = ctx.annual ? (ann == null ? "—" : signPctDec(ann)) : signPctPoint(total);
+  return { cls: "num " + trendCls(v), html: txt };
+}
+
+function rankPeriodLabel(ctx, base) {
+  return ctx.annual ? base + "年化" : base + "收益";
+}
+
+function rankPeriodTitle(ctx) {
+  return ctx.annual
+    ? "按 365 天窗口年化；不足一年按实际天数外推，长窗口收益会被放大"
+    : "区间累计收益，未年化；Sharpe/Sortino/Calmar 与回撤不受口径切换影响";
+}
+
+var RANK_COLUMN_SPECS = [
+  { key: "idx", label: "#", cls: "num", core: true, sticky: true,
+    title: "当前视图的行序（不是名次）",
+    cell: function (r, i, ctx) { return { html: String(ctx.from + i + 1) }; } },
+  { key: "rank", label: "名次", cls: "num", core: true, sortable: true,
+    when: function (ctx) { return ctx.showRank; },
+    title: "本轮官方名次：同家族去重后保留真实跳号",
+    cell: function (r) { return { html: r.rank == null ? "—" : String(r.rank) }; } },
+  { key: "cmp", label: "比", cls: "num", core: false,
+    title: "加入对比（最多 3 只）",
+    cell: function (r) {
+      var on = state.compareCodes.indexOf(r.fcode) >= 0;
+      return { html: '<input type="checkbox" class="cmp" ' + (on ? "checked" : "") +
+        ' onclick="event.stopPropagation();toggleCompare(\'' + esc(r.fcode) + '\')" title="加入对比（最多 3 只）">' };
+    } },
+  { key: "star", label: "", cls: "", core: false, title: "加入自选",
+    cell: function (r) { return { html: starBtn(r.fcode) }; } },
+  { key: "code", label: "代码", cls: "mono", core: true, sortable: true, sticky: true,
+    cell: function (r) { return { html: esc(r.fcode) }; } },
+  { key: "name", label: "名称", cls: "nm", core: true, sortable: true,
+    cell: function (r) {
+      var fam = r.family_members > 1
+        ? ' <span class="badge mini" title="同一家族本轮入榜的份额数">同家族 ' + r.family_members + " 只</span>"
+        : "";
+      return { html: esc(r.name) + fam };
+    } },
+  { key: "nav_date", label: "净值日期", cls: "mono small dt", core: false, sortable: true,
+    cell: function (r) {
+      return { html: esc((r.nav_date || "").slice(5) || "—"), title: r.nav_date || "" };
+    } },
+  { key: "metric_date", label: "指标日", cls: "num mono small dt", core: false,
+    title: "365 天指标截止日；早于有效净值日说明该基金指标还没跟上",
+    cell: function (r) {
+      var cls = "mono small dt" + (r.metric_stale ? " down" : "");
+      var html = esc((r.metric_end_date || "").slice(5) || "—") +
+        (r.metric_stale ? ' <span class="badge warn">旧</span>' : "");
+      return { cls: cls, html: html,
+        title: r.metric_stale ? "指标截止日早于本轮有效净值日" : "365 天指标截止日" };
+    } },
+  { key: "day_pct", label: "日涨跌", cls: "num", core: false, sortable: true,
+    cell: function (r) { return { cls: "num " + trendCls(r.day_pct), html: signPctPoint(r.day_pct) }; } },
+  { key: "formal_score", label: "正式分", cls: "num", core: false, sortable: true,
+    cell: function (r) { return { html: fmtNum(r.formal_score) }; } },
+  { key: "rank_score", label: "排序分", cls: "num", core: false, sortable: true,
+    cell: function (r) { return { html: fmtNum(r.rank_score) }; } },
+  { key: "long_score", label: "长期分", cls: "num", core: false, sortable: true,
+    cell: function (r) { return { html: fmtNum(r.long_score) }; } },
+  { key: "style", label: "风格", cls: "", core: true, sortable: true,
+    cell: function (r) {
+      return { html: '<span class="badge">' + esc(r.style_label || labelOf("styles", r.style_code)) + "</span>" };
+    } },
+  { key: "ret_1w", label: function (ctx) { return rankPeriodLabel(ctx, "近1周"); },
+    cls: "num", core: false, sortable: true,
+    title: function (ctx) { return rankPeriodTitle(ctx); },
+    cell: function (r, i, ctx) { return rankPeriodCell(ctx, r.ret_1w_pct, r.annual_1w_dec); } },
+  { key: "ret_1m", label: function (ctx) { return rankPeriodLabel(ctx, "近1月"); },
+    cls: "num", core: false, sortable: true,
+    title: function (ctx) { return rankPeriodTitle(ctx); },
+    cell: function (r, i, ctx) { return rankPeriodCell(ctx, r.ret_1m_pct, r.annual_1m_dec); } },
+  { key: "ret_3m", label: function (ctx) { return rankPeriodLabel(ctx, "近3月"); },
+    cls: "num", core: false, sortable: true,
+    title: function (ctx) { return rankPeriodTitle(ctx); },
+    cell: function (r, i, ctx) { return rankPeriodCell(ctx, r.ret_3m_pct, r.annual_3m_dec); } },
+  { key: "ret_6m", label: function (ctx) { return rankPeriodLabel(ctx, "近6月"); },
+    cls: "num", core: false, sortable: true,
+    title: function (ctx) { return rankPeriodTitle(ctx); },
+    cell: function (r, i, ctx) { return rankPeriodCell(ctx, r.ret_6m_pct, r.annual_6m_dec); } },
+  { key: "annual_1y", label: function (ctx) { return rankPeriodLabel(ctx, "近1年"); },
+    cls: "num", core: true, sortable: true,
+    title: function (ctx) { return rankPeriodTitle(ctx); },
+    cell: function (r, i, ctx) { return rankPeriodCell(ctx, r.ret_1y_pct, r.annual_1y); } },
+  { key: "mdd", label: "1年最大回撤", cls: "num", core: true, sortable: true,
+    cell: function (r) { return { html: fmtPct(r.mdd_1y) }; } },
+  { key: "sharpe", label: "Sharpe", cls: "num", core: true, sortable: true,
+    cell: function (r) { return { html: fmtCap(r.sharpe_1y, 5) }; } },
+  { key: "sortino", label: "Sortino", cls: "num", core: true, sortable: true,
+    cell: function (r) { return { html: fmtCap(r.sortino, 10) }; } },
+  { key: "calmar", label: "Calmar", cls: "num", core: true, sortable: true,
+    cell: function (r) { return { html: fmtCap(r.calmar, 20) }; } },
+  { key: "mdd_3y", label: "3年回撤", cls: "num", core: false, sortable: true,
+    cell: function (r) { return { html: fmtPct(r.mdd_3y) }; } },
+  { key: "cov3", label: "3年覆盖", cls: "num", core: false,
+    title: "3 年指标实际覆盖的窗口/3 年；低于 90% 不冒充完整 3 年",
+    cell: function (r) {
+      if (r.coverage_ratio_3y == null) return { html: "—" };
+      var pct = Math.round(r.coverage_ratio_3y * 100) + "%";
+      return { html: r.is_full_3y ? pct : '<span class="muted">' + pct + "</span>" };
+    } },
+  { key: "cov5", label: "5年覆盖", cls: "num", core: false,
+    title: "5 年指标实际覆盖的窗口/5 年；低于 90% 不冒充完整 5 年",
+    cell: function (r) {
+      if (r.coverage_ratio_5y == null) return { html: "—" };
+      var pct = Math.round(r.coverage_ratio_5y * 100) + "%";
+      return { html: r.is_full_5y ? pct : '<span class="muted">' + pct + "</span>" };
+    } },
+  { key: "annual_5y", label: "5年年化", cls: "num", core: false,
+    when: function (ctx) { return ctx.isLong; },
+    title: "5 年年化；为空表示窗口够长但点数不足，不能当 5 年证据",
+    cell: function (r) { return { html: r.annual_5y == null ? "—" : signPctDec(r.annual_5y) }; } },
+  { key: "cmp_metric", label: "可比性", cls: "", core: false,
+    title: "净值曲线是否可与同类按同一把尺子排序",
+    cell: function (r) {
+      if (r.metric_comparable === false) {
+        return { html: '<span class="badge warn" title="' + esc(metricFlagText(r.metric_flags)) + '">不可比</span>' };
+      }
+      return { html: '<span class="muted">—</span>' };
+    } },
+  { key: "risk", label: "风险", cls: "small", core: false,
+    title: "独立风险门：持仓集中度与压力测试；关注/未知只展示，拦截已退出正式榜",
+    cell: function (r) { return { html: riskInner(r) }; } },
+  { key: "worst90", label: "最差90日", cls: "num", core: false, sortable: true,
+    cell: function (r) {
+      return { cls: "num " + trendCls(r.worst_rolling90d), html: signPctPoint(r.worst_rolling90d) };
+    } },
+  { key: "scale", label: "家族规模(亿)", cls: "num", core: false, sortable: true,
+    cell: function (r) { return { html: fmtNum(r.asset_scale_billion) }; } },
+  { key: "share_scale", label: "份额规模(亿)", cls: "num", core: false, sortable: true,
+    cell: function (r) { return { html: fmtNum(r.share_scale_billion) }; } },
+  { key: "mgr", label: "经理最短", cls: "num", core: false,
+    title: "现任经理在本基金的最短任职天数；缺失表示没有任职记录",
+    cell: function (r) {
+      return { html: r.manager_tenure_min_days == null ? "—" : fmtInt(r.manager_tenure_min_days) };
+    } },
+  { key: "fee", label: "费率%（1/3/5年）", cls: "num", core: true, sortable: true,
+    cell: function (r) {
+      var title = "持有 1 年 " + fmtNum(r.cost_1y_pct) + "%；3 年 " + fmtNum(r.cost_3y_pct) +
+        "%；5 年 " + fmtNum(r.cost_5y_pct) + "%；满 1 年赎回费 " + fmtNum(r.redemption_1y_pct) + "%";
+      return { html: fmtNum(r.cost_1y_pct) + " / " + fmtNum(r.cost_3y_pct) + " / " + fmtNum(r.cost_5y_pct), title: title };
+    } },
+  { key: "buyable", label: "可申购", cls: "small", core: true,
+    title: "当日申赎快照；榜单接口未提供时显示「未提供」",
+    cell: function (r) { return buyableInner(r); } },
+  { key: "board", label: "所在榜单", cls: "small", core: true,
+    title: "该行所属榜单（接口 meta.board_label）",
+    cell: function (r, i, ctx) {
+      if (!ctx.boardLabel) return { html: '<span class="muted small" title="接口未返回 board_label">—</span>' };
+      return { html: '<span class="small">' + esc(ctx.boardLabel) + "</span>" };
+    } },
+  { key: "lockup_days", label: "持有期", cls: "small", core: false, sortable: true,
+    cell: function (r) {
+      var txt = r.lockup_days == null ? "无锁定" : (String(r.lockup_label || "") + " " + r.lockup_days + " 天");
+      return { html: esc(txt) };
+    } },
+  { key: "confidence", label: "数据质量", cls: "num", core: false, sortable: true,
+    cell: function (r) { return { html: fmtNum(r.confidence, 1) }; } },
+];
+
+function rankColumnContext(start, showRank, opts) {
+  return {
+    annual: state.periodMode === "annual",
+    isLong: state.board === "bond_long",
+    showRank: !!showRank,
+    from: start || 0,
+    boardLabel: (opts && opts.boardLabel) || "",
+  };
+}
+
+function rankVisibleColumns(ctx) {
+  return RANK_COLUMN_SPECS.filter(function (c) { return !c.when || c.when(ctx); });
+}
+
+/* 列计数由同一份 schema 算出：可见列（含当前榜单才有的列）/ 全部列。 */
+function rankColumnCounts(ctx) {
+  return { visible: rankVisibleColumns(ctx).length, total: RANK_COLUMN_SPECS.length };
 }
 
 function rankTable(rows, start, showRank, opts) {
   if (!rows.length) return notice("暂无数据");
-  var annual = state.periodMode === "annual";
-  var isLong = state.board === "bond_long";
-  var boardLabel = (opts && opts.boardLabel) || "";
-  var from = start || 0;
-  /* core=false 的列统一加 col-extra：默认隐藏，开关打开后显示 */
-  function th(key, label, cls, core, title) {
-    return '<th data-col="' + key + '" class="' + (cls || "") + (core ? "" : " col-extra") + '"' +
+  var ctx = rankColumnContext(start, showRank, opts);
+  var cols = rankVisibleColumns(ctx);
+  var counts = rankColumnCounts(ctx);
+  function headCell(c) {
+    var label = typeof c.label === "function" ? c.label(ctx) : c.label;
+    if (c.sortable) return sortTh(c.key, label, c.cls == null ? null : c.cls, c.core);
+    var title = typeof c.title === "function" ? c.title(ctx) : c.title;
+    return '<th data-col="' + c.key + '" class="' + (c.cls || "") + (c.core ? "" : " col-extra") + '"' +
       (title ? ' title="' + esc(title) + '"' : "") + ">" + label + "</th>";
   }
-  function td(key, cls, inner, core, title) {
-    return '<td data-col="' + key + '" class="' + (cls || "") + (core ? "" : " col-extra") + '"' +
-      (title ? ' title="' + esc(title) + '"' : "") + ">" + inner + "</td>";
+  function bodyCell(c, r, i) {
+    var spec = c.cell ? c.cell(r, i, ctx) : {};
+    var cls = spec.cls != null ? spec.cls : (c.cls || "");
+    if (!c.core) cls = (cls ? cls + " " : "") + "col-extra";
+    return '<td data-col="' + c.key + '" class="' + cls + '"' +
+      (spec.title ? ' title="' + esc(spec.title) + '"' : "") + ">" +
+      (spec.html == null ? "—" : spec.html) + "</td>";
   }
-  function cell(key, total, ann) {
-    var v = annual ? (ann == null ? null : ann * 100) : total;
-    var txt = annual ? (ann == null ? "—" : signPctDec(ann)) : signPctPoint(total);
-    return td(key, "num " + trendCls(v), txt, false);
-  }
-  var rankHead = showRank
-    ? th("rank", "名次", "num", true, "本轮官方名次：同家族去重后保留真实跳号") : "";
-  var head = '<thead><tr>' +
-    th("idx", "#", "num", true, "当前视图行序") + rankHead +
-    th("cmp", "比", "num", false, "加入对比") + th("star", "", "", false) +
-    sortTh("code", "代码", "", true) + sortTh("name", "名称", "", true) +
-    sortTh("nav_date", "净值日期", "", false) +
-    th("metric_date", "指标日", "num", false, "365天指标截止日；早于有效净值日说明该基金指标还没跟上") +
-    sortTh("day_pct", "日涨跌", null, false) +
-    sortTh("formal_score", "正式分", null, false) + sortTh("rank_score", "排序分", null, false) +
-    sortTh("long_score", "长期分", null, false) +
-    sortTh("style", "风格", "", true) +
-    sortTh("ret_1w", "近1周", null, false) + sortTh("ret_1m", "近1月", null, false) +
-    sortTh("ret_3m", "近3月", null, false) + sortTh("ret_6m", "近6月", null, false) +
-    sortTh("annual_1y", "近1年年化", null, true) +
-    sortTh("mdd", "1年最大回撤", null, true) +
-    sortTh("sharpe", "Sharpe", null, true) + sortTh("sortino", "Sortino", null, true) +
-    sortTh("calmar", "Calmar", null, true) +
-    sortTh("mdd_3y", "3年回撤", null, false) +
-    th("cov3", "3年覆盖", "num", false, "3年指标实际覆盖的窗口/3年；低于 90% 不冒充完整 3 年") +
-    th("cov5", "5年覆盖", "num", false, "5年指标实际覆盖的窗口/5年；低于 90% 不冒充完整 5 年") +
-    (isLong ? th("annual_5y", "5年年化", "num", false, "5 年年化；为空表示窗口够长但点数不足，不能当 5 年证据") : "") +
-    th("cmp_metric", "可比性", "", false, "净值曲线是否可与同类按同一把尺子排序") +
-    th("risk", "风险", "", false, "独立风险门：持仓集中度与压力测试；watch/unknown 只展示，block 已退出正式榜") +
-    sortTh("worst90", "最差90日", null, false) +
-    sortTh("scale", "家族规模(亿)", null, false) + sortTh("share_scale", "份额规模(亿)", null, false) +
-    th("mgr", "经理最短", "num", false, "现任经理在本基金的最短任职天数；缺失表示没有任职记录") +
-    sortTh("fee", "费率%（1/3/5年）", null, true) +
-    th("buyable", "可申购", "", true, "当日申赎快照；榜单接口未提供时显示「未提供」") +
-    th("board", "所在榜单", "", true, "该行所属榜单（接口 meta.board_label）") +
-    sortTh("lockup_days", "持有期", null, false) +
-    sortTh("confidence", "数据质量", null, false) + "</tr></thead>";
+  var head = "<thead><tr>" + cols.map(headCell).join("") + "</tr></thead>";
   var body = rows.map(function (r, i) {
-    var boardCell = boardLabel
-      ? '<span class="small">' + esc(boardLabel) + "</span>"
-      : '<span class="muted small" title="接口未返回 board_label">—</span>';
-    var cov3 = r.coverage_ratio_3y == null ? "—" :
-      (r.is_full_3y ? "" : '<span class="muted">') + Math.round(r.coverage_ratio_3y * 100) + "%" +
-      (r.is_full_3y ? "" : "</span>");
-    var cov5 = r.coverage_ratio_5y == null ? "—" :
-      (r.is_full_5y ? "" : '<span class="muted">') + Math.round(r.coverage_ratio_5y * 100) + "%" +
-      (r.is_full_5y ? "" : "</span>");
-    var feeTitle = "持有1年 " + fmtNum(r.cost_1y_pct) + "%；3年 " + fmtNum(r.cost_3y_pct) +
-      "%；5年 " + fmtNum(r.cost_5y_pct) + "%；满1年赎回费 " + fmtNum(r.redemption_1y_pct) + "%";
-    var lockTxt = r.lockup_days == null ? "无锁定" : (String(r.lockup_label || "") + " " + r.lockup_days + " 天");
-    return '<tr class="clickable" onclick="location.hash=\'#/fund/' + esc(r.fcode) + '\'">' +
-      td("idx", "num", from + i + 1, true) +
-      (showRank ? td("rank", "num", r.rank == null ? "—" : r.rank, true) : "") +
-      cmpBox(r.fcode, "col-extra") +
-      td("star", "", starBtn(r.fcode), false) +
-      td("code", "mono", esc(r.fcode), true) +
-      td("name", "nm", esc(r.name) + (r.family_members > 1
-        ? ' <span class="badge mini" title="同一家族本轮入榜的份额数">同家族 ' + r.family_members + " 只</span>" : ""), true) +
-      td("nav_date", "mono small dt", esc((r.nav_date || "").slice(5) || "—"), false, r.nav_date || "") +
-      td("metric_date", "mono small dt" + (r.metric_stale ? " down" : ""),
-        esc((r.metric_end_date || "").slice(5) || "—") +
-        (r.metric_stale ? ' <span class="badge warn">旧</span>' : ""), false,
-        r.metric_stale ? "指标截止日早于本轮有效净值日" : "365天指标截止日") +
-      td("day_pct", "num " + trendCls(r.day_pct), signPctPoint(r.day_pct), false) +
-      td("formal_score", "num", fmtNum(r.formal_score), false) +
-      td("rank_score", "num", fmtNum(r.rank_score), false) +
-      td("long_score", "num", fmtNum(r.long_score), false) +
-      td("style", "", '<span class="badge">' + esc(r.style_label || labelOf("styles", r.style_code)) + "</span>", true) +
-      cell("ret_1w", r.ret_1w_pct, r.annual_1w_dec) +
-      cell("ret_1m", r.ret_1m_pct, r.annual_1m_dec) +
-      cell("ret_3m", r.ret_3m_pct, r.annual_3m_dec) +
-      cell("ret_6m", r.ret_6m_pct, r.annual_6m_dec) +
-      cell("annual_1y", r.ret_1y_pct, r.annual_1y) +
-      td("mdd", "num", fmtPct(r.mdd_1y), true) +
-      td("sharpe", "num", fmtCap(r.sharpe_1y, 5), true) +
-      td("sortino", "num", fmtCap(r.sortino, 10), true) +
-      td("calmar", "num", fmtCap(r.calmar, 20), true) +
-      td("mdd_3y", "num", fmtPct(r.mdd_3y), false) +
-      td("cov3", "num", cov3, false) +
-      td("cov5", "num", cov5, false) +
-      (isLong ? td("annual_5y", "num", r.annual_5y == null ? "—" : signPctDec(r.annual_5y), false) : "") +
-      td("cmp_metric", "small", r.metric_comparable === false
-        ? '<span class="badge warn" title="' + esc(metricFlagText(r.metric_flags)) + '">不可比</span>'
-        : '<span class="muted">—</span>', false) +
-      riskBadge(r).replace('<td class="small"', '<td class="small col-extra"') +
-      td("worst90", "num " + trendCls(r.worst_rolling90d), signPctPoint(r.worst_rolling90d), false) +
-      td("scale", "num", fmtNum(r.asset_scale_billion), false) +
-      td("share_scale", "num", fmtNum(r.share_scale_billion), false) +
-      td("mgr", "num", r.manager_tenure_min_days == null ? "—" : fmtInt(r.manager_tenure_min_days), false) +
-      td("fee", "num", fmtNum(r.cost_1y_pct) + " / " + fmtNum(r.cost_3y_pct) + " / " + fmtNum(r.cost_5y_pct), true, feeTitle) +
-      buyableCell(r) +
-      td("board", "small", boardCell, true) +
-      td("lockup_days", "small", esc(lockTxt), false) +
-      td("confidence", "num", fmtNum(r.confidence, 1), false) + "</tr>";
+    return '<tr class="clickable" data-fcode="' + esc(r.fcode) + '" data-row="' + i +
+      '" onclick="location.hash=\'#/fund/' + esc(r.fcode) + '\'">' +
+      cols.map(function (c) { return bodyCell(c, r, i); }).join("") + "</tr>";
   }).join("");
+  var modeCn = ctx.annual ? "年化" : "区间收益";
+  var caption = "当前视图显示 " + counts.visible + " / 共 " + counts.total + " 列" +
+    (state.rankAllCols ? "（全部字段）" : "（核心列；其余列用「全部字段」展开，不删除任何列）") +
+    "；收益口径：" + modeCn +
+    (ctx.annual
+      ? "（近 1 周…近 6 月按 365 天窗口年化，短窗口会被放大；Sharpe/Sortino/Calmar 与回撤不受影响）"
+      : "（区间累计，未年化；Sharpe/Sortino/Calmar 与回撤不受影响）") +
+    "；点表头可排序" + (ctx.showRank ? "，# 是当前视图行序、名次是本轮官方排名（同家族去重后会跳号）" : "") +
+    "；回撤与最差 90 日是该区间内的最大跌幅，绿字表示下跌" +
+    (ctx.isLong ? "；长期核心（观察）是影子榜，不是买入建议" : "") +
+    "；3/5 年覆盖 &lt;90% 以灰色显示，表示该窗口不完整；份额规模是当前份额，不是家族汇总" +
+    "；“不可比”指摊余成本定开、零风险净值、稀疏或过期净值，这类曲线不参与分位排序" +
+    "；“风险”来自独立风险门，拦截表示已退出正式榜，关注/未知只提示、不改变收益分。";
+  syncRankColsButton(counts.visible, counts.total);
   return '<div class="table-wrap' + (state.rankAllCols ? "" : " cols-compact") + '"><table>' +
-    head + '<tbody>' + body + '</tbody></table></div>' +
-    '<p class="muted small">默认只显示 12 个核心列（排名 / 代码 / 名称 / 风格 / 近一年年化 / 近一年最大回撤 / Sharpe / Sortino / Calmar / 费率 / 可申购 / 所在榜单），' +
-    '其余列用「全部列」展开，不会删除任何列；首列与代码列固定，其余列横向滚动。' +
-    '点表头可排序；# 是当前视图的行序' +
-    (showRank ? '，名次是本轮官方排名（同家族去重后会跳号）' : '') +
-    '；回撤与最差 90 日是该区间内的最大跌幅，绿字表示下跌；' +
-    (isLong ? '长期核心（观察）按长期分排序，5 年覆盖 ≥60% 且 5 年年化非空；它是影子榜，不是买入建议；' : '') +
-    '3/5 年覆盖 &lt;90% 时以灰色显示，表示该行对应窗口不是完整窗口；份额规模是当前份额，不是家族汇总；' +
-    '“不可比”指摊余成本定开、零风险净值、稀疏或过期净值，这类曲线不参与分位排序；' +
-    '“风险”来自独立风险门，拦截表示已退出正式榜，关注/未知只提示、不改变收益分。</p>';
+    head + "<tbody>" + body + "</tbody></table></div>" +
+    '<p class="muted small rank-caption">' + caption + "</p>";
 }
 
 /* ── 榜单 ───────────────────────────────────────────── */
@@ -1626,12 +1748,12 @@ async function renderRankings() {
         ' onchange="setDedupe(this.checked)"> 同家族只显示一只</label>' +
       '<span class="sep"></span>' +
       (state.board === "bond_enhanced_watch" ? "" :
-        '<button class="ghost" id="col-toggle" onclick="toggleRankCols()" title="' +
-          (state.rankAllCols ? "收起非常用列，只保留 12 个核心列" : "展开全部列（不删除任何列）") +
-        '">' + (state.rankAllCols ? "核心列" : "全部列") + '</button>' +
+        '<button class="ghost" id="col-toggle" aria-pressed="' + (state.rankAllCols ? "true" : "false") +
+        '" onclick="toggleRankCols()" title="切换核心视图 / 全部字段（不删除任何列）">' +
+        (state.rankAllCols ? "核心视图" : "全部字段") + '</button>' +
         '<span class="sep"></span>') +
       (state.board === "bond_enhanced_watch" ? "" :
-        '<button class="ghost" onclick="exportRankingsCsv()" title="导出当前筛选与排序下的全部行（最多 5000 行）">导出 CSV</button>') +
+        '<button class="ghost" onclick="exportRankingsCsv()" title="按当前筛选与排序导出全部行（最多 5000 行、全部字段，单位见表头；与屏幕上的核心列不是一一对应）">导出 CSV（全部字段）</button>') +
       '<span class="sep"></span>' +
       '<span class="muted" id="rank-meta"></span>' +
       '<span class="sep"></span>' +
@@ -1653,38 +1775,27 @@ function setSortKey(v) {
 
 /* 宽表（31 列）可读性：列数提示 + 横向滚动 + 代码/名称列粘住（偏移按实际列宽算） */
 function decorateRankTable(body) {
-  const wrap = body.querySelector(".table-wrap");
-  const table = body.querySelector("table");
+  var wrap = body.querySelector(".table-wrap");
+  var table = body.querySelector("table");
   if (!wrap || !table) return;
   wrap.classList.add("scroll-x");
-  const ths = Array.prototype.slice.call(table.querySelectorAll("thead th"));
-  /* UI-03：固定首列（#/名次）与代码列；折叠列宽度为 0，偏移累加时自然跳过。 */
-  const idxs = [];
-  if (ths.length) idxs.push(0);
-  ths.forEach(function (th, i) {
-    if (th.getAttribute("data-col") === "code" && i !== 0) idxs.push(i);
-  });
-  let left = 0;
-  idxs.forEach(function (ci, n) {
-    const w = ths[ci].getBoundingClientRect().width;
-    const sel = "thead th:nth-child(" + (ci + 1) + "), tbody td:nth-child(" + (ci + 1) + ")";
-    Array.prototype.forEach.call(table.querySelectorAll(sel), function (el) {
-      el.classList.add("sticky-col");
-      el.style.left = left + "px";
-      if (n === idxs.length - 1) el.classList.add("edge");
-    });
+  /* 固定列按 data-col 定位，不按 nth-child 猜序号：折叠列被 display:none 后
+     列序仍然稳定，也不会因为新增/删减列而错位。 */
+  var keys = ["idx", "code"];
+  var left = 0;
+  keys.forEach(function (key, n) {
+    var head = table.querySelector('thead th[data-col="' + key + '"]');
+    if (!head || head.offsetParent === null) return;
+    var w = head.getBoundingClientRect().width;
+    Array.prototype.forEach.call(
+      table.querySelectorAll('thead th[data-col="' + key + '"], tbody td[data-col="' + key + '"]'),
+      function (el) {
+        el.classList.add("sticky-col");
+        el.style.left = left + "px";
+        if (n === keys.length - 1) el.classList.add("edge");
+      });
     left += w;
   });
-  const total = ths.length;
-  const visible = ths.filter(function (th) { return !th.classList.contains("col-extra"); }).length;
-  if (wrap.scrollWidth - wrap.clientWidth > 4) {
-    const hint = document.createElement("p");
-    hint.className = "col-hint small muted";
-    hint.textContent = "显示 " + visible + " / 共 " + total + " 列" +
-      (visible < total ? "（可用「全部列」展开）" : "") +
-      "，可横向滚动（首列 / 代码列已固定）";
-    wrap.parentNode.insertBefore(hint, wrap);
-  }
 }
 
 

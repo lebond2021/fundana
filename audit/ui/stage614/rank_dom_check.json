@@ -1,0 +1,92 @@
+{
+  "generated_at": "2026-12-11T11:37:40.513Z",
+  "upstream": "http://127.0.0.1:8091",
+  "modes": {
+    "desktop_core": {
+      "width": 1440,
+      "height": 900,
+      "compact": true,
+      "header_keys": 35,
+      "header_visible": 12,
+      "rows": 33,
+      "api_rows": 33,
+      "caption": "当前视图显示 35 / 共 37 列（核心列；其余列用「全部字段」展开，不删除任何列）；收益口径：区间收益（区间累计，未年化；Sharpe/Sortino/Calmar 与回撤不受影响）；点表头可排序；回撤与最差 90 日是该区间内的最大跌幅，绿字表示下跌；3/5 年覆盖 <90% 以灰色显示，表示该窗口不完整；份额规",
+      "caption_count_ok": false,
+      "toggle": {
+        "text": "全部字段",
+        "pressed": "false",
+        "title": "当前是核心视图（35/37 列）；点击展开全部字段，不删除任何列"
+      },
+      "first_row_top": 455,
+      "table_top": 419,
+      "mismatches": [],
+      "mismatch_count": 0
+    },
+    "desktop_core_sorted": {
+      "width": 1440,
+      "height": 900,
+      "compact": true,
+      "header_keys": 36,
+      "header_visible": 13,
+      "rows": 33,
+      "api_rows": 33,
+      "caption": "当前视图显示 36 / 共 37 列（核心列；其余列用「全部字段」展开，不删除任何列）；收益口径：区间收益（区间累计，未年化；Sharpe/Sortino/Calmar 与回撤不受影响）；点表头可排序，# 是当前视图行序、名次是本轮官方排名（同家族去重后会跳号）；回撤与最差 90 日是该区间内的最大跌幅，绿字表示下跌；",
+      "caption_count_ok": false,
+      "toggle": {
+        "text": "全部字段",
+        "pressed": "false",
+        "title": "当前是核心视图（36/37 列）；点击展开全部字段，不删除任何列"
+      },
+      "first_row_top": 455,
+      "table_top": 419,
+      "mismatches": [],
+      "mismatch_count": 0
+    },
+    "desktop_all": {
+      "width": 1440,
+      "height": 900,
+      "compact": false,
+      "header_keys": 36,
+      "header_visible": 36,
+      "rows": 33,
+      "api_rows": 33,
+      "caption": "当前视图显示 36 / 共 37 列（全部字段）；收益口径：区间收益（区间累计，未年化；Sharpe/Sortino/Calmar 与回撤不受影响）；点表头可排序，# 是当前视图行序、名次是本轮官方排名（同家族去重后会跳号）；回撤与最差 90 日是该区间内的最大跌幅，绿字表示下跌；3/5 年覆盖 <90% 以灰色显示，",
+      "caption_count_ok": false,
+      "toggle": {
+        "text": "核心视图",
+        "pressed": "true",
+        "title": "当前显示全部字段（36/37 列）；点击回到核心视图"
+      },
+      "first_row_top": 455,
+      "table_top": 419,
+      "mismatches": [],
+      "mismatch_count": 0
+    },
+    "mobile_core": {
+      "width": 390,
+      "height": 844,
+      "compact": true,
+      "header_keys": 35,
+      "header_visible": 12,
+      "rows": 33,
+      "api_rows": 33,
+      "caption": "当前视图显示 35 / 共 37 列（核心列；其余列用「全部字段」展开，不删除任何列）；收益口径：区间收益（区间累计，未年化；Sharpe/Sortino/Calmar 与回撤不受影响）；点表头可排序；回撤与最差 90 日是该区间内的最大跌幅，绿字表示下跌；3/5 年覆盖 <90% 以灰色显示，表示该窗口不完整；份额规",
+      "caption_count_ok": false,
+      "toggle": {
+        "text": "全部字段",
+        "pressed": "false",
+        "title": "当前是核心视图（35/37 列）；点击展开全部字段，不删除任何列"
+      },
+      "first_row_top": 811,
+      "table_top": 774,
+      "mismatches": [],
+      "mismatch_count": 0
+    }
+  },
+  "mobile_first_screen": {
+    "viewport_h": 844,
+    "table_top": 774,
+    "first_row_top": 811,
+    "row_visible_in_viewport": true
+  }
+}
