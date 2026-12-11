@@ -53,6 +53,63 @@ function fmtCap(n, cap, d = 2) {
 }
 
 
+/* ── 覆盖证据（coverage）统一口径：F-78 ─────────────────
+   /api/v1/overview.data.coverage、/publications/current.meta.coverage、
+   /coverage/status.data 同构；coverage 缺失（旧镜像）才降级到 nav 旧口径。 */
+var COVERAGE_STATUS_CN = {
+  qualified: "合格", stale_evidence: "证据过期", unqualified: "不合格", unverified: "证据未就绪",
+};
+var COVERAGE_BLOCKED_CN = {
+  coverage_date_mismatch: "覆盖证据与净值日不一致",
+  coverage_gate_failed: "覆盖未达门槛",
+  coverage_evidence_missing: "无冻结覆盖证据",
+  coverage_denominator_mismatch: "分母不可对账",
+  coverage_business_date_regression: "业务日回退",
+  coverage_target_after_business_date: "目标日超出业务日",
+};
+const coveragePct = (b) => (b && b.pct != null ? fmtNum(b.pct, 1) + "%" : "—");
+function coverageBlockedText(cov) {
+  const codes = (cov && cov.blocked_by) || [];
+  const txt = codes.map((c) => COVERAGE_BLOCKED_CN[c] || c);
+  return txt.length ? "（" + txt.join("；") + "）" : "";
+}
+/* 返回 { text, title, legacy, status }：text 走 textContent，title 走 hover。 */
+function coverageParts(cov, legacy) {
+  const lg = legacy || {};
+  const lgDate = lg.nav_as_of || lg.effective_date || lg.last_date || null;
+  const c = cov && cov.status ? cov : null;
+  if (!c) {
+    let t = "净值日 " + (lgDate || "—");
+    if (lg.coverage_pct != null) t += "（覆盖 " + fmtNum(lg.coverage_pct, 1) + "%）";
+    return { text: t + " · 状态：证据未就绪 · 历史口径（待证据）", legacy: true, status: "unverified",
+      title: "后端未返回 coverage 结构，暂按 nav.effective_date / coverage_pct 旧口径显示；部署后自动切换" };
+  }
+  let title = "evidence_id " + String(c.evidence_id || "—").slice(0, 8) +
+    " · 状态 " + (c.status || "—") + (c.generation == null ? "" : " · generation " + c.generation);
+  if (c.note) title += " · " + c.note;
+  if (c.qualified === true || c.status === "qualified") {
+    return { text: "正式净值日 " + (c.nav_as_of || "—") + " · 覆盖 " + coveragePct(c.full_88) +
+      "（到期 " + coveragePct(c.due_97) + "）· 状态：合格", legacy: false, status: "qualified", title: title };
+  }
+  return { text: "正式净值日 " + (c.nav_as_of || "—") + " · 状态：" +
+    (COVERAGE_STATUS_CN[c.status] || c.status) + coverageBlockedText(c),
+    legacy: false, status: c.status, title: title };
+}
+function coverageHtml(parts) {
+  return '<span class="' + (parts.legacy ? "muted" : "") + '" title="' + esc(parts.title) + '">' +
+    esc(parts.text) + "</span>";
+}
+/* 榜单 meta 没有 coverage，单独取一次并缓存（404 时留 null，页面降级） */
+var _coverageCache;
+async function getCoverage() {
+  if (_coverageCache !== undefined) return _coverageCache;
+  try {
+    const res = await api("/coverage/status");
+    _coverageCache = (res && res.data) || null;
+  } catch (e) { _coverageCache = null; }
+  return _coverageCache;
+}
+
 /* 涨跌语义：中国习惯红涨绿跌，正值加 + 号。 */
 const trendCls = (v) => (v == null || Number.isNaN(Number(v)) ? "" : (Number(v) > 0 ? "up" : (Number(v) < 0 ? "down" : "")));
 const signPctDec = (v, d = 2) => (v == null ? "—" : (Number(v) > 0 ? "+" : "") + (Number(v) * 100).toFixed(d) + "%");
@@ -895,11 +952,8 @@ async function renderOverview() {
   const nav = ov.nav || {};
   const fresh = ov.freshness || {};
   const metricAsOf = (fresh.metric || {}).metric_as_of;
-  var dateText = esc(nav.effective_date || nav.last_date || "—");
-  if (nav.coverage_pct != null) dateText += "（覆盖 " + fmtNum(nav.coverage_pct, 1) + "%）";
-  if (nav.partial_latest) {
-    dateText += " · 最新 " + esc(nav.max_date || "—") + " 仅 " + fmtNum(nav.max_coverage_pct, 1) + "%";
-  }
+  /* 口径统一：只认 coverage 结构，三个日期不再打架（F-78） */
+  const covParts = coverageParts(ov.coverage || (pub.data && pub.data.meta && pub.data.meta.coverage), nav);
   const st = stRes.data;
   const mk = (mkRes && mkRes.data) || null;
   const boards = ov.boards || {};
@@ -916,7 +970,7 @@ async function renderOverview() {
     '<div class="hero"><div class="hero-main">' +
       '<div class="hero-kicker">债券型基金研究台</div>' +
       '<h1>全市场债券基金，先看横截面再看个体</h1>' +
-      '<p class="sub">候选池 ' + fmtInt(ov.funds) + ' 只 · 数据截止 ' + dateText +
+      '<p class="sub">候选池 ' + fmtInt(ov.funds) + ' 只 · ' + coverageHtml(covParts) +
       (metricAsOf ? ' · 指标日 ' + esc(metricAsOf) : '') +
       ' · ' + esc(ov.screen_run ? ov.screen_run.run_id : "无筛选运行") + ' · ' + esc(gen) + '</p>' +
       '<div class="hero-stats">' +
@@ -1062,9 +1116,10 @@ function sortTh(key, label, cls) {
   var cls2 = cls == null ? "num" : cls;
   var hint = "点击排序；按住 Shift 点击可追加为第二/第三排序键";
   if (!sortable) {
-    return '<th class="' + cls2 + '" title="' + esc(tip) + '">' + label + infoBtn(key) + "</th>";
+    return '<th class="' + cls2 + '" data-col="' + key + '" title="' + esc(tip) + '">' + label + infoBtn(key) + "</th>";
   }
-  return '<th class="' + cls2 + ' sortable' + (on ? " sorted" : "") + '" title="' + esc(tip) +
+  return '<th class="' + cls2 + ' sortable' + (on ? " sorted" : "") + '" data-col="' + key +
+    '" title="' + esc(tip) +
     '" onclick="setSort(\'' + key + '\', event)">' + label + arrow + badge + infoBtn(key) + "</th>";
 }
 function setSort(key, ev) {
@@ -1259,8 +1314,7 @@ async function renderTracker() {
     '<h1>跟踪榜</h1><p class="sub">以<strong>交易日</strong>为单位累积：一个交易日只记一份快照，' +
     '同一天重跑采集、重算指标后重新发布，以当天最后一次发布为准，不会把同一天算成多次。' +
     '新增 / 退出 / 回流按相邻两个交易日比对。频率 = 出现次数 ÷ 已记交易日数；' +
-    '目前只积累了 1 个交易日，所以首批基金的出现次数都是 1、频率都是 100%——' +
-    '它会随着每个交易日发布而变得有区分度。</p>' +
+    '随每个交易日发布累积，当前交易日数与出现次数见下方统计卡。</p>' +
     '<div class="grid cols-4" id="trk-cards"></div>' +
     '<div class="toolbar"><span id="trk-meta" class="muted small"></span>' +
     '<label class="small"><input type="checkbox" id="trk-exited" onchange="loadTracker()"> 含已退出</label></div>' +
@@ -1402,6 +1456,38 @@ function setSortKey(v) {
   setSortSpec([{ key: parts[0], order: parts[1] || "desc" }]);
 }
 
+/* 宽表（31 列）可读性：列数提示 + 横向滚动 + 代码/名称列粘住（偏移按实际列宽算） */
+function decorateRankTable(body) {
+  const wrap = body.querySelector(".table-wrap");
+  const table = body.querySelector("table");
+  if (!wrap || !table) return;
+  wrap.classList.add("scroll-x");
+  const ths = Array.prototype.slice.call(table.querySelectorAll("thead th"));
+  const idxs = [];
+  ths.forEach(function (th, i) {
+    const k = th.getAttribute("data-col");
+    if (k === "code" || k === "name") idxs.push(i);
+  });
+  let left = 0;
+  idxs.forEach(function (ci, n) {
+    const w = ths[ci].getBoundingClientRect().width;
+    const sel = "thead th:nth-child(" + (ci + 1) + "), tbody td:nth-child(" + (ci + 1) + ")";
+    Array.prototype.forEach.call(table.querySelectorAll(sel), function (el) {
+      el.classList.add("sticky-col");
+      el.style.left = left + "px";
+      if (n === idxs.length - 1) el.classList.add("edge");
+    });
+    left += w;
+  });
+  if (wrap.scrollWidth - wrap.clientWidth > 4) {
+    const hint = document.createElement("p");
+    hint.className = "col-hint small muted";
+    hint.textContent = "共 " + ths.length + " 列，可横向滚动" +
+      (idxs.length ? "（代码 / 名称列已固定）" : "");
+    wrap.parentNode.insertBefore(hint, wrap);
+  }
+}
+
 async function loadRankings() {
   const body = document.getElementById("rank-body");
   if (!body) return;
@@ -1420,7 +1506,9 @@ async function loadRankings() {
     const el = document.getElementById("rank-meta");
     if (el) {
       var bits = [];
-      if (meta.nav_as_of) bits.push("净值 " + meta.nav_as_of);
+      const covParts = coverageParts(await getCoverage(), { nav_as_of: meta.nav_as_of });
+      bits.push(covParts.text);
+      el.title = covParts.title;
       if (meta.metric_as_of) bits.push("指标 " + meta.metric_as_of);
       if (meta.freshness_status && meta.freshness_status !== "ok") bits.push("新鲜度 " + meta.freshness_status);
       if ((meta.freshness_warnings || []).length) bits.push(meta.freshness_warnings.length + " 项提示");
@@ -1435,6 +1523,7 @@ async function loadRankings() {
     if (state.board === "bond_enhanced" && !(res.data || []).length) {
       body.innerHTML += await enhancedExplainer();
     }
+    decorateRankTable(body);
   } catch (err) {
     body.innerHTML = '<p class="err">' + esc(err.message) + '</p>';
   }
@@ -1453,10 +1542,11 @@ async function loadEnhancedWatch(body) {
       body.innerHTML = notice("观察池为空：没有距门槛 1 项以内的增强风格基金。", "warn") + await enhancedExplainer();
       return;
     }
+    const formalN = await enhancedFormalCount();
     body.innerHTML =
       "<div class='notice warn' style='margin-bottom:10px'>" +
-      "<b>这不是正式榜单。</b>增强债正式准入 7 项硬比较（年化 / Sharpe / Calmar / MDD / 日胜率 / 费率 / 规模）" +
-      "在 1 年窗口下 0 只全过（ADR-017 不静默调阈值）。下表只列出距门槛 1 项以内的基金，供研究跟踪；" +
+      "<b>这不是正式榜单。</b>增强债正式准入 7 项硬比较（年化 / Sharpe / Calmar / MDD / 日胜率 / 费率 / 规模）：" +
+      enhFormalText(formalN) + "。下表只列出未通过、距门槛 1 项以内的基金，供研究跟踪；" +
       "序号不代表推荐顺序。</div>" +
       "<div class='table-wrap'><table><thead><tr>" +
       ["代码", "名称", "风格", "通过", "差在哪", "1年年化", "Sharpe", "Calmar", "1年回撤", "日胜率"]
@@ -1544,6 +1634,20 @@ async function loadFund(code) {
     body.innerHTML = fundHero(res.data) + fundTabs();
     renderFundTab(state.fundTab || "overview");
   } catch (err) {
+    if (err && err.status === 404) {
+      body.innerHTML =
+        '<div class="empty-state">' +
+          '<h1 title="' + esc(err.message || "") + '">未找到基金 ' + esc(code) + '</h1>' +
+          '<p class="muted">可能原因：该代码尚未纳入候选池（不在采集 / 筛选范围内），或代码输入有误。</p>' +
+          '<div class="pill-row" style="justify-content:center;margin-top:14px">' +
+            '<a class="linkbtn" href="#/rankings">返回榜单</a>' +
+            '<a class="linkbtn" href="#/fund">重新输入代码</a>' +
+            '<a class="linkbtn" href="#/overview" onclick="document.getElementById(\'global-search\').focus()">搜索基金</a>' +
+          '</div>' +
+          '<p class="muted small" style="margin-top:10px">接口原文保留在标题提示里（悬停「未找到基金」可见）。</p>' +
+        '</div>';
+      return;
+    }
     body.innerHTML = '<p class="err">' + esc(err.message) + '</p>';
   }
 }
@@ -3361,8 +3465,13 @@ async function loadShadow() {
       "<p class='code-hint'>生成时间 " + esc(meta.generated_at || "—") +
       " · 数据源 reports/analysis/enhanced_shadow_" + win + "d.csv · 复算命令 <code>python3 -m fundana shadow --window " + win + "</code></p>";
   } catch (err) {
-    body.innerHTML = notice("尚未生成 " + win + " 天影子榜：" + esc(err.message) +
-      "<br>请先运行 <code>python3 -m fundana shadow --window " + win + "</code>", "warn");
+    /* 后端 err.message 已含「尚未生成 … 请先运行 …」，不要再叠一遍 */
+    const raw = String((err && err.message) || "影子榜暂不可用");
+    const msg = raw.indexOf("请先运行") >= 0
+      ? esc(raw)
+      : "尚未生成 " + win + " 天影子榜：" + esc(raw) +
+        "<br>请先运行 <code>python3 -m fundana shadow --window " + win + "</code>";
+    body.innerHTML = notice(msg, "warn");
   }
 }
 
@@ -3458,7 +3567,8 @@ async function loadWatchPool() {
     }
     body.innerHTML =
       "<div class='notice warn' style='margin-bottom:10px'><b>这不是正式榜单。</b>" +
-      "增强债 1 年窗口 7 项硬比较 0 只全过（ADR-017 不静默调阈值）；本表列出距门槛 1 项以内的 " +
+      "增强债 1 年窗口 7 项硬比较：" + enhFormalText(await enhancedFormalCount()) +
+      "；本表列出未通过、距门槛 1 项以内的 " +
       fmtInt(meta.total_near_miss || rows.length) + " 只，仅供研究跟踪，序号不代表推荐。</div>" +
       "<div class='table-wrap'><table><thead><tr>" +
       ["代码", "名称", "风格", "通过", "差在哪", "1年年化", "Sharpe", "Calmar", "1年回撤", "日胜率"]
@@ -3567,6 +3677,23 @@ async function previewDiagnostic(name) {
   }
 }
 
+/* 增强债正式榜数量：文案不再写死 0（audit P1-3），以 /overview boards 为准 */
+var _enhFormal;
+async function enhancedFormalCount() {
+  if (_enhFormal !== undefined) return _enhFormal;
+  try {
+    const ov = await api("/overview");
+    const b = (ov.data && ov.data.boards) || {};
+    _enhFormal = Number(b.bond_enhanced || 0);
+  } catch (e) { _enhFormal = NaN; }
+  return _enhFormal;
+}
+function enhFormalText(n) {
+  if (n == null || Number.isNaN(n)) return "正式榜数量暂不可读（/overview 未返回 boards）";
+  if (n === 0) return "1 年窗口下 0 只全过（ADR-017 不静默调阈值）";
+  return "1 年窗口下本轮正式榜已入选 " + fmtInt(n) + " 只";
+}
+
 /* 增强榜为空：读 diagnostics/enhanced_near_miss.csv，按风格汇总 + 展示最接近的 10 只 */
 async function enhancedExplainer() {
   let rows = [];
@@ -3606,10 +3733,19 @@ async function enhancedExplainer() {
         "<td class='num'>" + fmtNum(Number(r.annual_1y_pct)) + "%</td>" +
         "<td class='num'>" + fmtNum(Number(r.positive_pct), 1) + "%</td></tr>";
     });
+  const formalN = await enhancedFormalCount();
+  const known = formalN != null && !Number.isNaN(formalN);
+  const headText = known && formalN === 0 ? "增强榜为什么是 0 只"
+    : known ? "增强榜本轮 " + fmtInt(formalN) + " 只，未通过者如下"
+    : "增强榜与观察池对照";
+  const leadText = known && formalN > 0
+    ? "正式口径是 7 项硬比较（年化 / Sharpe / Calmar / MDD / 日胜率 / 费率 / 规模）；正式榜本轮已入选 " +
+      fmtInt(formalN) + " 只，下表 " + fmtInt(rows.length) + " 只增强风格基金各自至少差 1 项。"
+    : "正式口径是 7 项硬比较（年化 / Sharpe / Calmar / MDD / 日胜率 / 费率 / 规模），本轮 " +
+      fmtInt(rows.length) + " 只增强风格基金全部至少差 1 项。";
   return "<div class='card' style='margin-top:18px'>" +
-    "<h2 style='margin-top:0'>增强榜为什么是 0 只</h2>" +
-    "<p>正式口径是 7 项硬比较（年化 / Sharpe / Calmar / MDD / 日胜率 / 费率 / 规模），本轮 " + fmtInt(rows.length) +
-    " 只增强风格基金全部至少差 1 项。下表按“差几项”分组，可对照 <a href='#/diagnostics'>诊断</a> 里的 " +
+    "<h2 style='margin-top:0'>" + headText + "</h2>" +
+    "<p>" + leadText + "下表按“差几项”分组，可对照 <a href='#/diagnostics'>诊断</a> 里的 " +
     "<span class='mono'>enhanced_near_miss.csv</span>。</p>" +
     "<div class='table-wrap' style='max-height:none'><table><thead><tr><th>风格</th><th class='num'>进入 L6E</th>" +
     "<th class='num'>只差 1 项</th><th class='num'>年化中位 / 门槛</th><th class='num'>日胜率中位 / 门槛</th></tr></thead>" +

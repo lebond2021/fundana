@@ -68,7 +68,7 @@ a:hover { text-decoration: underline; }
 .search-results a:hover, .search-results a.active { background: var(--accent-soft); text-decoration: none; }
 .search-results .code { font-family: var(--mono); color: var(--muted); font-size: 12px; }
 .search-results .empty { padding: 10px 12px; color: var(--muted); font-size: 12.5px; }
-nav { display: flex; gap: 2px; flex-wrap: wrap; margin-left: auto; }
+nav { display: flex; gap: 2px; flex-wrap: wrap; margin-left: auto; min-width: 0; }
 nav a {
   color: var(--muted); padding: 7px 11px; border-radius: 9px; font-size: 13.5px; white-space: nowrap;
 }
@@ -379,3 +379,45 @@ table.fixed td.nm { overflow: visible; }
 svg .line.score { stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 4 3; }
 
 td.dt { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+
+/* ── 内联代码：<code> 不再与正文粘连（audit P1-3）────────── */
+code {
+  font-family: var(--mono); font-size: .92em; padding: 1px 5px; border-radius: 6px;
+  background: var(--bg); border: 1px solid var(--line); overflow-wrap: anywhere;
+}
+.notice code, .code-hint code, .muted code {
+  background: color-mix(in srgb, var(--panel) 65%, transparent);
+}
+
+/* ── 空态里的动作按钮（#/fund/999999 用）────────────────── */
+.linkbtn {
+  display: inline-block; padding: 7px 12px; border: 1px solid var(--line-strong);
+  border-radius: 9px; color: var(--ink); font-size: 13px; background: var(--panel);
+}
+.linkbtn:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+
+/* ── 宽表：横向滚动可见 + 代码/名称列粘住（F）──────────── */
+.table-wrap.scroll-x { overflow-x: auto; scrollbar-width: thin; }
+.table-wrap.scroll-x::-webkit-scrollbar { height: 10px; }
+.table-wrap.scroll-x::-webkit-scrollbar-track { background: var(--panel-2); border-radius: 0 0 12px 12px; }
+.table-wrap.scroll-x::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 6px; }
+.table-wrap.scroll-x::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+th.sticky-col, td.sticky-col { position: sticky; z-index: 2; background: var(--panel); }
+thead th.sticky-col { z-index: 3; }
+tbody tr:hover td.sticky-col { background: var(--panel-2); }
+th.sticky-col.edge, td.sticky-col.edge { box-shadow: 8px 0 10px -8px rgba(16, 24, 40, .32); }
+.col-hint { margin: 0 0 6px; }
+
+/* ── 窄屏：导航横向滚动且不撑宽 body（E）──────────────── */
+html, body { max-width: 100%; }
+/* 概览页 .split 单列时 1fr 轨道取子项 min-content（.bar-row 固定列 + 数字列），
+   会把布局视口撑到 461px（390 屏被整页缩放 0.85）；给子项 min-width:0 让轨道可收缩 */
+.split > *, .bar-row > * { min-width: 0; }
+@media (max-width: 760px) {
+  nav { flex: 1 1 100%; width: 100%; max-width: 100%; min-width: 0; }
+  nav a { flex: 0 0 auto; }
+  nav::-webkit-scrollbar { height: 4px; }
+  nav::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 3px; }
+  .table-wrap { max-width: 100%; }
+}
