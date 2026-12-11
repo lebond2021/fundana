@@ -55,6 +55,9 @@ DEFAULT_LOOKBACK_DAYS = navcadence.DEFAULT_LOOKBACK_DAYS
 DEFAULT_GRACE_DAYS = navcadence.DEFAULT_GRACE_DAYS
 DEFAULT_NEW_FUND_DAYS = navcadence.DEFAULT_NEW_FUND_DAYS
 DEFAULT_OVERDUE_WINDOW_DAYS = navcadence.DEFAULT_OVERDUE_WINDOW_DAYS
+# F-83：到期风险观察窗（不是门禁阈值，只用于"提前看到"）
+DUE_RISK_ESTAB_DAYS = 30        # 成立超过 30 天仍无任何净值 → 应披露却无序列
+DUE_RISK_NOTICE_DAYS = 14       # 新发现宽限还剩 <=14 天 → 提醒即将进到期分母
 
 DAILY = navcadence.DAILY
 WEEKLY = navcadence.WEEKLY
@@ -424,6 +427,7 @@ def build_row(member: dict[str, Any], meta: dict[str, Any], dates: Iterable[Any]
         "first_nav_date": str(member.get("first_nav_date") or "")[:10] or None,
         "last_nav_date": last_nav,
         "estab_date": meta.get("estab_date"),
+        "first_seen_date": str(meta.get("first_seen_date") or "")[:10] or None,
         "fund_status": mstatus,
         "nav_td_since": td_since,
         "weekly_stale": weekly_stale,
@@ -474,6 +478,7 @@ def summarize(rows: list[dict[str, Any]], business_date: str, as_of: str, *,
     """
     business_date = str(business_date)[:10]
     as_of = str(as_of)[:10]
+    asof_d = _d(as_of)
     pool_rows = [r for r in rows if r["in_pool"]]
     pool_n = len(pool_rows)
     covered = sum(1 for r in pool_rows if r["nav_on_date"])
@@ -538,6 +543,41 @@ def summarize(rows: list[dict[str, Any]], business_date: str, as_of: str, *,
             key = str(r["excluded_reason"] or "not_due")
             excused[key] = excused.get(key, 0) + 1
 
+    # F-83（§7.2）：2027-01-07 不是"成立日"，它是 first_seen(2026-12-08) + 30 天
+    # 新发现宽限的到期点。宽限期内的基金可以暂时不进到期分母，但必须在
+    # due_risk 里带上到期日，并且**不能**因为"供应商查不到净值"就当成无需披露：
+    # 渠道空数据不是无需披露的证据（D-70）。
+    due_risk: dict[str, Any] = {"should_disclose_no_series": [], "grace_expiring": [],
+                                "not_yet_effective": [], "unknown_disclosure": 0}
+    for r in pool_rows:
+        estab = _d(r.get("estab_date"))
+        seen = _d(r.get("first_seen_date"))
+        no_series = int(r.get("obs") or 0) == 0 and not r.get("last_nav_date")
+        if estab and asof_d and estab > asof_d:
+            due_risk["not_yet_effective"].append({"fcode": r["fcode"],
+                                                 "estab_date": estab.isoformat()})
+        elif no_series and estab and (asof_d - estab).days > DUE_RISK_ESTAB_DAYS:
+            due_risk["should_disclose_no_series"].append(
+                {"fcode": r["fcode"], "estab_date": estab.isoformat(),
+                 "days_since_estab": (asof_d - estab).days,
+                 "availability": "NO_VENDOR_NAV_SERIES"})
+        if r["schedule_class"] == LIFECYCLE_PENDING and seen:
+            # 到期分母的进入日是 first_seen + 30 **之后**的第一天：
+            # navcadence 用 (as_of - first_seen).days <= 30 判 pending，
+            # 所以 2026-12-08 那批真正进分母是 2027-01-08（第 31 天）。
+            after = seen + timedelta(days=int(DEFAULT_NEW_FUND_DAYS) + 1)
+            if 0 <= (after - asof_d).days <= DUE_RISK_NOTICE_DAYS:
+                due_risk["grace_expiring"].append({"fcode": r["fcode"],
+                                                   "first_seen_date": seen.isoformat(),
+                                                   "due_after": after.isoformat(),
+                                                   "days_left": (after - asof_d).days})
+        if r["schedule_class"] == UNKNOWN_SCHEDULE:
+            due_risk["unknown_disclosure"] += 1
+    due_risk["counts"] = {k: len(v) for k, v in due_risk.items() if isinstance(v, list)}
+    due_risk["note"] = ("宽限期内的基金暂不计入到期分母，但到期日在 due_risk 里可见；"
+                        "供应商无净值序列 ≠ 无需披露，should_disclose_no_series 必须人工核"
+                        "（D-70）。")
+
     unknown_count = sum(1 for r in pool_rows
                         if r["schedule_class"] == UNKNOWN_SCHEDULE)
     no_series_count = sum(1 for r in pool_rows
@@ -598,6 +638,7 @@ def summarize(rows: list[dict[str, Any]], business_date: str, as_of: str, *,
         "qualified": not blocked,
         "blocked_by": blocked,
         "by_class": by_class,
+        "due_risk": due_risk,
         "due_basis_mix": basis_mix,
         "weekly_stale_over_30td": weekly_stale,
         "params": {**p,

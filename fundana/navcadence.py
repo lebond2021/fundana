@@ -318,13 +318,36 @@ def load_meta(conn, codes: Iterable[str]) -> dict[str, dict[str, Any]]:
     for i in range(0, len(codes), 400):
         chunk = codes[i:i + 400]
         marks = ",".join("?" * len(chunk))
-        for r in conn.execute(
-                "SELECT fcode, estab_date, first_seen_date, fund_status, type_text"
-                " FROM fund WHERE fcode IN (%s)" % marks, tuple(chunk)):
-            out[str(r["fcode"])] = {"estab_date": r["estab_date"],
-                                    "first_seen_date": r["first_seen_date"],
-                                    "fund_status": r["fund_status"],
-                                    "type_text": r["type_text"]}
+        # F-83：成立日不能只看 fund.estab_date。生产里 238 只成立日只存在于
+        # src_jbgk_profile（季度快照），fund 表为 NULL，于是 estab+90 天宽限
+        # 完全失效，这批基金被当成"无成立日"直接计到期缺口。
+        # 用供应商披露的成立日兜底，并在 estab_source 里标明来源。
+        has_jbgk = bool(conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='src_jbgk_profile'"
+        ).fetchone())
+        rows = conn.execute(
+            "SELECT fcode, estab_date, first_seen_date, fund_status, type_text"
+            " FROM fund WHERE fcode IN (%s)" % marks, tuple(chunk)).fetchall()
+        funded = {str(r["fcode"]) for r in rows}
+        jbgk: dict[str, str] = {}
+        if has_jbgk:
+            for r in conn.execute(
+                    "SELECT code, estab_date FROM src_jbgk_profile"
+                    " WHERE business_date=("
+                    "   SELECT MAX(business_date) FROM src_jbgk_profile)"
+                    " AND estab_date IS NOT NULL AND code IN (%s)" % marks, tuple(chunk)):
+                jbgk[str(r["code"])] = str(r["estab_date"])[:10]
+        for r in rows:
+            code = str(r["fcode"])
+            estab = str(r["estab_date"])[:10] if r["estab_date"] else None
+            source = "fund" if estab else None
+            if not estab and jbgk.get(code):
+                estab, source = jbgk[code], "src_jbgk_profile"
+            out[code] = {"estab_date": estab,
+                         "estab_source": source,
+                         "first_seen_date": r["first_seen_date"],
+                         "fund_status": r["fund_status"],
+                         "type_text": r["type_text"]}
     return out
 
 
