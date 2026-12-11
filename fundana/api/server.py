@@ -1462,6 +1462,74 @@ class Handler(BaseHTTPRequestHandler):
         as_of = (qs.get("as_of") or [""])[0] or None
         self._json(200, True, alerts_mod.scan(conn, as_of=as_of, boards=boards))
 
+    def _holdings_block(self, conn, fcode: str):
+        """Stage 6.15 §6 P0：单报告期持仓 + 口径元信息。
+
+        返回 (holdings, summary, meta)。三条硬规则：
+        1. **只取一个报告期**：优先取"按法定披露期限已到期"的最新季（与
+           risk_gate.latest_disclosed_period 同一判据），没有则退回库内最新季并标
+           disclosed=false，绝不跨期相加；
+        2. **超净值不隐藏**：pct_nav 合计 >100 是杠杆/回购或口径差异，如实给出
+           weight_sum_pct 与 over_nav，由前端显示"按类别占比、合计不等于 100%"，
+           不做截断、不放大到 100%；
+        3. **与已发布指标对齐**：额外报告发布冻结的 nav_as_of 对应报告期，若当前
+           展示季晚于发布季，标 in_published_metrics=false，避免用户把新季当成
+           已进榜单指标。
+        """
+        from .. import risk_gate as risk_gate_mod
+
+        today = db.today_cn()
+        rows_all = [r["report_period"] for r in conn.execute(
+            "SELECT DISTINCT report_period FROM fund_holding_bond WHERE fcode=?", (fcode,))]
+        periods = sorted([p for p in rows_all if p])
+        disclosed = risk_gate_mod.latest_disclosed_period(conn, fcode, today) if periods else None
+        period = disclosed or (periods[-1] if periods else None)
+        meta = {"report_period": period,
+                "period_end": risk_gate_mod.period_end(period).isoformat()
+                if period and risk_gate_mod.period_end(period) else None,
+                "disclosure_lag_days": risk_gate_mod.disclosure_lag_days(period) if period else None,
+                "disclosed": bool(disclosed),
+                "periods_available": len(periods),
+                "in_published_metrics": None,
+                "rows_in_period": 0, "weight_sum_pct": None, "over_nav": None,
+                "weight_basis": "pct_nav 为季报披露的占基金净值比；合计>100 表示杠杆/回购放大或口径差异"}
+        if not period:
+            return [], [], meta
+        if meta["period_end"] and meta["disclosure_lag_days"] is not None:
+            from datetime import date as _date, timedelta as _td
+            meta["disclosure_deadline"] = (
+                _date.fromisoformat(meta["period_end"])
+                + _td(days=int(meta["disclosure_lag_days"]))).isoformat()
+        meta["rows_in_period"] = conn.execute(
+            "SELECT COUNT(*) FROM fund_holding_bond WHERE fcode=? AND report_period=?",
+            (fcode, period)).fetchone()[0]
+        holdings = [dict(r) for r in conn.execute(
+            "SELECT bond_code, bond_name, pct_nav, market_value_wan, report_period, bond_class"
+            " FROM fund_holding_bond WHERE fcode=? AND report_period=?"
+            " ORDER BY pct_nav DESC LIMIT 15", (fcode, period))]
+        summary = [{"bond_class": r["bond_class"],
+                    "label": labels_mod.label_bond_class(r["bond_class"]),
+                    "count": r["c"], "pct_nav": round(r["pct"] or 0.0, 4)}
+                   for r in conn.execute(
+            "SELECT bond_class, COUNT(*) AS c, SUM(pct_nav) AS pct FROM fund_holding_bond"
+            " WHERE fcode=? AND report_period=? GROUP BY 1 ORDER BY pct DESC",
+            (fcode, period))]
+        total = conn.execute(
+            "SELECT SUM(pct_nav) FROM fund_holding_bond WHERE fcode=? AND report_period=?",
+            (fcode, period)).fetchone()[0]
+        if total is not None:
+            meta["weight_sum_pct"] = round(float(total), 4)
+            meta["over_nav"] = bool(float(total) > 100.0)
+        pub = conn.execute(
+            "SELECT nav_as_of FROM publication WHERE status='committed'"
+            " ORDER BY created_at DESC LIMIT 1").fetchone()
+        if pub and pub["nav_as_of"]:
+            pub_period = risk_gate_mod.latest_disclosed_period(conn, fcode, str(pub["nav_as_of"]))
+            meta["published_nav_as_of"] = str(pub["nav_as_of"])
+            meta["published_report_period"] = pub_period
+            meta["in_published_metrics"] = bool(pub_period and pub_period == period)
+        return holdings, summary, meta
+
     def _fund(self, fcode: str) -> None:
         conn = db.connect(self.cfg)
         row = conn.execute("SELECT * FROM fund WHERE fcode=?", (fcode,)).fetchone()
@@ -1484,15 +1552,11 @@ class Handler(BaseHTTPRequestHandler):
         pick = conn.execute(
             "SELECT board, rank, formal_score, confidence FROM screen_pick WHERE fcode=?"
             " ORDER BY run_id DESC LIMIT 1", (fcode,)).fetchone()
-        holdings = [dict(r) for r in conn.execute(
-            "SELECT bond_code, bond_name, pct_nav, market_value_wan, report_period, bond_class"
-            " FROM fund_holding_bond WHERE fcode=? ORDER BY pct_nav DESC LIMIT 15", (fcode,))]
-        holding_summary = [{"bond_class": r["bond_class"],
-                            "label": labels_mod.label_bond_class(r["bond_class"]),
-                            "count": r["c"], "pct_nav": round(r["pct"] or 0.0, 4)}
-                           for r in conn.execute(
-            "SELECT bond_class, COUNT(*) AS c, SUM(pct_nav) AS pct FROM fund_holding_bond"
-            " WHERE fcode=? GROUP BY 1 ORDER BY pct DESC", (fcode,))]
+        # Stage 6.15 §6 P0：持仓必须绑定**单一报告期**。
+        # 旧实现按 fcode 把 43 个季度的 pct_nav 加在一起 → 472007 详情环图中心显示
+        # 2021.95%（rate 1391.46 + other 380.71 + convertible 249.78）。同期必须
+        # 与风险门/质量分共用同一条"已到法定披露日"判据，不拿未披露季报当现值。
+        holdings, holding_summary, holding_meta = self._holdings_block(conn, fcode)
         managers = [dict(m) for m in conn.execute(
             "SELECT mgr_id, mgr_name, is_lead, career_days, tenure_return_pct, power_avr, star,"
             " fund_size_text, observed_at FROM fund_manager_evidence WHERE fcode=?"
@@ -1572,6 +1636,7 @@ class Handler(BaseHTTPRequestHandler):
                                "pick": dict(pick) if pick else None,
                                "holdings": holdings,
                                "holding_summary": holding_summary,
+                               "holding_meta": holding_meta,
                                "holding_history": exposure_mod.fund_history(conn, fcode),
                                "buyable": dict(buyable) if buyable else None,
                                "latest_nav": dict(latest_nav) if latest_nav else None,

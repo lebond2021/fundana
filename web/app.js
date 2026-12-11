@@ -2523,9 +2523,15 @@ function factorsBlock(f) {
     "R² 是模型对这只基金日收益的解释比例；R² < 5% 时不展示 beta。因子是同期暴露，不是收益预测。</p>";
 }
 
-function holdingsBlock(rows, summary, history) {
-  const head = '<h2>债券持仓（最近报告期）</h2>';
-  const donutHtml = donut(summary);
+function holdingsBlock(rows, summary, meta, history) {
+  const m = meta || {};
+  const tag = m.report_period ? "报告期 " + m.report_period : "最近报告期";
+  const head = '<h2>债券持仓（' + esc(tag) + "）" +
+    (m.report_period && m.disclosed === false ? ' <span class="badge warn" title="' +
+      esc("该季报尚未到法定披露期限（" + (m.disclosure_deadline || "—") + "），下面显示的是库内最新一季，未进入任何已发布指标") + '">未到披露期</span>' : "") +
+    (m.in_published_metrics === false ? ' <span class="badge">发布后才披露</span>' : "") +
+    "</h2>";
+  const donutHtml = donut(summary, m);
   const historyHtml = holdingHistoryBlock(history);
   if (!rows || !rows.length) {
     return head + (donutHtml ||
@@ -2542,8 +2548,10 @@ function holdingsBlock(rows, summary, history) {
         '<td class="num">' + fmtInt(h.market_value_wan) + "</td>" +
         '<td class="mono">' + esc(h.report_period) + "</td></tr>";
     }).join("") + "</tbody></table></div>" +
-    '<p class="code-hint">只显示占净值前 15 只；类别按债券代码前缀与名称判定（可转债 / 利率债 / 信用债），用于风格证据，不是官方分类。</p>' +
-    historyHtml;
+    '<p class="code-hint">只显示 <b>' + esc(m.report_period || "该报告期") + "</b> 占净值前 15 只（该季共 " +
+    fmtInt(m.rows_in_period) + " 条）；类别按债券代码前缀与名称判定（可转债 / 利率债 / 信用债），用于风格证据，不是官方分类。" +
+    (m.over_nav ? "本季明细合计 " + fmtNum(m.weight_sum_pct) + "% 净值（>100）：杠杆/回购放大或披露口径差异，未做截断。" : "") +
+    "</p>" + historyHtml;
 }
 
 function holdingHistoryBlock(history) {
@@ -2568,7 +2576,8 @@ function holdingHistoryBlock(history) {
     '<p class="code-hint">按季报前五大债券市值计算占比；数据只覆盖已采集季度，缺失季度不补零。</p>';
 }
 
-function donut(summary) {
+function donut(summary, meta) {
+  const m = meta || {};
   const items = (summary || []).filter(function (x) { return x.pct_nav > 0; });
   if (!items.length) return "";
   const total = items.reduce(function (a, b) { return a + b.pct_nav; }, 0) || 1;
@@ -2589,10 +2598,15 @@ function donut(summary) {
       colors[i % colors.length] + ';margin-right:6px"></i>' + esc(x.label) + "</span>" +
       '<span class="num">' + fmtNum(x.pct_nav) + "% · " + fmtInt(x.count) + " 只</span></div>";
   }).join("");
+  // Stage 6.15 §6：中心数值必须是**单报告期**占净值合计，旧实现把全部 43 个季度相加（472007 → 2021.95%）。
+  const shownTotal = (m.weight_sum_pct == null ? total : m.weight_sum_pct);
+  const centerTop = m.report_period ? esc(m.report_period) : "债券持仓";
   return '<div class="split"><div><svg viewBox="0 0 140 140" width="180" height="180" role="img" aria-label="持仓类别占比">' +
-    arcs + '<text x="70" y="66" text-anchor="middle" class="axis">债券持仓</text>' +
-    '<text x="70" y="84" text-anchor="middle" style="font-size:13px;font-weight:600">' + fmtNum(total) + "%</text></svg></div>" +
-    "<div>" + legend + '<p class="code-hint">占净值合计只统计已披露的债券明细，其余资产（现金、其他）不在其中。</p></div></div>';
+    arcs + '<text x="70" y="66" text-anchor="middle" class="axis">' + centerTop + '</text>' +
+    '<text x="70" y="84" text-anchor="middle" style="font-size:13px;font-weight:600">' + fmtNum(shownTotal) + "%</text></svg></div>" +
+    "<div>" + legend + '<p class="code-hint">环图按<b>该报告期</b>已披露债券明细的类别占比绘制，中心数值是这些明细的占净值合计（不是 100%）。' +
+    (m.over_nav ? "本季合计 " + fmtNum(shownTotal) + "% > 100%：杠杆/回购放大或口径差异，如实显示不截断。" : "") +
+    "其余资产（现金、存单等）不在明细里。</p></div></div>";
 }
 
 function feeScheduleTable(schedule) {
