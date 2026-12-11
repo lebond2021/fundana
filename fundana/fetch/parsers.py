@@ -236,6 +236,10 @@ def pzd_nav_rows(nav: list, acc: list) -> list[dict[str, Any]]:
             "unit_nav": to_float(point.get("y")),
             "acc_nav": acc_map.get(day),
             "growth_pct": to_float(point.get("equityReturn")),
+            # 供应商在该日标注的公司行为文本（分红/拆分/折算）。实测东财 pingzhongdata
+            # 只给「分红：每10份派现金元」这种标记，金额常为空，因此它只能作
+            # 「除息日证据」，金额必须用 Δacc−Δnav 推导并单独标注来源。
+            "unit_money": (point.get("unitMoney") or "").strip() or None,
         })
     rows.sort(key=lambda r: r["nav_date"])
     return rows
@@ -905,3 +909,68 @@ def parse_tx_nav(text: str) -> dict[str, Any]:
         raise ParseError("tx_nav 无有效行（skipped=%d）" % skipped)
     return {"rows": rows, "count": len(rows), "skipped": skipped}
 
+
+# ── A2b 公司行为事件（P0-2 最小模型）────────────────────────
+def _money_kind(text: str | None) -> str | None:
+    """识别 unitMoney 文本类型：dividend / split / convert / other。"""
+    if not text:
+        return None
+    t = text.replace(" ", "")
+    if "拆分" in t or "分拆" in t:
+        return "split"
+    if "折算" in t:
+        return "convert"
+    if "分红" in t or "派现" in t:
+        return "dividend"
+    return "other"
+
+
+def pzd_corporate_actions(rows: list[dict]) -> list[dict[str, Any]]:
+    """从 pzd 净值序列推导公司行为事件。
+
+    证据分级（不冒充公告核验）：
+    * ex_date 来自供应商标记 unitMoney → 日期证据 = VENDOR_DECLARED；
+    * dividend 金额 = Δacc − Δnav（同一除息日），来源 derived_acc_nav；
+      推出正金额 → VENDOR_CONSISTENT；推出非正金额 → CONFLICT（保留冲突，不改序列）；
+    * split/convert 只用「单位净值跳变且累计净值基本不动」的算术证据，
+      status=DERIVED_SERIES，不是已核验拆分。
+    """
+    out: list[dict[str, Any]] = []
+    prev = None
+    for row in rows:
+        tag = _money_kind(row.get("unit_money"))
+        nav = row.get("unit_nav")
+        acc = row.get("acc_nav")
+        prev_nav = prev.get("unit_nav") if prev else None
+        prev_acc = prev.get("acc_nav") if prev else None
+        if tag == "dividend" and prev is not None:
+            cash = None
+            status = "VENDOR_DECLARED"
+            if None not in (nav, acc, prev_nav, prev_acc):
+                cash = round(float(acc) - float(prev_acc) - (float(nav) - float(prev_nav)), 6)
+                status = "VENDOR_CONSISTENT" if cash > 0 else "CONFLICT"
+            out.append({"event_type": "dividend", "ex_date": row["nav_date"],
+                        "cash_per_unit": cash, "split_factor": None,
+                        "unit_basis": "post_split", "verification_status": status,
+                        "note": row.get("unit_money")})
+        elif tag in ("split", "convert"):
+            factor = None
+            if None not in (nav, prev_nav) and float(prev_nav) > 0:
+                factor = round(float(nav) / float(prev_nav), 6)
+            out.append({"event_type": tag, "ex_date": row["nav_date"],
+                        "cash_per_unit": None, "split_factor": factor,
+                        "unit_basis": "pre_split", "verification_status": "VENDOR_DECLARED",
+                        "note": row.get("unit_money")})
+        elif prev is not None and None not in (nav, acc, prev_nav, prev_acc):
+            pn, pa = float(prev_nav), float(prev_acc)
+            if pn > 0 and pa > 0:
+                d_acc = float(acc) - pa
+                ratio = float(nav) / pn
+                if abs(d_acc) <= 0.02 * pa and (ratio > 1.05 or ratio < 0.95):
+                    out.append({"event_type": "split", "ex_date": row["nav_date"],
+                                "cash_per_unit": None, "split_factor": round(ratio, 6),
+                                "unit_basis": "pre_split",
+                                "verification_status": "DERIVED_SERIES",
+                                "note": "unit_nav jump %.4f with acc flat" % ratio})
+        prev = row
+    return out

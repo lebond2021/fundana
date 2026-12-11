@@ -368,9 +368,21 @@ def collect_pzd_one(fetcher: Fetcher, code: str, business_date: str, *,
         conn.executemany(
             "INSERT OR IGNORE INTO fund_nav_revision(fcode, nav_date, detected_at, old_unit, new_unit,"
             " old_growth, new_growth, source) VALUES(?,?,?,?,?,?,?,?)", revisions)
+    # P0-2：同一份 raw 里的公司行为标记（unitMoney）→ 最小事件表。
+    # 表可能还不存在（老库/测试桩），存在才写，避免把采集链路绑死在迁移上。
+    events = 0
+    if conn.execute("SELECT 1 FROM sqlite_master WHERE type='table'"
+                    " AND name='fund_corporate_action'").fetchone():
+        from . import corporate as corporate_mod
+        evs = parsers.pzd_corporate_actions(nav_rows)
+        corporate_mod.write_actions(conn, code, evs, res.raw_sha256, observed)
+        corporate_mod.write_state(conn, code, business_date,
+                                  "events_found" if evs else "no_event", len(evs),
+                                  len(nav_rows))
+        events = len(evs)
     conn.commit()
     return {"ok": True, "status": "ok", "code": code, "nav_rows": len(payload),
-            "revisions": len(revisions), "from_cache": res.from_cache,
+            "revisions": len(revisions), "from_cache": res.from_cache, "events": events,
             "first": nav_rows[0]["nav_date"], "last": nav_rows[-1]["nav_date"]}
 
 

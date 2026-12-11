@@ -340,6 +340,85 @@ def cmd_fuse(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_refcalc_check(args: argparse.Namespace) -> int:
+    """P0-3：独立参考实现与生产指标逐值比较（只读，不改指标）。"""
+    from .metrics import refcalc
+    cfg = load_config()
+    conn = db.connect(cfg)
+    rf = float(cfg.get("risk", "risk_free_rate", default=0.0))
+    mar = float(cfg.get("risk", "mar", default=0.0))
+    as_of = args.as_of or db.today_cn()
+    codes = [c.strip() for c in (args.codes or "").split(",") if c.strip()]
+    if not codes:
+        sql = ("SELECT fcode FROM fund_metric_daily WHERE as_of=? AND period_days=?"
+               " GROUP BY fcode ORDER BY fcode")
+        if args.limit:
+            sql += " LIMIT %d" % int(args.limit)
+        codes = [r[0] for r in conn.execute(sql, (as_of, args.period_days))]
+    rows = []
+    for code in codes:
+        rows.append(refcalc.compare_with_metric(conn, code, as_of=as_of,
+                                                period_days=args.period_days,
+                                                rf=rf, mar=mar))
+    summary = {"codes": len(rows), "as_of": as_of, "period_days": args.period_days,
+               "rf": rf, "mar": mar, "status": {}}
+    fields = ("total_return_pct", "annual_dec", "vol_dec", "mdd_dec", "sharpe",
+              "sortino", "calmar")
+    stats = {f: {"n": 0, "max_abs": 0.0, "n_gt_0_5pp": 0} for f in fields}
+    for r in rows:
+        summary["status"][r["status"]] = summary["status"].get(r["status"], 0) + 1
+        for f in fields:
+            d = (r.get("diff") or {}).get(f)
+            if d is None:
+                continue
+            stats[f]["n"] += 1
+            stats[f]["max_abs"] = max(stats[f]["max_abs"], abs(d))
+            if abs(d) >= (0.5 if f in ("total_return_pct", "sharpe", "sortino", "calmar")
+                          else 0.005):
+                stats[f]["n_gt_0_5pp"] += 1
+    summary["stats"] = stats
+    payload = {"summary": summary, "rows": rows}
+    if args.out:
+        Path(args.out).write_text(json.dumps(payload, ensure_ascii=False, indent=1),
+                                  encoding="utf-8")
+        print(json.dumps(summary, ensure_ascii=False, indent=1))
+        print("out=%s" % args.out)
+        return 0
+    print(json.dumps(payload, ensure_ascii=False, indent=1))
+    return 0
+
+
+def cmd_corporate_actions(args: argparse.Namespace) -> int:
+    """P0-2：从已落盘 raw（缺失才联网）回填分红/拆分/折算事件。"""
+    from . import corporate as corporate_mod
+    cfg = load_config()
+    conn = db.connect(cfg)
+    run_id = db.start_run(conn, "corporate-actions", cfg.config_hash, cfg.code_version,
+                          notes=f"limit={args.limit} dry_run={bool(args.dry_run)}")
+    codes = [c.strip() for c in (args.codes or "").split(",") if c.strip()]
+    if not codes:
+        sql = ("SELECT code FROM src_pzd_profile GROUP BY code"
+               " ORDER BY COUNT(*) DESC")
+        if args.limit:
+            sql += " LIMIT %d" % int(args.limit)
+        codes = [r[0] for r in conn.execute(sql)]
+    fetcher = None
+    if not args.no_net:
+        fetcher = Fetcher(cfg, conn, run_id)
+    raw_dir = Path(cfg.get("paths", "raw_dir", default="var/raw/sha256"))
+    if not raw_dir.is_absolute():
+        raw_dir = Path(cfg.root) / raw_dir
+    out = corporate_mod.backfill(conn, codes, business_date=db.today_cn(),
+                                 raw_root=raw_dir, fetcher=fetcher,
+                                 dry_run=bool(args.dry_run))
+    if fetcher is not None:
+        fetcher.session.close()
+    print(json.dumps(out, ensure_ascii=False, indent=2))
+    db.finish_run(conn, run_id, "success" if out.get("fail") == 0 else "partial")
+    print(f"run_id={run_id}")
+    return 0 if out.get("fail") == 0 else 1
+
+
 def cmd_holdings_repair(args: argparse.Namespace) -> int:
     """F-72：重采季报债券持仓并重写 canonical（只走真实采集，不编造数据）。"""
     from . import holdings_repair
@@ -1752,6 +1831,21 @@ def build_parser() -> argparse.ArgumentParser:
 
     ty = sub.add_parser("types", help="基金类型插件注册表（能跑哪些类型/还差什么）")
     ty.set_defaults(func=cmd_types)
+
+    rc = sub.add_parser("refcalc-check", help="P0-3：独立参考实现与生产指标比较")
+    rc.add_argument("--as-of", default=None)
+    rc.add_argument("--period-days", type=int, default=365)
+    rc.add_argument("--codes", default=None)
+    rc.add_argument("--limit", type=int, default=None)
+    rc.add_argument("--out", default=None)
+    rc.set_defaults(func=cmd_refcalc_check)
+
+    ca = sub.add_parser("corporate-actions", help="P0-2：回填分红/拆分/折算事件")
+    ca.add_argument("--codes", default=None, help="逗号分隔基金代码；省略时取 src_pzd_profile 全部")
+    ca.add_argument("--limit", type=int, default=None)
+    ca.add_argument("--dry-run", action="store_true")
+    ca.add_argument("--no-net", action="store_true", help="只用已落盘 raw，不联网")
+    ca.set_defaults(func=cmd_corporate_actions)
 
     hr = sub.add_parser("holdings-repair", help="F-72：重采债券持仓并重写 canonical")
     hr.add_argument("--codes", default=None, help="逗号分隔基金代码；省略时自动选受污染基金")
