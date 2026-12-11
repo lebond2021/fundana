@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import statistics
+import uuid
 from datetime import date, timedelta
 from typing import Any
 
@@ -39,6 +40,213 @@ def _revision_filter(conn) -> str:
     """F-69：同日修订产生的 cohort 不是新的独立预测样本（D-71）。"""
     return "" if "is_revision" not in _cols(conn, "forward_cohort") else \
         " AND COALESCE(is_revision, 0) = 0"
+
+
+# ── Stage 6.14 §8：前瞻观察的 append-only 修订留痕（F-86） ──────────────────
+# 背景：forward_observation 一直是原地 UPDATE（生产 201,192 行），一条 matured
+# 什么时候算出来、基于哪一版输入、有没有被重算过，事后无从回答。这里只加留痕，
+# 判定口径（horizon 30/90/180/365、matured / not_ready / unverifiable）一行不动。
+REVISION_TABLE = "forward_observation_revision"
+
+# 观察载荷：status + 结果数值 + 依据字段。整份载荷进 prev_value / new_value（JSON），
+# 所以修订行自带"当时是按什么算的"，不必回头去猜。
+OBSERVATION_FIELDS = ("status", "start_date", "end_date", "n_obs", "max_gap_days",
+                      "start_lag_days", "total_return_pct", "annual_dec", "mdd_dec",
+                      "reason_code")
+
+# 什么算"结论变了"：状态 + 结果数值。依据字段（n_obs / end_date / reason_code…）
+# 会随净值到账每天变化，但它们不改变结论；若一并算作变更，not_ready 行会每天刷一条
+# 修订，留痕立刻被噪声淹没。§8 要回答的是"结论何时变、基于哪版输入"。
+JUDGMENT_FIELDS = ("status", "total_return_pct", "annual_dec", "mdd_dec")
+
+
+def observation_id(cohort_id: str, fcode: str, horizon_days: int) -> str:
+    """观察行的稳定业务主键。
+
+    forward_observation 的主键是 (cohort_id, fcode, horizon_days) 三元组，没有单列 id；
+    修订台账用它的字符串形式做外键，避免为了留痕去改主键。
+    """
+    return "%s|%s|%d" % (cohort_id, fcode, int(horizon_days))
+
+
+def _split_observation_id(value) -> tuple[str, str, int] | None:
+    parts = str(value or "").rsplit("|", 2)
+    if len(parts) != 3:
+        return None
+    try:
+        return parts[0], parts[1], int(parts[2])
+    except ValueError:
+        return None
+
+
+def _tables(conn) -> set:
+    try:
+        return {r[0] for r in conn.execute(
+            "SELECT name FROM sqlite_master WHERE type='table'")}
+    except Exception:                                        # noqa: BLE001
+        return set()
+
+
+def _canonical(payload) -> dict:
+    """载荷规范化：固定字段顺序、缺字段补 None、浮点按 1e-10 归一。
+
+    浮点归一很重要：同一次计算重跑两次，链式复利的末位可能差 1e-16，
+    不归一就会把"同值重算"误判成变更、凭空产生修订。
+    """
+    if not isinstance(payload, dict):
+        try:
+            payload = dict(payload)
+        except Exception:                                    # noqa: BLE001
+            payload = {}
+    out: dict[str, Any] = {}
+    for k in OBSERVATION_FIELDS:
+        v = payload.get(k)
+        if isinstance(v, bool):
+            v = int(v)
+        elif isinstance(v, float):
+            v = round(v, 10)
+        out[k] = v
+    return out
+
+
+def _judgment(canon: dict) -> tuple:
+    return tuple(canon.get(k) for k in JUDGMENT_FIELDS)
+
+
+def _row_get(row, key: str, default=None):
+    if row is None:
+        return default
+    try:
+        return row[key]
+    except (IndexError, KeyError):
+        return default
+
+
+def _obs_row(conn, key):
+    try:
+        return conn.execute(
+            "SELECT * FROM forward_observation"
+            " WHERE cohort_id=? AND fcode=? AND horizon_days=?", key).fetchone()
+    except Exception:                                        # noqa: BLE001
+        return None
+
+
+def _write_observation(conn, key, payload: dict, cols: set, *, revision_no: int,
+                       computed_at: str | None, touch: str, exists: bool) -> None:
+    """落当前值。列按库内实况取（旧库可能没有 revision_no / last_computed_at）。
+
+    - 值变了（或首写）才写 computed_at —— 它表示"当前值产生的时刻"；
+    - last_computed_at 每次求值都刷新 —— 它表示"最后一次被重算过"。
+    两条合起来才能回答"这条 matured 是不是被重算过、重算有没有改变结论"。
+    """
+    data: list[tuple[str, Any]] = [(k, payload.get(k)) for k in OBSERVATION_FIELDS if k in cols]
+    if "revision_no" in cols:
+        data.append(("revision_no", revision_no))
+    if "last_computed_at" in cols:
+        data.append(("last_computed_at", touch))
+    if exists:
+        if computed_at is not None and "computed_at" in cols:
+            data.append(("computed_at", computed_at))
+        if not data:
+            return
+        sets = ", ".join("%s=?" % k for k, _ in data)
+        conn.execute("UPDATE forward_observation SET %s"
+                     " WHERE cohort_id=? AND fcode=? AND horizon_days=?" % sets,
+                     tuple(v for _, v in data) + tuple(key))
+        return
+    data.extend([("cohort_id", key[0]), ("fcode", key[1]), ("horizon_days", key[2])])
+    if "computed_at" in cols:
+        data.append(("computed_at", computed_at or touch))
+    names = ", ".join(k for k, _ in data)
+    marks = ", ".join("?" * len(data))
+    conn.execute("INSERT INTO forward_observation(%s) VALUES(%s)" % (names, marks),
+                 tuple(v for _, v in data))
+
+
+def record_revision(conn, observation_id, *, prev, new, inputs_version, reason,
+                    publication_id=None, computed_at=None) -> dict[str, Any]:
+    """前瞻观察的**唯一**写入口：先落当前值，再（仅当结论变化时）追加一条修订。
+
+    prev 传 None = 由本函数按 observation_id 回读现有行（推荐，调用方不必自己维护前值）；
+    也可显式传上一版载荷用于回放/补录。new 是本次算出的载荷（_observe 的返回值）。
+
+    规则：
+    - 只有 JUDGMENT_FIELDS 真的变化才写 revision；同值重算只刷新 last_computed_at；
+    - 首写（库内无该行）写一条 is_initial=1 的修订，prev_* 为 NULL —— 这样"第一版结论
+      基于哪版输入算出来"同样有答案，留痕不留空白；
+    - revision_no 自增，且恒等于该 observation 在台账里的条数（首写 = 1）；
+    - same_day_revision_of 指向同一 observation **当天**上一条 revision_id（本地日期）。
+
+    事务由调用方控制（与 create_cohort / evaluate 一致）：本函数不 commit。
+    """
+    oid = str(observation_id)
+    key = _split_observation_id(oid)
+    stamp = str(computed_at or db.now_iso())
+    cols = _cols(conn, "forward_observation")
+    row = _obs_row(conn, key) if key is not None else None
+
+    if prev is not None:
+        prev_payload = prev
+    elif row is not None:
+        prev_payload = {k: _row_get(row, k) for k in OBSERVATION_FIELDS}
+    else:
+        prev_payload = None
+
+    prev_canon = _canonical(prev_payload) if prev_payload is not None else None
+    new_canon = _canonical(new)
+    if new_canon.get("status") is None:
+        raise ValueError("record_revision: new 载荷必须带 status")
+
+    initial = prev_canon is None
+    changed = initial or _judgment(prev_canon) != _judgment(new_canon)
+
+    cur_no = 0
+    try:
+        cur_no = int(_row_get(row, "revision_no") or 0)
+    except (TypeError, ValueError):
+        cur_no = 0
+    rev_no = cur_no + 1 if changed else cur_no
+
+    if key is not None:
+        _write_observation(conn, key, new_canon, cols, revision_no=rev_no,
+                           computed_at=stamp if changed else None, touch=stamp,
+                           exists=row is not None)
+
+    out = {"observation_id": oid, "changed": changed, "initial": initial,
+           "recorded": False, "revision_id": None, "revision_no": rev_no,
+           "same_day_revision_of": None, "computed_at": stamp,
+           "reason": reason, "inputs_version": inputs_version,
+           "trail_table": REVISION_TABLE in _tables(conn)}
+    if not changed or not out["trail_table"]:
+        return out
+
+    same_day = None
+    prev_rev = conn.execute(
+        "SELECT revision_id FROM %s WHERE observation_id=?"
+        " AND substr(computed_at, 1, 10) = ? AND revision_no < ?"
+        " ORDER BY revision_no DESC, rowid DESC LIMIT 1" % REVISION_TABLE,
+        (oid, stamp[:10], rev_no)).fetchone()
+    if prev_rev is not None:
+        same_day = prev_rev[0]
+
+    revision_id = uuid.uuid4().hex
+    conn.execute(
+        "INSERT INTO %s(revision_id, observation_id, cohort_id, fcode, horizon_days,"
+        " revision_no, is_initial, prev_status, new_status, prev_value, new_value,"
+        " prev_return_pct, new_return_pct, inputs_version, computed_at, reason,"
+        " publication_id, same_day_revision_of)"
+        " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)" % REVISION_TABLE,
+        (revision_id, oid, key[0] if key else None, key[1] if key else None,
+         key[2] if key else None, rev_no, 1 if initial else 0,
+         prev_canon.get("status") if prev_canon else None, new_canon.get("status"),
+         json.dumps(prev_canon, ensure_ascii=False, sort_keys=True) if prev_canon else None,
+         json.dumps(new_canon, ensure_ascii=False, sort_keys=True),
+         prev_canon.get("total_return_pct") if prev_canon else None,
+         new_canon.get("total_return_pct"), inputs_version, stamp, reason,
+         publication_id, same_day))
+    out.update({"recorded": True, "revision_id": revision_id,
+                "same_day_revision_of": same_day})
+    return out
 
 
 def create_cohort(conn, cfg, run_id: str, business_date: str | None = None,
@@ -237,12 +445,17 @@ def _observe(conn, cohort: dict, fcode: str, horizon: int, min_ratio: float,
 
 
 def evaluate(conn, cfg, cohort_id: str | None = None, *, due_only: bool = False,
-             today: str | None = None) -> dict[str, Any]:
+             today: str | None = None, inputs_version: str | None = None,
+             reason: str | None = None) -> dict[str, Any]:
     """评估 cohort。
 
     `due_only=True` 是日常路径：只处理**已经到期**的 horizon，并跳过已 matured 的行。
     历史缺陷（F-67）：daily 只评估"刚建立的 cohort"，而刚建立的 cohort 必然拿不到
     business_date 之后的净值，于是全部停留在 not_ready/no_nav_after_cohort，永不成熟。
+
+    §8 留痕：所有写入都走 record_revision。`inputs_version` 记"这次用的是哪一版输入"
+    （缺省取 cohort 自己的 publication_id，再退 run_id），`reason` 记触发原因
+    （缺省按路径取 cohort_freeze / due_only_refresh）。判定口径不变，只加留痕。
     """
     horizons = [int(h) for h in _f(cfg, "horizons_days", [30, 90, 180, 365])]
     min_ratio = float(_f(cfg, "min_points_ratio", 0.8))
@@ -256,6 +469,7 @@ def evaluate(conn, cfg, cohort_id: str | None = None, *, due_only: bool = False,
         cohorts = [dict(r) for r in conn.execute("SELECT * FROM forward_cohort ORDER BY created_at")]
     counts = {"matured": 0, "not_ready": 0, "unverifiable": 0}
     skipped = {"horizon_not_due": 0, "already_matured": 0, "bad_cohort_date": 0}
+    revisions = unchanged = trail_missing = 0
     for co in cohorts:
         try:
             base_d = date.fromisoformat(str(co["business_date"])[:10])
@@ -275,6 +489,11 @@ def evaluate(conn, cfg, cohort_id: str | None = None, *, due_only: bool = False,
                 "SELECT fcode, horizon_days FROM forward_observation"
                 " WHERE cohort_id=? AND status='matured'", (co["cohort_id"],))}
         max_target = max(targets[h] for h in due).isoformat()
+        # 一次 cohort 求值共用一个时间戳：同一轮算出来的行，computed_at 应当相同，
+        # 否则同一批次的行会散落在不同秒上，审计时反而看不出"这一轮"。
+        stamp = db.now_iso()
+        version = inputs_version or co.get("publication_id") or co.get("run_id")
+        why = reason or ("due_only_refresh" if due_only else "cohort_freeze")
         for m in members:
             series = _series(conn, m["fcode"], str(co["business_date"])[:10], max_target)
             for h in due:
@@ -285,18 +504,19 @@ def evaluate(conn, cfg, cohort_id: str | None = None, *, due_only: bool = False,
                 rows = [r for r in series if r["nav_date"] <= tgt]
                 obs = _observe(conn, co, m["fcode"], h, min_ratio, grace, rows=rows, today=today_s)
                 counts[obs["status"]] = counts.get(obs["status"], 0) + 1
-                conn.execute(
-                    "INSERT OR REPLACE INTO forward_observation(cohort_id, fcode, horizon_days,"
-                    " status, start_date, end_date, n_obs, max_gap_days, start_lag_days,"
-                    " total_return_pct, annual_dec, mdd_dec, reason_code, computed_at)"
-                    " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                    (co["cohort_id"], m["fcode"], h, obs["status"], obs.get("start_date"),
-                     obs.get("end_date"), obs.get("n_obs"), obs.get("max_gap_days"),
-                     obs.get("start_lag_days"), obs.get("total_return_pct"),
-                     obs.get("annual_dec"), obs.get("mdd_dec"), obs.get("reason_code"),
-                     db.now_iso()))
+                trail = record_revision(
+                    conn, observation_id(co["cohort_id"], m["fcode"], h), prev=None, new=obs,
+                    inputs_version=version, reason=why,
+                    publication_id=co.get("publication_id"), computed_at=stamp)
+                if trail["recorded"]:
+                    revisions += 1
+                elif trail["changed"]:
+                    trail_missing += 1          # 台账表缺失（迁移未应用）：值已落库，但没留痕
+                else:
+                    unchanged += 1
         conn.commit()
-    return {"cohorts": len(cohorts), **counts, "skipped": skipped}
+    return {"cohorts": len(cohorts), **counts, "skipped": skipped,
+            "revisions": revisions, "unchanged": unchanged, "trail_missing": trail_missing}
 
 
 def _stats(values: list[float]) -> dict[str, Any]:

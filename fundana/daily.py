@@ -1039,18 +1039,27 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
         from . import forward as forward_mod
         co = forward_mod.create_cohort(conn, cfg, screen_run, business_date=as_of,
                                        publication_id=built["revision_id"], source="live")
-        ev_new = forward_mod.evaluate(conn, cfg, cohort_id=co.get("cohort_id"))
-        ev_due = forward_mod.evaluate(conn, cfg, due_only=True)
+        # §8：本轮用哪一版输入算的，必须落进修订台账。这里能拿到的真实版本就是本次
+        # publication_id；它同时是 cohort 的冻结依据，语义一致。
+        version = built["revision_id"]
+        ev_new = forward_mod.evaluate(conn, cfg, cohort_id=co.get("cohort_id"),
+                                      inputs_version=version, reason="cohort_freeze")
+        ev_due = forward_mod.evaluate(conn, cfg, due_only=True,
+                                      inputs_version=version, reason="due_only_refresh")
         stages.append({"stage": "forward", "ok": True, "cohort": co.get("cohort_id"),
                        "members": co.get("members"), "matured": ev_new.get("matured"),
                        "not_ready": ev_new.get("not_ready"),
                        "refresh_matured": ev_due.get("matured"),
                        "refresh_not_ready": ev_due.get("not_ready"),
                        "refresh_unverifiable": ev_due.get("unverifiable"),
-                       "refresh_skipped": ev_due.get("skipped")})
+                       "refresh_skipped": ev_due.get("skipped"),
+                       "refresh_revisions": ev_due.get("revisions"),
+                       "refresh_unchanged": ev_due.get("unchanged"),
+                       "refresh_trail_missing": ev_due.get("trail_missing")})
         say(f"前瞻 cohort {co.get('cohort_id')}：成员 {co.get('members')} 只；"
             f"历史 cohort 刷新——新成熟 {ev_due.get('matured')} 条、"
-            f"未到期 {ev_due.get('not_ready')} 条、不可验证 {ev_due.get('unverifiable')} 条")
+            f"未到期 {ev_due.get('not_ready')} 条、不可验证 {ev_due.get('unverifiable')} 条、"
+            f"留痕 {ev_due.get('revisions')} 条（同值未变 {ev_due.get('unchanged')} 条）")
     except Exception as exc:                                 # noqa: BLE001
         stages.append({"stage": "forward", "ok": False, "error": str(exc)[:200]})
         say(f"前瞻 cohort 建立失败（不阻断）：{exc}")
