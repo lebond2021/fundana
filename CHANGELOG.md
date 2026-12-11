@@ -1,0 +1,127 @@
+# Changelog
+
+本文件记录**软件版本**（镜像 `fundana:X.Y.Z` 与 Git tag `vX.Y.Z`）的可观察变更。
+开发审计的"阶段"（Stage 6.x）不是软件版本，两者的对应关系见每条版本末尾的追溯行。
+
+格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；版本号遵循语义化版本。
+每条版本的"验证"只写实际执行过的检查，未执行的一律标 PENDING。
+
+## [Unreleased]
+
+### Added
+- `GET /api/v1/meta/datasets`：数据集日期语义清单（F-84）。逐数据集给出 scope / as_of / available_at / 来源 / 版本 / 是否冻结 / 冻结值，冻结值与当前横截面不一致时标 `drift` 并写 warning。
+- `fundana/datasets.py`：上述清单的只读实现，概览接口复用同一份数据，禁止用 `MAX(nav_date)` 或今日日期回填。
+- `fundana guards guard-check`：一次输出变更风险、待迁移项、恢复点台账、自动迁移开关状态。
+
+### Changed
+- 概览的"指标日"改为以**已发布净值日**为参照（此前取旧 90% 覆盖路径的 effective_date，导致概览显示 12-04、榜单显示 12-10 的口径分裂）。
+- `guards.points()` 改为按 `cursor.description` 组行，修复无 Row 工厂的连接下"台账里查不到恢复点"的误判。
+
+### Fixed
+- 概览与榜单的净值/指标日期不一致（F-84）。
+- 无 Row 工厂的连接下恢复点查询静默失败（守卫误判为"没有备份"）。
+
+## [1.0.19] - 2026-12-11
+
+### Added
+- **覆盖证据同日绑定（F-78 / 迁移 0064）**：`coverage_evidence` 把"同一天、同一快照、同一基金池"的分母/分子/模式/阻断原因冻结成不可变证据，绑定 `run_context_v2`、`screen_run`、`publication`（新增 5 列）。
+- 覆盖状态五分类：`qualified` / `unqualified` / `incomplete` / `inconsistent` / `unbound`，API `GET /api/v1/coverage/status` 与 UI 同源展示。
+- **迁移守卫（F-80）**：`fundana/guards.py` 恢复点台账（`recovery_point` 表）+ 变更风险分级；缺可用恢复点时拒绝迁移，`FUNDANA_AUTO_MIGRATE` 废弃。
+- `fundana migrate`（评估 / `--apply` / `--backfill-ledger`）与 `fundana backup-retention`（日常 3 份 + 近 2 周各 1 份，PROTECTED 不删）。
+
+### Changed
+- `publish/commit`、`publish/gate`、`publish/emptycheck` 一律要求覆盖证据；`force` 只跳过"内容无变化"的幂等判断，不绕过覆盖硬门。
+- 非空榜单不再盖过覆盖不合格：`emptycheck` 先判 `coverage_unqualified`。
+- `run_context.build` 在证据与发布日不一致或不合格时清空有效净值日（四件套同时清），历史快照保留但只能作为历史状态。
+
+### Fixed
+- 备份 manifest 未落盘 `protected`/`includes_raw`（F-77），导致守卫认领失败、`migrate --apply` 被自己拦住。
+- `scan_backups` 不识别 `--out` 产生的嵌套包（F-81）。
+- UI：概览数据状态改读 `/api/v1/coverage/status`；研究页写死"增强债正式榜 0 只"；跟踪榜写死"只积累 1 个交易日"；`#/fund/999999` 裸错误码；移动端 390 宽横向溢出；榜单 31 列无冻结列。
+
+### Upgrade
+- 需要迁移 0064（high）。升级前必须有 24h 内含 raw 的恢复点；`migrate --apply --backup-root <包>` 会自动把磁盘包认领进台账。
+- 旧上下文（0064 之前）没有冻结证据，覆盖状态如实返回 `unbound/unverified`，下一次真实发布才写入证据。
+
+## [1.0.18] - 2026-12-11
+
+### Added
+- `fund_lifecycle_state`（0063）：生命周期三态分离（lifecycle/disclosure/availability），未知不再等同 NOT_DUE。
+- 前瞻评估支持 `due_only` 刷新（F-69），已成熟 cohort 不再每次全量重算。
+
+### Changed
+- `split_factor` 语义统一为**份额倍数**（0062），旧行按新语义反转。
+- 赎回费六档（30/90/180/365/1095/1825）统一计算，删除"持有 ≥365 天费率为 0"的硬编码。
+
+### Fixed
+- 参考计算与契约的对称截断不一致（CAPS）。
+- 持仓解析按 `td` 序号取列导致的列错位（`parsers._zqcc_rows`）。
+
+## [1.0.15] - 2026-12-10
+
+### Added
+- 覆盖率三档策略（`legacy` / `active_pilot` / `formal`）：到期 ≥97%、全量 ≥88%，旧 90% 线仅在 `formal` 档叠加。
+- `fund_metric_daily.end_date`（0059）与 `data_flags.metric_end_date`。
+- 家族（`fund_family`）修复：成员、主份额、空家族一次性归零重建。
+
+### Fixed
+- 前瞻评估只刷新新建 cohort，导致 `forward_observation` 长期停在 `not_ready`。
+- 决策置信度饱和在 80.954（数据质量项目标数 10、实际 8 键）。
+
+## [1.0.11] - 2026-12-10
+
+### Added
+- `fund_holding_bond` 权重与隐含净值偏离校验、`fund_scale_history` 口径修正。
+- 榜单目录 API `/api/v1/meta/boards` 与策略证据 API `/api/v1/strategy/evidence`。
+
+### Changed
+- 覆盖率门禁接入 `run_context` 与 `daily.publish_gate`，`active_pilot` 档下允许"全量不足但到期达标"的发布。
+
+## [1.0.10] - 2026-12-10
+
+### Added
+- 公司行为事件表（0061）：分红/拆分事件带来源与哈希。
+- 披露日历（F-60）：周更/不规则/未知披露节奏分类，到期覆盖率与全量覆盖率分开计算。
+
+### Fixed
+- 分红口径：累计净值 ≠ 总收益，改为"单位净值 + 公司行为"还原。
+- 拆分被误记为收益（`split_ratio` 记 0 并标注）。
+
+## [1.0.7] - 2026-12-10
+
+### Changed
+- 指标契约升级到 `fundana-risk-2026.12.1`：收益窗口禁止零补齐、跨缺口按净值水平还原整段、`dropped_obs` 与 `return_basis` 落库。
+- Sortino 分子改为 `(年化收益 − MAR)`，MAR 按频率折算；超界值按契约对称截断并标 `cap_hit`。
+- 零回撤不再产生无穷 Calmar，改为 `not_applicable_zero_drawdown`。
+
+### Fixed
+- 阈值三层混用（母体分位 / 冻结 floor / 动态开关）不可复现。
+- 榜单冗余（`stable` ⊃ `core` ⊃ `core10`）与六榜共用同一分数。
+
+## [1.0.3] - 2026-12-10
+
+### Added
+- 发布恢复（`publication_recovery`）：失败轮次向前重发，历史指纹校验。
+- 运行上下文 v2 与基金池快照（`universe_scope_v2`）、验证批次（`validation_batch`）不可变。
+
+### Fixed
+- 有效净值日回退到旧日期（F-37）。
+- 净值日期证据缺失（`flat_unproven` / `unproven_no_reference`）仍进正式指标（F-39）。
+
+## [1.0.0] – [1.0.2] - 2026-12-08 ~ 2026-12-10
+
+首个可运维版本：多源采集、九周期指标、L1–L10 筛选、不可变发布与校验、Docker Compose 双容器（api + scheduler）、状态包备份与恢复。
+细节见 `audit/reports/archive/` 与 `docs/OPERATIONS.md`。
+
+---
+
+## 追溯约定
+
+| 概念 | 例子 | 说明 |
+|---|---|---|
+| 软件版本 | `v1.0.19` / `fundana:1.0.19` | Git annotated tag 与镜像标签必须一致，且指向同一 `GIT_SHA` |
+| schema 迁移号 | `0064_coverage_evidence_and_guard.sql` | 与软件版本独立递增，只增不改 |
+| publication generation | `gen 100` | 每次成功发布 +1，与版本无关 |
+| 开发审计阶段 | `Stage 6.13` | 内部审计批次，不是发布物 |
+
+对应关系以 `audit/reports/current/audit_report.md` §0.0 的"当前生产"表为准。
