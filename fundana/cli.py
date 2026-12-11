@@ -1342,6 +1342,49 @@ def cmd_republish(args: argparse.Namespace) -> int:
     return 0 if res.get("ok") else 1
 
 
+def cmd_action_gap(args: argparse.Namespace) -> int:
+    """F-94：公司行为缺失发现队列（只读净值推理，不动正式收益）。"""
+    from datetime import datetime
+
+    from . import actiongap
+
+    cfg = load_config()
+    conn = db.connect(cfg)
+    guards.ensure_schema(conn)
+    as_of = args.as_of or db.today_cn()
+    now = datetime.now(db.CN).isoformat(timespec="seconds")
+    if args.resolve:
+        if _guard_write(conn, "action-gap", dry_run=False) is None:
+            return 4
+        try:
+            res = actiongap.resolve(conn, args.resolve, args.status,
+                                    note=args.note, event_id=args.event_id,
+                                    actor=args.actor or "cli", at=now)
+        except (KeyError, ValueError) as exc:
+            print("[FAIL] %s" % exc)
+            return 2
+        conn.commit()
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    codes = [c.strip() for c in (args.codes or "").split(",") if c.strip()] or None
+    gaps = actiongap.detect(conn, codes=codes, as_of=as_of, lookback_days=args.lookback,
+                            limit=args.limit)
+    out = {"as_of": as_of, "detected": len(gaps), "dry_run": bool(args.dry_run),
+           "signals": {s: sum(1 for g in gaps if g["signal"] == s) for s in actiongap.SIGNALS}}
+    if gaps and not args.dry_run:
+        if _guard_write(conn, "action-gap", dry_run=False) is None:
+            return 4
+        out["recorded"] = actiongap.record(conn, gaps, observed_at=now,
+                                           available_at=as_of)
+        conn.commit()
+    out["queue"] = actiongap.summary(conn)
+    out["samples"] = [{k: g.get(k) for k in ("gap_id", "fcode", "date", "signal",
+                                             "raw_value", "implied_amount", "priority")}
+                      for g in gaps[:10]]
+    print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
+    return 0
+
+
 def cmd_nav_fuse(args: argparse.Namespace) -> int:
     """受控多源融合：只填空档、逐行写证据、可撤源（Stage 6.7 §7.1）。"""
     from . import lock as lock_mod
@@ -2527,6 +2570,19 @@ def build_parser() -> argparse.ArgumentParser:
     dh.add_argument("--json", action="store_true")
     dh.add_argument("--out", default=None)
     dh.set_defaults(func=cmd_data_health)
+
+    ag = sub.add_parser("action-gap", help="F-94 公司行为缺失发现队列（只推理，不改收益）")
+    ag.add_argument("--as-of", default=None, help="观测日，默认今天（北京时间）")
+    ag.add_argument("--codes", default=None, help="逗号分隔的基金代码（默认正式榜+accum_proxy）")
+    ag.add_argument("--lookback", type=int, default=60, help="回看自然日，默认 60")
+    ag.add_argument("--limit", type=int, default=30, help="本轮最多入队多少条（上限 50）")
+    ag.add_argument("--dry-run", action="store_true")
+    ag.add_argument("--resolve", default=None, help="推进某条缺口：gap_id")
+    ag.add_argument("--status", default="resolved", help="目标状态")
+    ag.add_argument("--event-id", default=None, help="确认后关联的事件 id")
+    ag.add_argument("--actor", default=None)
+    ag.add_argument("--note", default=None)
+    ag.set_defaults(func=cmd_action_gap)
 
     nf = sub.add_parser("nav-fuse", help="受控多源净值融合：只填空档、逐行写证据")
     nf.add_argument("--source", default="tx_nav", choices=("tx_nav", "dj_nav"))
