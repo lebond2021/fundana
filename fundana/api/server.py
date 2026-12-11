@@ -1046,6 +1046,10 @@ class Handler(BaseHTTPRequestHandler):
                 item["coverage_ratio_" + prefix] = None if ratio is None else round(ratio, 4)
                 item["is_full_" + prefix] = bool(ratio is not None and ratio >= 0.90)
             out.append(item)
+        # 可申购状态：fund_buyable_daily 的最新交易日按代码一次补齐。
+        # 榜单页把「可申购」作为核心列，之前这一列永远是「未提供」——数据在库里，
+        # 只是没有 join 进来，等于让用户以为系统不知道能不能买。
+        self._attach_buyable(conn, out)
         if fmt == "csv":
             body = csv_export.build(csv_export.RANKING_COLUMNS, out)
             self._send(200, body, "text/csv; charset=utf-8",
@@ -1082,6 +1086,39 @@ class Handler(BaseHTTPRequestHandler):
                          "strategy": strategy_evidence.snapshot(
                              conn, formula_contract=contract)})
 
+
+    @staticmethod
+    def _attach_buyable(conn, rows) -> None:
+        """给榜单行补 buyable_state / buyable_label / buyable_as_of（只读）。
+
+        取 fund_buyable_daily 的最新 business_date；某个代码当天没有记录时
+        保留 None，前端显示「未提供」，不猜「可申购」。
+        """
+        import sqlite3                      # 本模块只在运行时读库，模块级不引 sqlite3
+        if not rows:
+            return
+        try:
+            latest = conn.execute(
+                "SELECT MAX(business_date) FROM fund_buyable_daily").fetchone()[0]
+        except sqlite3.Error:
+            latest = None
+        if not latest:
+            return
+        codes = [r.get("fcode") for r in rows if r.get("fcode")]
+        if not codes:
+            return
+        marks = ",".join("?" for _ in codes)
+        try:
+            state = {r["fcode"]: r["buyable_state"] for r in conn.execute(
+                "SELECT fcode, buyable_state FROM fund_buyable_daily"
+                " WHERE business_date=? AND fcode IN (%s)" % marks, [latest] + codes)}
+        except sqlite3.Error:
+            return
+        for r in rows:
+            st = state.get(r.get("fcode"))
+            r["buyable_state"] = st
+            r["buyable_label"] = labels_mod.label_buyable(st) if st else "未提供"
+            r["buyable_as_of"] = latest if st else None
 
     # ── 长期跟踪榜 ─────────────────────────────────────────
     def _tracker(self, qs) -> None:

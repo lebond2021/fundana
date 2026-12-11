@@ -349,3 +349,52 @@ class AssessVerdictTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AttachBuyableTest(unittest.TestCase):
+    """榜单「可申购」列：数据在 fund_buyable_daily 里，必须 join 进榜单行。"""
+
+    def _conn(self, rows=(("a1", "confirmed_yes"), ("a2", "confirmed_no"),
+                          ("a3", "unknown"))):
+        conn = sqlite3.connect(":memory:")
+        conn.row_factory = sqlite3.Row
+        conn.execute("CREATE TABLE fund_buyable_daily (fcode TEXT, business_date TEXT,"
+                     " purchase_status TEXT, redemption_status TEXT, buyable_state TEXT,"
+                     " next_open_date TEXT, min_purchase REAL, fee_pct REAL)")
+        for code, st in rows:
+            conn.execute("INSERT INTO fund_buyable_daily (fcode, business_date, buyable_state)"
+                         " VALUES (?,?,?)", (code, "2026-12-11", st))
+        return conn
+
+    def test_attach_states_and_missing(self):
+        from fundana.api import server
+        conn = self._conn()
+        out = [{"fcode": "a1"}, {"fcode": "a2"}, {"fcode": "zz"}, {}]
+        server.Handler._attach_buyable(conn, out)
+        self.assertEqual(out[0]["buyable_state"], "confirmed_yes")
+        self.assertEqual(out[0]["buyable_as_of"], "2026-12-11")
+        self.assertTrue(out[0]["buyable_label"])
+        self.assertEqual(out[1]["buyable_state"], "confirmed_no")
+        self.assertEqual(out[2]["buyable_label"], "未提供")
+        self.assertIsNone(out[2]["buyable_as_of"])
+        self.assertEqual(out[3]["buyable_label"], "未提供")
+
+    def test_no_table_is_noop(self):
+        from fundana.api import server
+        conn = sqlite3.connect(":memory:")
+        out = [{"fcode": "a1"}]
+        server.Handler._attach_buyable(conn, out)
+        self.assertNotIn("buyable_state", out[0])
+
+    def test_latest_date_only(self):
+        from fundana.api import server
+        conn = self._conn()
+        conn.execute("INSERT INTO fund_buyable_daily (fcode, business_date, buyable_state)"
+                     " VALUES ('old','2026-12-01','confirmed_no')")
+        out = [{"fcode": "old"}]
+        server.Handler._attach_buyable(conn, out)
+        # 旧日期的状态不能冒充今天：显式 None + 「未提供」
+        self.assertIsNone(out[0]["buyable_state"])
+        self.assertEqual(out[0]["buyable_label"], "未提供")
+        self.assertIsNone(out[0]["buyable_as_of"])
+        conn.close()
