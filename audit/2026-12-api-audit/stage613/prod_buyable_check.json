@@ -1,0 +1,37 @@
+{
+ "rankings": {
+  "total": 33,
+  "nav_as_of": "2026-12-10",
+  "rows": [
+   {
+    "fcode": "472007",
+    "buyable": "可申购",
+    "state": "confirmed_yes",
+    "as_of": "2026-12-11"
+   },
+   {
+    "fcode": "013492",
+    "buyable": "可申购",
+    "state": "confirmed_yes",
+    "as_of": "2026-12-11"
+   },
+   {
+    "fcode": "011961",
+    "buyable": "可申购",
+    "state": "confirmed_yes",
+    "as_of": "2026-12-11"
+   }
+  ]
+ },
+ "fund": {
+  "fcode": "472007",
+  "name": "汇添富利率债",
+  "buyable": "confirmed_yes"
+ },
+ "coverage": {
+  "generation": 100,
+  "nav_as_of": "2026-12-10",
+  "status": "unverified",
+  "publication_id": "19d13f5a71a5469fa7a93078370b418a"
+ }
+}

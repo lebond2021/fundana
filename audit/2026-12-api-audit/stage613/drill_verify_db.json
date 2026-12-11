@@ -1,0 +1,63 @@
+{
+  "files": {
+    "ok": true,
+    "revision": "/app/reports/runs/20261211T073802-screen-2e8975/revisions/19d13f5a71a5469fa7a93078370b418a",
+    "checked": 250,
+    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+    "problems": [],
+    "gate": "warning",
+    "counts": {
+      "bond_stable": 33,
+      "bond_enhanced": 11,
+      "bond_core": 43,
+      "bond_core10": 10,
+      "bond_long": 20,
+      "bond_watch": 106,
+      "bond_locked": 14,
+      "bond_rookie": 30
+    }
+  },
+  "db": {
+    "ok": true,
+    "revision": "/app/reports/runs/20261211T073802-screen-2e8975/revisions/19d13f5a71a5469fa7a93078370b418a",
+    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+    "generation": 100,
+    "problems": [],
+    "sources": {
+      "manifest": {
+        "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+        "run_id": "20261211T073802-screen-2e8975",
+        "counts": {
+          "bond_stable": 33,
+          "bond_enhanced": 11,
+          "bond_core": 43,
+          "bond_core10": 10,
+          "bond_long": 20,
+          "bond_watch": 106,
+          "bond_locked": 14,
+          "bond_rookie": 30
+        }
+      },
+      "state": {
+        "generation": 100,
+        "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+        "run_id": "20261211T073802-screen-2e8975",
+        "revision_path": "runs/20261211T073802-screen-2e8975/revisions/19d13f5a71a5469fa7a93078370b418a",
+        "schema_version": 1,
+        "committed_at": "2026-12-11T07:38:46+08:00",
+        "file_count": 250
+      },
+      "db": {
+        "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+        "run_id": "20261211T073802-screen-2e8975",
+        "generation": 100,
+        "revision_path": "runs/20261211T073802-screen-2e8975/revisions/19d13f5a71a5469fa7a93078370b418a",
+        "status": "committed",
+        "nav_as_of": "2026-12-10",
+        "metric_as_of": "2026-12-10"
+      },
+      "db_counts": {}
+    }
+  },
+  "ok": true
+}

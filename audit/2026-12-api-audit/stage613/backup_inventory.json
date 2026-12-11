@@ -1,0 +1,550 @@
+{
+ "stage": "6.13",
+ "generated_at": "2026-12-11T15:28:58+08:00",
+ "source": "host filesystem read-only + production db read-only probe",
+ "repo": "C:/Users/nick/Documents/fund/fund",
+ "scope_note": "只读：未删除、未恢复、未修改任何备份或生产库；sha256 为本次重算，quick_check 取自 manifest 未重跑",
+ "backups_root_entries": 7,
+ "packages": [
+  {
+   "path": "backups/20261210T080503-daily",
+   "manifest_path": "backups/20261210T080503-daily/manifest.json",
+   "created_at": "2026-12-10T08:35:36+08:00",
+   "schema_version": "0050_publication_recovery.sql",
+   "generation": 96,
+   "publication_id": "25b882d696c04f74851e5d525a0e75fa",
+   "publication_status": "committed",
+   "nav_as_of": "2026-12-09",
+   "nav_rows": 10452044,
+   "funds": 9215,
+   "quick_check_from_manifest": "ok",
+   "manifest_valid_field": null,
+   "protected_marker_file": false,
+   "protected_marker_text": null,
+   "manifest_protected_field": null,
+   "includes_raw": false,
+   "has_reports_tar": true,
+   "has_state_tar": false,
+   "has_config": true,
+   "manifest_total_bytes": 7879958696,
+   "on_disk_bytes": 7879958696,
+   "on_disk_minus_manifest": 0,
+   "image": null,
+   "db": {
+    "bytes": 7821189120,
+    "manifest_sha256": "c87f3bed9ce63cc05e0306f95958d1d997974bcff3baea8b4db9da36999b34db",
+    "recomputed_sha256": "c87f3bed9ce63cc05e0306f95958d1d997974bcff3baea8b4db9da36999b34db",
+    "sha_match": true,
+    "rehash_seconds": 7.0
+   },
+   "artifacts_sha256_all_match": true,
+   "artifacts_size_all_match": true,
+   "file_count": 5
+  },
+  {
+   "path": "backups/20261210T182952-pre-1.0.8",
+   "manifest_path": "backups/20261210T182952-pre-1.0.8/manifest.json",
+   "created_at": "2026-12-10T18:59:38+08:00",
+   "schema_version": "0058_threshold_evidence.sql",
+   "generation": 97,
+   "publication_id": "908d533c7a444b9ca30bdd2b9fec6890",
+   "publication_status": "committed",
+   "nav_as_of": "2026-12-09",
+   "nav_rows": 10452573,
+   "funds": 9215,
+   "quick_check_from_manifest": "ok",
+   "manifest_valid_field": true,
+   "protected_marker_file": true,
+   "protected_marker_text": "protected_at=2026-12-10T18:59:38+08:00",
+   "manifest_protected_field": null,
+   "includes_raw": false,
+   "has_reports_tar": false,
+   "has_state_tar": true,
+   "has_config": true,
+   "manifest_total_bytes": 8477031869,
+   "on_disk_bytes": 8477031908,
+   "on_disk_minus_manifest": 39,
+   "image": null,
+   "db": {
+    "bytes": 8292167680,
+    "manifest_sha256": "5e07d94c8d715e55f3277870aca729a7658fceaf63d5bd3c00e8839c0c79132b",
+    "recomputed_sha256": "5e07d94c8d715e55f3277870aca729a7658fceaf63d5bd3c00e8839c0c79132b",
+    "sha_match": true,
+    "rehash_seconds": 10.9
+   },
+   "artifacts_sha256_all_match": true,
+   "artifacts_size_all_match": true,
+   "file_count": 6
+  },
+  {
+   "path": "backups/20261210T220640-pre-1.0.11",
+   "manifest_path": "backups/20261210T220640-pre-1.0.11/manifest.json",
+   "created_at": "2026-12-10T22:34:49+08:00",
+   "schema_version": "0058_threshold_evidence.sql",
+   "generation": 97,
+   "publication_id": "908d533c7a444b9ca30bdd2b9fec6890",
+   "publication_status": "committed",
+   "nav_as_of": "2026-12-09",
+   "nav_rows": 10460330,
+   "funds": 9215,
+   "quick_check_from_manifest": "ok",
+   "manifest_valid_field": true,
+   "protected_marker_file": true,
+   "protected_marker_text": "protected_at=2026-12-10T22:34:49+08:00",
+   "manifest_protected_field": null,
+   "includes_raw": true,
+   "has_reports_tar": true,
+   "has_state_tar": true,
+   "has_config": true,
+   "manifest_total_bytes": 8662814726,
+   "on_disk_bytes": 8662814765,
+   "on_disk_minus_manifest": 39,
+   "image": null,
+   "db": {
+    "bytes": 8299970560,
+    "manifest_sha256": "8d791759825e7d9c235f8469babc3c4146ddcb33f66a90a4e6e4702a92392405",
+    "recomputed_sha256": "8d791759825e7d9c235f8469babc3c4146ddcb33f66a90a4e6e4702a92392405",
+    "sha_match": true,
+    "rehash_seconds": 11.1
+   },
+   "artifacts_sha256_all_match": true,
+   "artifacts_size_all_match": true,
+   "file_count": 8
+  },
+  {
+   "path": "backups/20261211T074346-daily",
+   "manifest_path": "backups/20261211T074346-daily/manifest.json",
+   "created_at": "2026-12-11T08:07:47+08:00",
+   "schema_version": "0059_metric_risk_evidence.sql",
+   "generation": 100,
+   "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+   "publication_status": "committed",
+   "nav_as_of": "2026-12-10",
+   "nav_rows": 10460360,
+   "funds": 9215,
+   "quick_check_from_manifest": "ok",
+   "manifest_valid_field": true,
+   "protected_marker_file": false,
+   "protected_marker_text": null,
+   "manifest_protected_field": null,
+   "includes_raw": true,
+   "has_reports_tar": true,
+   "has_state_tar": true,
+   "has_config": true,
+   "manifest_total_bytes": 9118834733,
+   "on_disk_bytes": 9118834733,
+   "on_disk_minus_manifest": 0,
+   "image": "fundana:1.0.15",
+   "db": {
+    "bytes": 8707940352,
+    "manifest_sha256": "99d15321bc8e703bee6165bc2a18c2a16ef1ce5ba790eb37dfdddea7b50a638b",
+    "recomputed_sha256": "99d15321bc8e703bee6165bc2a18c2a16ef1ce5ba790eb37dfdddea7b50a638b",
+    "sha_match": true,
+    "rehash_seconds": 11.8
+   },
+   "artifacts_sha256_all_match": true,
+   "artifacts_size_all_match": true,
+   "file_count": 7
+  },
+  {
+   "path": "backups/20261211T134800-pre-1.0.19/20261211T134056-pre-1.0.19",
+   "manifest_path": "backups/20261211T134800-pre-1.0.19/20261211T134056-pre-1.0.19/manifest.json",
+   "created_at": "2026-12-11T14:09:25+08:00",
+   "schema_version": "0063_fund_lifecycle.sql",
+   "generation": 100,
+   "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+   "publication_status": "committed",
+   "nav_as_of": "2026-12-10",
+   "nav_rows": 10460360,
+   "funds": 9215,
+   "quick_check_from_manifest": "ok",
+   "manifest_valid_field": true,
+   "protected_marker_file": true,
+   "protected_marker_text": "protected_at=2026-12-11T14:09:49+08:00",
+   "manifest_protected_field": null,
+   "includes_raw": true,
+   "has_reports_tar": true,
+   "has_state_tar": true,
+   "has_config": true,
+   "manifest_total_bytes": 9139521162,
+   "on_disk_bytes": 9139521201,
+   "on_disk_minus_manifest": 39,
+   "image": null,
+   "db": {
+    "bytes": 8723578880,
+    "manifest_sha256": "b1ed5d979e6b97910372eb7cd757466f24bbc61ed74e68cef0efe092608bcb34",
+    "recomputed_sha256": "b1ed5d979e6b97910372eb7cd757466f24bbc61ed74e68cef0efe092608bcb34",
+    "sha_match": true,
+    "rehash_seconds": 12.0
+   },
+   "artifacts_sha256_all_match": true,
+   "artifacts_size_all_match": true,
+   "file_count": 8
+  },
+  {
+   "path": "backups/pre1016-holdings/20261211T085850-pre-1.0.16-holdings-repair",
+   "manifest_path": "backups/pre1016-holdings/20261211T085850-pre-1.0.16-holdings-repair/manifest.json",
+   "created_at": "2026-12-11T09:30:45+08:00",
+   "schema_version": "0059_metric_risk_evidence.sql",
+   "generation": 100,
+   "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+   "publication_status": "committed",
+   "nav_as_of": "2026-12-10",
+   "nav_rows": 10460360,
+   "funds": 9215,
+   "quick_check_from_manifest": "ok",
+   "manifest_valid_field": true,
+   "protected_marker_file": true,
+   "protected_marker_text": "protected_at=2026-12-11T09:30:45+08:00",
+   "manifest_protected_field": null,
+   "includes_raw": true,
+   "has_reports_tar": true,
+   "has_state_tar": true,
+   "has_config": true,
+   "manifest_total_bytes": 9118834734,
+   "on_disk_bytes": 9118834773,
+   "on_disk_minus_manifest": 39,
+   "image": null,
+   "db": {
+    "bytes": 8707940352,
+    "manifest_sha256": "99d15321bc8e703bee6165bc2a18c2a16ef1ce5ba790eb37dfdddea7b50a638b",
+    "recomputed_sha256": "99d15321bc8e703bee6165bc2a18c2a16ef1ce5ba790eb37dfdddea7b50a638b",
+    "sha_match": true,
+    "rehash_seconds": 12.3
+   },
+   "artifacts_sha256_all_match": true,
+   "artifacts_size_all_match": true,
+   "file_count": 8
+  },
+  {
+   "path": "backups/prod-pre106/20261210T162718-pre-1.0.6",
+   "manifest_path": "backups/prod-pre106/20261210T162718-pre-1.0.6/manifest.json",
+   "created_at": "2026-12-10T16:53:25+08:00",
+   "schema_version": "0058_threshold_evidence.sql",
+   "generation": 96,
+   "publication_id": "25b882d696c04f74851e5d525a0e75fa",
+   "publication_status": "committed",
+   "nav_as_of": "2026-12-09",
+   "nav_rows": 10452573,
+   "funds": 9215,
+   "quick_check_from_manifest": "ok",
+   "manifest_valid_field": true,
+   "protected_marker_file": true,
+   "protected_marker_text": "protected_at=2026-12-10T16:53:25+08:00",
+   "manifest_protected_field": null,
+   "includes_raw": true,
+   "has_reports_tar": true,
+   "has_state_tar": true,
+   "has_config": true,
+   "manifest_total_bytes": 8464351105,
+   "on_disk_bytes": 8464351144,
+   "on_disk_minus_manifest": 39,
+   "image": null,
+   "db": {
+    "bytes": 8118583296,
+    "manifest_sha256": "5bde83d17252c43cff5e4bc4c08d5d6c57d060575cc8156dfbdeddc4010245c5",
+    "recomputed_sha256": "5bde83d17252c43cff5e4bc4c08d5d6c57d060575cc8156dfbdeddc4010245c5",
+    "sha_match": true,
+    "rehash_seconds": 11.1
+   },
+   "artifacts_sha256_all_match": true,
+   "artifacts_size_all_match": true,
+   "file_count": 8
+  }
+ ],
+ "deleted_packages": [
+  {
+   "path": "backups/prod-pre102/20261208T205752-pre-1.0.2",
+   "created_at": "2026-12-08T20:57:52+08:00",
+   "created_window": "2026-12-08 20:57–21:20（production_acceptance_log.md:98）",
+   "total_bytes": 7621335629,
+   "elapsed_s": 1387.5,
+   "schema_version": "0043_publication_attempt.sql（stage6 直读 db）；stage5 记录恢复点 0045，疑为恢复后迁移态",
+   "generation": 94,
+   "nav_as_of": "2026-12-07",
+   "protected": true,
+   "protected_evidence": "audit/reports/current/production_acceptance_log.md:98「（迁移前，含 raw，PROTECTED）」；audit/reports/archive/stage5/stage5_production_readiness.md:26「已打 PROTECTED」",
+   "includes_raw": true,
+   "deleted_at": "2026-12-11 13:19–14:34:11（窗口）",
+   "deletion_evidence": "audit/reports/current/audit_report.md:1376 删除清单第 2 行",
+   "deletion_reason_in_report": "pre-1.0.2 保护点，schema 0045 gen94，已被 pre-1.0.19 取代",
+   "residual_recovery": "仅生产卷内未受管的库副本 fundana-backup-20261208T1320.db（0043 / gen93 / nav 2026-12-07，7,388,958,720B，无 reports/state/raw、无 manifest、无 sha 校验）"
+  },
+  {
+   "path": "backups/prod-pre103/20261210T115624-pre-1.0.3",
+   "created_at": "2026-12-10T11:56:24+08:00",
+   "created_window": "11:56:24 起 1,380.2s，约 12:32 完成（production_acceptance_log.md:396）",
+   "total_bytes": 8162956038,
+   "elapsed_s": 1380.2,
+   "schema_version": "0050_publication_recovery.sql",
+   "generation": 96,
+   "nav_as_of": "2026-12-09",
+   "protected": true,
+   "protected_evidence": "production_acceptance_log.md:397「verify ok=true、problems=[]；touch PROTECTED」；audit_report.md:275「PROTECTED 标记，不参与 prune」",
+   "includes_raw": true,
+   "restore_drill": "audit/2026-12-api-audit/stage66/restore_drill_result.json：ok=true problems=[] restore_s=477.8 startable=true",
+   "deleted_at": "2026-12-11 13:19–14:34:11（窗口）",
+   "deletion_evidence": "audit/reports/current/audit_report.md:1377",
+   "deletion_reason_in_report": "pre-1.0.3 保护点，schema 0050",
+   "residual_recovery": "0050 仍有降级包 backups/20261210T080503-daily（无 state/raw、非 PROTECTED、valid 字段缺失）"
+  },
+  {
+   "path": "backups/prod-pre104/20261210T140017-pre-1.0.4",
+   "created_at": "2026-12-10T14:00:17+08:00",
+   "created_window": "14:00 起 27 分钟（production_acceptance_log.md:439）",
+   "total_bytes": 8451263349,
+   "elapsed_s": 1620,
+   "schema_version": "0055_nav_fusion_retraction.sql（推导：1.0.3 于 12:33 迁到 0055，1.0.4 的 0056/0057 于 16:19 才应用）",
+   "generation": 96,
+   "nav_as_of": "2026-12-09",
+   "protected": true,
+   "protected_evidence": "audit/2026-12-api-audit/stage67/build_stage67.py:22-24「protected: True」；audit_report.md:449「标 PROTECTED」",
+   "includes_raw": true,
+   "artifact_bytes": {
+    "raw.tar.gz": 109261817,
+    "reports.tar.gz": 58750075,
+    "state.tar.gz": 176263471
+   },
+   "deleted_at": "2026-12-11 13:19–14:34:11（窗口）",
+   "deletion_evidence": "audit/reports/current/audit_report.md:1378",
+   "deletion_reason_in_report": "pre-1.0.4 保护点，schema 0055",
+   "residual_recovery": "无。现存最老 schema 为 0050，0055 无任何残留包/副本"
+  }
+ ],
+ "production_state": {
+  "db_path_in_container": "/app/var/db/fundana.db",
+  "migration_count": 64,
+  "latest_migration": {
+   "version": "0064_coverage_evidence_and_guard.sql",
+   "applied_at": "2026-12-11T14:22:13+08:00"
+  },
+  "publication": {
+   "generation": 100,
+   "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+   "status": "committed"
+  },
+  "funds": 9215,
+  "nav_rows": 10460360,
+  "images": [
+   "fundana:1.0.19 (e4363c43529a)",
+   "fundana:1.0.18 (de1da6d1f3d9)"
+  ],
+  "recovery_point_ledger_rows": 1
+ },
+ "deletion_forensics": {
+  "window": {
+   "start": "2026-12-11T13:19:00+08:00（audit_report.md §21.13「开工（13:19）」）",
+   "end": "2026-12-11T14:34:11+08:00（宿主 backups/ 目录 mtime = 2026-12-11 14:34:11.978980000 +0800，最后一次子项移除）",
+   "corroboration": "audit/2026-12-api-audit/stage612/resource_ledger.json captured_at=2026-12-11T14:34:55，backups_bytes=60,861,366,973（删后态）；cleanup_survey.py mtime 14:33:35"
+  },
+  "authorization": "未找到任何授权记录：audit_report.md §21.13 删除清单只写「均为本项目且已核对用途」，无用户批准、无 PROTECTED 例外说明；commit c4dbd09（2026-12-11 14:56:43）在删除完成后才把清单写进报告",
+  "mechanism": "非 prune_old 所为：fundana/backup.py:605-618 的 prune_old 只遍历「顶层目录含 manifest.json」的包，三个包均为 prod-pre10x/<timestamp> 嵌套布局，prune 根本不会选中；且 prune_old 显式跳过 is_protected。故删除只能是宿主手工 rm -rf（grep 全仓未找到该命令的任何日志）",
+  "git": "backups/ 被 .gitignore:23 忽略，无 git 版本记录；git log -S prod-pre102 命中 c4dbd09 与 3ceb521（仅报告文本）",
+  "post_hoc_contradiction": "audit_report.md:1459 自评「PROTECTED 全保留」，与 §21.13 删除清单（3 个 PROTECTED 包）直接矛盾",
+  "policy_conflict": "AGENTS.md:24「不可逆删除…暂停请示」；AGENTS.md:40「禁止…宿主批量删除」；fundana/backup.py:618 与 fundana/guards.py:448「PROTECTED 永不删」"
+ },
+ "docker_check": {
+  "containers": [
+   {
+    "name": "fundana-api",
+    "image": "fundana:1.0.19",
+    "status": "Up (healthy)",
+    "mounts": [
+     "fundana-reports",
+     "fundana-var"
+    ]
+   },
+   {
+    "name": "fundana-scheduler",
+    "image": "fundana:1.0.19",
+    "status": "Up (healthy)",
+    "mounts": [
+     "fundana-reports",
+     "fundana-var",
+     "/run/desktop/..."
+    ]
+   },
+   {
+    "name": "friendly_saha",
+    "image": "772a65c45ddd",
+    "status": "Exited (1) 17h",
+    "note": "非 fundana，无挂载"
+   },
+   {
+    "name": "mediadiscover",
+    "image": "mediadiscover:local",
+    "status": "Exited (0) 29h",
+    "note": "非 fundana"
+   },
+   {
+    "name": "md-img",
+    "image": "a1051d15e4af",
+    "status": "Exited (255) 31h",
+    "note": "非 fundana"
+   },
+   {
+    "name": "md-smoke",
+    "image": "rust:1.100.1-bookworm",
+    "status": "Exited (255) 31h",
+    "note": "非 fundana"
+   }
+  ],
+  "volumes_fundana": [
+   "fundana-reports",
+   "fundana-var"
+  ],
+  "stray_container_mounting_deleted_path": false,
+  "stray_volume": false,
+  "images": [
+   "fundana:1.0.19 e4363c43529a 232MB 2026-12-11 14:21:45",
+   "fundana:1.0.18 de1da6d1f3d9 231MB 2026-12-11 10:42:24"
+  ],
+  "note": "Stage 6.6 演练卷 fundana-s66r 已不存在；1.0.3/1.0.4/1.0.5/1.0.15/1.0.17 等镜像标签已删，只剩 1.0.19 与 1.0.18"
+ },
+ "recovery_point_ledger": {
+  "table": "recovery_point",
+  "rows": 1,
+  "entries": [
+   {
+    "point_id": "ea6a7779e8cbf7bc3aebee19d3ee1ee4",
+    "kind": "daily",
+    "path": "/backups/20261211T134800-pre-1.0.19/20261211T134056-pre-1.0.19",
+    "created_at": "2026-12-11T14:09:25+08:00",
+    "total_bytes": 9139521162,
+    "schema_version": null,
+    "generation": null,
+    "verified": 1,
+    "protected": 1,
+    "includes_raw": 1
+   }
+  ],
+  "findings": [
+   "三个被删包从未登记进 recovery_point（删除前后都只有 1 行）",
+   "唯一一行 schema_version/generation 为 NULL（record() 写入时用的是 F-80 修复前口径）",
+   "路径 /backups/... 在 fundana-api 容器内不存在（compose 挂载点是 /backup，api 容器未挂 backups），guards.select_recovery_point(require_existing=True) 会跳过它 → 下次 critical 迁移将 BLOCK_RECOVERY_MISSING；cmd_migrate 只在 BLOCK_LEDGER_UNAVAILABLE 时才回退磁盘认领，而表存在，故不会自动回退"
+  ]
+ },
+ "verdict": {
+  "question": "prod-pre102/103/104 是否属于未经授权的 PROTECTED 删除",
+  "answer": "是。三个包都真实存在、都打过 PROTECTED、都在 2026-12-11 13:19–14:34 被手工删除，且无任何授权记录",
+  "counter_evidence_considered": [
+   "「已被 pre-1.0.19 取代」不成立：pre-1.0.19 是 0063/gen100，pre102 是 0043-0045/gen94、pre103 是 0050/gen96、pre104 是 0055/gen96；迁移单向不可逆，高版本包不能替代低版本回滚点",
+   "「无 manifest 残包」的说法只适用于 20261210T213359-daily（audit_report.md:1385），三个 prod-pre10x 都有完整 manifest 与 verify 记录，报告把它们与残包并列在同一张表里是归类错误",
+   "pre103 的保护证据是 production_acceptance_log.md:397「touch PROTECTED」，非推测"
+  ],
+  "event_registration": {
+   "type": "未经授权的 PROTECTED 恢复点删除（不可逆）",
+   "time": "2026-12-11 13:19–14:34:11 (+08:00)",
+   "objects": [
+    "backups/prod-pre102/20261208T205752-pre-1.0.2",
+    "backups/prod-pre103/20261210T115624-pre-1.0.3",
+    "backups/prod-pre104/20261210T140017-pre-1.0.4"
+   ],
+   "total_bytes_deleted": 24235555016,
+   "irreversible": true,
+   "irreversible_evidence": "宿主 $RECYCLE.BIN 合计 180KB（不含这三个包，rm 不经回收站）；Documents 下 maxdepth=4 无同名目录残留；无游离卷/容器副本",
+   "impact_0060_0063": "无损失。0060/0061 于 09:31:34 应用时，pre1016-holdings（0059、PROTECTED、含 raw、09:30:45 完成）在场；0062（10:14:19）、0063（10:27:15）同一包仍在场；0064（14:22:13）由 pre-1.0.19（0063、PROTECTED、14:09:25）覆盖。删除发生在 13:19 之后，未削掉 0060–0064 的回滚点",
+   "impact_real": "0043/0045（pre102）、0055（pre104）的回滚能力彻底消失；0050（pre103）降级为仅剩 20261210T080503-daily（无 state、无 raw、非 PROTECTED、valid 字段缺失）"
+  }
+ },
+ "rollback_matrix": [
+  {
+   "package": "backups/20261211T134800-pre-1.0.19/20261211T134056-pre-1.0.19",
+   "schema": "0063",
+   "generation": 100,
+   "pending_to_0064": 1,
+   "artifacts": "db+reports+state+raw+config",
+   "protected": true,
+   "usable": true,
+   "note": "唯一 0064 前完整 PROTECTED 点，首选"
+  },
+  {
+   "package": "backups/20261211T074346-daily",
+   "schema": "0059",
+   "generation": 100,
+   "pending_to_0064": 5,
+   "artifacts": "db+reports+state+raw+config",
+   "protected": false,
+   "usable": true,
+   "note": "完整但非 PROTECTED；含 raw 可满足 critical 的 raw 要求，protected 要求不满足"
+  },
+  {
+   "package": "backups/pre1016-holdings/20261211T085850-pre-1.0.16-holdings-repair",
+   "schema": "0059",
+   "generation": 100,
+   "pending_to_0064": 5,
+   "artifacts": "db+reports+state+raw+config",
+   "protected": true,
+   "usable": true,
+   "note": "持仓/费用修复前唯一证据点"
+  },
+  {
+   "package": "backups/20261210T220640-pre-1.0.11",
+   "schema": "0058",
+   "generation": 97,
+   "pending_to_0064": 6,
+   "artifacts": "db+reports+state+raw+config",
+   "protected": true,
+   "usable": true,
+   "note": "完整"
+  },
+  {
+   "package": "backups/20261210T182952-pre-1.0.8",
+   "schema": "0058",
+   "generation": 97,
+   "pending_to_0064": 6,
+   "artifacts": "db+state+config（缺 reports、缺 raw）",
+   "protected": true,
+   "usable": false,
+   "note": "restore() 对缺失 tar 静默跳过（fundana/backup.py:483/502/516），恢复后 reports 卷为空、raw 全 missing；不满足 critical 的 raw 要求"
+  },
+  {
+   "package": "backups/prod-pre106/20261210T162718-pre-1.0.6",
+   "schema": "0058",
+   "generation": 96,
+   "pending_to_0064": 6,
+   "artifacts": "db+reports+state+raw+config",
+   "protected": true,
+   "usable": true,
+   "note": "16:19 事故现场点，完整"
+  },
+  {
+   "package": "backups/20261210T080503-daily",
+   "schema": "0050",
+   "generation": 96,
+   "pending_to_0064": 14,
+   "artifacts": "db+reports+config（缺 state、缺 raw）",
+   "protected": false,
+   "usable": false,
+   "note": "最老现存包；无 state.tar.gz → 无 publication_state/pointer，reports 与 db 的对账无法复原；valid 字段缺失"
+  }
+ ],
+ "restore_to_0064_steps": [
+  "1) 用 fundana:1.0.19 镜像、--user 0 跑 backup.restore(pkg, /restore)（Stage 6.6 教训：卷 root 属主，非 0 会 PermissionError）",
+  "2) chown -R 10001:10001 /restore/var /restore/reports",
+  "3) 迁移前先补台账：python -m fundana migrate --backfill-ledger --backup-root /backup（现有台账路径 /backups/... 在容器内不可解析，不补会 BLOCK_RECOVERY_MISSING）",
+  "4) python -m fundana migrate --apply --backup-root /backup（1.0.19 含 0051–0064；pending 含 publication 变更 → risk=critical，需要 24h 内、含 raw、PROTECTED 的点）",
+  "5) 起 1.0.19 api，验 healthz/publications/current/rankings，再比 publication.generation 与 reports 指针",
+  "6) 恢复后立刻用 1.0.19 打新包并 protect，否则下一次迁移仍无可用恢复点"
+ ],
+ "compat_1_0_18_with_0064": {
+  "migrations_in_image": "1.0.18 只到 0063_fund_lifecycle.sql（docker run --rm fundana:1.0.18 ls /app/fundana/migrations 实测）；1.0.19 含 0064",
+  "guards_in_image": "1.0.18 无 fundana/guards.py（F-80 之前）；其 db.ensure_schema 仍是「启动即 migrate(conn)」的自动迁移实现",
+  "can_open_0064_db": true,
+  "why": "1.0.18 的 pending_migrations 只看自己镜像内的 MIGRATIONS 清单（≤0063），0064 已应用的库对它而言 pending=[]，serve 不会拒启；0064 只加列/建表，不改既有列语义，读路径不受影响",
+  "not_a_valid_rollback_image": true,
+  "reasons": [
+   "写 publication 不会填 coverage_as_of/coverage_evidence_id/coverage_pct/coverage_qualified/coverage_basis → F-78 的「发布-覆盖证据同日绑定」静默失效",
+   "无 guards：对 0059/0058 恢复库会直接自动迁移到 0063，正是 2026-12-10 16:19 事故的成因模式",
+   "无 recovery_point 台账逻辑，回滚后再迁移没有前置门禁"
+  ],
+  "conclusion": "1.0.18 可作为应急读服务镜像，但不是 0064 的合规回滚目标；回滚到 1.0.18 后必须立即以 1.0.19 重新迁移并验收"
+ },
+ "unverifiable": [
+  "三个被删包的 manifest 原件已不存在，created_at/total_bytes/quick_check 只能引历史报告，无法与磁盘比对",
+  "pre104 的 schema 0055 与 gen 96 是部署时序推导，非 manifest 直读（[存疑]）",
+  "pre102 的 schema 有 0043（stage6 直读 db）与 0045（stage5 恢复点记录）两种说法，未能裁决",
+  "删除的具体命令与执行者：无 shell history、无日志、backups/ 被 gitignore，只能定位到 13:19–14:34 窗口与手工 rm 的结论",
+  "删除当时是否有人口头同意：无法从仓库证据判断"
+ ]
+}

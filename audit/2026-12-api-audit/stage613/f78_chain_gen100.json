@@ -1,0 +1,159 @@
+{
+  "steps": [
+    {
+      "step": "S1_context_evidence",
+      "ok": false,
+      "context_id": "fa94fec445ca93e832e239f00a77bf48",
+      "business_date": "2026-12-10",
+      "nav_as_of": "2026-12-10",
+      "coverage_as_of": null,
+      "has_evidence": false,
+      "stored_evidence_id": null,
+      "rebuilt_evidence_id": "19038e6c69e35cd7ef291e855d39bbeb",
+      "evidence_id_matches": false,
+      "rebuilt_status": "qualified",
+      "rebuilt_qualified": true,
+      "rebuilt_blocked_by": []
+    },
+    {
+      "step": "S2_screen_run_binding",
+      "ok": false,
+      "run_id": "20261211T073802-screen-2e8975",
+      "business_date": "2026-12-11",
+      "nav_as_of": "2026-12-10",
+      "metric_as_of": "2026-12-10",
+      "coverage_as_of": null,
+      "coverage_evidence_id": null,
+      "coverage_pct": null,
+      "context_id": "fa94fec445ca93e832e239f00a77bf48"
+    },
+    {
+      "step": "S3_publication_binding",
+      "ok": false,
+      "publication_carries_evidence": false,
+      "reconstructed_verdict": "qualified",
+      "reconstructed_qualified": true,
+      "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+      "generation": 100,
+      "nav_as_of": "2026-12-10",
+      "metric_as_of": "2026-12-10",
+      "coverage_as_of": null,
+      "coverage_pct": null,
+      "coverage_qualified": null,
+      "coverage_basis": null,
+      "evidence_id": null,
+      "verify": {
+        "ok": true,
+        "codes": [],
+        "status": "qualified",
+        "target_nav_date": "2026-12-10",
+        "nav_as_of": "2026-12-10",
+        "lag_days": null,
+        "evidence_id": "19038e6c69e35cd7ef291e855d39bbeb",
+        "blocked_by": []
+      }
+    },
+    {
+      "step": "S4_gate",
+      "ok": true,
+      "mode": "active_pilot",
+      "allowed": true,
+      "legacy_qualified": false,
+      "policy_qualified": true,
+      "blocked_by": [],
+      "legacy_coverage_pct": 88.88
+    },
+    {
+      "step": "S5_commit_precheck",
+      "ok": false,
+      "blocked": true,
+      "error": "PublicationError: coverage_evidence_missing: context fa94fec445ca93e832e239f00a77bf48 建于 0064 之前，没有冻结证据；该上下文只能作为历史状态，不能用于新发布",
+      "note": "commit 在校验阶段直接拒绝，说明 force/幂等跳过都绕不过覆盖证据"
+    },
+    {
+      "step": "S6_emptycheck",
+      "ok": true,
+      "run_id": "20261211T073802-screen-2e8975",
+      "counts": {
+        "bond_core": 43,
+        "bond_core10": 10,
+        "bond_enhanced": 11,
+        "bond_locked": 14,
+        "bond_long": 20,
+        "bond_rookie": 30,
+        "bond_stable": 33,
+        "bond_watch": 106
+      },
+      "picks": 267,
+      "formal_picks": 44,
+      "non_formal_picks": 223,
+      "formal_only": false,
+      "business_date": "2026-12-11",
+      "nav_as_of": "2026-12-10",
+      "universe": 8720,
+      "base_pass": 3075,
+      "formal": 153,
+      "reason_total": 15484,
+      "dominant_reasons": [
+        [
+          "composite:below_min",
+          1804
+        ],
+        [
+          "buyable_confirmed_no",
+          1307
+        ],
+        [
+          "sharpe:below_min",
+          1287
+        ],
+        [
+          "annual_1y:below_min",
+          1213
+        ],
+        [
+          "no_1y_metrics",
+          1000
+        ]
+      ],
+      "legitimate_empty": false,
+      "class": "coverage_unqualified",
+      "detail": "上下文 fa94fec445ca93e832e239f00a77bf48 无冻结覆盖证据",
+      "publishable": false
+    },
+    {
+      "step": "S7_api_status",
+      "ok": false,
+      "nav_as_of": "2026-12-10",
+      "coverage_as_of": null,
+      "target_nav_date": null,
+      "latest_observed_date": null,
+      "business_date": "2026-12-11",
+      "qualified": false,
+      "status": "unverified",
+      "blocked_by": [
+        "coverage_evidence_missing"
+      ],
+      "evidence_id": null,
+      "basis": null,
+      "generation": 100,
+      "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+      "run_id": "20261211T073802-screen-2e8975"
+    },
+    {
+      "step": "S8_tracker_forward",
+      "ok": true,
+      "snapshot_business_date": "2026-12-10",
+      "publication_nav_as_of": "2026-12-10",
+      "tracker_events": 48,
+      "cohort": {
+        "cohort_id": "20261211T073802-screen-2e8975",
+        "business_date": "2026-12-10",
+        "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+        "is_revision": 0
+      },
+      "note": "tracker 用 nav_as_of 记账；forward cohort 冻结 publication_id"
+    }
+  ],
+  "ok": false
+}

@@ -1,0 +1,1345 @@
+{
+ "schema": "dividend_evidence_v2",
+ "stage": "6.13",
+ "generated_at": "2026-12-11T15:55:58+08:00",
+ "unit_policy": {
+  "announcement_basis": "元/10 份基金份额（公告原文口径）",
+  "storage": "amount_original 存原文值 + basis=per_10_shares；amount_per_share = value/10",
+  "formula": "per_share = per_10 / 10",
+  "forbidden": "不得二次除 10（290009=0.2250、110027=1.78 均为每 10 份口径）"
+ },
+ "sources": {
+  "announcement_list": "https://api.fund.eastmoney.com/f10/JJGG?type=2",
+  "pdf": "https://pdf.dfcfw.com/pdf/H2_<ann_id>_1.pdf",
+  "vendor": "https://fundf10.eastmoney.com/fhsp_<code>.html",
+  "nav_db": "docker exec -i fundana-api python - (sqlite3 mode=ro)"
+ },
+ "records": [
+  {
+   "fcode": "290009",
+   "name": "泰信债券周期回报A",
+   "name_source": "fund.name(db)",
+   "evidence_level": "announcement",
+   "announcement": {
+    "ann_id": "AN202509101740978698",
+    "ann_title": "泰信周期回报债券型证券投资基金分红公告",
+    "ann_date": "2025-09-10",
+    "first_available_at": "2025-09-10",
+    "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202509101740978698_1.pdf",
+    "pdf_sha256": "e45496c46de6c1e15763f38dcb42c811a9dccf8af3ce43e43c03d400cd76d143"
+   },
+   "amount_original": {
+    "value": 0.225,
+    "currency": "CNY",
+    "basis": "per_10_shares",
+    "raw_text": "本次下属分级基金分红方案（单位：元/10 份基金份额） 0.2250 0.2250 0.2250"
+   },
+   "amount_per_share": 0.0225,
+   "conversion_formula": "per_share = per_10 / 10",
+   "record_date": "2025-09-11",
+   "ex_date": "2025-09-11",
+   "pay_date": "2025-09-12",
+   "share_basis_raw": "每10份基金份额",
+   "vendor_crosscheck": {
+    "matched": true,
+    "vendor_rows": 13,
+    "latest_vendor_amount_per_10": 0.225,
+    "note": "金额/除息日/发放日三项与供应商表一致（每10份派现金0.2250元）",
+    "vendor_url": "https://fundf10.eastmoney.com/fhsp_290009.html"
+   },
+   "delta_acc_minus_nav": {
+    "available": true,
+    "value": 0.0225,
+    "note": "内部一致性，不是公告级证明",
+    "prev_date": "2025-09-10",
+    "post_date": "2025-09-11",
+    "prev_unit_nav": 1.1124,
+    "prev_acc_nav": 1.7072,
+    "post_unit_nav": 1.0898,
+    "post_acc_nav": 1.7071,
+    "delta_acc": -0.0001,
+    "delta_nav": -0.0226
+   },
+   "note": "parse_method=code_index; amounts_seen=[0.225, 0.225, 0.225]; codes_seen=['290009', '022078', '022079']; groups=['A', 'C', 'D']"
+  },
+  {
+   "fcode": "290009",
+   "name": "泰信债券周期回报A",
+   "name_source": "fund.name(db)",
+   "evidence_level": "announcement",
+   "announcement": {
+    "ann_id": "AN202401171617575527",
+    "ann_title": "泰信周期回报债券型证券投资基金分红公告",
+    "ann_date": "2024-01-17",
+    "first_available_at": "2024-01-17",
+    "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202401171617575527_1.pdf",
+    "pdf_sha256": "21646f2479ffe5e3ce8e1a424864c3103645befe381811d4319714bce82dda7e"
+   },
+   "amount_original": {
+    "value": 0.49,
+    "currency": "CNY",
+    "basis": "per_10_shares",
+    "raw_text": "本次分红方案（单位：元/10份基金份额） "
+   },
+   "amount_per_share": 0.049,
+   "conversion_formula": "per_share = per_10 / 10",
+   "record_date": "2024-01-18",
+   "ex_date": "2024-01-18",
+   "pay_date": "2024-01-19",
+   "share_basis_raw": "每10份基金份额",
+   "vendor_crosscheck": {
+    "matched": true,
+    "vendor_rows": 13,
+    "latest_vendor_amount_per_10": 0.225,
+    "note": "金额/除息日/发放日三项与供应商表一致（每10份派现金0.4900元）",
+    "vendor_url": "https://fundf10.eastmoney.com/fhsp_290009.html"
+   },
+   "delta_acc_minus_nav": {
+    "available": true,
+    "value": 0.049,
+    "note": "内部一致性，不是公告级证明",
+    "prev_date": "2024-01-17",
+    "post_date": "2024-01-18",
+    "prev_unit_nav": 1.153,
+    "prev_acc_nav": 1.699,
+    "post_unit_nav": 1.104,
+    "post_acc_nav": 1.699,
+    "delta_acc": 0.0,
+    "delta_nav": -0.049
+   },
+   "note": "parse_method=single_class; amounts_seen=[0.49]; codes_seen=[]; groups=[]"
+  },
+  {
+   "fcode": "008012",
+   "name": "前海联合淳丰87个月定开债A",
+   "name_source": "fund.name(db)",
+   "evidence_level": "announcement",
+   "announcement": {
+    "ann_id": "AN202612081832465127",
+    "ann_title": "新疆前海联合淳丰纯债87个月定期开放债券型证券投资基金分红公告",
+    "ann_date": "2026-12-08",
+    "first_available_at": "2026-12-08",
+    "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202612081832465127_1.pdf",
+    "pdf_sha256": "af18fd6b7a040182d43c46c543afa479a84878e17eff567095d95fc077e21050"
+   },
+   "amount_original": {
+    "value": 0.12,
+    "currency": "CNY",
+    "basis": "per_10_shares",
+    "raw_text": "本次下属分级基金分红方案（单位：元/10 份基金份额） 0.120 0.115 \n \n2."
+   },
+   "amount_per_share": 0.012,
+   "conversion_formula": "per_share = per_10 / 10",
+   "record_date": "2026-12-09",
+   "ex_date": "2026-12-09",
+   "pay_date": "2026-12-10",
+   "share_basis_raw": "每10份基金份额",
+   "vendor_crosscheck": {
+    "matched": true,
+    "vendor_rows": 17,
+    "latest_vendor_amount_per_10": 0.12,
+    "note": "金额/除息日/发放日三项与供应商表一致（每10份派现金0.1200元）",
+    "vendor_url": "https://fundf10.eastmoney.com/fhsp_008012.html"
+   },
+   "delta_acc_minus_nav": {
+    "available": false,
+    "value": null,
+    "note": "内部一致性，不是公告级证明；除息日前后净值窗口不足（prev=2026-12-04 post=None）"
+   },
+   "note": "parse_method=code_index; amounts_seen=[0.12, 0.115]; codes_seen=['008012', '008013']; groups=['A', 'C']"
+  },
+  {
+   "fcode": "008012",
+   "name": "前海联合淳丰87个月定开债A",
+   "name_source": "fund.name(db)",
+   "evidence_level": "announcement",
+   "announcement": {
+    "ann_id": "AN202609081829112729",
+    "ann_title": "新疆前海联合淳丰纯债87个月定期开放债券型证券投资基金分红公告",
+    "ann_date": "2026-09-08",
+    "first_available_at": "2026-09-08",
+    "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202609081829112729_1.pdf",
+    "pdf_sha256": "17a75c775927461ef243d6005c45e2cdbd766df0c3b0ed2afa1b7ab0f8686e59"
+   },
+   "amount_original": {
+    "value": 0.117,
+    "currency": "CNY",
+    "basis": "per_10_shares",
+    "raw_text": "本次下属分级基金分红方案（单位：元/10 份基金份额） 0.117 0.113 \n \n2."
+   },
+   "amount_per_share": 0.0117,
+   "conversion_formula": "per_share = per_10 / 10",
+   "record_date": "2026-09-09",
+   "ex_date": "2026-09-09",
+   "pay_date": "2026-09-10",
+   "share_basis_raw": "每10份基金份额",
+   "vendor_crosscheck": {
+    "matched": true,
+    "vendor_rows": 17,
+    "latest_vendor_amount_per_10": 0.12,
+    "note": "金额/除息日/发放日三项与供应商表一致（每10份派现金0.1170元）",
+    "vendor_url": "https://fundf10.eastmoney.com/fhsp_008012.html"
+   },
+   "delta_acc_minus_nav": {
+    "available": true,
+    "value": 0.0117,
+    "note": "内部一致性，不是公告级证明",
+    "prev_date": "2026-09-04",
+    "post_date": "2026-09-11",
+    "prev_unit_nav": 1.0123,
+    "prev_acc_nav": 1.262,
+    "post_unit_nav": 1.0016,
+    "post_acc_nav": 1.263,
+    "delta_acc": 0.001,
+    "delta_nav": -0.0107
+   },
+   "note": "parse_method=code_index; amounts_seen=[0.117, 0.113]; codes_seen=['008012', '008013']; groups=['A', 'C']"
+  },
+  {
+   "fcode": "010983",
+   "name": "兴银汇泽87个月定开债",
+   "name_source": "fund.name(db)",
+   "evidence_level": "announcement",
+   "announcement": {
+    "ann_id": "AN202612021832277617",
+    "ann_title": "兴银汇泽87个月定期开放债券型证券投资基金2026年第2次分红公告",
+    "ann_date": "2026-12-02",
+    "first_available_at": "2026-12-02",
+    "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202612021832277617_1.pdf",
+    "pdf_sha256": "e7055dab35aef002ef172d9ed0187390e7337c8e5771f006fd68fd6e28a87749"
+   },
+   "amount_original": {
+    "value": 0.13,
+    "currency": "CNY",
+    "basis": "per_10_shares",
+    "raw_text": "本次分红方案（单位：元/10 份基金份额） 0.1300"
+   },
+   "amount_per_share": 0.013,
+   "conversion_formula": "per_share = per_10 / 10",
+   "record_date": "2026-12-03",
+   "ex_date": "2026-12-03",
+   "pay_date": "2026-12-04",
+   "share_basis_raw": "每10份基金份额",
+   "vendor_crosscheck": {
+    "matched": true,
+    "vendor_rows": 13,
+    "latest_vendor_amount_per_10": 0.13,
+    "note": "金额/除息日/发放日三项与供应商表一致（每10份派现金0.1300元）",
+    "vendor_url": "https://fundf10.eastmoney.com/fhsp_010983.html"
+   },
+   "delta_acc_minus_nav": {
+    "available": true,
+    "value": 0.013,
+    "note": "内部一致性，不是公告级证明",
+    "prev_date": "2026-11-27",
+    "post_date": "2026-12-04",
+    "prev_unit_nav": 1.043,
+    "prev_acc_nav": 1.268,
+    "post_unit_nav": 1.031,
+    "post_acc_nav": 1.269,
+    "delta_acc": 0.001,
+    "delta_nav": -0.012
+   },
+   "note": "parse_method=single_class; amounts_seen=[0.13]; codes_seen=[]; groups=[]"
+  },
+  {
+   "fcode": "010983",
+   "name": "兴银汇泽87个月定开债",
+   "name_source": "fund.name(db)",
+   "evidence_level": "announcement",
+   "announcement": {
+    "ann_id": "AN202608151828009272",
+    "ann_title": "兴银汇泽87个月定期开放债券型证券投资基金2026年第1次分红公告",
+    "ann_date": "2026-08-15",
+    "first_available_at": "2026-08-15",
+    "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202608151828009272_1.pdf",
+    "pdf_sha256": "c456b47e42061be879cbc9657d29f14f4f57aa9bf4caf6b72cf5b15e22ac61bb"
+   },
+   "amount_original": {
+    "value": 0.56,
+    "currency": "CNY",
+    "basis": "per_10_shares",
+    "raw_text": "本次分红方案（单位：元/10 份基金份额） 0.5600"
+   },
+   "amount_per_share": 0.056,
+   "conversion_formula": "per_share = per_10 / 10",
+   "record_date": "2026-08-17",
+   "ex_date": "2026-08-17",
+   "pay_date": "2026-08-18",
+   "share_basis_raw": "每10份基金份额",
+   "vendor_crosscheck": {
+    "matched": true,
+    "vendor_rows": 13,
+    "latest_vendor_amount_per_10": 0.13,
+    "note": "金额/除息日/发放日三项与供应商表一致（每10份派现金0.5600元）",
+    "vendor_url": "https://fundf10.eastmoney.com/fhsp_010983.html"
+   },
+   "delta_acc_minus_nav": {
+    "available": true,
+    "value": 0.056,
+    "note": "内部一致性，不是公告级证明",
+    "prev_date": "2026-08-14",
+    "post_date": "2026-08-21",
+    "prev_unit_nav": 1.0849,
+    "prev_acc_nav": 1.2539,
+    "post_unit_nav": 1.0298,
+    "post_acc_nav": 1.2548,
+    "delta_acc": 0.0009,
+    "delta_nav": -0.0551
+   },
+   "note": "parse_method=single_class; amounts_seen=[0.56]; codes_seen=[]; groups=[]"
+  },
+  {
+   "fcode": "519161",
+   "name": "新华安享惠金定期债券C",
+   "name_source": "fund.name(db)",
+   "evidence_level": "announcement",
+   "announcement": {
+    "ann_id": "AN202607021826641287",
+    "ann_title": "新华安享惠金定期开放债券型证券投资基金分红公告",
+    "ann_date": "2026-07-02",
+    "first_available_at": "2026-07-02",
+    "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202607021826641287_1.pdf",
+    "pdf_sha256": "275230be2fdf39a18685ae41a807aece3cd544a56ea6a861f9102a4555461022"
+   },
+   "amount_original": {
+    "value": 0.54,
+    "currency": "CNY",
+    "basis": "per_10_shares",
+    "raw_text": "本次下属分级基金分红方案（单位：\n元/10 份基金份额） 0.696 0.540 0.903"
+   },
+   "amount_per_share": 0.054,
+   "conversion_formula": "per_share = per_10 / 10",
+   "record_date": "2026-07-06",
+   "ex_date": "2026-07-06",
+   "pay_date": "2026-07-08",
+   "share_basis_raw": "每10份基金份额",
+   "vendor_crosscheck": {
+    "matched": true,
+    "vendor_rows": 8,
+    "latest_vendor_amount_per_10": 0.54,
+    "note": "金额/除息日/发放日三项与供应商表一致（每10份派现金0.5400元）",
+    "vendor_url": "https://fundf10.eastmoney.com/fhsp_519161.html"
+   },
+   "delta_acc_minus_nav": {
+    "available": true,
+    "value": 0.054,
+    "note": "内部一致性，不是公告级证明",
+    "prev_date": "2026-07-03",
+    "post_date": "2026-07-10",
+    "prev_unit_nav": 1.1437,
+    "prev_acc_nav": 1.7589,
+    "post_unit_nav": 1.0725,
+    "post_acc_nav": 1.7417,
+    "delta_acc": -0.0172,
+    "delta_nav": -0.0712
+   },
+   "note": "parse_method=code_index; amounts_seen=[0.696, 0.54, 0.903]; codes_seen=['519160', '519161', '021467']; groups=['A', 'C', 'E']"
+  },
+  {
+   "fcode": "519161",
+   "name": "新华安享惠金定期债券C",
+   "name_source": "fund.name(db)",
+   "evidence_level": "announcement",
+   "announcement": {
+    "ann_id": "AN202110151522721994",
+    "ann_title": "新华安享惠金定期开放债券型证券投资基金分红公告",
+    "ann_date": "2021-10-15",
+    "first_available_at": "2021-10-15",
+    "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202110151522721994_1.pdf",
+    "pdf_sha256": "a4c7f1d4389ef089f64f47085e0f5cb52bedb4fe375207a7cf3e8204ae295700"
+   },
+   "amount_original": {
+    "value": 0.121,
+    "currency": "CNY",
+    "basis": "per_10_shares",
+    "raw_text": "本次下属分级基金分红方案（单位：元/10 份基金份额） 0.131 0.121\n2"
+   },
+   "amount_per_share": 0.0121,
+   "conversion_formula": "per_share = per_10 / 10",
+   "record_date": "2021-10-18",
+   "ex_date": "2021-10-18",
+   "pay_date": "2021-10-20",
+   "share_basis_raw": "每10份基金份额",
+   "vendor_crosscheck": {
+    "matched": true,
+    "vendor_rows": 8,
+    "latest_vendor_amount_per_10": 0.54,
+    "note": "金额/除息日/发放日三项与供应商表一致（每10份派现金0.1210元）",
+    "vendor_url": "https://fundf10.eastmoney.com/fhsp_519161.html"
+   },
+   "delta_acc_minus_nav": {
+    "available": true,
+    "value": 0.0121,
+    "note": "内部一致性，不是公告级证明",
+    "prev_date": "2021-10-15",
+    "post_date": "2021-10-22",
+    "prev_unit_nav": 1.0363,
+    "prev_acc_nav": 1.6394,
+    "post_unit_nav": 1.0255,
+    "post_acc_nav": 1.6407,
+    "delta_acc": 0.0013,
+    "delta_nav": -0.0108
+   },
+   "note": "parse_method=class_label; amounts_seen=[0.131, 0.121]; codes_seen=['519160', '519161', '129290']; groups=['A', 'C']"
+  },
+  {
+   "fcode": "001785",
+   "name": "民生加银岁岁增利债券D",
+   "name_source": "fund.name(db)",
+   "evidence_level": "not_participating",
+   "announcement": {
+    "ann_id": "AN202509241749505396",
+    "ann_title": "民生加银岁岁增利定期开放债券型证券投资基金2025年第2次分红公告",
+    "ann_date": "2025-09-24",
+    "first_available_at": "2025-09-24",
+    "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202509241749505396_1.pdf",
+    "pdf_sha256": "e3cd103d1c6643c5bbcd394d3ba1a89a6ccebf0f853bf97f9936ea498a9110ce"
+   },
+   "amount_original": null,
+   "amount_per_share": null,
+   "conversion_formula": "per_share = per_10 / 10",
+   "record_date": "2025-09-25",
+   "ex_date": "2025-09-25",
+   "pay_date": "2025-09-26",
+   "share_basis_raw": "每10份基金份额",
+   "vendor_crosscheck": {
+    "matched": false,
+    "vendor_rows": 0,
+    "latest_vendor_amount_per_10": null,
+    "note": "供应商表 0 行；本类份额无分红记录，与公告一致",
+    "vendor_url": "https://fundf10.eastmoney.com/fhsp_001785.html?v=1796975764"
+   },
+   "delta_acc_minus_nav": {
+    "available": false,
+    "value": null,
+    "note": "内部一致性，不是公告级证明"
+   },
+   "note": "D 类份额不参与分红：公告正文「D 类基金份额此次不涉及分红」；本次公告只给其它份额金额 [0.25, 0.25]；2022-06 起 6 份分红公告均写明本类不参与",
+   "not_participating_evidence": [
+    {
+     "ann_id": "AN202509241749505396",
+     "ann_title": "民生加银岁岁增利定期开放债券型证券投资基金2025年第2次分红公告",
+     "ann_date": "2025-09-24",
+     "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202509241749505396_1.pdf",
+     "pdf_sha256": "e3cd103d1c6643c5bbcd394d3ba1a89a6ccebf0f853bf97f9936ea498a9110ce",
+     "in_codes_row": true,
+     "quote": "D 类基金份额此次不涉及分红",
+     "quote_context": "628.52 363,046.94 -  本次下属分级基金分红方案 （单位：元/10 份基金份额） 0.25 0.25 D 类基金份额此次不涉及分红注：1、根据《民生加银岁岁增利定期开放债券型证券投资基金基金合同》的规定，在符合",
+     "quote_class": "D"
+    },
+    {
+     "ann_id": "AN202503261647624762",
+     "ann_title": "民生加银岁岁增利定期开放债券型证券投资基金2025年第1次分红公告",
+     "ann_date": "2025-03-26",
+     "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202503261647624762_1.pdf",
+     "pdf_sha256": "efb3126b76c2a4f0c9f08a72ad15b6ce35cd45f81c530dbcaac6fa730c4d6087",
+     "in_codes_row": true,
+     "quote": "D 类基金份额此次不涉及分红",
+     "quote_context": "0.56 485,050.52 -  本次下属分级基金分红方案 （单位：元/10 份基金份额） 0.291 0.291 D 类基金份额此次不涉及分红注：1、根据《民生加银岁岁增利定期开放债券型证券投资基金基金合同》的规定，在符合",
+     "quote_class": "D"
+    },
+    {
+     "ann_id": "AN202411131640849463",
+     "ann_title": "民生加银岁岁增利定期开放债券型证券投资基金2024年第2次分红公告",
+     "ann_date": "2024-11-13",
+     "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202411131640849463_1.pdf",
+     "pdf_sha256": "eefcf2ccc5620896c10f4746ab980b6b8ca006e52995b457365d44427fef7c2c",
+     "in_codes_row": true,
+     "quote": "D 类基金份额此次不涉及分红",
+     "quote_context": "5,642.49 588,027.70 - 本次下属分级基金分红方案（单位：元/10 份基金份额） 0.23 0.23 D 类基金份额此次不涉及分红注：1、根据《民生加银岁岁增利定期开放债券型证券投资基金基金合同》的规定，在符合",
+     "quote_class": "D"
+    },
+    {
+     "ann_id": "AN202409021639682677",
+     "ann_title": "民生加银岁岁增利定期开放债券型证券投资基金2024年第1次分红公告",
+     "ann_date": "2024-09-02",
+     "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202409021639682677_1.pdf",
+     "pdf_sha256": "9f038d8b023f0243fc4f260f21c4d3e023ba87d9d094c528a2733d2ca52a2dcb",
+     "in_codes_row": true,
+     "quote": "D 类基金份额此次不涉及分红",
+     "quote_context": "405.19 838,962.49 -  本次下属分级基金分红方案 （单位：元/10 份基金份额） 0.40 0.40 D 类基金份额此次不涉及分红注：1、根据《民生加银岁岁增利定期开放债券型证券投资基金基金合同》的规定，在符合",
+     "quote_class": "D"
+    },
+    {
+     "ann_id": "AN202303291584637131",
+     "ann_title": "民生加银岁岁增利定期开放债券型证券投资基金2023年第一次分红公告",
+     "ann_date": "2023-03-29",
+     "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202303291584637131_1.pdf",
+     "pdf_sha256": "29720fe427e1ab2de2e24ad3bad629351377e243decce0fd6f657caaa6ef5864",
+     "in_codes_row": true,
+     "quote": "D 类基金份额此次不涉及分红",
+     "quote_context": "2.85 698,458.57 -  本次下属分级基金分红方案 （单位：元/10 份基金份额）  0.23 0.23  D 类基金份额此次不涉及分红注：1、根据《民生加银岁岁增利定期开放债券型证券投资基金基金合同》的规定，在符合",
+     "quote_class": "D"
+    },
+    {
+     "ann_id": "AN202206201573357652",
+     "ann_title": "民生加银岁岁增利定期开放债券型证券投资基金2022年第一次分红公告",
+     "ann_date": "2022-06-20",
+     "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202206201573357652_1.pdf",
+     "pdf_sha256": "1d0813df42e196668c1085971f630c7adda1c938ae50ce229a650470de986aa0",
+     "in_codes_row": true,
+     "quote": "D 类基金份额此次不涉及分红",
+     "quote_context": "7.99 1,177,933.74 - 本次下属分级基金分红方案（单位：元/10 份基金份额） 0.410 0.410 D 类基金份额此次不涉及分红注：1、根据《民生加银岁岁增利定期开放债券型证券投资基金基金合同》的规定，在符合",
+     "quote_class": "D"
+    }
+   ]
+  },
+  {
+   "fcode": "029442",
+   "name": "国泰弘泽债券发起A",
+   "name_source": "fund.name(db)",
+   "evidence_level": "no_event",
+   "announcement": null,
+   "amount_original": null,
+   "amount_per_share": null,
+   "conversion_formula": "per_share = per_10 / 10",
+   "record_date": null,
+   "ex_date": null,
+   "pay_date": null,
+   "share_basis_raw": null,
+   "vendor_crosscheck": {
+    "matched": false,
+    "vendor_rows": 0,
+    "latest_vendor_amount_per_10": null,
+    "note": "供应商表 0 行（https://fundf10.eastmoney.com/fhsp_029442.html?v=1796975766）",
+    "vendor_url": "https://fundf10.eastmoney.com/fhsp_029442.html?v=1796975766"
+   },
+   "delta_acc_minus_nav": {
+    "available": false,
+    "value": null,
+    "note": "内部一致性，不是公告级证明"
+   },
+   "note": "公告库分红类 0 条、全部公告 17 条（渠道已覆盖，非抓取失败）；基金合同生效公告 AN202610211830735141（生效日 2026-10-20）；供应商分红表 0 行",
+   "estab_evidence": {
+    "estab_date": "2026-10-20",
+    "announcement": {
+     "ann_id": "AN202610211830735141",
+     "ann_title": "国泰弘泽债券型发起式证券投资基金基金合同生效公告",
+     "ann_date": "2026-10-21",
+     "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202610211830735141_1.pdf",
+     "pdf_sha256": "d7c48ce235ce5fdb9a5febd68cb031a5d23fe8a348557c03a6475fbd733134d0"
+    }
+   }
+  },
+  {
+   "fcode": "029443",
+   "name": "国泰弘泽债券发起C",
+   "name_source": "fund.name(db)",
+   "evidence_level": "no_event",
+   "announcement": null,
+   "amount_original": null,
+   "amount_per_share": null,
+   "conversion_formula": "per_share = per_10 / 10",
+   "record_date": null,
+   "ex_date": null,
+   "pay_date": null,
+   "share_basis_raw": null,
+   "vendor_crosscheck": {
+    "matched": false,
+    "vendor_rows": 0,
+    "latest_vendor_amount_per_10": null,
+    "note": "供应商表 0 行（https://fundf10.eastmoney.com/fhsp_029443.html?v=1796975767）",
+    "vendor_url": "https://fundf10.eastmoney.com/fhsp_029443.html?v=1796975767"
+   },
+   "delta_acc_minus_nav": {
+    "available": false,
+    "value": null,
+    "note": "内部一致性，不是公告级证明"
+   },
+   "note": "公告库分红类 0 条、全部公告 17 条（渠道已覆盖，非抓取失败）；基金合同生效公告 AN202610211830735141（生效日 2026-10-20）；供应商分红表 0 行",
+   "estab_evidence": {
+    "estab_date": "2026-10-20",
+    "announcement": {
+     "ann_id": "AN202610211830735141",
+     "ann_title": "国泰弘泽债券型发起式证券投资基金基金合同生效公告",
+     "ann_date": "2026-10-21",
+     "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202610211830735141_1.pdf",
+     "pdf_sha256": "d7c48ce235ce5fdb9a5febd68cb031a5d23fe8a348557c03a6475fbd733134d0"
+    }
+   }
+  },
+  {
+   "fcode": "029474",
+   "name": "富安达安泰债券A",
+   "name_source": "fund.name(db)",
+   "evidence_level": "no_event",
+   "announcement": null,
+   "amount_original": null,
+   "amount_per_share": null,
+   "conversion_formula": "per_share = per_10 / 10",
+   "record_date": null,
+   "ex_date": null,
+   "pay_date": null,
+   "share_basis_raw": null,
+   "vendor_crosscheck": {
+    "matched": false,
+    "vendor_rows": 0,
+    "latest_vendor_amount_per_10": null,
+    "note": "供应商表 0 行（https://fundf10.eastmoney.com/fhsp_029474.html?v=1796975768）",
+    "vendor_url": "https://fundf10.eastmoney.com/fhsp_029474.html?v=1796975768"
+   },
+   "delta_acc_minus_nav": {
+    "available": false,
+    "value": null,
+    "note": "内部一致性，不是公告级证明"
+   },
+   "note": "公告库分红类 0 条、全部公告 11 条（渠道已覆盖，非抓取失败）；基金合同生效公告 AN202611251832009526（生效日 2026-11-24）；供应商分红表 0 行",
+   "estab_evidence": {
+    "estab_date": "2026-11-24",
+    "announcement": {
+     "ann_id": "AN202611251832009526",
+     "ann_title": "富安达安泰债券型证券投资基金基金合同生效公告",
+     "ann_date": "2026-11-25",
+     "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202611251832009526_1.pdf",
+     "pdf_sha256": "4fc45e4bb0404a67a823e5bf54dbfd6548ef1e0d0d80cb479b82746ccfed9eb1"
+    }
+   }
+  },
+  {
+   "fcode": "029475",
+   "name": "富安达安泰债券C",
+   "name_source": "fund.name(db)",
+   "evidence_level": "no_event",
+   "announcement": null,
+   "amount_original": null,
+   "amount_per_share": null,
+   "conversion_formula": "per_share = per_10 / 10",
+   "record_date": null,
+   "ex_date": null,
+   "pay_date": null,
+   "share_basis_raw": null,
+   "vendor_crosscheck": {
+    "matched": false,
+    "vendor_rows": 0,
+    "latest_vendor_amount_per_10": null,
+    "note": "供应商表 0 行（https://fundf10.eastmoney.com/fhsp_029475.html?v=1796975769）",
+    "vendor_url": "https://fundf10.eastmoney.com/fhsp_029475.html?v=1796975769"
+   },
+   "delta_acc_minus_nav": {
+    "available": false,
+    "value": null,
+    "note": "内部一致性，不是公告级证明"
+   },
+   "note": "公告库分红类 0 条、全部公告 11 条（渠道已覆盖，非抓取失败）；基金合同生效公告 AN202611251832009526（生效日 2026-11-24）；供应商分红表 0 行",
+   "estab_evidence": {
+    "estab_date": "2026-11-24",
+    "announcement": {
+     "ann_id": "AN202611251832009526",
+     "ann_title": "富安达安泰债券型证券投资基金基金合同生效公告",
+     "ann_date": "2026-11-25",
+     "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202611251832009526_1.pdf",
+     "pdf_sha256": "4fc45e4bb0404a67a823e5bf54dbfd6548ef1e0d0d80cb479b82746ccfed9eb1"
+    }
+   }
+  },
+  {
+   "fcode": "000032",
+   "name": "易方达信用债债券A",
+   "name_source": "fund.name(db)",
+   "evidence_level": "announcement",
+   "announcement": {
+    "ann_id": "AN202610211830728831",
+    "ann_title": "易方达信用债债券型证券投资基金分红公告",
+    "ann_date": "2026-10-21",
+    "first_available_at": "2026-10-21",
+    "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202610211830728831_1.pdf",
+    "pdf_sha256": "bfd6bb4d10cd4c9d9c81b769fe0ff785e2cb80f0caaea40ee846c305a02ed750"
+   },
+   "amount_original": {
+    "value": 0.08,
+    "currency": "CNY",
+    "basis": "per_10_shares",
+    "raw_text": "本次下属分级基金分红方案（单位：\n人民币元/10 份基金份额） 0.080 0.070 0.080"
+   },
+   "amount_per_share": 0.008,
+   "conversion_formula": "per_share = per_10 / 10",
+   "record_date": "2026-10-22",
+   "ex_date": "2026-10-22",
+   "pay_date": "2026-10-23",
+   "share_basis_raw": "每10份基金份额",
+   "vendor_crosscheck": {
+    "matched": true,
+    "vendor_rows": 27,
+    "latest_vendor_amount_per_10": 0.08,
+    "note": "金额/除息日/发放日三项与供应商表一致（每10份派现金0.0800元）；抓取变体 000032.html rows=0; 000032.html?v=1 rows=27",
+    "vendor_url": "https://fundf10.eastmoney.com/fhsp_000032.html?v=1"
+   },
+   "delta_acc_minus_nav": {
+    "available": true,
+    "value": 0.008,
+    "note": "内部一致性，不是公告级证明",
+    "prev_date": "2026-10-21",
+    "post_date": "2026-10-22",
+    "prev_unit_nav": 1.1411,
+    "prev_acc_nav": 1.6609,
+    "post_unit_nav": 1.1329,
+    "post_acc_nav": 1.6607,
+    "delta_acc": -0.0002,
+    "delta_nav": -0.0082
+   },
+   "note": "parse_method=code_index; amounts_seen=[0.08, 0.07, 0.08]; codes_seen=['000032', '000033', '020082']; groups=['A', 'C', 'D']"
+  },
+  {
+   "fcode": "000032",
+   "name": "易方达信用债债券A",
+   "name_source": "fund.name(db)",
+   "evidence_level": "announcement",
+   "announcement": {
+    "ann_id": "AN202607221827227076",
+    "ann_title": "易方达信用债债券型证券投资基金分红公告",
+    "ann_date": "2026-07-22",
+    "first_available_at": "2026-07-22",
+    "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202607221827227076_1.pdf",
+    "pdf_sha256": "01d16557d9ff6476561cf77d436cdcf353454e2af573ee60458dd48c930aee1a"
+   },
+   "amount_original": {
+    "value": 0.05,
+    "currency": "CNY",
+    "basis": "per_10_shares",
+    "raw_text": "本次下属分级基金分红方案（单位：\n人民币元/10 份基金份额） 0.050 0.040 0.062"
+   },
+   "amount_per_share": 0.005,
+   "conversion_formula": "per_share = per_10 / 10",
+   "record_date": "2026-07-23",
+   "ex_date": "2026-07-23",
+   "pay_date": "2026-07-24",
+   "share_basis_raw": "每10份基金份额",
+   "vendor_crosscheck": {
+    "matched": true,
+    "vendor_rows": 27,
+    "latest_vendor_amount_per_10": 0.08,
+    "note": "金额/除息日/发放日三项与供应商表一致（每10份派现金0.0500元）；抓取变体 000032.html rows=0; 000032.html?v=1 rows=27",
+    "vendor_url": "https://fundf10.eastmoney.com/fhsp_000032.html?v=1"
+   },
+   "delta_acc_minus_nav": {
+    "available": true,
+    "value": 0.005,
+    "note": "内部一致性，不是公告级证明",
+    "prev_date": "2026-07-22",
+    "post_date": "2026-07-23",
+    "prev_unit_nav": 1.1321,
+    "prev_acc_nav": 1.6469,
+    "post_unit_nav": 1.1277,
+    "post_acc_nav": 1.6475,
+    "delta_acc": 0.0006,
+    "delta_nav": -0.0044
+   },
+   "note": "parse_method=code_index; amounts_seen=[0.05, 0.04, 0.062]; codes_seen=['000032', '000033', '020082']; groups=['A', 'C', 'D']"
+  },
+  {
+   "fcode": "050027",
+   "name": "博时信用债纯债债券A",
+   "name_source": "fund.name(db)",
+   "evidence_level": "announcement",
+   "announcement": {
+    "ann_id": "AN202610171830633146",
+    "ann_title": "博时信用债纯债债券型证券投资基金分红公告",
+    "ann_date": "2026-10-17",
+    "first_available_at": "2026-10-17",
+    "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202610171830633146_1.pdf",
+    "pdf_sha256": "1eeda0646a99f3e7fe7b82b8a43d626d485ca95ad15f1af348ee13b535c87b6f"
+   },
+   "amount_original": {
+    "value": 0.052,
+    "currency": "CNY",
+    "basis": "per_10_shares",
+    "raw_text": "本次下属基金份额分红方案\n（单位：元/10 份基金份额） 0.0520 0.0430 0.0410"
+   },
+   "amount_per_share": 0.0052,
+   "conversion_formula": "per_share = per_10 / 10",
+   "record_date": "2026-10-20",
+   "ex_date": "2026-10-20",
+   "pay_date": "2026-10-22",
+   "share_basis_raw": "每10份基金份额",
+   "vendor_crosscheck": {
+    "matched": true,
+    "vendor_rows": 56,
+    "latest_vendor_amount_per_10": 0.052,
+    "note": "金额/除息日/发放日三项与供应商表一致（每10份派现金0.0520元）",
+    "vendor_url": "https://fundf10.eastmoney.com/fhsp_050027.html"
+   },
+   "delta_acc_minus_nav": {
+    "available": true,
+    "value": 0.0052,
+    "note": "内部一致性，不是公告级证明",
+    "prev_date": "2026-10-19",
+    "post_date": "2026-10-20",
+    "prev_unit_nav": 1.1342,
+    "prev_acc_nav": 1.7286,
+    "post_unit_nav": 1.1296,
+    "post_acc_nav": 1.7292,
+    "delta_acc": 0.0006,
+    "delta_nav": -0.0046
+   },
+   "note": "parse_method=code_index; amounts_seen=[0.052, 0.043, 0.041]; codes_seen=['050027', '020024', '001661']; groups=['A', 'B', 'C']; 公告注中按类金额={'A': 0.052, 'B': 0.043, 'C': 0.041}; 与注中本类金额一致"
+  },
+  {
+   "fcode": "050027",
+   "name": "博时信用债纯债债券A",
+   "name_source": "fund.name(db)",
+   "evidence_level": "announcement",
+   "announcement": {
+    "ann_id": "AN202607081826790951",
+    "ann_title": "博时信用债纯债债券型证券投资基金分红公告",
+    "ann_date": "2026-07-08",
+    "first_available_at": "2026-07-08",
+    "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202607081826790951_1.pdf",
+    "pdf_sha256": "71c4db817fe1e44a65a45fe9a6dd917657eb46a3add4bab2e6f314784824f9f7"
+   },
+   "amount_original": {
+    "value": 0.047,
+    "currency": "CNY",
+    "basis": "per_10_shares",
+    "raw_text": "本次下属基金份额分红方案\n（单位：元/10 份基金份额） 0.0470 0.0320 0.0390"
+   },
+   "amount_per_share": 0.0047,
+   "conversion_formula": "per_share = per_10 / 10",
+   "record_date": "2026-07-10",
+   "ex_date": "2026-07-10",
+   "pay_date": "2026-07-14",
+   "share_basis_raw": "每10份基金份额",
+   "vendor_crosscheck": {
+    "matched": true,
+    "vendor_rows": 56,
+    "latest_vendor_amount_per_10": 0.052,
+    "note": "金额/除息日/发放日三项与供应商表一致（每10份派现金0.0470元）",
+    "vendor_url": "https://fundf10.eastmoney.com/fhsp_050027.html"
+   },
+   "delta_acc_minus_nav": {
+    "available": true,
+    "value": 0.0047,
+    "note": "内部一致性，不是公告级证明",
+    "prev_date": "2026-07-09",
+    "post_date": "2026-07-10",
+    "prev_unit_nav": 1.1279,
+    "prev_acc_nav": 1.7176,
+    "post_unit_nav": 1.1233,
+    "post_acc_nav": 1.7177,
+    "delta_acc": 0.0001,
+    "delta_nav": -0.0046
+   },
+   "note": "parse_method=code_index; amounts_seen=[0.047, 0.032, 0.039]; codes_seen=['050027', '020024', '001661']; groups=['A', 'B', 'C']; 公告注中按类金额={'A': 0.047, 'B': 0.032, 'C': 0.039}; 与注中本类金额一致"
+  },
+  {
+   "fcode": "100018",
+   "name": "富国天利增长债券A",
+   "name_source": "fund.name(db)",
+   "evidence_level": "announcement",
+   "announcement": {
+    "ann_id": "AN202603141820560058",
+    "ann_title": "富国天利增长债券投资基金2025年第一次收益分配公告",
+    "ann_date": "2026-03-14",
+    "first_available_at": "2026-03-14",
+    "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202603141820560058_1.pdf",
+    "pdf_sha256": "72185e6b530695a64fade48303797e48199159ad19465c0901cfc5e1ddbf371c"
+   },
+   "amount_original": {
+    "value": 0.28,
+    "currency": "CNY",
+    "basis": "per_10_shares",
+    "raw_text": "本次下属分级基金分红方案（单位：\n元/10 份基金份额） 0.280 0.180"
+   },
+   "amount_per_share": 0.028,
+   "conversion_formula": "per_share = per_10 / 10",
+   "record_date": "2026-03-17",
+   "ex_date": "2026-03-17",
+   "pay_date": "2026-03-19",
+   "share_basis_raw": "每10份基金份额",
+   "vendor_crosscheck": {
+    "matched": true,
+    "vendor_rows": 53,
+    "latest_vendor_amount_per_10": 0.28,
+    "note": "金额/除息日/发放日三项与供应商表一致（每10份派现金0.2800元）",
+    "vendor_url": "https://fundf10.eastmoney.com/fhsp_100018.html"
+   },
+   "delta_acc_minus_nav": {
+    "available": true,
+    "value": 0.028,
+    "note": "内部一致性，不是公告级证明",
+    "prev_date": "2026-03-16",
+    "post_date": "2026-03-17",
+    "prev_unit_nav": 1.3769,
+    "prev_acc_nav": 2.9089,
+    "post_unit_nav": 1.3483,
+    "post_acc_nav": 2.9083,
+    "delta_acc": -0.0006,
+    "delta_nav": -0.0286
+   },
+   "note": "parse_method=class_label; amounts_seen=[0.28, 0.18]; codes_seen=['017534', '100018', '100019']; groups=['A/B', 'C']"
+  },
+  {
+   "fcode": "100018",
+   "name": "富国天利增长债券A",
+   "name_source": "fund.name(db)",
+   "evidence_level": "announcement",
+   "announcement": {
+    "ann_id": "AN202503121644287520",
+    "ann_title": "富国天利增长债券投资基金2024年第一次收益分配公告",
+    "ann_date": "2025-03-12",
+    "first_available_at": "2025-03-12",
+    "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202503121644287520_1.pdf",
+    "pdf_sha256": "42a2b4f29218975fb96b769ad675a07607d5df5f2964dd0bf97e6de067355d2f"
+   },
+   "amount_original": {
+    "value": 0.45,
+    "currency": "CNY",
+    "basis": "per_10_shares",
+    "raw_text": "本次下属分级基金分红方案（单位：\n元/10 份基金份额） 0.450 0.400"
+   },
+   "amount_per_share": 0.045,
+   "conversion_formula": "per_share = per_10 / 10",
+   "record_date": "2025-03-13",
+   "ex_date": "2025-03-13",
+   "pay_date": "2025-03-17",
+   "share_basis_raw": "每10份基金份额",
+   "vendor_crosscheck": {
+    "matched": true,
+    "vendor_rows": 53,
+    "latest_vendor_amount_per_10": 0.28,
+    "note": "金额/除息日/发放日三项与供应商表一致（每10份派现金0.4500元）",
+    "vendor_url": "https://fundf10.eastmoney.com/fhsp_100018.html"
+   },
+   "delta_acc_minus_nav": {
+    "available": true,
+    "value": 0.045,
+    "note": "内部一致性，不是公告级证明",
+    "prev_date": "2025-03-12",
+    "post_date": "2025-03-13",
+    "prev_unit_nav": 1.379,
+    "prev_acc_nav": 2.866,
+    "post_unit_nav": 1.3341,
+    "post_acc_nav": 2.8661,
+    "delta_acc": 0.0001,
+    "delta_nav": -0.0449
+   },
+   "note": "parse_method=class_label; amounts_seen=[0.45, 0.4]; codes_seen=['017534', '100018', '100019']; groups=['A/B', 'C']"
+  },
+  {
+   "fcode": "110027",
+   "name": "易方达安心回报债券A",
+   "name_source": "fund.name(db)",
+   "evidence_level": "announcement",
+   "announcement": {
+    "ann_id": "AN202111031526750704",
+    "ann_title": "易方达安心回报债券型证券投资基金分红公告",
+    "ann_date": "2021-11-03",
+    "first_available_at": "2021-11-03",
+    "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202111031526750704_1.pdf",
+    "pdf_sha256": "436860d409f5eac394cb02211de2b292576e827e19d4426a57bb82f3142fa4b6"
+   },
+   "amount_original": {
+    "value": 1.78,
+    "currency": "CNY",
+    "basis": "per_10_shares",
+    "raw_text": "本次下属分级基金分红方案（单位：元\n/10 份基金份额） 1.78 1.58"
+   },
+   "amount_per_share": 0.178,
+   "conversion_formula": "per_share = per_10 / 10",
+   "record_date": "2021-11-04",
+   "ex_date": "2021-11-04",
+   "pay_date": "2021-11-05",
+   "share_basis_raw": "每10份基金份额",
+   "vendor_crosscheck": {
+    "matched": true,
+    "vendor_rows": 7,
+    "latest_vendor_amount_per_10": 1.78,
+    "note": "金额/除息日/发放日三项与供应商表一致（每10份派现金1.7800元）",
+    "vendor_url": "https://fundf10.eastmoney.com/fhsp_110027.html"
+   },
+   "delta_acc_minus_nav": {
+    "available": true,
+    "value": 0.178,
+    "note": "内部一致性，不是公告级证明",
+    "prev_date": "2021-11-03",
+    "post_date": "2021-11-04",
+    "prev_unit_nav": 2.131,
+    "prev_acc_nav": 3.052,
+    "post_unit_nav": 1.962,
+    "post_acc_nav": 3.061,
+    "delta_acc": 0.009,
+    "delta_nav": -0.169
+   },
+   "note": "parse_method=code_index; amounts_seen=[1.78, 1.58]; codes_seen=['110027', '110028']; groups=['A', 'B']"
+  },
+  {
+   "fcode": "110027",
+   "name": "易方达安心回报债券A",
+   "name_source": "fund.name(db)",
+   "evidence_level": "announcement",
+   "announcement": {
+    "ann_id": "AN201904121318641481",
+    "ann_title": "易方达安心回报债券型证券投资基金分红公告",
+    "ann_date": "2019-04-12",
+    "first_available_at": "2019-04-12",
+    "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN201904121318641481_1.pdf",
+    "pdf_sha256": "cbc66caa10d686db5f8df84df418e890f8a39b5abb96f6d5d47e55aeee65aa4b"
+   },
+   "amount_original": {
+    "value": 0.35,
+    "currency": "CNY",
+    "basis": "per_10_shares",
+    "raw_text": "本次下属分级基金分红方案（单位：\n元/10 份基金份额） 0.35 0.35"
+   },
+   "amount_per_share": 0.035,
+   "conversion_formula": "per_share = per_10 / 10",
+   "record_date": "2019-04-12",
+   "ex_date": "2019-04-12",
+   "pay_date": "2019-04-15",
+   "share_basis_raw": "每10份基金份额",
+   "vendor_crosscheck": {
+    "matched": true,
+    "vendor_rows": 7,
+    "latest_vendor_amount_per_10": 1.78,
+    "note": "金额/除息日/发放日三项与供应商表一致（每10份派现金0.3500元）",
+    "vendor_url": "https://fundf10.eastmoney.com/fhsp_110027.html"
+   },
+   "delta_acc_minus_nav": {
+    "available": true,
+    "value": 0.035,
+    "note": "内部一致性，不是公告级证明",
+    "prev_date": "2019-04-11",
+    "post_date": "2019-04-12",
+    "prev_unit_nav": 1.688,
+    "prev_acc_nav": 2.574,
+    "post_unit_nav": 1.649,
+    "post_acc_nav": 2.57,
+    "delta_acc": -0.004,
+    "delta_nav": -0.039
+   },
+   "note": "parse_method=code_index; amounts_seen=[0.35, 0.35]; codes_seen=['110027', '110028']; groups=['A', 'B']"
+  },
+  {
+   "fcode": "000005",
+   "name": "嘉实增强信用定期债券",
+   "name_source": "fund.name(db)",
+   "evidence_level": "announcement",
+   "announcement": {
+    "ann_id": "AN202603121820506314",
+    "ann_title": "嘉实增强信用定期开放债券型证券投资基金2026年第一次收益分配公告",
+    "ann_date": "2026-03-12",
+    "first_available_at": "2026-03-12",
+    "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202603121820506314_1.pdf",
+    "pdf_sha256": "5db0ff9d0e371e099766051cbbc47a98e21418c1a2e816f23787ae49193a4f0a"
+   },
+   "amount_original": {
+    "value": 0.046,
+    "currency": "CNY",
+    "basis": "per_10_shares",
+    "raw_text": "本次分红方案（单位：元/10 份基金份额） 0.0460"
+   },
+   "amount_per_share": 0.0046,
+   "conversion_formula": "per_share = per_10 / 10",
+   "record_date": "2026-03-13",
+   "ex_date": "2026-03-13",
+   "pay_date": "2026-03-16",
+   "share_basis_raw": "每10份基金份额",
+   "vendor_crosscheck": {
+    "matched": true,
+    "vendor_rows": 46,
+    "latest_vendor_amount_per_10": 0.046,
+    "note": "金额/除息日/发放日三项与供应商表一致（每10份派现金0.0460元）",
+    "vendor_url": "https://fundf10.eastmoney.com/fhsp_000005.html"
+   },
+   "delta_acc_minus_nav": {
+    "available": true,
+    "value": 0.0046,
+    "note": "内部一致性，不是公告级证明",
+    "prev_date": "2026-03-12",
+    "post_date": "2026-03-13",
+    "prev_unit_nav": 1.0259,
+    "prev_acc_nav": 1.5612,
+    "post_unit_nav": 1.0211,
+    "post_acc_nav": 1.561,
+    "delta_acc": -0.0002,
+    "delta_nav": -0.0048
+   },
+   "note": "parse_method=single_class; amounts_seen=[0.046]; codes_seen=[]; groups=[]"
+  },
+  {
+   "fcode": "000005",
+   "name": "嘉实增强信用定期债券",
+   "name_source": "fund.name(db)",
+   "evidence_level": "announcement",
+   "announcement": {
+    "ann_id": "AN202512171802114698",
+    "ann_title": "嘉实增强信用定期开放债券型证券投资基金2025年第四次收益分配公告",
+    "ann_date": "2025-12-17",
+    "first_available_at": "2025-12-17",
+    "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202512171802114698_1.pdf",
+    "pdf_sha256": "25ac9521ffd97bfb6a2f03f13a959d48d9e37ae574b27ef32c6df72094a55406"
+   },
+   "amount_original": {
+    "value": 0.008,
+    "currency": "CNY",
+    "basis": "per_10_shares",
+    "raw_text": "本次分红方案（单位：元/10 份基金份额） 0.0080"
+   },
+   "amount_per_share": 0.0008,
+   "conversion_formula": "per_share = per_10 / 10",
+   "record_date": "2025-12-19",
+   "ex_date": "2025-12-19",
+   "pay_date": "2025-12-22",
+   "share_basis_raw": "每10份基金份额",
+   "vendor_crosscheck": {
+    "matched": true,
+    "vendor_rows": 46,
+    "latest_vendor_amount_per_10": 0.046,
+    "note": "金额/除息日/发放日三项与供应商表一致（每10份派现金0.0080元）",
+    "vendor_url": "https://fundf10.eastmoney.com/fhsp_000005.html"
+   },
+   "delta_acc_minus_nav": {
+    "available": true,
+    "value": 0.0008,
+    "note": "内部一致性，不是公告级证明",
+    "prev_date": "2025-12-18",
+    "post_date": "2025-12-19",
+    "prev_unit_nav": 1.0205,
+    "prev_acc_nav": 1.555,
+    "post_unit_nav": 1.0201,
+    "post_acc_nav": 1.5554,
+    "delta_acc": 0.0004,
+    "delta_nav": -0.0004
+   },
+   "note": "parse_method=single_class; amounts_seen=[0.008]; codes_seen=[]; groups=[]"
+  },
+  {
+   "fcode": "202101",
+   "name": "南方宝元债券A",
+   "name_source": "fund.name(db)",
+   "evidence_level": "announcement",
+   "announcement": {
+    "ann_id": "AN202601141817020971",
+    "ann_title": "南方宝元债券型基金分红公告",
+    "ann_date": "2026-01-14",
+    "first_available_at": "2026-01-14",
+    "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202601141817020971_1.pdf",
+    "pdf_sha256": "542c0676ffcf970cc15f93258d5d60a1b215f52e060a5370844d0a4f97852de1"
+   },
+   "amount_original": {
+    "value": 0.2,
+    "currency": "CNY",
+    "basis": "per_10_shares",
+    "raw_text": "本次下属分级基金分红方案（单位：元/10 份基金份额） 0.2000 0.2000 0.2000"
+   },
+   "amount_per_share": 0.02,
+   "conversion_formula": "per_share = per_10 / 10",
+   "record_date": "2026-01-15",
+   "ex_date": "2026-01-15",
+   "pay_date": "2026-01-16",
+   "share_basis_raw": "每10份基金份额",
+   "vendor_crosscheck": {
+    "matched": true,
+    "vendor_rows": 22,
+    "latest_vendor_amount_per_10": 0.2,
+    "note": "金额/除息日/发放日三项与供应商表一致（每10份派现金0.2000元）",
+    "vendor_url": "https://fundf10.eastmoney.com/fhsp_202101.html"
+   },
+   "delta_acc_minus_nav": {
+    "available": true,
+    "value": 0.02,
+    "note": "内部一致性，不是公告级证明",
+    "prev_date": "2026-01-14",
+    "post_date": "2026-01-15",
+    "prev_unit_nav": 2.8535,
+    "prev_acc_nav": 4.3355,
+    "post_unit_nav": 2.8386,
+    "post_acc_nav": 4.3406,
+    "delta_acc": 0.0051,
+    "delta_nav": -0.0149
+   },
+   "note": "parse_method=code_index; amounts_seen=[0.2, 0.2, 0.2]; codes_seen=['202101', '006585', '021883']; groups=['A', 'C', 'E']"
+  },
+  {
+   "fcode": "202101",
+   "name": "南方宝元债券A",
+   "name_source": "fund.name(db)",
+   "evidence_level": "announcement",
+   "announcement": {
+    "ann_id": "AN202501161641943588",
+    "ann_title": "南方宝元债券型基金分红公告",
+    "ann_date": "2025-01-16",
+    "first_available_at": "2025-01-16",
+    "pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202501161641943588_1.pdf",
+    "pdf_sha256": "7dfe388b91a3d18b2464c257001127a9c355a6ca7cf1c4d7cb125d5f651c887e"
+   },
+   "amount_original": {
+    "value": 0.2,
+    "currency": "CNY",
+    "basis": "per_10_shares",
+    "raw_text": "本次下属分级基金分红方案（单位：\n元/10 份基金份额） 0.2000 0.2000 0.2000"
+   },
+   "amount_per_share": 0.02,
+   "conversion_formula": "per_share = per_10 / 10",
+   "record_date": "2025-01-20",
+   "ex_date": "2025-01-20",
+   "pay_date": "2025-01-21",
+   "share_basis_raw": "每10份基金份额",
+   "vendor_crosscheck": {
+    "matched": true,
+    "vendor_rows": 22,
+    "latest_vendor_amount_per_10": 0.2,
+    "note": "金额/除息日/发放日三项与供应商表一致（每10份派现金0.2000元）",
+    "vendor_url": "https://fundf10.eastmoney.com/fhsp_202101.html"
+   },
+   "delta_acc_minus_nav": {
+    "available": true,
+    "value": 0.02,
+    "note": "内部一致性，不是公告级证明",
+    "prev_date": "2025-01-17",
+    "post_date": "2025-01-20",
+    "prev_unit_nav": 2.639,
+    "prev_acc_nav": 4.101,
+    "post_unit_nav": 2.618,
+    "post_acc_nav": 4.1,
+    "delta_acc": -0.001,
+    "delta_nav": -0.021
+   },
+   "note": "parse_method=code_index; amounts_seen=[0.2, 0.2, 0.2]; codes_seen=['202101', '006585', '021883']; groups=['A', 'C', 'E']"
+  }
+ ],
+ "counts": {
+  "funds": 15,
+  "records": 25,
+  "announcement_records": 20,
+  "pdf_new_download": 0,
+  "pdf_reused_cache": 49,
+  "pdf_sha256_computed": 49,
+  "vendor_matched": 20,
+  "vendor_mismatched": 0,
+  "no_event": 4,
+  "not_participating": 1,
+  "channel_uncovered": 0,
+  "query_failed": 0,
+  "skipped_class_dash": 7
+ },
+ "self_check": {
+  "name_with_replacement_char": [],
+  "name_with_latin1_supplement": [],
+  "announcement_without_sha256": [],
+  "per_share_recalc_all_ok": true,
+  "per_share_recalc": [
+   {
+    "fcode": "290009",
+    "per_10": 0.225,
+    "per_share": 0.0225,
+    "ok": true
+   },
+   {
+    "fcode": "290009",
+    "per_10": 0.49,
+    "per_share": 0.049,
+    "ok": true
+   },
+   {
+    "fcode": "008012",
+    "per_10": 0.12,
+    "per_share": 0.012,
+    "ok": true
+   },
+   {
+    "fcode": "008012",
+    "per_10": 0.117,
+    "per_share": 0.0117,
+    "ok": true
+   },
+   {
+    "fcode": "010983",
+    "per_10": 0.13,
+    "per_share": 0.013,
+    "ok": true
+   },
+   {
+    "fcode": "010983",
+    "per_10": 0.56,
+    "per_share": 0.056,
+    "ok": true
+   },
+   {
+    "fcode": "519161",
+    "per_10": 0.54,
+    "per_share": 0.054,
+    "ok": true
+   },
+   {
+    "fcode": "519161",
+    "per_10": 0.121,
+    "per_share": 0.0121,
+    "ok": true
+   },
+   {
+    "fcode": "000032",
+    "per_10": 0.08,
+    "per_share": 0.008,
+    "ok": true
+   },
+   {
+    "fcode": "000032",
+    "per_10": 0.05,
+    "per_share": 0.005,
+    "ok": true
+   },
+   {
+    "fcode": "050027",
+    "per_10": 0.052,
+    "per_share": 0.0052,
+    "ok": true
+   },
+   {
+    "fcode": "050027",
+    "per_10": 0.047,
+    "per_share": 0.0047,
+    "ok": true
+   },
+   {
+    "fcode": "100018",
+    "per_10": 0.28,
+    "per_share": 0.028,
+    "ok": true
+   },
+   {
+    "fcode": "100018",
+    "per_10": 0.45,
+    "per_share": 0.045,
+    "ok": true
+   },
+   {
+    "fcode": "110027",
+    "per_10": 1.78,
+    "per_share": 0.178,
+    "ok": true
+   },
+   {
+    "fcode": "110027",
+    "per_10": 0.35,
+    "per_share": 0.035,
+    "ok": true
+   },
+   {
+    "fcode": "000005",
+    "per_10": 0.046,
+    "per_share": 0.0046,
+    "ok": true
+   },
+   {
+    "fcode": "000005",
+    "per_10": 0.008,
+    "per_share": 0.0008,
+    "ok": true
+   },
+   {
+    "fcode": "202101",
+    "per_10": 0.2,
+    "per_share": 0.02,
+    "ok": true
+   },
+   {
+    "fcode": "202101",
+    "per_10": 0.2,
+    "per_share": 0.02,
+    "ok": true
+   }
+  ],
+  "unique_pdf_sha256": 21
+ }
+}

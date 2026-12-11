@@ -1,0 +1,636 @@
+{
+ "schema": "corp_action_consistency",
+ "stage": "6.13",
+ "generated_at": "2026-12-11T15:51:53+08:00",
+ "disclaimer": "内部一致性校验，不是公告级证明",
+ "disclaimer_detail": "本文件只验证「库内 unit_nav/acc_nav 的变化」与「公告金额」彼此自洽；公告级证明由 dividend_evidence_v2.json 里的 PDF 原件 + sha256 承担。净值取自只读库 fundana.db（sqlite3 URI mode=ro），未做任何写入。",
+ "identity": "Δacc − Δnav ≈ 每份分红（residual = diff − per_share）",
+ "tolerance": {
+  "absolute_cny_per_share": 0.0002,
+  "rationale": "净值与公告金额都是 4 位小数，量化误差上限量级 2e-4 元/份"
+ },
+ "items": [
+  {
+   "fcode": "290009",
+   "name": "泰信债券周期回报A",
+   "ann_id": "AN202509101740978698",
+   "record_date": "2025-09-11",
+   "ex_date": "2025-09-11",
+   "pay_date": "2025-09-12",
+   "amount_per_10": 0.225,
+   "amount_per_share": 0.0225,
+   "available": true,
+   "prev": {
+    "nav_date": "2025-09-10",
+    "unit_nav": 1.1124,
+    "acc_nav": 1.7072
+   },
+   "post": {
+    "nav_date": "2025-09-11",
+    "unit_nav": 1.0898,
+    "acc_nav": 1.7071
+   },
+   "delta_nav": -0.0226,
+   "delta_acc": -0.0001,
+   "delta_acc_minus_nav": 0.0225,
+   "daily_return": -0.0001,
+   "carry_acc_minus_unit_prev": 0.5948,
+   "residual": 0.0,
+   "abs_residual": 0.0,
+   "within_tolerance": true,
+   "note": "内部一致性校验，不是公告级证明"
+  },
+  {
+   "fcode": "290009",
+   "name": "泰信债券周期回报A",
+   "ann_id": "AN202401171617575527",
+   "record_date": "2024-01-18",
+   "ex_date": "2024-01-18",
+   "pay_date": "2024-01-19",
+   "amount_per_10": 0.49,
+   "amount_per_share": 0.049,
+   "available": true,
+   "prev": {
+    "nav_date": "2024-01-17",
+    "unit_nav": 1.153,
+    "acc_nav": 1.699
+   },
+   "post": {
+    "nav_date": "2024-01-18",
+    "unit_nav": 1.104,
+    "acc_nav": 1.699
+   },
+   "delta_nav": -0.049,
+   "delta_acc": 0.0,
+   "delta_acc_minus_nav": 0.049,
+   "daily_return": 0.0,
+   "carry_acc_minus_unit_prev": 0.546,
+   "residual": 0.0,
+   "abs_residual": 0.0,
+   "within_tolerance": true,
+   "note": "内部一致性校验，不是公告级证明"
+  },
+  {
+   "fcode": "008012",
+   "name": "前海联合淳丰87个月定开债A",
+   "ann_id": "AN202612081832465127",
+   "record_date": "2026-12-09",
+   "ex_date": "2026-12-09",
+   "pay_date": "2026-12-10",
+   "amount_per_10": 0.12,
+   "amount_per_share": 0.012,
+   "available": false,
+   "within_tolerance": null,
+   "note": "除息日前后净值不足：除息日前后净值窗口不足（prev=2026-12-04 post=None）"
+  },
+  {
+   "fcode": "008012",
+   "name": "前海联合淳丰87个月定开债A",
+   "ann_id": "AN202609081829112729",
+   "record_date": "2026-09-09",
+   "ex_date": "2026-09-09",
+   "pay_date": "2026-09-10",
+   "amount_per_10": 0.117,
+   "amount_per_share": 0.0117,
+   "available": true,
+   "prev": {
+    "nav_date": "2026-09-04",
+    "unit_nav": 1.0123,
+    "acc_nav": 1.262
+   },
+   "post": {
+    "nav_date": "2026-09-11",
+    "unit_nav": 1.0016,
+    "acc_nav": 1.263
+   },
+   "delta_nav": -0.0107,
+   "delta_acc": 0.001,
+   "delta_acc_minus_nav": 0.0117,
+   "daily_return": 0.0,
+   "carry_acc_minus_unit_prev": 0.2497,
+   "residual": 0.0,
+   "abs_residual": 0.0,
+   "within_tolerance": true,
+   "note": "内部一致性校验，不是公告级证明"
+  },
+  {
+   "fcode": "010983",
+   "name": "兴银汇泽87个月定开债",
+   "ann_id": "AN202612021832277617",
+   "record_date": "2026-12-03",
+   "ex_date": "2026-12-03",
+   "pay_date": "2026-12-04",
+   "amount_per_10": 0.13,
+   "amount_per_share": 0.013,
+   "available": true,
+   "prev": {
+    "nav_date": "2026-11-27",
+    "unit_nav": 1.043,
+    "acc_nav": 1.268
+   },
+   "post": {
+    "nav_date": "2026-12-04",
+    "unit_nav": 1.031,
+    "acc_nav": 1.269
+   },
+   "delta_nav": -0.012,
+   "delta_acc": 0.001,
+   "delta_acc_minus_nav": 0.013,
+   "daily_return": 0.0,
+   "carry_acc_minus_unit_prev": 0.225,
+   "residual": 0.0,
+   "abs_residual": 0.0,
+   "within_tolerance": true,
+   "note": "内部一致性校验，不是公告级证明"
+  },
+  {
+   "fcode": "010983",
+   "name": "兴银汇泽87个月定开债",
+   "ann_id": "AN202608151828009272",
+   "record_date": "2026-08-17",
+   "ex_date": "2026-08-17",
+   "pay_date": "2026-08-18",
+   "amount_per_10": 0.56,
+   "amount_per_share": 0.056,
+   "available": true,
+   "prev": {
+    "nav_date": "2026-08-14",
+    "unit_nav": 1.0849,
+    "acc_nav": 1.2539
+   },
+   "post": {
+    "nav_date": "2026-08-21",
+    "unit_nav": 1.0298,
+    "acc_nav": 1.2548
+   },
+   "delta_nav": -0.0551,
+   "delta_acc": 0.0009,
+   "delta_acc_minus_nav": 0.056,
+   "daily_return": 0.0,
+   "carry_acc_minus_unit_prev": 0.169,
+   "residual": 0.0,
+   "abs_residual": 0.0,
+   "within_tolerance": true,
+   "note": "内部一致性校验，不是公告级证明"
+  },
+  {
+   "fcode": "519161",
+   "name": "新华安享惠金定期债券C",
+   "ann_id": "AN202607021826641287",
+   "record_date": "2026-07-06",
+   "ex_date": "2026-07-06",
+   "pay_date": "2026-07-08",
+   "amount_per_10": 0.54,
+   "amount_per_share": 0.054,
+   "available": true,
+   "prev": {
+    "nav_date": "2026-07-03",
+    "unit_nav": 1.1437,
+    "acc_nav": 1.7589
+   },
+   "post": {
+    "nav_date": "2026-07-10",
+    "unit_nav": 1.0725,
+    "acc_nav": 1.7417
+   },
+   "delta_nav": -0.0712,
+   "delta_acc": -0.0172,
+   "delta_acc_minus_nav": 0.054,
+   "daily_return": 0.0,
+   "carry_acc_minus_unit_prev": 0.6152,
+   "residual": 0.0,
+   "abs_residual": 0.0,
+   "within_tolerance": true,
+   "note": "内部一致性校验，不是公告级证明"
+  },
+  {
+   "fcode": "519161",
+   "name": "新华安享惠金定期债券C",
+   "ann_id": "AN202110151522721994",
+   "record_date": "2021-10-18",
+   "ex_date": "2021-10-18",
+   "pay_date": "2021-10-20",
+   "amount_per_10": 0.121,
+   "amount_per_share": 0.0121,
+   "available": true,
+   "prev": {
+    "nav_date": "2021-10-15",
+    "unit_nav": 1.0363,
+    "acc_nav": 1.6394
+   },
+   "post": {
+    "nav_date": "2021-10-22",
+    "unit_nav": 1.0255,
+    "acc_nav": 1.6407
+   },
+   "delta_nav": -0.0108,
+   "delta_acc": 0.0013,
+   "delta_acc_minus_nav": 0.0121,
+   "daily_return": 0.0,
+   "carry_acc_minus_unit_prev": 0.6031,
+   "residual": 0.0,
+   "abs_residual": 0.0,
+   "within_tolerance": true,
+   "note": "内部一致性校验，不是公告级证明"
+  },
+  {
+   "fcode": "000032",
+   "name": "易方达信用债债券A",
+   "ann_id": "AN202610211830728831",
+   "record_date": "2026-10-22",
+   "ex_date": "2026-10-22",
+   "pay_date": "2026-10-23",
+   "amount_per_10": 0.08,
+   "amount_per_share": 0.008,
+   "available": true,
+   "prev": {
+    "nav_date": "2026-10-21",
+    "unit_nav": 1.1411,
+    "acc_nav": 1.6609
+   },
+   "post": {
+    "nav_date": "2026-10-22",
+    "unit_nav": 1.1329,
+    "acc_nav": 1.6607
+   },
+   "delta_nav": -0.0082,
+   "delta_acc": -0.0002,
+   "delta_acc_minus_nav": 0.008,
+   "daily_return": -0.0002,
+   "carry_acc_minus_unit_prev": 0.5198,
+   "residual": 0.0,
+   "abs_residual": 0.0,
+   "within_tolerance": true,
+   "note": "内部一致性校验，不是公告级证明"
+  },
+  {
+   "fcode": "000032",
+   "name": "易方达信用债债券A",
+   "ann_id": "AN202607221827227076",
+   "record_date": "2026-07-23",
+   "ex_date": "2026-07-23",
+   "pay_date": "2026-07-24",
+   "amount_per_10": 0.05,
+   "amount_per_share": 0.005,
+   "available": true,
+   "prev": {
+    "nav_date": "2026-07-22",
+    "unit_nav": 1.1321,
+    "acc_nav": 1.6469
+   },
+   "post": {
+    "nav_date": "2026-07-23",
+    "unit_nav": 1.1277,
+    "acc_nav": 1.6475
+   },
+   "delta_nav": -0.0044,
+   "delta_acc": 0.0006,
+   "delta_acc_minus_nav": 0.005,
+   "daily_return": 0.0005,
+   "carry_acc_minus_unit_prev": 0.5148,
+   "residual": 0.0,
+   "abs_residual": 0.0,
+   "within_tolerance": true,
+   "note": "内部一致性校验，不是公告级证明"
+  },
+  {
+   "fcode": "050027",
+   "name": "博时信用债纯债债券A",
+   "ann_id": "AN202610171830633146",
+   "record_date": "2026-10-20",
+   "ex_date": "2026-10-20",
+   "pay_date": "2026-10-22",
+   "amount_per_10": 0.052,
+   "amount_per_share": 0.0052,
+   "available": true,
+   "prev": {
+    "nav_date": "2026-10-19",
+    "unit_nav": 1.1342,
+    "acc_nav": 1.7286
+   },
+   "post": {
+    "nav_date": "2026-10-20",
+    "unit_nav": 1.1296,
+    "acc_nav": 1.7292
+   },
+   "delta_nav": -0.0046,
+   "delta_acc": 0.0006,
+   "delta_acc_minus_nav": 0.0052,
+   "daily_return": 0.0005,
+   "carry_acc_minus_unit_prev": 0.5944,
+   "residual": 0.0,
+   "abs_residual": 0.0,
+   "within_tolerance": true,
+   "note": "内部一致性校验，不是公告级证明"
+  },
+  {
+   "fcode": "050027",
+   "name": "博时信用债纯债债券A",
+   "ann_id": "AN202607081826790951",
+   "record_date": "2026-07-10",
+   "ex_date": "2026-07-10",
+   "pay_date": "2026-07-14",
+   "amount_per_10": 0.047,
+   "amount_per_share": 0.0047,
+   "available": true,
+   "prev": {
+    "nav_date": "2026-07-09",
+    "unit_nav": 1.1279,
+    "acc_nav": 1.7176
+   },
+   "post": {
+    "nav_date": "2026-07-10",
+    "unit_nav": 1.1233,
+    "acc_nav": 1.7177
+   },
+   "delta_nav": -0.0046,
+   "delta_acc": 0.0001,
+   "delta_acc_minus_nav": 0.0047,
+   "daily_return": 0.0001,
+   "carry_acc_minus_unit_prev": 0.5897,
+   "residual": 0.0,
+   "abs_residual": 0.0,
+   "within_tolerance": true,
+   "note": "内部一致性校验，不是公告级证明"
+  },
+  {
+   "fcode": "100018",
+   "name": "富国天利增长债券A",
+   "ann_id": "AN202603141820560058",
+   "record_date": "2026-03-17",
+   "ex_date": "2026-03-17",
+   "pay_date": "2026-03-19",
+   "amount_per_10": 0.28,
+   "amount_per_share": 0.028,
+   "available": true,
+   "prev": {
+    "nav_date": "2026-03-16",
+    "unit_nav": 1.3769,
+    "acc_nav": 2.9089
+   },
+   "post": {
+    "nav_date": "2026-03-17",
+    "unit_nav": 1.3483,
+    "acc_nav": 2.9083
+   },
+   "delta_nav": -0.0286,
+   "delta_acc": -0.0006,
+   "delta_acc_minus_nav": 0.028,
+   "daily_return": -0.0004,
+   "carry_acc_minus_unit_prev": 1.532,
+   "residual": 0.0,
+   "abs_residual": 0.0,
+   "within_tolerance": true,
+   "note": "内部一致性校验，不是公告级证明"
+  },
+  {
+   "fcode": "100018",
+   "name": "富国天利增长债券A",
+   "ann_id": "AN202503121644287520",
+   "record_date": "2025-03-13",
+   "ex_date": "2025-03-13",
+   "pay_date": "2025-03-17",
+   "amount_per_10": 0.45,
+   "amount_per_share": 0.045,
+   "available": true,
+   "prev": {
+    "nav_date": "2025-03-12",
+    "unit_nav": 1.379,
+    "acc_nav": 2.866
+   },
+   "post": {
+    "nav_date": "2025-03-13",
+    "unit_nav": 1.3341,
+    "acc_nav": 2.8661
+   },
+   "delta_nav": -0.0449,
+   "delta_acc": 0.0001,
+   "delta_acc_minus_nav": 0.045,
+   "daily_return": 0.0001,
+   "carry_acc_minus_unit_prev": 1.487,
+   "residual": 0.0,
+   "abs_residual": 0.0,
+   "within_tolerance": true,
+   "note": "内部一致性校验，不是公告级证明"
+  },
+  {
+   "fcode": "110027",
+   "name": "易方达安心回报债券A",
+   "ann_id": "AN202111031526750704",
+   "record_date": "2021-11-04",
+   "ex_date": "2021-11-04",
+   "pay_date": "2021-11-05",
+   "amount_per_10": 1.78,
+   "amount_per_share": 0.178,
+   "available": true,
+   "prev": {
+    "nav_date": "2021-11-03",
+    "unit_nav": 2.131,
+    "acc_nav": 3.052
+   },
+   "post": {
+    "nav_date": "2021-11-04",
+    "unit_nav": 1.962,
+    "acc_nav": 3.061
+   },
+   "delta_nav": -0.169,
+   "delta_acc": 0.009,
+   "delta_acc_minus_nav": 0.178,
+   "daily_return": 0.0042,
+   "carry_acc_minus_unit_prev": 0.921,
+   "residual": 0.0,
+   "abs_residual": 0.0,
+   "within_tolerance": true,
+   "note": "内部一致性校验，不是公告级证明"
+  },
+  {
+   "fcode": "110027",
+   "name": "易方达安心回报债券A",
+   "ann_id": "AN201904121318641481",
+   "record_date": "2019-04-12",
+   "ex_date": "2019-04-12",
+   "pay_date": "2019-04-15",
+   "amount_per_10": 0.35,
+   "amount_per_share": 0.035,
+   "available": true,
+   "prev": {
+    "nav_date": "2019-04-11",
+    "unit_nav": 1.688,
+    "acc_nav": 2.574
+   },
+   "post": {
+    "nav_date": "2019-04-12",
+    "unit_nav": 1.649,
+    "acc_nav": 2.57
+   },
+   "delta_nav": -0.039,
+   "delta_acc": -0.004,
+   "delta_acc_minus_nav": 0.035,
+   "daily_return": -0.00237,
+   "carry_acc_minus_unit_prev": 0.886,
+   "residual": 0.0,
+   "abs_residual": 0.0,
+   "within_tolerance": true,
+   "note": "内部一致性校验，不是公告级证明"
+  },
+  {
+   "fcode": "000005",
+   "name": "嘉实增强信用定期债券",
+   "ann_id": "AN202603121820506314",
+   "record_date": "2026-03-13",
+   "ex_date": "2026-03-13",
+   "pay_date": "2026-03-16",
+   "amount_per_10": 0.046,
+   "amount_per_share": 0.0046,
+   "available": true,
+   "prev": {
+    "nav_date": "2026-03-12",
+    "unit_nav": 1.0259,
+    "acc_nav": 1.5612
+   },
+   "post": {
+    "nav_date": "2026-03-13",
+    "unit_nav": 1.0211,
+    "acc_nav": 1.561
+   },
+   "delta_nav": -0.0048,
+   "delta_acc": -0.0002,
+   "delta_acc_minus_nav": 0.0046,
+   "daily_return": -0.0002,
+   "carry_acc_minus_unit_prev": 0.5353,
+   "residual": 0.0,
+   "abs_residual": 0.0,
+   "within_tolerance": true,
+   "note": "内部一致性校验，不是公告级证明"
+  },
+  {
+   "fcode": "000005",
+   "name": "嘉实增强信用定期债券",
+   "ann_id": "AN202512171802114698",
+   "record_date": "2025-12-19",
+   "ex_date": "2025-12-19",
+   "pay_date": "2025-12-22",
+   "amount_per_10": 0.008,
+   "amount_per_share": 0.0008,
+   "available": true,
+   "prev": {
+    "nav_date": "2025-12-18",
+    "unit_nav": 1.0205,
+    "acc_nav": 1.555
+   },
+   "post": {
+    "nav_date": "2025-12-19",
+    "unit_nav": 1.0201,
+    "acc_nav": 1.5554
+   },
+   "delta_nav": -0.0004,
+   "delta_acc": 0.0004,
+   "delta_acc_minus_nav": 0.0008,
+   "daily_return": 0.0004,
+   "carry_acc_minus_unit_prev": 0.5345,
+   "residual": 0.0,
+   "abs_residual": 0.0,
+   "within_tolerance": true,
+   "note": "内部一致性校验，不是公告级证明"
+  },
+  {
+   "fcode": "202101",
+   "name": "南方宝元债券A",
+   "ann_id": "AN202601141817020971",
+   "record_date": "2026-01-15",
+   "ex_date": "2026-01-15",
+   "pay_date": "2026-01-16",
+   "amount_per_10": 0.2,
+   "amount_per_share": 0.02,
+   "available": true,
+   "prev": {
+    "nav_date": "2026-01-14",
+    "unit_nav": 2.8535,
+    "acc_nav": 4.3355
+   },
+   "post": {
+    "nav_date": "2026-01-15",
+    "unit_nav": 2.8386,
+    "acc_nav": 4.3406
+   },
+   "delta_nav": -0.0149,
+   "delta_acc": 0.0051,
+   "delta_acc_minus_nav": 0.02,
+   "daily_return": 0.0018,
+   "carry_acc_minus_unit_prev": 1.482,
+   "residual": 0.0,
+   "abs_residual": 0.0,
+   "within_tolerance": true,
+   "note": "内部一致性校验，不是公告级证明"
+  },
+  {
+   "fcode": "202101",
+   "name": "南方宝元债券A",
+   "ann_id": "AN202501161641943588",
+   "record_date": "2025-01-20",
+   "ex_date": "2025-01-20",
+   "pay_date": "2025-01-21",
+   "amount_per_10": 0.2,
+   "amount_per_share": 0.02,
+   "available": true,
+   "prev": {
+    "nav_date": "2025-01-17",
+    "unit_nav": 2.639,
+    "acc_nav": 4.101
+   },
+   "post": {
+    "nav_date": "2025-01-20",
+    "unit_nav": 2.618,
+    "acc_nav": 4.1
+   },
+   "delta_nav": -0.021,
+   "delta_acc": -0.001,
+   "delta_acc_minus_nav": 0.02,
+   "daily_return": -0.0004,
+   "carry_acc_minus_unit_prev": 1.462,
+   "residual": 0.0,
+   "abs_residual": 0.0,
+   "within_tolerance": true,
+   "note": "内部一致性校验，不是公告级证明"
+  }
+ ],
+ "extra_probes": [
+  {
+   "fcode": "290009",
+   "ex_date": "2023-11-23",
+   "amount_per_10": 0.574,
+   "amount_per_share": 0.0574,
+   "prev": {
+    "nav_date": "2023-11-22",
+    "unit_nav": 1.198,
+    "acc_nav": 1.686
+   },
+   "post": {
+    "nav_date": "2023-11-23",
+    "unit_nav": 1.14,
+    "acc_nav": 1.686
+   },
+   "delta_nav": -0.058,
+   "delta_acc": 0.0,
+   "delta_acc_minus_nav": 0.058,
+   "residual": 0.0006,
+   "within_tolerance": false,
+   "note": "不在 v2 记录集内（每只上限 2 条，该次为第 3 新）；额外抽查用，结论同上口径"
+  }
+ ],
+ "summary": {
+  "announcement_records": 20,
+  "nav_window_available": 19,
+  "nav_window_unavailable": 1,
+  "within_tolerance": 19,
+  "outside_tolerance": 0,
+  "unavailable": [
+   "008012@2026-12-09"
+  ],
+  "outside": [],
+  "extra_probes": 1,
+  "extra_probes_outside": [
+   "290009@2023-11-23"
+  ]
+ }
+}

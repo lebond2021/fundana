@@ -1,0 +1,458 @@
+{
+ "schema": "screenshot_index_v1",
+ "stage": "6.13",
+ "git_sha": "0e9fdca",
+ "git_sha_full": "0e9fdcae8f0b488d75edec447abdbe944fd43b47",
+ "image": "fundana:1.0.22",
+ "image_id": "sha256:2404fe1284f23fcd0afca1fcd821b4e9da4fb709447aa2e1b9f5b14beec4e0e5",
+ "app_version": "1.0.22",
+ "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+ "generation": 100,
+ "data_as_of": "2026-12-10",
+ "metric_as_of": "2026-12-10",
+ "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+ "fixture_or_real": "real",
+ "captured_at": "2026-12-11T08:55:39.872Z",
+ "coverage_status": "unverified",
+ "coverage_blocked_by": [
+  "coverage_evidence_missing"
+ ],
+ "shots": [
+  {
+   "file": "deployed/dep613_overview_desktop.png",
+   "route": "#/overview",
+   "viewport": "1440x900",
+   "feature_ids": [
+    "UI-01",
+    "UI-02"
+   ],
+   "note": "概览：KPI + 数据就绪状态栏（UI-02）",
+   "captured_at": "2026-12-11T08:55:47.402Z",
+   "git_sha": "0e9fdca",
+   "image_id": "sha256:2404fe1284f23fcd0afca1fcd821b4e9da4fb709447aa2e1b9f5b14beec4e0e5",
+   "app_version": "1.0.22",
+   "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+   "generation": 100,
+   "data_as_of": "2026-12-10",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "fixture_or_real": "real"
+  },
+  {
+   "file": "deployed/dep613_rankings_desktop.png",
+   "route": "#/rankings",
+   "viewport": "1440x900",
+   "feature_ids": [
+    "UI-01",
+    "UI-03"
+   ],
+   "note": "榜单：默认 13 列，含可申购状态（UI-03）",
+   "captured_at": "2026-12-11T08:55:49.171Z",
+   "git_sha": "0e9fdca",
+   "image_id": "sha256:2404fe1284f23fcd0afca1fcd821b4e9da4fb709447aa2e1b9f5b14beec4e0e5",
+   "app_version": "1.0.22",
+   "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+   "generation": 100,
+   "data_as_of": "2026-12-10",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "fixture_or_real": "real"
+  },
+  {
+   "file": "deployed/dep613_tracker_desktop.png",
+   "route": "#/tracker",
+   "viewport": "1440x900",
+   "feature_ids": [
+    "UI-01"
+   ],
+   "note": "跟踪：发布台账",
+   "captured_at": "2026-12-11T08:55:50.913Z",
+   "git_sha": "0e9fdca",
+   "image_id": "sha256:2404fe1284f23fcd0afca1fcd821b4e9da4fb709447aa2e1b9f5b14beec4e0e5",
+   "app_version": "1.0.22",
+   "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+   "generation": 100,
+   "data_as_of": "2026-12-10",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "fixture_or_real": "real"
+  },
+  {
+   "file": "deployed/dep613_compare_desktop.png",
+   "route": "#/compare",
+   "viewport": "1440x900",
+   "feature_ids": [
+    "UI-01"
+   ],
+   "note": "对比：多基金横向指标",
+   "captured_at": "2026-12-11T08:55:52.638Z",
+   "git_sha": "0e9fdca",
+   "image_id": "sha256:2404fe1284f23fcd0afca1fcd821b4e9da4fb709447aa2e1b9f5b14beec4e0e5",
+   "app_version": "1.0.22",
+   "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+   "generation": 100,
+   "data_as_of": "2026-12-10",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "fixture_or_real": "real"
+  },
+  {
+   "file": "deployed/dep613_watchlist_desktop.png",
+   "route": "#/watchlist",
+   "viewport": "1440x900",
+   "feature_ids": [
+    "UI-01"
+   ],
+   "note": "自选：本地关注列表",
+   "captured_at": "2026-12-11T08:55:55.402Z",
+   "git_sha": "0e9fdca",
+   "image_id": "sha256:2404fe1284f23fcd0afca1fcd821b4e9da4fb709447aa2e1b9f5b14beec4e0e5",
+   "app_version": "1.0.22",
+   "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+   "generation": 100,
+   "data_as_of": "2026-12-10",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "fixture_or_real": "real"
+  },
+  {
+   "file": "deployed/dep613_fund_desktop.png",
+   "route": "#/fund/472007",
+   "viewport": "1440x900",
+   "feature_ids": [
+    "UI-01",
+    "UI-04"
+   ],
+   "note": "基金详情：合并标签页与九周期年化提示（UI-04）",
+   "captured_at": "2026-12-11T08:55:57.188Z",
+   "git_sha": "0e9fdca",
+   "image_id": "sha256:2404fe1284f23fcd0afca1fcd821b4e9da4fb709447aa2e1b9f5b14beec4e0e5",
+   "app_version": "1.0.22",
+   "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+   "generation": 100,
+   "data_as_of": "2026-12-10",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "fixture_or_real": "real"
+  },
+  {
+   "file": "deployed/dep613_research_desktop.png",
+   "route": "#/research",
+   "viewport": "1440x900",
+   "feature_ids": [
+    "UI-05"
+   ],
+   "note": "研究：报告 Markdown 渲染与中文状态（UI-05）",
+   "captured_at": "2026-12-11T08:55:58.935Z",
+   "git_sha": "0e9fdca",
+   "image_id": "sha256:2404fe1284f23fcd0afca1fcd821b4e9da4fb709447aa2e1b9f5b14beec4e0e5",
+   "app_version": "1.0.22",
+   "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+   "generation": 100,
+   "data_as_of": "2026-12-10",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "fixture_or_real": "real"
+  },
+  {
+   "file": "deployed/dep613_forward_desktop.png",
+   "route": "#/forward",
+   "viewport": "1440x900",
+   "feature_ids": [
+    "UI-01"
+   ],
+   "note": "前瞻：前瞻观察与成熟度",
+   "captured_at": "2026-12-11T08:56:01.748Z",
+   "git_sha": "0e9fdca",
+   "image_id": "sha256:2404fe1284f23fcd0afca1fcd821b4e9da4fb709447aa2e1b9f5b14beec4e0e5",
+   "app_version": "1.0.22",
+   "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+   "generation": 100,
+   "data_as_of": "2026-12-10",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "fixture_or_real": "real"
+  },
+  {
+   "file": "deployed/dep613_report_desktop.png",
+   "route": "#/report",
+   "viewport": "1440x900",
+   "feature_ids": [
+    "UI-05"
+   ],
+   "note": "报告：发布产物浏览与下载",
+   "captured_at": "2026-12-11T08:56:03.482Z",
+   "git_sha": "0e9fdca",
+   "image_id": "sha256:2404fe1284f23fcd0afca1fcd821b4e9da4fb709447aa2e1b9f5b14beec4e0e5",
+   "app_version": "1.0.22",
+   "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+   "generation": 100,
+   "data_as_of": "2026-12-10",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "fixture_or_real": "real"
+  },
+  {
+   "file": "deployed/dep613_diagnostics_desktop.png",
+   "route": "#/diagnostics",
+   "viewport": "1440x900",
+   "feature_ids": [
+    "UI-06"
+   ],
+   "note": "诊断：运行诊断（未知状态不映射为正常）",
+   "captured_at": "2026-12-11T08:56:05.215Z",
+   "git_sha": "0e9fdca",
+   "image_id": "sha256:2404fe1284f23fcd0afca1fcd821b4e9da4fb709447aa2e1b9f5b14beec4e0e5",
+   "app_version": "1.0.22",
+   "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+   "generation": 100,
+   "data_as_of": "2026-12-10",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "fixture_or_real": "real"
+  },
+  {
+   "file": "deployed/dep613_quality_desktop.png",
+   "route": "#/quality",
+   "viewport": "1440x900",
+   "feature_ids": [
+    "UI-06"
+   ],
+   "note": "质量：数据质量分项",
+   "captured_at": "2026-12-11T08:56:10.888Z",
+   "git_sha": "0e9fdca",
+   "image_id": "sha256:2404fe1284f23fcd0afca1fcd821b4e9da4fb709447aa2e1b9f5b14beec4e0e5",
+   "app_version": "1.0.22",
+   "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+   "generation": 100,
+   "data_as_of": "2026-12-10",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "fixture_or_real": "real"
+  },
+  {
+   "file": "deployed/dep613_alerts_desktop.png",
+   "route": "#/alerts",
+   "viewport": "1440x900",
+   "feature_ids": [
+    "UI-06"
+   ],
+   "note": "告警：门禁与异常",
+   "captured_at": "2026-12-11T08:56:13.146Z",
+   "git_sha": "0e9fdca",
+   "image_id": "sha256:2404fe1284f23fcd0afca1fcd821b4e9da4fb709447aa2e1b9f5b14beec4e0e5",
+   "app_version": "1.0.22",
+   "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+   "generation": 100,
+   "data_as_of": "2026-12-10",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "fixture_or_real": "real"
+  },
+  {
+   "file": "deployed/dep613_api-health_desktop.png",
+   "route": "#/api-health",
+   "viewport": "1440x900",
+   "feature_ids": [
+    "UI-06"
+   ],
+   "note": "API 健康：端点探测",
+   "captured_at": "2026-12-11T08:56:14.895Z",
+   "git_sha": "0e9fdca",
+   "image_id": "sha256:2404fe1284f23fcd0afca1fcd821b4e9da4fb709447aa2e1b9f5b14beec4e0e5",
+   "app_version": "1.0.22",
+   "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+   "generation": 100,
+   "data_as_of": "2026-12-10",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "fixture_or_real": "real"
+  },
+  {
+   "file": "deployed/dep613_runs_desktop.png",
+   "route": "#/runs",
+   "viewport": "1440x900",
+   "feature_ids": [
+    "UI-06"
+   ],
+   "note": "运行：run/run_context 列表",
+   "captured_at": "2026-12-11T08:56:17.406Z",
+   "git_sha": "0e9fdca",
+   "image_id": "sha256:2404fe1284f23fcd0afca1fcd821b4e9da4fb709447aa2e1b9f5b14beec4e0e5",
+   "app_version": "1.0.22",
+   "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+   "generation": 100,
+   "data_as_of": "2026-12-10",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "fixture_or_real": "real"
+  },
+  {
+   "file": "deployed/dep613_database_desktop.png",
+   "route": "#/database",
+   "viewport": "1440x900",
+   "feature_ids": [
+    "UI-06"
+   ],
+   "note": "数据库：表与迁移",
+   "captured_at": "2026-12-11T08:56:19.119Z",
+   "git_sha": "0e9fdca",
+   "image_id": "sha256:2404fe1284f23fcd0afca1fcd821b4e9da4fb709447aa2e1b9f5b14beec4e0e5",
+   "app_version": "1.0.22",
+   "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+   "generation": 100,
+   "data_as_of": "2026-12-10",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "fixture_or_real": "real"
+  },
+  {
+   "file": "deployed/dep613_locked_desktop.png",
+   "route": "#/locked",
+   "viewport": "1440x900",
+   "feature_ids": [
+    "UI-01"
+   ],
+   "note": "持有期受限：锁定份额视图",
+   "captured_at": "2026-12-11T08:56:20.861Z",
+   "git_sha": "0e9fdca",
+   "image_id": "sha256:2404fe1284f23fcd0afca1fcd821b4e9da4fb709447aa2e1b9f5b14beec4e0e5",
+   "app_version": "1.0.22",
+   "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+   "generation": 100,
+   "data_as_of": "2026-12-10",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "fixture_or_real": "real"
+  },
+  {
+   "file": "deployed/dep613_overview_statusbar_open_desktop.png",
+   "route": "#/overview",
+   "viewport": "1440x900",
+   "feature_ids": [
+    "UI-02"
+   ],
+   "note": "状态栏展开：10 项数据集 as_of/落库时间/冻结值/状态/滞后",
+   "captured_at": "2026-12-11T08:56:23.672Z",
+   "git_sha": "0e9fdca",
+   "image_id": "sha256:2404fe1284f23fcd0afca1fcd821b4e9da4fb709447aa2e1b9f5b14beec4e0e5",
+   "app_version": "1.0.22",
+   "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+   "generation": 100,
+   "data_as_of": "2026-12-10",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "fixture_or_real": "real"
+  },
+  {
+   "file": "deployed/dep613_rankings_allcols_desktop.png",
+   "route": "#/rankings",
+   "viewport": "1440x900",
+   "feature_ids": [
+    "UI-03"
+   ],
+   "note": "列切换展开全部列（默认 35 列 → 展开 35 列）",
+   "captured_at": "2026-12-11T08:56:26.213Z",
+   "git_sha": "0e9fdca",
+   "image_id": "sha256:2404fe1284f23fcd0afca1fcd821b4e9da4fb709447aa2e1b9f5b14beec4e0e5",
+   "app_version": "1.0.22",
+   "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+   "generation": 100,
+   "data_as_of": "2026-12-10",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "fixture_or_real": "real"
+  },
+  {
+   "file": "deployed/dep613_fund_risk_desktop.png",
+   "route": "#/fund/472007",
+   "viewport": "1440x900",
+   "feature_ids": [
+    "UI-04"
+   ],
+   "note": "详情页切换到「风险」标签后的内容",
+   "captured_at": "2026-12-11T08:56:28.987Z",
+   "git_sha": "0e9fdca",
+   "image_id": "sha256:2404fe1284f23fcd0afca1fcd821b4e9da4fb709447aa2e1b9f5b14beec4e0e5",
+   "app_version": "1.0.22",
+   "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+   "generation": 100,
+   "data_as_of": "2026-12-10",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "fixture_or_real": "real"
+  },
+  {
+   "file": "deployed/dep613_overview_mobile.png",
+   "route": "#/overview",
+   "viewport": "390x844",
+   "feature_ids": [
+    "UI-02"
+   ],
+   "note": "移动端概览：状态栏折叠后的首屏信息",
+   "captured_at": "2026-12-11T08:56:33.153Z",
+   "git_sha": "0e9fdca",
+   "image_id": "sha256:2404fe1284f23fcd0afca1fcd821b4e9da4fb709447aa2e1b9f5b14beec4e0e5",
+   "app_version": "1.0.22",
+   "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+   "generation": 100,
+   "data_as_of": "2026-12-10",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "fixture_or_real": "real"
+  },
+  {
+   "file": "deployed/dep613_rankings_mobile.png",
+   "route": "#/rankings",
+   "viewport": "390x844",
+   "feature_ids": [
+    "UI-03"
+   ],
+   "note": "移动端榜单：首屏可见数据行",
+   "captured_at": "2026-12-11T08:56:37.314Z",
+   "git_sha": "0e9fdca",
+   "image_id": "sha256:2404fe1284f23fcd0afca1fcd821b4e9da4fb709447aa2e1b9f5b14beec4e0e5",
+   "app_version": "1.0.22",
+   "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+   "generation": 100,
+   "data_as_of": "2026-12-10",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "fixture_or_real": "real"
+  },
+  {
+   "file": "deployed/dep613_fund_mobile.png",
+   "route": "#/fund/472007",
+   "viewport": "390x844",
+   "feature_ids": [
+    "UI-04"
+   ],
+   "note": "移动端详情页",
+   "captured_at": "2026-12-11T08:56:41.485Z",
+   "git_sha": "0e9fdca",
+   "image_id": "sha256:2404fe1284f23fcd0afca1fcd821b4e9da4fb709447aa2e1b9f5b14beec4e0e5",
+   "app_version": "1.0.22",
+   "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+   "generation": 100,
+   "data_as_of": "2026-12-10",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "fixture_or_real": "real"
+  },
+  {
+   "file": "deployed/dep613_report_mobile.png",
+   "route": "#/report",
+   "viewport": "390x844",
+   "feature_ids": [
+    "UI-05"
+   ],
+   "note": "移动端报告页",
+   "captured_at": "2026-12-11T08:56:45.630Z",
+   "git_sha": "0e9fdca",
+   "image_id": "sha256:2404fe1284f23fcd0afca1fcd821b4e9da4fb709447aa2e1b9f5b14beec4e0e5",
+   "app_version": "1.0.22",
+   "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+   "generation": 100,
+   "data_as_of": "2026-12-10",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "fixture_or_real": "real"
+  },
+  {
+   "file": "deployed/dep613_diagnostics_mobile.png",
+   "route": "#/diagnostics",
+   "viewport": "390x844",
+   "feature_ids": [
+    "UI-06"
+   ],
+   "note": "移动端诊断页",
+   "captured_at": "2026-12-11T08:56:49.762Z",
+   "git_sha": "0e9fdca",
+   "image_id": "sha256:2404fe1284f23fcd0afca1fcd821b4e9da4fb709447aa2e1b9f5b14beec4e0e5",
+   "app_version": "1.0.22",
+   "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+   "generation": 100,
+   "data_as_of": "2026-12-10",
+   "environment": "deployed production, fundana-api container, http://127.0.0.1:8091/ (LAN 192.168.0.151:8091)",
+   "fixture_or_real": "real"
+  }
+ ],
+ "count": 24
+}

@@ -1,0 +1,99 @@
+{
+ "schema": "user_journeys_v1",
+ "count": 6,
+ "journeys": [
+  {
+   "id": "J1",
+   "name": "从概览判断数据是否可用于决策",
+   "steps": [
+    "打开 #/overview",
+    "展开数据就绪状态栏",
+    "读取正式净值日/指标日/覆盖/证据",
+    "点入榜单"
+   ],
+   "screenshots": [
+    "deployed/dep613_overview_desktop.png",
+    "deployed/dep613_overview_statusbar_open_desktop.png"
+   ],
+   "result": "PASS",
+   "note": "四项状态与 coverage/status 一致；gen100 建于 0064 之前，如实显示 unverified"
+  },
+  {
+   "id": "J2",
+   "name": "查看稳健榜并判断可申购性",
+   "steps": [
+    "进入 #/rankings",
+    "读取默认列",
+    "展开全部列",
+    "读取可申购状态"
+   ],
+   "screenshots": [
+    "deployed/dep613_rankings_desktop.png",
+    "deployed/dep613_rankings_allcols_desktop.png"
+   ],
+   "result": "PASS",
+   "note": "前 5 行 buyable_state=confirmed_yes，as_of 2026-12-11"
+  },
+  {
+   "id": "J3",
+   "name": "核对单只基金的风险指标口径",
+   "steps": [
+    "搜索 472007",
+    "进入详情页",
+    "切换风险标签",
+    "读取九周期年化与回撤"
+   ],
+   "screenshots": [
+    "deployed/dep613_fund_desktop.png",
+    "deployed/dep613_fund_risk_desktop.png"
+   ],
+   "result": "PASS",
+   "note": "页面数字与 /api/v1/funds/472007 返回一致（annual_dec 为小数）"
+  },
+  {
+   "id": "J4",
+   "name": "阅读研究报告并下载",
+   "steps": [
+    "进入 #/research",
+    "选择报告",
+    "阅读 Markdown",
+    "使用标题导航/下载"
+   ],
+   "screenshots": [
+    "deployed/dep613_research_desktop.png"
+   ],
+   "result": "PASS",
+   "note": "白名单渲染，脚本标签被剥离"
+  },
+  {
+   "id": "J5",
+   "name": "在运维页确认发布门禁状态",
+   "steps": [
+    "进入 #/diagnostics",
+    "读取 coverage/gate",
+    "进入 #/api-health 核对端点"
+   ],
+   "screenshots": [
+    "deployed/dep613_diagnostics_desktop.png",
+    "deployed/dep613_api-health_desktop.png"
+   ],
+   "result": "PASS",
+   "note": "unverified 不映射为正常；blocked_by 原样展示"
+  },
+  {
+   "id": "J6",
+   "name": "移动端首屏可用性",
+   "steps": [
+    "390x844 打开概览/榜单/详情/报告/诊断",
+    "检查横向溢出"
+   ],
+   "screenshots": [
+    "deployed/dep613_overview_mobile.png",
+    "deployed/dep613_rankings_mobile.png",
+    "deployed/dep613_fund_mobile.png"
+   ],
+   "result": "PASS",
+   "note": "scrollWidth == innerWidth，无横向溢出"
+  }
+ ]
+}

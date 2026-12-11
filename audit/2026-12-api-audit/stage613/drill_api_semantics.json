@@ -1,0 +1,86 @@
+{
+ "base": "http://127.0.0.1:8092",
+ "checks": {
+  "healthz": {
+   "ok": true,
+   "detail": {
+    "status": "ok",
+    "tables": 82,
+    "db": "/app/var/db/fundana.db",
+    "code_version": "0.1.0"
+   }
+  },
+  "coverage_status": {
+   "ok": true,
+   "detail": {
+    "generation": 100,
+    "nav_as_of": "2026-12-10",
+    "status": "unverified",
+    "qualified": false,
+    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+    "blocked_by": [
+     "coverage_evidence_missing"
+    ],
+    "note": "该上下文建于 0064 之前，没有冻结覆盖证据"
+   }
+  },
+  "datasets": {
+   "ok": true,
+   "detail": {
+    "publication": {
+     "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+     "generation": 100,
+     "nav_as_of": "2026-12-10",
+     "metric_as_of": "2026-12-10",
+     "created_at": "2026-12-11T07:38:46+08:00"
+    },
+    "n": 10,
+    "metric_as_of": "2026-12-10",
+    "coverage_status": null
+   }
+  },
+  "publication_current": {
+   "ok": true,
+   "detail": {
+    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+    "files": null,
+    "keys": [
+     "committed_at",
+     "counts",
+     "files",
+     "formula_contract",
+     "gate",
+     "generated_at",
+     "generation",
+     "profile"
+    ]
+   }
+  },
+  "rankings": {
+   "ok": true,
+   "detail": {
+    "total": 33,
+    "nav_as_of": "2026-12-10",
+    "first": "472007",
+    "buyable_labels": [
+     "可申购",
+     "可申购",
+     "可申购",
+     "可申购",
+     "可申购"
+    ]
+   }
+  },
+  "fund_detail": {
+   "ok": true,
+   "detail": {
+    "name": "汇添富利率债",
+    "annual_dec": 0.029136233676454903,
+    "mdd_dec": 0.0014994798381153807,
+    "buyable": "confirmed_yes",
+    "metrics_type": "list"
+   }
+  }
+ },
+ "ok": true
+}

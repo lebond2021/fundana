@@ -1,0 +1,136 @@
+{
+ "label": "before_cleanup",
+ "captured_at": "2026-12-11T16:27:06+08:00",
+ "host_disk_total_bytes": 1022895321088,
+ "host_free_bytes": 459906265088,
+ "fundana_images": [
+  "fundana:1.0.21|65a01d87854e|232MB",
+  "fundana:1.0.20|4f2ac9e7c1e8|232MB",
+  "fundana:1.0.19|e4363c43529a|232MB",
+  "fundana:1.0.18|de1da6d1f3d9|231MB"
+ ],
+ "all_image_ids": 20,
+ "fundana_volumes": [
+  "fundana-reports|local",
+  "fundana-reports-drill|local",
+  "fundana-var|local",
+  "fundana-var-drill|local"
+ ],
+ "fundana_containers": [
+  "fundana-scheduler|fundana:1.0.20|Up 23 minutes (healthy)",
+  "fundana-api|fundana:1.0.20|Up 23 minutes (healthy)"
+ ],
+ "docker_system_df": [
+  "Images|38|10.44GB|7.02GB (67%)",
+  "Containers|10|81.92kB|36.86kB (45%)",
+  "Local Volumes|66|54.41GB|26.48GB (48%)",
+  "Build Cache|324|28GB|426.7MB"
+ ],
+ "build_cache": "28GB",
+ "backups_bytes": 70000915922,
+ "audit_bytes": 293458113,
+ "var_bytes": 16457813345,
+ "reports_bytes": 667248897,
+ "db_files_bytes": null,
+ "drill_var_bytes": 9068696977,
+ "drill_reports_bytes": 667248897,
+ "worktree_changes": 3,
+ "backup_packages": [
+  {
+   "path": "20261210T080503-daily",
+   "bytes": 7879958696,
+   "created_at": "2026-12-10T08:35:36+08:00",
+   "schema": "0050",
+   "generation": 96,
+   "valid": null,
+   "protected": false,
+   "includes_raw": true,
+   "has_reports": false,
+   "label": null
+  },
+  {
+   "path": "20261210T182952-pre-1.0.8",
+   "bytes": 8477031869,
+   "created_at": "2026-12-10T18:59:38+08:00",
+   "schema": "0058",
+   "generation": 97,
+   "valid": true,
+   "protected": true,
+   "includes_raw": true,
+   "has_reports": false,
+   "label": null
+  },
+  {
+   "path": "20261210T220640-pre-1.0.11",
+   "bytes": 8662814726,
+   "created_at": "2026-12-10T22:34:49+08:00",
+   "schema": "0058",
+   "generation": 97,
+   "valid": true,
+   "protected": true,
+   "includes_raw": true,
+   "has_reports": false,
+   "label": null
+  },
+  {
+   "path": "20261211T074346-daily",
+   "bytes": 9118834733,
+   "created_at": "2026-12-11T08:07:47+08:00",
+   "schema": "0059",
+   "generation": 100,
+   "valid": true,
+   "protected": false,
+   "includes_raw": true,
+   "has_reports": false,
+   "label": null
+  },
+  {
+   "path": "20261211T134800-pre-1.0.19/20261211T134056-pre-1.0.19",
+   "bytes": 9139521162,
+   "created_at": "2026-12-11T14:09:25+08:00",
+   "schema": "0063",
+   "generation": 100,
+   "valid": true,
+   "protected": true,
+   "includes_raw": true,
+   "has_reports": false,
+   "label": null
+  },
+  {
+   "path": "20261211T1535-stage613-drill/20261211T153326-stage613-drill",
+   "bytes": 9139545717,
+   "created_at": "2026-12-11T16:01:51+08:00",
+   "schema": "0064",
+   "generation": 100,
+   "valid": true,
+   "protected": true,
+   "includes_raw": true,
+   "has_reports": false,
+   "label": null
+  },
+  {
+   "path": "pre1016-holdings/20261211T085850-pre-1.0.16-holdings-repair",
+   "bytes": 9118834734,
+   "created_at": "2026-12-11T09:30:45+08:00",
+   "schema": "0059",
+   "generation": 100,
+   "valid": true,
+   "protected": true,
+   "includes_raw": true,
+   "has_reports": false,
+   "label": null
+  },
+  {
+   "path": "prod-pre106/20261210T162718-pre-1.0.6",
+   "bytes": 8464351105,
+   "created_at": "2026-12-10T16:53:25+08:00",
+   "schema": "0058",
+   "generation": 96,
+   "valid": true,
+   "protected": true,
+   "includes_raw": true,
+   "has_reports": false,
+   "label": null
+  }
+ ]
+}

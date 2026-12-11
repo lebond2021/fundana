@@ -1,0 +1,249 @@
+{
+ "schema": "route_inventory_v1",
+ "count": 16,
+ "routes": [
+  {
+   "route": "#/overview",
+   "name": "overview",
+   "nav_group": "普通",
+   "active_nav": "概览",
+   "title": "Fund-ANA · 债券型基金研究台",
+   "rows": 51,
+   "scroll_width": 1440,
+   "inner_width": 1440,
+   "desktop_shot": "deployed/dep613_overview_desktop.png",
+   "feature_ids": [
+    "UI-01",
+    "UI-02"
+   ],
+   "content_head": "候选池 9,215 只 · 20261211T073802-screen-2e8975 · generation 100"
+  },
+  {
+   "route": "#/rankings",
+   "name": "rankings",
+   "nav_group": "普通",
+   "active_nav": "榜单",
+   "title": "Fund-ANA · 债券型基金研究台",
+   "rows": 33,
+   "scroll_width": 1440,
+   "inner_width": 1440,
+   "desktop_shot": "deployed/dep613_rankings_desktop.png",
+   "feature_ids": [
+    "UI-01",
+    "UI-03"
+   ],
+   "content_head": "按排序分（综合分 85% + 近 6 月收益分位 15%）排序；正式分是次级键；数据质量分只展示、不参与排序；同一基金的不同份额已按家族折叠。长期核心（观察）是影子榜：要求 5 年覆盖 ≥60% 且 5 年年化非空，按长期分（0.6×长期正式分 + 0.4×长期核心分）排序，不替换稳健榜。核心精选榜从纯债/短债/信用/利率/指数五类中按排序分精选 50 只，不含增强债与可转债；会与稳健/增强榜重叠"
+  },
+  {
+   "route": "#/tracker",
+   "name": "tracker",
+   "nav_group": "普通",
+   "active_nav": "跟踪",
+   "title": "Fund-ANA · 债券型基金研究台",
+   "rows": 44,
+   "scroll_width": 1440,
+   "inner_width": 1440,
+   "desktop_shot": "deployed/dep613_tracker_desktop.png",
+   "feature_ids": [
+    "UI-01"
+   ],
+   "content_head": "以交易日为单位累积：一个交易日只记一份快照，同一天重跑采集、重算指标后重新发布，以当天最后一次发布为准，不会把同一天算成多次。新增 / 退出 / 回流按相邻两个交易日比对。频率 = 出现次数 ÷ 已记交易日数；随每个交易日发布累积，当前交易日数与出现次数见下方统计卡。"
+  },
+  {
+   "route": "#/compare",
+   "name": "compare",
+   "nav_group": "普通",
+   "active_nav": "对比",
+   "title": "Fund-ANA · 债券型基金研究台",
+   "rows": 0,
+   "scroll_width": 1440,
+   "inner_width": 1440,
+   "desktop_shot": "deployed/dep613_compare_desktop.png",
+   "feature_ids": [
+    "UI-01"
+   ],
+   "content_head": "最多 3 只；净值曲线归一化到区间起点 = 100，跨风格也能直观比较波动。"
+  },
+  {
+   "route": "#/watchlist",
+   "name": "watchlist",
+   "nav_group": "普通",
+   "active_nav": "自选",
+   "title": "Fund-ANA · 债券型基金研究台",
+   "rows": 4,
+   "scroll_width": 1440,
+   "inner_width": 1440,
+   "desktop_shot": "deployed/dep613_watchlist_desktop.png",
+   "feature_ids": [
+    "UI-01"
+   ],
+   "content_head": "长期观察用：只存代码与备注，指标每次取最新一次采集，不存过期快照。"
+  },
+  {
+   "route": "#/fund/472007",
+   "name": "fund",
+   "nav_group": "普通",
+   "active_nav": null,
+   "title": "Fund-ANA · 债券型基金研究台",
+   "rows": 9,
+   "scroll_width": 1440,
+   "inner_width": 1440,
+   "desktop_shot": "deployed/dep613_fund_desktop.png",
+   "feature_ids": [
+    "UI-01",
+    "UI-04"
+   ],
+   "content_head": "同风格 500 只，按近一年指标比较。"
+  },
+  {
+   "route": "#/research",
+   "name": "research",
+   "nav_group": "普通",
+   "active_nav": "研究",
+   "title": "Fund-ANA · 债券型基金研究台",
+   "rows": 168,
+   "scroll_width": 1440,
+   "inner_width": 1440,
+   "desktop_shot": "deployed/dep613_research_desktop.png",
+   "feature_ids": [
+    "UI-05"
+   ],
+   "content_head": "research_only：只换窗口复算或挑出距门槛最近者，不改阈值、不写库、不进正式发布。"
+  },
+  {
+   "route": "#/forward",
+   "name": "forward",
+   "nav_group": "普通",
+   "active_nav": "前瞻",
+   "title": "Fund-ANA · 债券型基金研究台",
+   "rows": 203,
+   "scroll_width": 1440,
+   "inner_width": 1440,
+   "desktop_shot": "deployed/dep613_forward_desktop.png",
+   "feature_ids": [
+    "UI-01"
+   ],
+   "content_head": "每次正式发布冻结一批 cohort（正式入选 + 同风格对照 + 风险匹配对照），只取决策日之后的净值计算未来收益，避免未来函数。观察期未走完一律记 not_ready，绝不写 0；清盘/停牌导致缺口超限记 unverifiable，不剔除样本。"
+  },
+  {
+   "route": "#/report",
+   "name": "report",
+   "nav_group": "普通",
+   "active_nav": "报告",
+   "title": "Fund-ANA · 债券型基金研究台",
+   "rows": 106,
+   "scroll_width": 1440,
+   "inner_width": 1440,
+   "desktop_shot": "deployed/dep613_report_desktop.png",
+   "feature_ids": [
+    "UI-05"
+   ],
+   "content_head": "generation 100 · 19d13f5a71a5469fa7a93078370b418a"
+  },
+  {
+   "route": "#/diagnostics",
+   "name": "diagnostics",
+   "nav_group": "专业",
+   "active_nav": "诊断",
+   "title": "Fund-ANA · 债券型基金研究台",
+   "rows": 0,
+   "scroll_width": 1440,
+   "inner_width": 1440,
+   "desktop_shot": "deployed/dep613_diagnostics_desktop.png",
+   "feature_ids": [
+    "UI-06"
+   ],
+   "content_head": "当前发布内的诊断 CSV；点击卡片预览前 500 行。这些表回答“为什么某只基金没过”。"
+  },
+  {
+   "route": "#/quality",
+   "name": "quality",
+   "nav_group": "专业",
+   "active_nav": "质量",
+   "title": "Fund-ANA · 债券型基金研究台",
+   "rows": 39,
+   "scroll_width": 1440,
+   "inner_width": 1440,
+   "desktop_shot": "deployed/dep613_quality_desktop.png",
+   "feature_ids": [
+    "UI-06"
+   ],
+   "content_head": "源成功率、字段缺失率、跨源不一致、净值新鲜度与发布门禁历史。全部来自 fetch_log / nav_cross_check / publication_gate 已落库事实，不在页面重算。"
+  },
+  {
+   "route": "#/alerts",
+   "name": "alerts",
+   "nav_group": "专业",
+   "active_nav": "告警",
+   "title": "Fund-ANA · 债券型基金研究台",
+   "rows": 15,
+   "scroll_width": 1440,
+   "inner_width": 1440,
+   "desktop_shot": "deployed/dep613_alerts_desktop.png",
+   "feature_ids": [
+    "UI-06"
+   ],
+   "content_head": "对当前已发布榜单做事件扫描：净值停更、近 90 天换帅、规模过小/缩水、回撤超限、风格漂移。告警只用于复核，不改变入选结果，也不构成买卖建议。"
+  },
+  {
+   "route": "#/api-health",
+   "name": "api-health",
+   "nav_group": "专业",
+   "active_nav": "API健康",
+   "title": "Fund-ANA · 债券型基金研究台",
+   "rows": 21,
+   "scroll_width": 1440,
+   "inner_width": 1440,
+   "desktop_shot": "deployed/dep613_api-health_desktop.png",
+   "feature_ids": [
+    "UI-06"
+   ],
+   "content_head": "当前项目用到的全部数据源接口、真实请求成功率、p50/p95 延迟、慢请求占比与新鲜度。全部来自 config/source_registry.yaml 与 fetch_log 已落库事实，页面不额外发请求。"
+  },
+  {
+   "route": "#/runs",
+   "name": "runs",
+   "nav_group": "专业",
+   "active_nav": "运行",
+   "title": "Fund-ANA · 债券型基金研究台",
+   "rows": 66,
+   "scroll_width": 1440,
+   "inner_width": 1440,
+   "desktop_shot": "deployed/dep613_runs_desktop.png",
+   "feature_ids": [
+    "UI-06"
+   ],
+   "content_head": "采集与筛选运行记录；抓取状态按源统计。"
+  },
+  {
+   "route": "#/database",
+   "name": "database",
+   "nav_group": "专业",
+   "active_nav": "数据库",
+   "title": "Fund-ANA · 债券型基金研究台",
+   "rows": 4,
+   "scroll_width": 1440,
+   "inner_width": 1440,
+   "desktop_shot": "deployed/dep613_database_desktop.png",
+   "feature_ids": [
+    "UI-06"
+   ],
+   "content_head": "只回答两件事：数据库多大、整个项目占了多少硬盘。逐表行数用 python3 -m fundana stats 查看。"
+  },
+  {
+   "route": "#/locked",
+   "name": "locked",
+   "nav_group": "普通",
+   "active_nav": "持有期",
+   "title": "Fund-ANA · 债券型基金研究台",
+   "rows": 14,
+   "scroll_width": 1440,
+   "inner_width": 1440,
+   "desktop_shot": "deployed/dep613_locked_desktop.png",
+   "feature_ids": [
+    "UI-01"
+   ],
+   "content_head": "这些基金的基础资格与规模都过线，但买入后有最短持有期（或定期开放、封闭期），90 天内不能赎回，因此不进稳健榜与增强榜，单列在这里备查。持有期是产品条款，不是风险指标。"
+  }
+ ]
+}

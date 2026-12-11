@@ -1,0 +1,53 @@
+{
+ "schema": "feature_entry_matrix_v1",
+ "features": [
+  {
+   "feature_id": "UI-01",
+   "name": "导航三层分组（普通/专业/运维）",
+   "entry": "顶部导航 + hash 路由",
+   "screenshot": "deployed/dep613_overview_desktop.png",
+   "status": "PASS",
+   "evidence": "三组导航在 16 个路由上均正确高亮，移动端横向滚动可用"
+  },
+  {
+   "feature_id": "UI-02",
+   "name": "概览精简 + 数据就绪状态栏",
+   "entry": "#/overview",
+   "screenshot": "deployed/dep613_overview_statusbar_open_desktop.png",
+   "status": "PASS",
+   "evidence": "状态栏四项（正式净值日/指标日/覆盖/证据）+ 展开 10 行数据集表"
+  },
+  {
+   "feature_id": "UI-03",
+   "name": "榜单默认列 + 列切换 + 可申购",
+   "entry": "#/rankings",
+   "screenshot": "deployed/dep613_rankings_desktop.png",
+   "status": "PASS",
+   "evidence": "默认 35 列，切换后 35 列；可申购列接 fund_buyable_daily"
+  },
+  {
+   "feature_id": "UI-04",
+   "name": "详情标签合并与九周期年化提示",
+   "entry": "#/fund/472007",
+   "screenshot": "deployed/dep613_fund_desktop.png",
+   "status": "PASS",
+   "evidence": "标签合并为 10 个，年化口径提示随行显示"
+  },
+  {
+   "feature_id": "UI-05",
+   "name": "研究报告 Markdown 与中文状态",
+   "entry": "#/research",
+   "screenshot": "deployed/dep613_research_desktop.png",
+   "status": "PASS",
+   "evidence": "Markdown 白名单渲染、标题导航、下载可用"
+  },
+  {
+   "feature_id": "UI-06",
+   "name": "运维页状态映射（未知不映射为正常）",
+   "entry": "#/diagnostics",
+   "screenshot": "deployed/dep613_diagnostics_desktop.png",
+   "status": "PASS",
+   "evidence": "coverage=unverified 如实显示，不映射为正常/0"
+  }
+ ]
+}
