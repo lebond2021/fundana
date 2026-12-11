@@ -15,11 +15,21 @@
   **未接入生产指标链路**：§4.3 五条件未全部满足，生产口径仍是 `daily_growth`。
 - **前瞻留痕（§8）**：迁移 `0065_forward_revision.sql` + `forward_observation_revision` 台账，
   `record_revision()` 成为唯一写入口，记录首版、结论字段变化、同日修订链与输入版本。
+- **发布评估台账（§5.1）**：`fundana/publish/assessment.py` + `publication_assessment` 落行，
+  `assess-publications` CLI 与 `/api/v1/publications/current` 的 `meta.assessment` 暴露
+  reconstructed 评估（重建时间、目标净值日、policy/context/universe 身份、分子分母、
+  与发布记录值的差异）。没有冻结证据时 qualified 一律降为 incomplete，不冒充合格。
 
 ### Fixed
 - 累计净值被供应商重置（如 007488 的 1.1505→0.1279）不再算出 −100% 总收益。
 - 周更基金 `growth_pct` 全年为 0.0 时不再被当作"没涨"抹平整年收益（008012）。
 - 分红事件按 `(前值, 当前]` 区间归属，周更/定开基金的分红不再因除息日不是观测日而丢失。
+- **迁移评级误判**：`guards.classify_pending` 只看会执行的 SQL（剔除注释、按标识符边界匹配表名），
+  0065 这类"注释提到 publication、新表有 publication_id 列"的纯加表迁移不再被判 high。
+  要求本身未放松：动关键表仍是 high，无 WHERE 的 DELETE 仍是 critical。
+- **覆盖数据集语义**：`/api/v1/meta/datasets` 把「数据集是否冻结」与「覆盖证据是否合格」拆成
+  `status` / `evidence_status` 两个字段；证据缺失时显式 `status=unverified` 并给出原因，
+  不再留空被读成"有日期"。
 
 ### Changed
 - **UI（§9.3–§9.6）**：导航收成 4 个任务入口 + 「更多」分组抽屉（15 条路由不变）；
