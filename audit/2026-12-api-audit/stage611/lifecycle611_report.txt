@@ -1,0 +1,22 @@
+no_nav_total 354
+by_first_seen [('2026-12-08', 221), ('2026-10-31', 47), ('2026-12-02', 44), ('2026-12-01', 15), ('2026-11-27', 6), ('2026-11-24', 6)]
+--- lifecycle of no-nav funds
+('UNKNOWN', 'UNKNOWN', 'NOT_CHECKED', 262, 314)
+('UNKNOWN', 'UNKNOWN', 'NO_VENDOR_NAV_SERIES', 0, 40)
+--- 2026-12-08 cohort
+('UNKNOWN', 'NOT_CHECKED', 221, 215)
+--- sample 12 of 12-08 cohort
+{'fcode': '029551', 'name': '景顺长城景颐逸利六个月持有债券A', 'estab_date': None, 'lifecycle_state': 'UNKNOWN', 'availability_state': 'NOT_CHECKED', 'note': 'no_establishment_date'}
+{'fcode': '029552', 'name': '景顺长城景颐逸利六个月持有债券C', 'estab_date': None, 'lifecycle_state': 'UNKNOWN', 'availability_state': 'NOT_CHECKED', 'note': 'no_establishment_date'}
+{'fcode': '029972', 'name': '国寿安保尊安增强回报债券A', 'estab_date': None, 'lifecycle_state': 'UNKNOWN', 'availability_state': 'NOT_CHECKED', 'note': 'no_establishment_date'}
+{'fcode': '029973', 'name': '国寿安保尊安增强回报债券C', 'estab_date': None, 'lifecycle_state': 'UNKNOWN', 'availability_state': 'NOT_CHECKED', 'note': 'no_establishment_date'}
+{'fcode': '030029', 'name': '博时转债增强债券T', 'estab_date': None, 'lifecycle_state': 'UNKNOWN', 'availability_state': 'NOT_CHECKED', 'note': 'no_establishment_date'}
+{'fcode': '030030', 'name': '博时中债1-3年国开行T', 'estab_date': None, 'lifecycle_state': 'UNKNOWN', 'availability_state': 'NOT_CHECKED', 'note': 'no_establishment_date'}
+{'fcode': '030069', 'name': '博时裕景纯债债券T', 'estab_date': None, 'lifecycle_state': 'UNKNOWN', 'availability_state': 'NOT_CHECKED', 'note': 'no_establishment_date'}
+{'fcode': '030070', 'name': '博时裕腾纯债债券T', 'estab_date': None, 'lifecycle_state': 'UNKNOWN', 'availability_state': 'NOT_CHECKED', 'note': 'no_establishment_date'}
+{'fcode': '030071', 'name': '博时裕新纯债债券T', 'estab_date': None, 'lifecycle_state': 'UNKNOWN', 'availability_state': 'NOT_CHECKED', 'note': 'no_establishment_date'}
+{'fcode': '030072', 'name': '博时恒耀债券T', 'estab_date': None, 'lifecycle_state': 'UNKNOWN', 'availability_state': 'NOT_CHECKED', 'note': 'no_establishment_date'}
+{'fcode': '030075', 'name': '博时中债0-3年国开行债券ETF联接T', 'estab_date': None, 'lifecycle_state': 'UNKNOWN', 'availability_state': 'NOT_CHECKED', 'note': 'no_establishment_date'}
+{'fcode': '030076', 'name': '摩根丰瑞债券T', 'estab_date': None, 'lifecycle_state': 'UNKNOWN', 'availability_state': 'NOT_CHECKED', 'note': 'no_establishment_date'}
+--- estab_date known among no-nav
+(354, 40)

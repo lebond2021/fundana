@@ -1,0 +1,26 @@
+{
+ "funds_with_fee_profile": 8582,
+ "no_tier_table": 226,
+ "known_ratio": {
+  "30": 0.7961,
+  "90": 0.7963,
+  "180": 0.7963,
+  "365": 0.7963,
+  "1095": 0.7963,
+  "1825": 0.7963
+ },
+ "known_count": {
+  "30": 6832,
+  "90": 6834,
+  "180": 6834,
+  "365": 6834,
+  "1095": 6834,
+  "1825": 6834
+ },
+ "fee_positive_at_365_tier_based": 580,
+ "meta_pos_at_365": 591,
+ "meta_vs_tier_mismatch": 0,
+ "mismatch_sample": [],
+ "events": 519,
+ "event_dup_funds": 68
+}

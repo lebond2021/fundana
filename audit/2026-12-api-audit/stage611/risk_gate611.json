@@ -1,0 +1,493 @@
+{
+ "run_id": "20261211T073802-screen-2e8975",
+ "as_of": "2026-12-10",
+ "candidates": 8720,
+ "blocked_before": 30,
+ "blocked_now": 2193,
+ "fixed": 23,
+ "newly_blocked": 2186,
+ "fixed_detail": [
+  {
+   "fcode": "000289",
+   "before": [
+    "risk:top10"
+   ]
+  },
+  {
+   "fcode": "003039",
+   "before": [
+    "risk:top10"
+   ]
+  },
+  {
+   "fcode": "003040",
+   "before": [
+    "risk:top10"
+   ]
+  },
+  {
+   "fcode": "003337",
+   "before": [
+    "risk:top10"
+   ]
+  },
+  {
+   "fcode": "005383",
+   "before": [
+    "risk:convertible"
+   ]
+  },
+  {
+   "fcode": "006137",
+   "before": [
+    "risk:top10",
+    "risk:credit_issuer"
+   ]
+  },
+  {
+   "fcode": "006897",
+   "before": [
+    "risk:top10"
+   ]
+  },
+  {
+   "fcode": "006934",
+   "before": [
+    "risk:top10",
+    "risk:top1",
+    "risk:credit_issuer",
+    "risk:credit_issuer_top3"
+   ]
+  },
+  {
+   "fcode": "007889",
+   "before": [
+    "risk:top10"
+   ]
+  },
+  {
+   "fcode": "008649",
+   "before": [
+    "risk:top10",
+    "risk:top1",
+    "risk:credit_issuer",
+    "risk:credit_issuer_top3"
+   ]
+  },
+  {
+   "fcode": "008693",
+   "before": [
+    "risk:top10"
+   ]
+  },
+  {
+   "fcode": "008761",
+   "before": [
+    "risk:top10"
+   ]
+  },
+  {
+   "fcode": "009802",
+   "before": [
+    "risk:top10",
+    "risk:top1"
+   ]
+  },
+  {
+   "fcode": "012797",
+   "before": [
+    "risk:top10"
+   ]
+  },
+  {
+   "fcode": "012948",
+   "before": [
+    "risk:top10"
+   ]
+  },
+  {
+   "fcode": "014290",
+   "before": [
+    "risk:top10"
+   ]
+  },
+  {
+   "fcode": "014973",
+   "before": [
+    "risk:top10"
+   ]
+  },
+  {
+   "fcode": "015315",
+   "before": [
+    "risk:top10",
+    "risk:convertible"
+   ]
+  },
+  {
+   "fcode": "016662",
+   "before": [
+    "risk:convertible"
+   ]
+  },
+  {
+   "fcode": "016663",
+   "before": [
+    "risk:convertible"
+   ]
+  },
+  {
+   "fcode": "017509",
+   "before": [
+    "risk:top10",
+    "risk:top1"
+   ]
+  },
+  {
+   "fcode": "018665",
+   "before": [
+    "risk:top10",
+    "risk:top1"
+   ]
+  },
+  {
+   "fcode": "660016",
+   "before": [
+    "risk:top10",
+    "risk:top1",
+    "risk:credit_issuer"
+   ]
+  }
+ ],
+ "newly_detail": [
+  {
+   "fcode": "000003",
+   "now": [
+    "convertible",
+    "worst60_5y"
+   ]
+  },
+  {
+   "fcode": "000004",
+   "now": [
+    "convertible",
+    "worst60_5y"
+   ]
+  },
+  {
+   "fcode": "000014",
+   "now": [
+    "worst60_5y"
+   ]
+  },
+  {
+   "fcode": "000024",
+   "now": [
+    "convertible"
+   ]
+  },
+  {
+   "fcode": "000025",
+   "now": [
+    "convertible"
+   ]
+  },
+  {
+   "fcode": "000028",
+   "now": [
+    "worst60_5y"
+   ]
+  },
+  {
+   "fcode": "000045",
+   "now": [
+    "equity"
+   ]
+  },
+  {
+   "fcode": "000046",
+   "now": [
+    "equity",
+    "worst60_5y"
+   ]
+  },
+  {
+   "fcode": "000067",
+   "now": [
+    "convertible",
+    "2022_q4",
+    "worst60_5y"
+   ]
+  },
+  {
+   "fcode": "000068",
+   "now": [
+    "convertible",
+    "2022_q4",
+    "worst60_5y"
+   ]
+  },
+  {
+   "fcode": "000069",
+   "now": [
+    "convertible"
+   ]
+  },
+  {
+   "fcode": "000070",
+   "now": [
+    "convertible"
+   ]
+  },
+  {
+   "fcode": "000080",
+   "now": [
+    "convertible",
+    "2016_q4",
+    "worst60_5y"
+   ]
+  },
+  {
+   "fcode": "000081",
+   "now": [
+    "convertible",
+    "2016_q4",
+    "worst60_5y"
+   ]
+  },
+  {
+   "fcode": "000104",
+   "now": [
+    "top1",
+    "credit_issuer",
+    "worst60_5y"
+   ]
+  },
+  {
+   "fcode": "000108",
+   "now": [
+    "holdings_required",
+    "equity_required"
+   ]
+  },
+  {
+   "fcode": "000130",
+   "now": [
+    "convertible"
+   ]
+  },
+  {
+   "fcode": "000131",
+   "now": [
+    "convertible"
+   ]
+  },
+  {
+   "fcode": "000140",
+   "now": [
+    "holdings_required",
+    "equity_required"
+   ]
+  },
+  {
+   "fcode": "000149",
+   "now": [
+    "convertible"
+   ]
+  },
+  {
+   "fcode": "000150",
+   "now": [
+    "convertible"
+   ]
+  },
+  {
+   "fcode": "000160",
+   "now": [
+    "holdings_required",
+    "equity_required"
+   ]
+  },
+  {
+   "fcode": "000201",
+   "now": [
+    "2022_q4"
+   ]
+  },
+  {
+   "fcode": "000207",
+   "now": [
+    "convertible"
+   ]
+  },
+  {
+   "fcode": "000208",
+   "now": [
+    "convertible"
+   ]
+  },
+  {
+   "fcode": "000235",
+   "now": [
+    "2022_q4"
+   ]
+  },
+  {
+   "fcode": "000297",
+   "now": [
+    "convertible",
+    "2022_q4",
+    "worst60_5y"
+   ]
+  },
+  {
+   "fcode": "000298",
+   "now": [
+    "2016_q4"
+   ]
+  },
+  {
+   "fcode": "000299",
+   "now": [
+    "2016_q4"
+   ]
+  },
+  {
+   "fcode": "000306",
+   "now": [
+    "equity"
+   ]
+  },
+  {
+   "fcode": "000333",
+   "now": [
+    "worst60_5y"
+   ]
+  },
+  {
+   "fcode": "000334",
+   "now": [
+    "worst60_5y"
+   ]
+  },
+  {
+   "fcode": "000419",
+   "now": [
+    "2022_q4"
+   ]
+  },
+  {
+   "fcode": "000420",
+   "now": [
+    "2022_q4",
+    "worst60_5y"
+   ]
+  },
+  {
+   "fcode": "000470",
+   "now": [
+    "holdings_required",
+    "equity_required"
+   ]
+  },
+  {
+   "fcode": "000536",
+   "now": [
+    "convertible",
+    "worst60_5y"
+   ]
+  },
+  {
+   "fcode": "000563",
+   "now": [
+    "top10"
+   ]
+  },
+  {
+   "fcode": "000564",
+   "now": [
+    "top10"
+   ]
+  },
+  {
+   "fcode": "000578",
+   "now": [
+    "worst60_5y"
+   ]
+  },
+  {
+   "fcode": "000579",
+   "now": [
+    "worst60_5y"
+   ]
+  }
+ ],
+ "still": [
+  {
+   "fcode": "002143",
+   "codes": [
+    "top1"
+   ]
+  },
+  {
+   "fcode": "002807",
+   "codes": [
+    "top10",
+    "top1"
+   ]
+  },
+  {
+   "fcode": "006896",
+   "codes": [
+    "top10"
+   ]
+  },
+  {
+   "fcode": "007598",
+   "codes": [
+    "top10",
+    "top1"
+   ]
+  },
+  {
+   "fcode": "009166",
+   "codes": [
+    "top1"
+   ]
+  },
+  {
+   "fcode": "015209",
+   "codes": [
+    "top1"
+   ]
+  },
+  {
+   "fcode": "019515",
+   "codes": [
+    "top10",
+    "top1"
+   ]
+  }
+ ],
+ "before_reason_counts": {
+  "risk:top10": 25,
+  "risk:top1": 12,
+  "risk:convertible": 4,
+  "risk:credit_issuer": 4,
+  "risk:credit_issuer_top3": 2
+ },
+ "now_reason_counts": {
+  "convertible": 298,
+  "worst60_5y": 494,
+  "equity": 171,
+  "2022_q4": 61,
+  "2016_q4": 12,
+  "top1": 591,
+  "credit_issuer": 154,
+  "holdings_required": 752,
+  "equity_required": 751,
+  "top10": 335,
+  "2020_h1": 4,
+  "credit_issuer_top3": 75
+ }
+}

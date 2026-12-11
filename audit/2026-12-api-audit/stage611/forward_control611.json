@@ -1,0 +1,50 @@
+{
+ "bond_enhanced": {
+  "cohorts": 11,
+  "obs": 397,
+  "mean_pct": -0.3121,
+  "same_style_mean_pct": -0.3621,
+  "vs_style_pp": 0.05,
+  "random_percentile_avg": 0.024
+ },
+ "bond_stable": {
+  "cohorts": 11,
+  "obs": 963,
+  "mean_pct": -0.2132,
+  "same_style_mean_pct": -0.0609,
+  "vs_style_pp": -0.1523,
+  "random_percentile_avg": 0.12
+ },
+ "bond_core": {
+  "cohorts": 9,
+  "obs": 386,
+  "mean_pct": -0.2172,
+  "same_style_mean_pct": -0.0613,
+  "vs_style_pp": -0.1559,
+  "random_percentile_avg": 0.067
+ },
+ "bond_core10": {
+  "cohorts": 9,
+  "obs": 80,
+  "mean_pct": -0.2544,
+  "same_style_mean_pct": -0.0925,
+  "vs_style_pp": -0.1619,
+  "random_percentile_avg": 0.073
+ },
+ "bond_rookie": {
+  "cohorts": 9,
+  "obs": 270,
+  "mean_pct": -0.156,
+  "same_style_mean_pct": -0.0404,
+  "vs_style_pp": -0.1156,
+  "random_percentile_avg": 0.124
+ },
+ "bond_long": {
+  "cohorts": 8,
+  "obs": 125,
+  "mean_pct": -0.3891,
+  "same_style_mean_pct": -0.077,
+  "vs_style_pp": -0.312,
+  "random_percentile_avg": 0.028
+ }
+}
