@@ -39,8 +39,21 @@ def check_nav_asof_monotonic(conn, run: dict, allow_older: bool = False):
     return current
 
 
+def _columns(conn, table: str) -> set:
+    try:
+        return {r[1] for r in conn.execute("PRAGMA table_info(%s)" % table)}
+    except Exception:                                        # noqa: BLE001
+        return set()
+
+
 def commit(cfg, built: dict[str, Any], run_id: str, conn,
-           allow_older: bool = False, guard=None) -> dict[str, Any]:
+           allow_older: bool = False, guard=None,
+           revision: dict | None = None) -> dict[str, Any]:
+    """revision（D-71）：同日、同净值日、实质内容确实变化时的修订发布。
+
+    传 {"reason": ..., "supersedes": <publication_id>} 时把替代关系与原因写进
+    publication；不传则按常规发布（supersedes 为 NULL）。历史行不覆盖、不删除。
+    """
     # 门禁阻断时绝不切换 current：旧 publication 继续对外提供服务（失败保旧）
     gate = (built.get("manifest") or {}).get("gate") or {}
     if gate.get("status") == "blocked":
@@ -121,26 +134,50 @@ def commit(cfg, built: dict[str, Any], run_id: str, conn,
 
     # F-26：publication 必须落 context_id，否则「发布 -> 不可变上下文」这条链在库里断掉，
     # 事后只能靠 run_id 反查 run_context_v2（Stage 5.1 隔离 daily 实测 gen95 context_id 为空）。
-    conn.execute(
-        "INSERT INTO publication(publication_id, run_id, generation, created_at, revision_path,"
-        " manifest_sha256, status, screen_contract, formula_contract, nav_as_of, metric_as_of,"
-        " context_id)"
-        " VALUES(?,?,?,?,?,?,?,?,?,?,?,?)"
-        " ON CONFLICT(publication_id) DO UPDATE SET status=excluded.status,"
-        " screen_contract=excluded.screen_contract, formula_contract=excluded.formula_contract,"
-        " nav_as_of=excluded.nav_as_of, metric_as_of=excluded.metric_as_of,"
-        " context_id=excluded.context_id",
-        (built["revision_id"], run_id, generation, state["committed_at"], rel,
-         _manifest_sha(rev / "validated.json"), "committed",
-         run.get("screen_contract"), run.get("formula_contract"),
-         run.get("nav_as_of"), run.get("metric_as_of"),
-         run.get("context_id")))
+    cols = _columns(conn, "publication")
+    has_rev = {"supersedes_publication_id", "revision_reason"} <= cols
+    rev_reason = (revision or {}).get("reason") if has_rev else None
+    supersedes = (revision or {}).get("supersedes") if has_rev else None
+    if has_rev:
+        conn.execute(
+            "INSERT INTO publication(publication_id, run_id, generation, created_at, revision_path,"
+            " manifest_sha256, status, screen_contract, formula_contract, nav_as_of, metric_as_of,"
+            " context_id, supersedes_publication_id, revision_reason)"
+            " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+            " ON CONFLICT(publication_id) DO UPDATE SET status=excluded.status,"
+            " screen_contract=excluded.screen_contract, formula_contract=excluded.formula_contract,"
+            " nav_as_of=excluded.nav_as_of, metric_as_of=excluded.metric_as_of,"
+            " context_id=excluded.context_id,"
+            " supersedes_publication_id=excluded.supersedes_publication_id,"
+            " revision_reason=excluded.revision_reason",
+            (built["revision_id"], run_id, generation, state["committed_at"], rel,
+             _manifest_sha(rev / "validated.json"), "committed",
+             run.get("screen_contract"), run.get("formula_contract"),
+             run.get("nav_as_of"), run.get("metric_as_of"),
+             run.get("context_id"), supersedes, rev_reason))
+    else:
+        conn.execute(
+            "INSERT INTO publication(publication_id, run_id, generation, created_at, revision_path,"
+            " manifest_sha256, status, screen_contract, formula_contract, nav_as_of, metric_as_of,"
+            " context_id)"
+            " VALUES(?,?,?,?,?,?,?,?,?,?,?,?)"
+            " ON CONFLICT(publication_id) DO UPDATE SET status=excluded.status,"
+            " screen_contract=excluded.screen_contract, formula_contract=excluded.formula_contract,"
+            " nav_as_of=excluded.nav_as_of, metric_as_of=excluded.metric_as_of,"
+            " context_id=excluded.context_id",
+            (built["revision_id"], run_id, generation, state["committed_at"], rel,
+             _manifest_sha(rev / "validated.json"), "committed",
+             run.get("screen_contract"), run.get("formula_contract"),
+             run.get("nav_as_of"), run.get("metric_as_of"),
+             run.get("context_id")))
     conn.commit()
     return {"pointer": str(pointer), "pointer_kind": pointer_kind,
             "generation": generation, "state": state,
             "generation_source": generation_source,
             "generation_gap": generation_gap,
-            "state_generation_gap": db_gen > state_gen}
+            "state_generation_gap": db_gen > state_gen,
+            "revision": ({"reason": rev_reason, "supersedes": supersedes}
+                         if has_rev and supersedes else None)}
 
 
 def _manifest_sha(path: Path) -> str | None:

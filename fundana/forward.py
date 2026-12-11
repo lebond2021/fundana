@@ -28,6 +28,19 @@ def _f(cfg, key: str, default):
     return v.get(key, default)
 
 
+def _cols(conn, table: str) -> set:
+    try:
+        return {r[1] for r in conn.execute("PRAGMA table_info(%s)" % table)}
+    except Exception:                                        # noqa: BLE001
+        return set()
+
+
+def _revision_filter(conn) -> str:
+    """F-69：同日修订产生的 cohort 不是新的独立预测样本（D-71）。"""
+    return "" if "is_revision" not in _cols(conn, "forward_cohort") else \
+        " AND COALESCE(is_revision, 0) = 0"
+
+
 def create_cohort(conn, cfg, run_id: str, business_date: str | None = None,
                   publication_id: str | None = None, source: str = "live") -> dict[str, Any]:
     run = conn.execute("SELECT * FROM screen_run WHERE run_id=?", (run_id,)).fetchone()
@@ -98,19 +111,43 @@ def create_cohort(conn, cfg, run_id: str, business_date: str | None = None,
                         "matched_to": "", "style_code": r["style_code"],
                         "formal_score": None})
 
+    # D-71：同一 business_date 已有非修订 cohort -> 本轮是同日修订，标 is_revision=1，
+    # revision_of 指向首个 cohort。修订 cohort 仍保留（可追溯），但不计入独立样本。
+    is_revision, revision_of = 0, None
+    has_rev = "is_revision" in _cols(conn, "forward_cohort")
+    if has_rev:
+        prev = conn.execute(
+            "SELECT cohort_id FROM forward_cohort WHERE business_date = ?"
+            " AND COALESCE(is_revision, 0) = 0 ORDER BY created_at, rowid LIMIT 1",
+            (business_date,)).fetchone()
+        if prev is not None and prev[0] != run_id:
+            is_revision, revision_of = 1, prev[0]
+
     freeze = {"formula_contract": contract, "risk_free_rate": (cfg.get("risk", default={}) or {}).get("risk_free_rate"),
               "config_hash": run["config_hash"], "code_version": run["code_version"],
               "formal": len(formal), "control_style": sum(1 for m in members if m["role"] == "control_style"),
               "control_risk": sum(1 for m in members if m["role"] == "control_risk"),
-              "frozen_at": db.now_iso(), "source": source}
+              "frozen_at": db.now_iso(), "source": source,
+              "is_revision": is_revision, "revision_of": revision_of}
 
-    conn.execute(
-        "INSERT OR REPLACE INTO forward_cohort(cohort_id, run_id, publication_id, business_date,"
-        " source, strategy_version, formula_contract, universe_count, investable_count,"
-        " freeze_json, created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
-        (run_id, run_id, publication_id, business_date, source,
-         str(run["profile"]), contract, int(run["universe_count"] or 0),
-         int(run["base_pass_count"] or 0), json.dumps(freeze, ensure_ascii=False), freeze["frozen_at"]))
+    if has_rev:
+        conn.execute(
+            "INSERT OR REPLACE INTO forward_cohort(cohort_id, run_id, publication_id, business_date,"
+            " source, strategy_version, formula_contract, universe_count, investable_count,"
+            " freeze_json, created_at, is_revision, revision_of)"
+            " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (run_id, run_id, publication_id, business_date, source,
+             str(run["profile"]), contract, int(run["universe_count"] or 0),
+             int(run["base_pass_count"] or 0), json.dumps(freeze, ensure_ascii=False),
+             freeze["frozen_at"], is_revision, revision_of))
+    else:
+        conn.execute(
+            "INSERT OR REPLACE INTO forward_cohort(cohort_id, run_id, publication_id, business_date,"
+            " source, strategy_version, formula_contract, universe_count, investable_count,"
+            " freeze_json, created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+            (run_id, run_id, publication_id, business_date, source,
+             str(run["profile"]), contract, int(run["universe_count"] or 0),
+             int(run["base_pass_count"] or 0), json.dumps(freeze, ensure_ascii=False), freeze["frozen_at"]))
     conn.executemany(
         "INSERT OR REPLACE INTO forward_member(cohort_id, fcode, role, matched_to, style_code,"
         " formal_score) VALUES(:cohort_id, :fcode, :role, :matched_to, :style_code, :formal_score)",
@@ -118,7 +155,8 @@ def create_cohort(conn, cfg, run_id: str, business_date: str | None = None,
     conn.commit()
     return {"cohort_id": run_id, "business_date": business_date, "members": len(members),
             "formal": len(formal), "control_style": freeze["control_style"],
-            "control_risk": freeze["control_risk"], "source": source}
+            "control_risk": freeze["control_risk"], "source": source,
+            "is_revision": is_revision, "revision_of": revision_of}
 
 
 def _series(conn, fcode: str, start: str, end: str) -> list[dict]:
@@ -273,12 +311,16 @@ def _stats(values: list[float]) -> dict[str, Any]:
             "worst": round(s[0], 6), "best": round(s[-1], 6)}
 
 
-def summary(conn, cohort_id: str | None = None) -> dict[str, Any]:
+def summary(conn, cohort_id: str | None = None, *,
+            include_revisions: bool = False) -> dict[str, Any]:
+    """前瞻汇总。默认排除同日修订 cohort（D-71）：修订不是新的独立预测样本。"""
     if cohort_id:
         cohorts = [dict(r) for r in conn.execute("SELECT * FROM forward_cohort WHERE cohort_id=?",
                                                  (cohort_id,))]
     else:
-        cohorts = [dict(r) for r in conn.execute("SELECT * FROM forward_cohort ORDER BY created_at")]
+        cohorts = [dict(r) for r in conn.execute(
+            "SELECT * FROM forward_cohort WHERE 1=1" + ("" if include_revisions else _revision_filter(conn))
+            + " ORDER BY created_at")]
     out: list[dict[str, Any]] = []
     matured_formal_total = 0
     months: set[str] = set()
@@ -368,6 +410,8 @@ def cohort_list(conn, limit: int = 20) -> list[dict[str, Any]]:
         out.append({"cohort_id": cid, "run_id": co["run_id"],
                     "publication_id": co["publication_id"],
                     "business_date": co["business_date"], "source": co["source"],
+                    "is_revision": int(co["is_revision"]) if "is_revision" in co.keys() else 0,
+                    "revision_of": co["revision_of"] if "revision_of" in co.keys() else None,
                     "universe_count": co["universe_count"],
                     "investable_count": co["investable_count"],
                     "members": members, "observations": obs, "horizons": horizons,

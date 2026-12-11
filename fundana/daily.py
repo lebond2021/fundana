@@ -22,6 +22,7 @@ from .fuse import run_fuse
 from .metrics import consistency as metrics_consistency
 from .metrics import engine as metrics_engine
 from .screen import engine as screen_engine
+from .screen import thresholds as screen_thresholds
 
 
 def batch_id_for(as_of: str) -> str:
@@ -849,10 +850,15 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
     # 覆盖率数字不进签名——覆盖率上升但榜单不变时不该再发一个 generation。
     sig = None
     try:
+        # D-71：政策版本是发布内容的一部分（覆盖率模式/配额模式/配额目标）。
+        # 政策切换必须能产生新 publication，不能被"榜单没变"吞掉。
         sig = publish.signature.compute(
             conn, as_of=as_of, nav_as_of=as_of, metric_as_of=as_of,
             screen_run=screen_run, config_hash=cfg.config_hash,
-            code_version=cfg.code_version, business_date=nav_date)
+            code_version=cfg.code_version, business_date=nav_date,
+            policy={"coverage_mode": coverage_policy.mode_from_config(cfg),
+                    "quota_mode": screen_thresholds.FORMAL_BOARD_QUOTA_MODE,
+                    "board_targets": screen_thresholds.FORMAL_BOARD_TARGETS})
         skip_material, sig_info = publish.signature.should_skip(cfg, sig, force=force)
     except Exception as exc:                                 # noqa: BLE001 - 判定失败不阻断发布
         skip_material, sig_info, sig = False, {"reason": "signature_error",
@@ -913,9 +919,25 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
         # §七.1 fencing：锁被接管后旧进程不得继续提交发布。
         if lease is not None:
             lease.require()
+        # D-71：同日、同净值日、实质内容确实变化 -> 修订发布，记替代关系与原因；
+        # 榜单相同、只有采集漂移的那一轮已在上面按签名幂等跳过，走不到这里。
+        revision = None
+        try:
+            prev_pub = conn.execute(
+                "SELECT publication_id, generation, nav_as_of FROM publication"
+                " ORDER BY generation DESC LIMIT 1").fetchone()
+            if (prev_pub is not None
+                    and str(prev_pub[2] or "")[:10] == str(as_of)[:10]):
+                revision = {"supersedes": prev_pub[0],
+                            "reason": publish.signature.revision_reason(
+                                sig_info.get("changed") or [])}
+        except Exception as exc:                             # noqa: BLE001
+            stages.append({"stage": "publish_revision_probe", "ok": False,
+                           "error": str(exc)[:200]})
         built = publish.build(conn, cfg, screen_run)
         committed = publish.commit(cfg, built, screen_run, conn,
-                                   guard=(lease.check if lease is not None else None))
+                                   guard=(lease.check if lease is not None else None),
+                                   revision=revision)
         picks = [dict(r) for r in conn.execute(
             "SELECT p.fcode, p.board, p.rank, p.formal_score, p.confidence, d.style_code"
             " FROM screen_pick p LEFT JOIN screen_decision d ON d.run_id=p.run_id AND d.fcode=p.fcode"
@@ -944,7 +966,8 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
             stages.append({"stage": "publish_signature_save", "ok": False,
                            "error": str(exc)[:200]})
     stages.append({"stage": "publish", "ok": True, "generation": committed["generation"],
-                   "publication_id": built["revision_id"], "tracker": trk})
+                   "publication_id": built["revision_id"], "tracker": trk,
+                   "revision": committed.get("revision")})
     # P0-3 发布守卫（后）：回读指针与 validated.json，核对"发出去的 == 库里的"。
     # 不一致时报告已经切过去了，回滚比重建更危险，所以只把 run 标 failed 让看门狗与
     # /health/daily 立刻报警，不做自动回滚。
