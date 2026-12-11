@@ -1,0 +1,165 @@
+{
+ "generated_at": "2026-12-11",
+ "run_id": "20261211T073802-screen-2e8975",
+ "contract": "fundana-risk-2026.12.1",
+ "cohort": {
+  "decisions_bond_short": 1034,
+  "scored_with_composite": 918,
+  "with_sortino": 918,
+  "cap_hit": 578,
+  "cap_hit_pct": 62.96,
+  "distinct_capped": 341,
+  "distinct_raw": 917,
+  "task_book_claim": "918 funds / 63.4% cap_hit; measured 918 funds / 62.96% (578/918) - 4 funds off"
+ },
+ "candidates": {
+  "A": "status quo: capped sortino (CAPS=10) in SHORT_CORE_WEIGHTS",
+  "B": "drop sortino, renormalize remaining weights",
+  "C": "replace with downside deviation dd=annual/raw_sortino (mar=0), lower is better",
+  "D": "raw sortino capped at +-20 (sensitivity only, production CAPS untouched)"
+ },
+ "results": {
+  "A": {
+   "distinct_composite": 916,
+   "distinct_sortino_proxy": 341,
+   "spearman_vs_A": 1,
+   "top_overlap": {
+    "20": 20,
+    "50": 50,
+    "100": 100
+   },
+   "rank_shift": {
+    "median": 0,
+    "max": 0,
+    "gt10": 0
+   },
+   "gate": {
+    "60": {
+     "in_A": 225,
+     "in_k": 225,
+     "entered": 0,
+     "left": 0
+    },
+    "62": {
+     "in_A": 189,
+     "in_k": 189,
+     "entered": 0,
+     "left": 0
+    }
+   }
+  },
+  "B": {
+   "distinct_composite": 916,
+   "distinct_sortino_proxy": null,
+   "spearman_vs_A": 0.998,
+   "top_overlap": {
+    "20": 20,
+    "50": 48,
+    "100": 97
+   },
+   "rank_shift": {
+    "median": 10,
+    "max": 66,
+    "gt10": 439
+   },
+   "gate": {
+    "60": {
+     "in_A": 225,
+     "in_k": 211,
+     "entered": 1,
+     "left": 15
+    },
+    "62": {
+     "in_A": 189,
+     "in_k": 181,
+     "entered": 3,
+     "left": 11
+    }
+   }
+  },
+  "C": {
+   "distinct_composite": 917,
+   "distinct_sortino_proxy": 716,
+   "spearman_vs_A": 0.9984,
+   "top_overlap": {
+    "20": 18,
+    "50": 47,
+    "100": 92
+   },
+   "rank_shift": {
+    "median": 8,
+    "max": 55,
+    "gt10": 385
+   },
+   "gate": {
+    "60": {
+     "in_A": 225,
+     "in_k": 226,
+     "entered": 7,
+     "left": 6
+    },
+    "62": {
+     "in_A": 189,
+     "in_k": 188,
+     "entered": 8,
+     "left": 9
+    }
+   }
+  },
+  "D": {
+   "distinct_composite": 916,
+   "distinct_sortino_proxy": 917,
+   "spearman_vs_A": 0.999,
+   "top_overlap": {
+    "20": 19,
+    "50": 48,
+    "100": 93
+   },
+   "rank_shift": {
+    "median": 6,
+    "max": 36,
+    "gt10": 291
+   },
+   "gate": {
+    "60": {
+     "in_A": 225,
+     "in_k": 228,
+     "entered": 7,
+     "left": 4
+    },
+    "62": {
+     "in_A": 189,
+     "in_k": 189,
+     "entered": 7,
+     "left": 7
+    }
+   }
+  }
+ },
+ "prod_vs_A": {
+  "spearman": 0.9997,
+  "median_abs_diff": 0.3934
+ },
+ "sortino_vs_dd_spearman": -0.7017,
+ "verdict": "INSUFFICIENT - none of A/B/C/D raises composite discrimination without a new definitional contradiction. The cap degenerates the sortino COLUMN (341 distinct of 918, 578 tied at 10.0) but not the composite ranking (Spearman >=0.998, Top20 18-20/20). C and D restore proxy distinctness (716/917) yet C double-counts risk with vol (rho(sortino,dd)=-0.70) and redefines a metric that long_core uses under the same name (sortino_3y), while D contradicts the documented CAPS contract (formula-contract.md: +-10).",
+ "derived_metric_correlations": {
+  "note": "Spearman on the 918 scored bond_short funds, 365d",
+  "dd_vs_vol_dec": 0.9147,
+  "dd_vs_annual_dec": 0.2469,
+  "dd_vs_raw_sortino": -0.9239,
+  "dd_vs_capped_sortino": -0.6833,
+  "vol_vs_capped_sortino": -0.5344,
+  "annual_vs_capped_sortino": 0.2086
+ },
+ "verdict_detail": {
+  "A_status_quo": "封顶把 sortino 列压成 341 个不同值、578 只并列 10.0；但 composite 仍有 916/918 个不同值，排序几乎不受影响（与生产 composite Spearman 0.9997）。缺陷是「列」的区分度，不是「综合分」的区分度。",
+  "B_drop": "Top20 与 A 完全相同（20/20），composite distinct 仍 916；门槛 ≥60 反而少 15 只（211 vs 225）。且 SHORT_FORMAL_WEIGHTS 仍保留 sortino 0.12，只在 short_core 删掉会制造 short_core 与 short_formal 的口径不一致。",
+  "C_downside_dev": "代理 distinct 从 341 升到 716，但 dd 与 vol_dec 的 Spearman 高达 0.9147——short_core 里 vol 已占 0.15，等于把同一风险因子计两遍；dd 又是由 annual/raw_sortino 代数反推（不是独立测量），并把收益水平混进风险维度。Top20 掉 2 只、门槛 ≥60 进 7 出 6。",
+  "D_cap20": "代理 distinct 917（等于直接用 raw），但 CAPS=±10 写在 docs/formula-contract.md，改 20 是直接改契约常数（任务书禁止），且 raw 最大 91.27，截断到 20 仍是任意阈值；Top20 掉 1 只、门槛 ≥60 进 7 出 4。",
+  "conclusion": "INSUFFICIENT：四种口径里没有一种既提高区分度又不引入新的口径矛盾。若要修，问题应定位为「封顶值必须在 UI/排序里显式标为截断（cap_hit）并用 raw 做 tie-break」，这属于展示/排序层，不属于本次允许的四种评分口径。"
+ },
+ "user_facing_impact": {
+  "sort_by_sortino_column": "578/918（62.96%）并列 10.0，按 sortino 列排序时这 578 只无法区分",
+  "composite_ranking": "Spearman(A vs prod)=0.9997，composite 排序基本不受封顶影响"
+ }
+}

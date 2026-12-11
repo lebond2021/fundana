@@ -1,0 +1,323 @@
+{
+ "generated_at": "2026-12-11",
+ "period": "2026Q3",
+ "rows": 110490,
+ "funds": [
+  {
+   "fcode": "008659",
+   "name": "中邮淳享66个月定开债",
+   "claimed_pct": 105.24,
+   "db_rows": 5,
+   "sum_pct_nav": 177.3,
+   "max_pct": 105.24,
+   "sum_market_value_wan": 1420867.03,
+   "implied_nav_wan": {
+    "median": 801238.1,
+    "min": 801032.31,
+    "max": 801456.08,
+    "spread_pct": 0.0529
+   },
+   "scale_2026_09_30_billion": 80.14,
+   "implied_over_scale": 0.9998,
+   "raw_html_matches_parsed": true,
+   "raw_cells": 5,
+   "history": {
+    "2026Q2": {
+     "rows": 2,
+     "sum_pct": 99.98,
+     "max_pct": 94.22
+    },
+    "2026Q1": {
+     "rows": 5,
+     "sum_pct": 142.97,
+     "max_pct": 94.22
+    },
+    "2025Q4": {
+     "rows": 5,
+     "sum_pct": 151.93,
+     "max_pct": 93.11
+    }
+   },
+   "leverage_cap_pct": 200,
+   "holdings": [
+    {
+     "code": "220205",
+     "name": "22国开05",
+     "pct_nav": 105.24,
+     "mv_wan": 843432.38,
+     "class": "rate"
+    },
+    {
+     "code": "210215",
+     "name": "21国开15",
+     "pct_nav": 43.19,
+     "mv_wan": 346148.88,
+     "class": "rate"
+    },
+    {
+     "code": "210410",
+     "name": "21农发10",
+     "pct_nav": 11.68,
+     "mv_wan": 93584.61,
+     "class": "rate"
+    },
+    {
+     "code": "09240417",
+     "name": "24农发清发17",
+     "pct_nav": 9.7,
+     "mv_wan": 77703.84,
+     "class": "rate"
+    },
+    {
+     "code": "210310",
+     "name": "21进出10",
+     "pct_nav": 7.49,
+     "mv_wan": 59997.32,
+     "class": "other"
+    }
+   ],
+   "conclusion": "真超100：5 行反推净值 801,032–801,456 万（离散 0.05%），与 2026-09-30 规模 80.14 亿一致（ratio 0.9998）；合计 177.3% 为 66 个月定开债的回购杠杆（≤200%），非列错位。"
+  },
+  {
+   "fcode": "010502",
+   "name": "财通裕泰87个月定开债",
+   "claimed_pct": 105.19,
+   "db_rows": 3,
+   "sum_pct_nav": 155.54,
+   "max_pct": 105.19,
+   "sum_market_value_wan": 1468397.13,
+   "implied_nav_wan": {
+    "median": 944066.84,
+    "min": 944011.16,
+    "max": 944139.08,
+    "spread_pct": 0.0136
+   },
+   "scale_2026_09_30_billion": 94.4,
+   "implied_over_scale": 1.0001,
+   "raw_html_matches_parsed": true,
+   "raw_cells": 3,
+   "history": {
+    "2026Q2": {
+     "rows": 3,
+     "sum_pct": 155.9,
+     "max_pct": 105.42
+    },
+    "2026Q1": {
+     "rows": 3,
+     "sum_pct": 156.28,
+     "max_pct": 105.67
+    },
+    "2025Q4": {
+     "rows": 3,
+     "sum_pct": 163.39,
+     "max_pct": 110.94
+    }
+   },
+   "leverage_cap_pct": 200,
+   "holdings": [
+    {
+     "code": "180205",
+     "name": "18国开05",
+     "pct_nav": 105.19,
+     "mv_wan": 993063.91,
+     "class": "rate"
+    },
+    {
+     "code": "210307",
+     "name": "21进出07",
+     "pct_nav": 31.9,
+     "mv_wan": 301139.56,
+     "class": "other"
+    },
+    {
+     "code": "210204",
+     "name": "21国开04",
+     "pct_nav": 18.45,
+     "mv_wan": 174193.66,
+     "class": "rate"
+    }
+   ],
+   "conclusion": "真超100：3 行反推净值 944,011–944,139 万，与规模 94.40 亿一致（ratio 1.0001）；且 2026Q2/Q1/2025Q4 同券连续 105.42/105.67/110.94%，是稳定杠杆结构而非一次性解析错误。"
+  },
+  {
+   "fcode": "016314",
+   "name": "同泰泰裕三个月定开债A",
+   "claimed_pct": 125.54,
+   "db_rows": 1,
+   "sum_pct_nav": 125.54,
+   "max_pct": 125.54,
+   "sum_market_value_wan": 100.26,
+   "implied_nav_wan": {
+    "median": 79.86,
+    "min": 79.86,
+    "max": 79.86,
+    "spread_pct": null
+   },
+   "scale_2026_09_30_billion": 0,
+   "implied_over_scale": null,
+   "raw_html_matches_parsed": true,
+   "raw_cells": 1,
+   "history": {
+    "2026Q2": null,
+    "2026Q1": {
+     "rows": 5,
+     "sum_pct": 73.96,
+     "max_pct": 20.6
+    },
+    "2025Q4": {
+     "rows": 5,
+     "sum_pct": 73.55,
+     "max_pct": 20.45
+    }
+   },
+   "leverage_cap_pct": 200,
+   "holdings": [
+    {
+     "code": "019848",
+     "name": "26国债15",
+     "pct_nav": 125.54,
+     "mv_wan": 100.26,
+     "class": "rate"
+    }
+   ],
+   "conclusion": "源值真实（HTML 即 125.54%），但只有 1 行、规模 2026-09-30 记为 0.0（缺失），无外部锚点；反推净值 79.86 万，属 6 月开放期后 2.46 亿→约 80 万的微型残存组合，125.54% 是残留仓位的杠杆，不是列错位。"
+  },
+  {
+   "fcode": "016315",
+   "name": "同泰泰裕三个月定开债C",
+   "claimed_pct": 125.54,
+   "db_rows": 1,
+   "sum_pct_nav": 125.54,
+   "max_pct": 125.54,
+   "sum_market_value_wan": 100.26,
+   "implied_nav_wan": {
+    "median": 79.86,
+    "min": 79.86,
+    "max": 79.86,
+    "spread_pct": null
+   },
+   "scale_2026_09_30_billion": 0,
+   "implied_over_scale": null,
+   "raw_html_matches_parsed": true,
+   "raw_cells": 1,
+   "history": {
+    "2026Q2": null,
+    "2026Q1": {
+     "rows": 5,
+     "sum_pct": 73.96,
+     "max_pct": 20.6
+    },
+    "2025Q4": {
+     "rows": 5,
+     "sum_pct": 73.55,
+     "max_pct": 20.45
+    }
+   },
+   "leverage_cap_pct": 200,
+   "holdings": [
+    {
+     "code": "019848",
+     "name": "26国债15",
+     "pct_nav": 125.54,
+     "mv_wan": 100.26,
+     "class": "rate"
+    }
+   ],
+   "conclusion": "同 016314（A/C 同组合，持仓与占比逐字相同）；规模缺失，反推净值 79.86 万，结论同上。"
+  },
+  {
+   "fcode": "020351",
+   "name": "农银金瑞利率债债券",
+   "claimed_pct": 102.2,
+   "db_rows": 4,
+   "sum_pct_nav": 129.18,
+   "max_pct": 102.2,
+   "sum_market_value_wan": 16825.16,
+   "implied_nav_wan": {
+    "median": 13024.9,
+    "min": 13014.99,
+    "max": 13024.97,
+    "spread_pct": 0.0767
+   },
+   "scale_2026_09_30_billion": 1.3,
+   "implied_over_scale": 1.0019,
+   "raw_html_matches_parsed": true,
+   "raw_cells": 4,
+   "history": {
+    "2026Q2": {
+     "rows": 5,
+     "sum_pct": 106.85,
+     "max_pct": 30.98
+    },
+    "2026Q1": {
+     "rows": 4,
+     "sum_pct": 120.3,
+     "max_pct": 45.56
+    },
+    "2025Q4": {
+     "rows": 4,
+     "sum_pct": 99.32,
+     "max_pct": 49.68
+    }
+   },
+   "leverage_cap_pct": 140,
+   "holdings": [
+    {
+     "code": "2600002",
+     "name": "26超长特别国债02",
+     "pct_nav": 102.2,
+     "mv_wan": 13311.45,
+     "class": "rate"
+    },
+    {
+     "code": "2600005",
+     "name": "26超长特别国债05",
+     "pct_nav": 15.78,
+     "mv_wan": 2055.3,
+     "class": "rate"
+    },
+    {
+     "code": "2500005",
+     "name": "25超长特别国债05",
+     "pct_nav": 7.33,
+     "mv_wan": 954.73,
+     "class": "rate"
+    },
+    {
+     "code": "240413",
+     "name": "24农发13",
+     "pct_nav": 3.87,
+     "mv_wan": 503.68,
+     "class": "rate"
+    }
+   ],
+   "conclusion": "真超100：4 行反推净值 13,015–13,025 万，与规模 1.30 亿一致（ratio 1.0019）；合计 129.18% 在开放式 140% 杠杆上限内，26超长特别国债02 单券 102.20% 属回购加杠杆。"
+  }
+ ],
+ "rows_pct_le_0": 2265,
+ "rows_pct_gt_100": 5,
+ "method": "per fund: sum(pct_nav), sum(market_value_wan), implied NAV = mv/(pct/100) per row; compare with fund_scale_history 2026-09-30; verify parsed cells against raw_object HTML",
+ "distribution_max_pct_per_fund": {
+  "<=20": 6332,
+  "20-40": 1090,
+  "40-60": 272,
+  "60-80": 95,
+  "80-100": 103,
+  ">100": 5
+ },
+ "context": {
+  "funds_max_pct_gt_50": 320,
+  "funds_sum_pct_gt_140": 28,
+  "funds_sum_pct_gt_200": 0,
+  "implied_nav_consistent_0.8_1.25": 153,
+  "implied_nav_inconsistent": 94,
+  "no_scale": 73
+ },
+ "verdict": "ALL 5 ARE GENUINE >100% (leverage/repo), NOT column misalignment: parsed pct_nav/market_value match the raw eastmoney HTML cell-for-cell, and for the 3 funds with a 2026-09-30 scale the implied NAV equals the reported NAV within 0.1%. 016314/016315 have a single row and a 0.0 scale row, so no external anchor; their 125.54% is real in the source but the fund is a residual micro-portfolio (2.46e8 -> ~8e5 CNY after the June open window).",
+ "verdict_detail": {
+  "not_column_shift": "源 HTML 表头为 序号|债券代码|债券名称|占净值比例|持仓市值（万元），14 行解析值与单元格逐一对上；若是列错位（如 003155 把价格读成占比），反推净值会与规模差 3–14 倍，本 5 只没有。",
+  "leverage_limits": "定开/封闭 200%、开放式 140%；177.3/155.5/125.5/125.5/129.2 全部在上限内。",
+  "why_5_rows_only": "2026Q3 每只基金 max pct 分布：80–100% 有 103 只、>100% 仅 5 只，>100 是杠杆长尾的延续而不是独立异常簇。",
+  "caveat_016314_016315": "两只规模行 2026-09-30 为 0.0（缺失），无法用规模交叉验证；只有 1 行时反推净值恒等成立，属弱证据。"
+ }
+}

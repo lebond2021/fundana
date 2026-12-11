@@ -1,0 +1,136 @@
+{
+ "generated_at": "2026-12-11",
+ "as_of_db": "fundana:1.0.23 / fundana-api / read-only",
+ "report_claim": {
+  "value_pct": 81.5,
+  "status": "WRONG",
+  "why": "81.5% = 6,976/8,559: numerator is 'has >=1 day-bounded redemption tier', denominator is all funds with redemption rows INCLUDING 201 orphan fcodes absent from fund table. It is not 'six horizons computable'.",
+  "decomposition": {
+   "6976": "funds with >=1 day-bounded redemption tier (includes 107 orphan fcodes not in fund)",
+   "8559": "distinct fcodes with redemption tiers (includes 201 orphans)",
+   "pct": 81.5,
+   "same_metric_in_fund_universe": {
+    "numerator": 6869,
+    "denominator": 8358,
+    "pct": 82.18
+   },
+   "six_horizon_in_fund_universe": {
+    "numerator": 6832,
+    "denominator": 8358,
+    "pct": 81.74
+   }
+  }
+ },
+ "corrected": {
+  "value_pct": 79.63,
+  "numerator": 6834,
+  "denominator": 8582,
+  "definition": "90/180/365/1095/1825 all resolvable via fund_fee_tier(kind='redemption') day tiers, denominator = fund_profile.recurring_fee_pct NOT NULL",
+  "strict_six_horizons": {
+   "numerator": 6832,
+   "pct": 79.6085,
+   "note": "adding the 30-day horizon drops 007836 and 025183 (their day tiers start at 50 and 60 days)"
+  }
+ },
+ "denominator": {
+  "fund_total": 9215,
+  "fund_fee_meta_rows": 8644,
+  "fund_fee_meta_distinct": 8644,
+  "fund_fee_tier_rows": 58137,
+  "fund_fee_tier_distinct": 8636,
+  "fund_fee_schedule_rows": 40490,
+  "fund_fee_schedule_distinct": 8574,
+  "profile_recurring_notnull": 8582,
+  "with_redemption_tiers": 8559,
+  "with_redemption_tiers_in_fund": 8358,
+  "orphan_fcodes_in_fee_tables": 201,
+  "orphan_sample": [
+   "000017",
+   "000507",
+   "000508",
+   "001115",
+   "001189",
+   "001358",
+   "001547",
+   "002227",
+   "002668",
+   "003127"
+  ],
+  "no_fund_fee_table": "there is no table named fund_fee; the three real tables are fund_fee_meta / fund_fee_tier / fund_fee_schedule"
+ },
+ "unjudgeable": {
+  "no_day_tier_rows_over_8559": 1583,
+  "no_day_tier_in_fund": 1489,
+  "no_redemption_rows_in_fund": 857,
+  "no_redemption_rows_with_meta": 85,
+  "no_redemption_rows_with_recurring": 226,
+  "has_day_tier_rows_over_8559": 6976,
+  "has_day_tier_in_fund": 6869,
+  "placeholder_label_rows": 1470
+ },
+ "missing_written_as_zero": {
+  "paths": [
+   "fundana/fees/holding.py:115 cost_sql -> COALESCE(alias.max_sub_fee_pct, 0)",
+   "fundana/fees/holding.py:85 holding_cost -> sub = max_sub_fee_pct or 0.0"
+  ],
+  "funds_with_recurring_but_null_max_sub": 91,
+  "of_which_six_horizon_computable": 20,
+  "sample": [
+   "000428",
+   "006674",
+   "010053",
+   "011955",
+   "012115",
+   "012133",
+   "012376",
+   "012567",
+   "013609",
+   "018970"
+  ],
+  "evidence_discarded": 0,
+  "note": "none of the 91 has a positive purchase-tier rate; 61/91 are index fixed-income, suffix mostly B/D -> 0 is plausible but unverified, and cost_sql returns a number with no 'fee_unverified' flag",
+  "stored_zero_costs": {
+   "recurring_fee_pct==0": 0,
+   "cost_1y==0": 0,
+   "cost_1y<0.1": 3
+  },
+  "redemption_never_defaulted_to_zero": {
+   "tiers_with_null_rate": 0,
+   "chosen_365_tier_null_rate_funds": 0,
+   "note": "fees/model.py:193/198 'q.redemption.rate_pct or 0.0' is dead code today"
+  },
+  "publish_snapshot": {
+   "runs": 41,
+   "rows": 338481,
+   "max_sub_zero": 147943,
+   "max_sub_null": 8771,
+   "recurring_null": 5664,
+   "recurring_zero": 0,
+   "latest_run": "20261211T073802-screen-2e8975",
+   "latest_rows": 8720,
+   "latest_sub_zero": 3586,
+   "latest_profile_null_and_zero": 0
+  }
+ },
+ "cost_1y_distribution": {
+  "n": 6832,
+  "min": 0.05,
+  "p10": 0.3,
+  "median": 0.5,
+  "p90": 1.1,
+  "max": 5.9,
+  "sql_vs_code_mismatch": 0
+ },
+ "meta_vs_tier_365_mismatch": 0,
+ "meta_vs_tier_both_null": 1701,
+ "reconciliation": {
+  "identity": "6,976 + 1,583 = 8,559 = 9,215 - 857 + 201",
+  "meaning": "857 = funds in fund table with no redemption rows; 201 = fee-table fcodes absent from fund table (orphans); 8,559 = distinct fcodes with redemption rows",
+  "why_report_mixes_them": "1,583 is counted over 8,559 (with orphans), 857 over 9,215 (fund universe). Both are correct but belong to different denominators.",
+  "in_fund_universe": {
+   "funds_with_redemption_rows": 8358,
+   "has_day_tier": 6869,
+   "no_day_tier": 1489
+  }
+ }
+}
