@@ -1,0 +1,89 @@
+{
+  "reconcile": {
+    "ok": true,
+    "apply": true,
+    "root": "/backups",
+    "scanned_packages": 8,
+    "ledger_rows": 2,
+    "changed": 2,
+    "applied": 2,
+    "unchanged": 0,
+    "missing": [],
+    "invalid_manifest": [],
+    "unprovable": [],
+    "changes": [
+      {
+        "path": "/backups/20261211T1535-stage613-drill/20261211T153326-stage613-drill",
+        "disk_path": "/backups/20261211T1535-stage613-drill/20261211T153326-stage613-drill",
+        "diff": {
+          "schema_version": {
+            "before": null,
+            "after": "0064_coverage_evidence_and_guard.sql"
+          },
+          "generation": {
+            "before": null,
+            "after": 100
+          },
+          "protected": {
+            "before": 0,
+            "after": 1
+          }
+        }
+      },
+      {
+        "path": "/backups/20261211T134800-pre-1.0.19/20261211T134056-pre-1.0.19",
+        "disk_path": "/backups/20261211T134800-pre-1.0.19/20261211T134056-pre-1.0.19",
+        "diff": {
+          "schema_version": {
+            "before": null,
+            "after": "0063_fund_lifecycle.sql"
+          },
+          "generation": {
+            "before": null,
+            "after": 100
+          }
+        }
+      }
+    ]
+  },
+  "verify": {
+    "ok": true,
+    "apply": true,
+    "root": "/backups",
+    "scanned_packages": 8,
+    "ledger_rows": 2,
+    "changed": 0,
+    "applied": 0,
+    "unchanged": 2,
+    "missing": [],
+    "invalid_manifest": [],
+    "unprovable": [],
+    "changes": []
+  },
+  "ledger_after": [
+    {
+      "point_id": "ea6a7779e8cbf7bc3aebee19d3ee1ee4",
+      "created_at": "2026-12-11T14:09:25+08:00",
+      "path": "/backups/20261211T134800-pre-1.0.19/20261211T134056-pre-1.0.19",
+      "total_bytes": 9139521162,
+      "schema_version": "0063_fund_lifecycle.sql",
+      "generation": 100,
+      "verified": 1,
+      "protected": 1,
+      "includes_raw": 1,
+      "notes": "{\"sha_ok\": true, \"manifest\": \"\", \"source\": \"disk_manifest\", \"status\": \"reconciled\", \"manifest_created_at\": \"2026-12-11T14:09:25+08:00\", \"reconciled_from\": \"/backups/20261211T134800-pre-1.0.19/20261211T134056-pre-1.0.19\", \"previous\": {\"schema_version\": null, \"generation\": null, \"protected\": 1, \"includes_raw\": 1, \"verified\": 1, \"total_bytes\": 9139521162}}"
+    },
+    {
+      "point_id": "785577e591c770c1ae6ef37c7978ce03",
+      "created_at": "2026-12-11T16:01:51+08:00",
+      "path": "/backups/20261211T1535-stage613-drill/20261211T153326-stage613-drill",
+      "total_bytes": 9139545717,
+      "schema_version": "0064_coverage_evidence_and_guard.sql",
+      "generation": 100,
+      "verified": 1,
+      "protected": 1,
+      "includes_raw": 1,
+      "notes": "{\"sha_ok\": true, \"manifest\": \"\", \"source\": \"disk_manifest\", \"status\": \"reconciled\", \"manifest_created_at\": \"2026-12-11T16:01:51+08:00\", \"reconciled_from\": \"/backups/20261211T1535-stage613-drill/20261211T153326-stage613-drill\", \"previous\": {\"schema_version\": null, \"generation\": null, \"protected\": 0, \"includes_raw\": 1, \"verified\": 1, \"total_bytes\": 9139545717}}"
+    }
+  ]
+}

@@ -1160,6 +1160,23 @@ def cmd_guard_check(args: argparse.Namespace) -> int:
         conn.close()
 
 
+def cmd_ledger_reconcile(args: argparse.Namespace) -> int:
+    """D-91：用磁盘 manifest 对账恢复台账（默认 dry-run，--apply 才写）。"""
+    from . import db as db_mod, guards
+    cfg = load_config()
+    root = args.root or os.environ.get("FUNDANA_BACKUP_DIR")
+    if not root:
+        print("[FAIL] 需要 --root 或 FUNDANA_BACKUP_DIR 指向备份根目录")
+        return 2
+    conn = db_mod.connect(cfg)
+    try:
+        res = guards.reconcile_ledger(conn, root, apply=bool(args.apply))
+        print(json.dumps(res, ensure_ascii=False, indent=2, default=str))
+        return 0 if res.get("ok") else 4
+    finally:
+        conn.close()
+
+
 def cmd_backup_retention(args: argparse.Namespace) -> int:
     """有限备份保留：日常 3 日 + 2 周（去重），PROTECTED 不删。默认只出计划。"""
     from . import backup as backup_mod, guards
@@ -2210,6 +2227,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     gc = sub.add_parser("guard-check", help="F-80：只读检查变更风险、恢复点与自动迁移开关")
     gc.set_defaults(func=cmd_guard_check)
+
+    lr = sub.add_parser("ledger-reconcile",
+                        help="D-91：用磁盘 manifest 对账恢复台账（默认 dry-run）")
+    lr.add_argument("--root", default=None, help="备份根目录（容器内如 /backups）")
+    lr.add_argument("--apply", action="store_true", help="确认后写入台账")
+    lr.set_defaults(func=cmd_ledger_reconcile)
 
     br = sub.add_parser("backup-retention", help="F-80：备份保留计划（3 日常 + 2 周，保护包不删）")
     br.add_argument("--out", default=None, help="备份根目录")

@@ -169,28 +169,59 @@ def ledger_available(conn) -> bool:
     return row is not None
 
 
-def record(conn, path, manifest: dict[str, Any], *, kind: str = "manual",
-           verified: bool | None = None) -> dict[str, Any]:
-    """把一份备份登记成恢复点。已存在则更新（同一路径不重复计数）。"""
+def manifest_from_disk(path) -> dict[str, Any]:
+    """读包目录里的 manifest.json，读不到就如实说读不到，不补字段。"""
+    p = Path(path)
+    mpath = p / "manifest.json"
+    if not mpath.is_file():
+        return {"manifest": None, "error": "manifest_missing"}
+    try:
+        m = json.loads(mpath.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return {"manifest": None, "error": "manifest_unreadable: %s" % exc}
+    if not isinstance(m, dict):
+        return {"manifest": None, "error": "manifest_not_object"}
+    return {"manifest": m, "error": None}
+
+
+def record(conn, path, manifest: dict[str, Any] | None = None, *, kind: str = "manual",
+           verified: bool | None = None, prefer_disk: bool = True) -> dict[str, Any]:
+    """把一份备份登记成恢复点。已存在则更新（同一路径不重复计数）。
+
+    D-91：写进台账的 schema_version / generation / protected / includes_raw
+    必须来自**磁盘上的 manifest.json**。备份刚打完时，调用方手里的内存字典与
+    落盘 manifest 未必是同一份事实；用内存值写台账，就会出现"台账 schema 为
+    NULL，磁盘 manifest 明明写着 0063"这种谁也解释不了的错账（2026-12-11 的
+    两条历史记录正是这样）。磁盘读不到时才退回内存字典，并在 notes.source
+    里写明来源，不把两种来源混成一种。
+    """
     if not ledger_available(conn):
         return {"recorded": False, "reason": BLOCK_LEDGER_UNAVAILABLE}
     path = str(path)
+    disk = manifest_from_disk(path) if prefer_disk else {"manifest": None,
+                                                         "error": "disk_disabled"}
+    source = "disk" if disk.get("manifest") else "memory"
+    truth = disk.get("manifest") or manifest or {}
     if verified is None:
-        verified = manifest.get("valid") is not False and not manifest.get("failure")
-    total = manifest.get("total_bytes") or 0
+        verified = truth.get("valid") is not False and not truth.get("failure")
+    total = truth.get("total_bytes") or 0
     import hashlib as _hashlib
     point_id = _hashlib.sha256(path.encode("utf-8")).hexdigest()[:32]
-    facts = manifest_facts(manifest, path)
+    facts = manifest_facts(truth, path)
+    created = truth.get("created_at") or ""
     payload = {"point_id": point_id,
-               "kind": kind, "path": path, "created_at": manifest.get("created_at") or "",
+               "kind": kind, "path": path, "created_at": created,
                "total_bytes": int(total), "schema_version": facts["schema_version"],
                "generation": facts["generation"],
                "verified": 1 if verified else 0,
-               "verified_at": manifest.get("created_at") or "",
+               "verified_at": created,
                "protected": 1 if facts["protected"] else 0,
                "includes_raw": 1 if facts["includes_raw"] else 0,
-               "notes": json.dumps({"sha_ok": manifest.get("valid") is not False,
-                                    "manifest": manifest.get("stamp") or ""},
+               "notes": json.dumps({"sha_ok": truth.get("valid") is not False,
+                                    "source": source,
+                                    "status": "reconciled" if source == "disk" else "memory_only",
+                                    "manifest_created_at": created,
+                                    "manifest_error": disk.get("error")},
                                    ensure_ascii=False)}
     conn.execute(
         "INSERT INTO %s(point_id, kind, path, created_at, total_bytes, schema_version, generation,"
@@ -445,6 +476,96 @@ def backfill_ledger(conn, root, *, limit: int | None = None) -> dict[str, Any]:
                      kind="protected" if manifest.get("protected") else "daily")
         added += 1 if res.get("recorded") else 0
     return {"scanned": len(found), "recorded": added}
+
+
+def _ledger_apply(conn, row: dict[str, Any], want: dict[str, Any],
+                  manifest: dict[str, Any], disk_path: str) -> None:
+    """按磁盘 manifest 的事实修一行台账，保留原 notes 里其它键。"""
+    try:
+        notes = json.loads(row.get("notes") or "{}")
+        if not isinstance(notes, dict):
+            notes = {}
+    except ValueError:
+        notes = {}
+    notes.update({"source": "disk_manifest", "status": "reconciled",
+                  "manifest_created_at": manifest.get("created_at"),
+                  "reconciled_from": disk_path,
+                  "previous": {k: row.get(k) for k in
+                               ("schema_version", "generation", "protected",
+                                "includes_raw", "verified", "total_bytes")}})
+    fields = [k for k, v in want.items() if v is not None]
+    sets = ", ".join("%s=?" % k for k in fields)
+    conn.execute("UPDATE %s SET %s, notes=? WHERE point_id=?" % (LEDGER, sets),
+                 [want[k] for k in fields] + [json.dumps(notes, ensure_ascii=False),
+                                              row["point_id"]])
+    conn.commit()
+
+
+def reconcile_ledger(conn, root, *, apply: bool = False) -> dict[str, Any]:
+    """用磁盘 manifest 对账 recovery_point 台账（D-91）。
+
+    只做一件事：把台账里"明明能从已落盘 manifest 证明、却写着 NULL 或旧值"的
+    字段改对。规则：
+      * 以磁盘 manifest 为准，绝不用生产库当前值反填（那是用事实冒充证据）；
+      * manifest 里没有的事实（None）不写，保留原值并计入 unprovable；
+      * 找不到包或 manifest 读不出来的行只报状态，不动字段；
+      * 默认 dry-run，apply 才写；重复 apply 幂等（第二次 changes 为空）。
+    """
+    if not ledger_available(conn):
+        return {"ok": False, "reason": BLOCK_LEDGER_UNAVAILABLE}
+    found = scan_backups(root)
+    index: dict[str, dict[str, Any]] = {}
+    for item in found:
+        p = Path(str(item["path"]))
+        index[p.name] = item
+    rows = points(conn, include_unverified=True)
+    changes: list[dict[str, Any]] = []
+    unchanged: list[str] = []
+    missing: list[dict[str, Any]] = []
+    invalid: list[str] = []
+    unprovable: list[dict[str, Any]] = []
+    applied = 0
+    for row in rows:
+        name = Path(str(row.get("path") or "")).name
+        item = index.get(name)
+        if item is None:
+            missing.append({"path": row.get("path"), "status": "manifest_missing"})
+            continue
+        manifest = item["manifest"]
+        if manifest.get("valid") is False or manifest.get("failure"):
+            invalid.append(str(row.get("path")))
+        facts = manifest_facts(manifest, item["path"])
+        want = {"schema_version": facts["schema_version"],
+                "generation": facts["generation"],
+                "protected": 1 if facts["protected"] else 0,
+                "includes_raw": 1 if facts["includes_raw"] else 0,
+                "verified": 1 if (manifest.get("valid") is not False
+                                  and not manifest.get("failure")) else 0,
+                "total_bytes": (int(manifest["total_bytes"])
+                                if manifest.get("total_bytes") is not None else None)}
+        diff, blocked = {}, {}
+        for k, v in want.items():
+            if v is None:
+                if row.get(k) is None:
+                    blocked[k] = "manifest_lacks_fact"
+                continue
+            if row.get(k) != v:
+                diff[k] = {"before": row.get(k), "after": v}
+        if blocked:
+            unprovable.append({"path": row.get("path"), "fields": blocked})
+        if not diff:
+            unchanged.append(str(row.get("path")))
+            continue
+        changes.append({"path": row.get("path"), "disk_path": item["path"], "diff": diff})
+        if apply:
+            _ledger_apply(conn, row, want, manifest, item["path"])
+            applied += 1
+    return {"ok": True, "apply": bool(apply), "root": str(root),
+            "scanned_packages": len(found), "ledger_rows": len(rows),
+            "changed": len(changes), "applied": applied,
+            "unchanged": len(unchanged), "missing": missing,
+            "invalid_manifest": invalid, "unprovable": unprovable,
+            "changes": changes}
 
 
 def retention_plan(items: list[dict[str, Any]], *, keep_daily: int = 3,
