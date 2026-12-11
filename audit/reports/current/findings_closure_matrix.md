@@ -752,3 +752,10 @@ Stage 6.7 遗留的 5 项分析缺陷（F-46…F-50）与口径决策项 F-56 �
 | F-94 事件覆盖 | ✓ shadow 引擎 | ✓ 13 例 + A/B 实验 | ✗ 不切换（by design） |
 | F-95 周五到期口径 | ✗ | ✗ | ✗ |
 | F-39 legacy 57 行 | — | — | 仍 PARTIAL（未升级为供应商自报日期） |
+### Stage 6.14 追加（2026-12-11 22:55）：F-96 调度器健康判据与门禁拦截冲突
+
+> 计数更新：**96 项 = FIXED 78 / PARTIAL 7 / OPEN 7 / BY-DESIGN 3 / DEFERRED 1**。
+
+| 编号 | 级别 | 现象 | 根因 | 现状 |
+| --- | --- | --- | --- | --- |
+| **F-96** | P2 | 1.0.26 部署后 `fundana-scheduler` 显示 **unhealthy**，健康日志 `FAIL 最近一轮 daily exit=1`，而 api 健康、`/api/v1/health/daily` 正常 | 健康判据第 4 条读心跳文件里的 `last_exit`（持久化在 `/app/var/state/scheduler-heartbeat.json`），它仍是 12-11 21:30 那轮的 1 —— 正是 F-91 误记的失败；`effective_last_exit()` 只在「库里有**success** 轮晚于最后一次调度运行」时才清零，`skipped` 不算 | **OPEN**：需要策略裁决（D-103）——受控跳过（`controlled_skip`）是否算健康；若算，`latest_daily_success_epoch` 应接受 `status in ('success','skipped')` 并把门禁拦截排除在失败之外。当前会持续红到下一次 exit=0 的日更（12-12 07:30） |

@@ -2019,3 +2019,11 @@ ledger_backfill: {"scanned":1,"recorded":1}
 3. **容差要跟量纲走**：Sharpe 的差异被 1/vol 放大 1.014 倍，用固定 0.5 容差会把正确实现判错；先算 `|Δsharpe|×vol` 再决定容差。
 4. **「matured」只是当时的结论**：换引擎重算后 6.4% 会变，append-only 留痕 + API 暴露 revision 才是可审计的形态。
 5. **报告的旧结论要能被推翻**：`224 只 2027-01-07 到期` 在库内毫无支撑，逐只核实后是 19 只 2027-01-01；宁可写「上一轮结论不成立」，也不要让它继续当阻断项。
+### 23.18 部署后观察：调度器健康判据与门禁拦截冲突（F-96）
+
+1.0.26 部署后 `docker ps` 显示 `fundana-api` healthy、**`fundana-scheduler` unhealthy**，健康日志为 `FAIL 最近一轮 daily exit=1`。
+
+- **不是新故障**：判据第 4 条读的是持久化心跳 `/app/var/state/scheduler-heartbeat.json` 里的 `last_exit`，它仍是 12-11 21:30 那一轮的值 1 —— 就是 F-91 误记的失败。
+- `scheduler.py::effective_last_exit()` 只在「库里有 **success** 轮晚于最后一次调度运行」时清零；`skipped` 不算，因此 1.0.26 修好记账也清不掉这条历史值。
+- 影响面：容器状态红、`/api/v1/health/daily` 与 healthcheck 结论不一致（与 F-09 同类问题）；`restart: unless-stopped` 不因 unhealthy 重启，无重启循环。
+- 处置：登记 **F-96（OPEN）**，策略问题交 D-103 裁决（受控跳过是否算健康）；下一次 exit=0 的日更（12-12 07:30）会自动恢复为 healthy。**不修改历史 run 记录**——把 failed 改成 skipped 会让「异常记录可被改写」成为惯例，代价大于收益。

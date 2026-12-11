@@ -908,3 +908,10 @@ rc13 **没有** F-37 的 eligible 分母修正：12-09 当日覆盖 7,710 / 8,74
 | 21:30 窗口 failed | 不是数据失败，是记账缺陷（F-91）；数据实际采集成功（全量 92.78%），门禁按 95.77% 到期覆盖正确拦下 |
 | 事件驱动未切换 | 按 §4.3 五条件评估后不满足，交付 shadow + 保持 PARTIAL；不为了「有结论」而切换口径 |
 | 周五结构性阻断 | F-95 属口径问题而非采集问题，需下一轮改造 weekly due 窗口 |
+### 26.9 已知未健康项（1.0.26 部署后）
+
+| 项 | 状态 | 说明 |
+| --- | --- | --- |
+| `fundana-scheduler` healthcheck | **unhealthy** | 判据第 4 条读持久化心跳的 `last_exit=1`（12-11 21:30 那轮，即 F-91 误记的失败）；`effective_last_exit()` 只认 `status='success'`，`skipped` 不清零 → 记为 **F-96**，待 D-103 裁决；下一次 exit=0 的日更（12-12 07:30）会自动恢复 |
+| `fundana-api` | healthy | healthz `{"ok":true,"tables":83,"code_version":"1.0.26"}`；首页 200 |
+| 容器重启策略 | 未触发 | `restart: unless-stopped` 不因 unhealthy 重启，无重启循环 |
