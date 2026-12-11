@@ -669,3 +669,46 @@ Stage 6.7 遗留的 5 项分析缺陷（F-46…F-50）与口径决策项 F-56 �
 | UI 六项修复 | ✓ web/app.js + styles.css | ✓ 89 张真实截图 | ✓ 部署后 10 张重拍（含 coverage 状态行） |
 | F-69 同日幂等 | ✓ | ✓ 27 项 | **PENDING**（本轮无自然同日重发） |
 | 完整恢复演练（0064 后） | — | — | **未做**：因此 Production Safety 保持 PARTIAL |
+
+## Stage 6.13 更新（2026-12-11 17:40，生产 fundana:1.0.22 / sha256:2404fe12… / schema 0064 / generation 100）
+
+> 基准：Stage 6.12 收尾 **84 项**（编号 F-01…F-84 连续，F-77 已补）。本轮新增 F-85…F-90，合计 **90 项，编号连续无缺**。
+> 计数：**FIXED 74 / PARTIAL 5 / OPEN 8 / BY-DESIGN 2 / DEFERRED 1 = 90**。
+> 本轮唯一状态升级：F-84（OPEN → FIXED，生产实测）。其余状态未变，F-82 仍是待裁决的 OPEN。
+
+### 本轮状态变化
+
+| 编号 | 级别 | 现象 | 根因 | 修复/处置 | 验证 | 生产 | 状态 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **F-84** | P2 | 概览「指标日 2026-12-04」与榜单/JSON 的 12-10 不一致 | `api/server.py::_overview` 用旧 90% 路径的 `nav_cov.effective_date` 算 `metric_coverage`，而 `publication.nav_as_of / metric_as_of` 都是 12-10 —— 参照日取错，不是数据缺失 | ✓ `fundana/datasets.py` 十数据集 `as_of / available_at / 冻结值 / 状态 / 滞后`；`_overview` 改用 `publication.nav_as_of`；新端点 `/api/v1/meta/datasets`；UI 状态栏只读该端点 | ✓ `tests/test_stage613.py`；1.0.22 生产 `/meta/datasets` 10 项全带 `as_of`；状态栏四项与 API 一致 | ✓ 1.0.21 起状态栏显示「正式净值日 12-10 · 指标日 12-10」 | **FIXED** |
+| **F-78** | P0 | 覆盖率与 nav 不同源 | — | 上一轮已修 | — | 本轮复核：gen100 仍如实 `unverified / coverage_evidence_missing`；`assess_publication` 五分类映射修正（`2681ddf`）让 `unbound/inconsistent` 不再被写成 `unqualified` | **FIXED**（不变） |
+| **F-82** | P1 | gen98/99/100 无冻结覆盖证据 | 上下文建于 0064 前 | 离线重建可行，但强度不同 | — | `/coverage/status` 诚实返回 unverified | **OPEN（待裁决，不变）** |
+| **F-83** | P1 | 2027-01-07 到期悬崖 | 224 只 `not_before` 到期 | 本轮做数学压力：固定分母最多减 25 只仍过 97%；额外 224 只零覆盖入分母 → **94.65%**；额外 314 只 → **93.62%** | 计算可复现（§22.7） | 未到 | **OPEN（不变，风险已量化）** |
+| **F-80** | P1 | 迁移守卫 | — | 本轮扩展 `guards.guard_write(kind, dry_run)` + `WRITE_RISK` 10 类命令 + CLI 11 处接线 | ✓ `tests/test_stage613.py` | ✓ 本轮 `migrate` 预检返回 `risk none` 才切镜像 | **FIXED**（覆盖面扩大） |
+| **F-77 / F-81** | P1 | 恢复点认领 | — | 上一轮已修 | — | 本轮 `guards.points()` 修 `dict(row)` TypeError 被吞（表现为「台账里查不到恢复点」），生产两容器重建后仍可读出 2 条 | **FIXED**（不变，缺陷已补） |
+
+### 本轮新增（F-85…F-90）
+
+| 编号 | 级别 | 现象 | 影响 | 现状 |
+| --- | --- | --- | --- | --- |
+| **F-85** | P2 | 净值恒为 1.0000 的「平值」份额被计为有效覆盖 | 12-10 当日 `unit_nav = 1.0` 共 **41 行**（em_b1 39 / em_pzd 2，其中 `provider_dated` 38 / `change` 2 / `flat_unproven` 1）；全库「≥30 行且恒为 1.0」仅 **6 只**（004912/005337/005973/006964/015023/027017，均 C 类定开或持有期，各有 9 行指标、未进任何榜单） | **OPEN（低影响）**：外部材料称「31 只鹏华 T 平值、剔除后 96.94% 破线」，本轮实测不支持该量级（41 行 vs 31 只基金；且 `flat_unproven` 只有 1 行）→ 不采用该情景，仅登记为披露质量待观察项 |
+| **F-86** | P1 | 榜单「可申购」列 33 行全为「未提供」，而同一时刻详情页显示「可申购」 | 榜单接口未 join `fund_buyable_daily`，前端拿不到状态只能显示「未提供」 | **FIXED**：`Handler._attach_buyable` 按最新 `business_date` 批量补 `buyable_state / label / as_of`，未知不猜「可申购」；3 例测试；1.0.22 生产 33 行全部正确（`buyable_as_of 2026-12-11`） |
+| **F-87** | P1 | 版本号四处漂移：镜像 `1.0.x`，而 `config/app.yaml code_version` / `fundana.__version__` / Dockerfile `ARG BUILD_VERSION` 全是 `0.1.0`，`/api/v1/healthz` 返回 `code_version: "0.1.0"` | 无法从运行实例确认版本；tag/镜像/文档各说一套 | **FIXED**：四处统一 1.0.22；`tests/test_release_version.py` 6 例交叉校验（semver / app.yaml / Dockerfile ARG / README 徽章 / CHANGELOG 顶部 / 禁残留 0.1.0）；生产 healthz 实测 `1.0.22` |
+| **F-88** | P1 | `recovery_point` 台账 `schema_version` / `generation` 全为 NULL，只有 `path / created_at / protected / includes_raw` | 「是否有可恢复点」仍需靠 manifest 反推；报告曾称已补读 db 子对象，与实际不符 | **OPEN**：写入路径没有回填；需在 `guard_write` / `backup.create` 落台账时同时写 schema 与 generation |
+| **F-89** | P2 | `docker compose start scheduler` 启动的仍是旧镜像 1.0.21，而 api 已 1.0.22 | 容器保留创建时镜像；`start` 语义不是「按当前 compose 重建」 | **FIXED（流程约束）**：升级一律 `up -d --no-deps --force-recreate <svc>`；已写入 Release 说明、`docs/OPERATIONS.md` 与本节；本轮 scheduler 二次 recreate 后确认 1.0.22 |
+| **F-90** | P2 | 2026Q3 持仓仍有 5 行 `pct_nav > 100`：008659 105.24、010502 105.19、016314 / 016315 125.54、020351 102.20 | 单券权重不可能超过 100%（除非含杠杆/衍生名义），说明列对齐或单位仍有残余错位 | **OPEN**：需按季报原文逐条判定；不得用批量截断掩盖（截断会让权重和失真） |
+
+### 三态核对（Stage 6.13）
+
+| 项 | 代码实现 | 隔离验证 | 生产生效 |
+| --- | --- | --- | --- |
+| F-84 数据集语义 | ✓ datasets.py + /meta/datasets + 概览改引用 | ✓ test_stage613 | ✓ 状态栏与 10 项数据集均为 12-10 |
+| F-86 榜单可申购 | ✓ `_attach_buyable` | ✓ 3 例 | ✓ 33 行 `buyable_as_of 2026-12-11` |
+| F-87 版本单一来源 | ✓ 四处统一 + 6 例测试 | ✓ 宿主与镜像 1,600 tests | ✓ healthz 1.0.22；tag v1.0.22；release prerelease |
+| F-80 写入守卫扩展 | ✓ `guard_write` + WRITE_RISK 10 类 | ✓ test_stage613 | ✓ 本轮 migrate 预检通过后部署 |
+| F-89 升级流程 | — （流程） | — | ✓ scheduler 二次 recreate 后 1.0.22 |
+| F-88 台账回填 | ✗ | ✗ | ✗ |
+| F-69 同日幂等 | ✓ | ✓ 27 项 | **PENDING**（本轮无自然同日重发） |
+| 完整恢复演练（0064） | — | ✓ 6 项语义核对 + verify ok | ✓ 演练包与当前 schema 一致（restore 1124.6s） |
+
+---

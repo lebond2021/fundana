@@ -1,12 +1,12 @@
 # Fundana 审计报告（活文档）
 
-> 本文件是唯一 current 审计报告。**当前状态看 §0.0 current_summary 与 §21（Stage 6.12）**；§1–§20 是 Stage 6.6–6.11 的历史章节，按阶段标注，不代表当前生产。
+> 本文件是唯一 current 审计报告。**当前状态看 §0.0 current_summary 与 §22（Stage 6.13）**；§1–§21 是 Stage 6.6–6.12 的历史章节，按阶段标注，不代表当前生产。
 
-- 任务来源：用户 m14193（Stage 6.7，13 节）+ m14399（核心业务目标与长期开发要求）
-- 执行窗口：2026-12-10 13:56 → 15:05（+08:00，逐处标注实际时刻）
-- 仓库：`C:/Users/nick/Documents/fund/fund`，分支 `main`，HEAD `f1c7db8`（已推送）
-- 生产：`fundana:1.0.4` → `fundana:1.0.5`（`sha256:87a1cf0492f4c5555f31d1fe99f20902f4272fc7a7c5cee3ab8ebe6efc51d877`），schema 0055，generation 96
-- **本轮生产变更：已执行**（切镜像 1.0.3→1.0.4→1.0.5、无 force daily、TX-01 与 DJ-03 受控融合试点；未迁移、未改门禁）
+- 任务来源：用户 m19626（Stage 6.13，任务书 `C:/Users/nick/Downloads/Fundana_Stage_6.13_Codex_Prompt.md`，522 行）+ m14399（核心业务目标）
+- 执行窗口：2026-12-11 15:05 → 17:40（+08:00，逐处标注实际时刻）
+- 仓库：`C:/Users/nick/Documents/fund/fund`，分支 `main`，HEAD `0e9fdca`（已推送）；首个 annotated tag `v1.0.22`
+- 生产：`fundana:1.0.21` → `fundana:1.0.22`（`sha256:2404fe1284f23fcd0afca1fcd821b4e9da4fb709447aa2e1b9f5b14beec4e0e5`），schema 0064，generation 100
+- **本轮生产变更：已执行**（建 tag + prerelease、切镜像 1.0.21→1.0.22、API 与 scheduler 均 force-recreate；无迁移、未改门禁、未 force 发布）
 
 > Stage 6.6 的历史结论保留在 §2–§14（当时镜像 1.0.3、迁移 0050→0055、指标重建）；Stage 6.7 的新事实与判定在 §0 与 §16。
 
@@ -14,21 +14,22 @@
 
 ---
 
-## 0.0 current_summary（Stage 6.12，2026-12-11 14:52 +08:00）
+## 0.0 current_summary（Stage 6.13，2026-12-11 17:40 +08:00）
 
 | 项 | 当前值 |
 | --- | --- |
-| 生产版本 | fundana:1.0.19（sha256:e4363c43529a321eb936cea272d9ad73de36d61352c12240fe6a64229fb00ae1，GIT_SHA 9f4d35e，14:23 起运行，两容器 healthy） |
-| 代码 | HEAD 9f4d35e，已推送 github.com/lebond2021/fundana.git，GitHub Actions NOT_USED |
-| Schema / Generation | **0064**（64 条迁移：新增 coverage_evidence / recovery_point / publication_assessment 相关列与表）/ 100（19d13f5a71a5469fa7a93078370b418a，nav 2026-12-10，本轮未产生新发布） |
-| 覆盖率政策 | **同日绑定（F-78）**：`/coverage/status` 对 gen100 返回 `unverified / coverage_evidence_missing`（上下文建于 0064 前），不再用 12-04 的 95.09% 证明 12-10 |
-| 迁移守卫（F-80） | `FUNDANA_AUTO_MIGRATE` 全面拒绝；serve 遇 pending exit 3；scheduler 不隐式迁移；critical 迁移要求 24h 内、含 raw、PROTECTED 的恢复点 |
-| 回归 | 宿主 **1,570 tests / 12 skipped / OK（181.1s）**；镜像 1.0.19 **1,570 / 12 / OK（200.5s）** |
-| 自然验收 | **0/3**（1.0.19 从 2026-12-11 14:22 重新起算；12-11 21:30 为第 1 个窗口，12-12/12-13 周末不计）；政策试点 0/5 |
-| 缺陷 | **84 项**：FIXED 70 / PARTIAL 5 / OPEN 6 / BY-DESIGN 2 / DEFERRED 1（逐项见 findings_closure_matrix 的 Stage 6.12 段；F-77 补号，不再缺号） |
-| 本轮新增 | F-78 覆盖证据同日绑定（FIXED，生产如实阻断）、F-80 技术守卫（FIXED）、F-77 manifest 未落盘 protected/includes_raw（FIXED）、F-81 scan_backups 不认嵌套包（FIXED）、F-82 旧上下文无冻结证据待裁决（OPEN）、F-83 2027-01-07 到期悬崖（OPEN）、F-84 指标日与净值日分离（OPEN） |
-| 关键结论 | 公告级分红 10 只；持仓 39,288 行 = 37,023 消失 + 2,265 存量归零；9 类抽样硬冲突 8 只；三个 60 交易日窗口等权 +0.59/−0.10/−0.53%；gen98/99/100 的 88/97 双门通过但旧 90% 门均不通过 |
-| 未解决的风险 | 314 只 unknown 生命周期（224 只 2027-01-07 到期）、旧上下文证据不可追溯、指标日仍 12-04、策略证据不足、0064 后未重跑完整恢复演练 |
+| 生产版本 | `fundana:1.0.22` = `sha256:2404fe1284f23fcd0afca1fcd821b4e9da4fb709447aa2e1b9f5b14beec4e0e5`（GIT_SHA `0e9fdca`，16:51 起运行，api + scheduler 均 healthy；healthz `code_version 1.0.22`、82 表） |
+| 代码 | HEAD `0e9fdcae8f0b488d75edec447abdbe944fd43b47`，已推送 origin/main；GitHub Actions NOT_USED（`.github/workflows/` 空） |
+| 版本一致性 | 镜像标签 / `config/app.yaml code_version` / `fundana.__version__` / Dockerfile `BUILD_VERSION` / healthz / README 徽章 / CHANGELOG 顶部 = **1.0.22**，由 `tests/test_release_version.py` 6 例强制 |
+| Schema / Generation | **0064**（64 迁移 / 82 表，本轮无迁移）/ **100**（`19d13f5a71a5469fa7a93078370b418a`，nav 与 metric 均 2026-12-10，本轮无新发布） |
+| GitHub | annotated tag `v1.0.22`（对象 `6a73a72c…` → `0e9fdca`）；Release https://github.com/lebond2021/fundana/releases/tag/v1.0.22 = **prerelease**、0 资产（自然验收未完成，不得冒充稳定/latest） |
+| 覆盖率 | gen100：到期 **7,720 / 7,932 = 97.33%**（qualified true）、全量 **88.88%**（8,742 分母，阈值 88%）；证据状态 `unverified`（上下文建于 0064 前，如实阻断）；旧读数 92.20% 已作废 |
+| 数据集语义（F-84） | 新增 `/api/v1/meta/datasets` 10 项：概览与状态栏的「指标日」改用 `publication.nav_as_of`，不再取旧 90% 路径的 12-04；12-04 的 3,374 行指标为合法 PIT 快照 |
+| 回归 | 宿主 **1,600 tests / 12 skipped / OK（182.8s）**；镜像 1.0.22 **1,600 / 12 / OK（193.8s）** |
+| 自然验收 | **0/3**（1.0.22 自 16:51 起算；12-11 21:30 为第 1 个窗口，12-12/12-13 周末不计）；政策试点 0/5 |
+| 缺陷 | 逐项见 findings_closure_matrix 的 Stage 6.13 段；本轮新增 F-87（版本四处漂移，FIXED）、F-88（恢复点台账 schema/generation NULL，OPEN）、F-89（`compose start` 不换镜像，FIXED 为流程约束）、F-90（5 条 pct_nav>100，OPEN） |
+| 关键结论 | 公告级分红 **20 条**（15 只 / 25 条 / PDF 复用 49、唯一 sha 21、供应商一致 20、不一致 0）；持仓 2026Q3 110,490 行 / 7,897 只，>100% 残留 5 行；L8R 冻结 11 只；0064 恢复演练 6 项语义全过（restore 1124.6s） |
+| 未解决的风险 | 台账字段 NULL、5 条超 100% 权重、224 只 2027-01-07 悬崖、3,374 行 12-04 指标口径、策略证据不足（IC −0.019 CI 跨 0）、自然窗口尚未开始 |
 
 ## 0. 判定摘要
 
@@ -1467,3 +1468,222 @@ ledger_backfill: {"scanned":1,"recorded":1}
 3. **指标日与净值日分离**：概览显示"正式净值日 12-10 / 指标日 12-04"，这是事实，但用户容易误读。下一轮要么在 UI 上把两个日期的含义写清，要么让 metric 随 nav 一起推进。
 4. **策略证据仍不足**：三个窗口都显示等权为负、中位为正，说明榜单没有跑赢等权，也没有跑赢随机中位数。不能因为工程修完就宣称策略有效。
 5. **恢复演练**：0064 之后还没做过一次与当前 schema 匹配的完整恢复到可启动 API 的演练。F-80 的"技术前置守卫"不能替代"恢复能力已验证"。
+
+
+## 22. Stage 6.13 执行记录（2026-12-11 15:05 → 17:40 +08:00）
+
+任务书：`C:/Users/nick/Downloads/Fundana_Stage_6.13_Codex_Prompt.md`（522 行）。本轮把「GitHub 规范化」作为长期主线第 5 条，并在 P0 上收了 F-78/F-82 证据链、F-84 日期语义、F-83 到期悬崖、资源清理复核 + 0064 恢复演练、公司行为公告级证据。
+
+### 22.1 本轮交付物
+
+| 交付物 | 位置 | 状态 |
+| --- | --- | --- |
+| 代码（7 个提交） | `9916662` `2681ddf` `8dadaab` `1a81a6d` `dc3ade9` `afb68f1` `0e9fdca` | 已推送 origin/main |
+| 生产镜像 | `fundana:1.0.22` = `sha256:2404fe1284f23fcd0afca1fcd821b4e9da4fb709447aa2e1b9f5b14beec4e0e5` | 已部署，双容器 healthy |
+| Git 标签 | annotated tag `v1.0.22`（对象 `6a73a72c…`，指向 `0e9fdca`） | 已推送 |
+| GitHub Release | https://github.com/lebond2021/fundana/releases/tag/v1.0.22（**prerelease**，0 资产） | 已创建 |
+| UI 证据包 | `audit/ui/stage613/ui_screenshots_stage613.zip`（2,385,949B / 29 条目：24 PNG + 5 元数据） | 不入 Git |
+| 五份报告 | `audit/reports/current/` | 本轮更新 |
+
+### 22.2 代码与契约变更
+
+| 提交 | 内容 | 影响面 |
+| --- | --- | --- |
+| `9916662 feat(datasets)` | 新增 `fundana/datasets.py`：10 个数据集统一 `as_of / available_at / 冻结值 / 状态 / 滞后天数`，新端点 `GET /api/v1/meta/datasets`；`_overview` 的 `metric_ref` 改用 `publication.nav_as_of`，不再用旧 90% 路径的 `effective_date` | 概览日期语义（F-84） |
+| `2681ddf fix(coverage)` | `assess_publication` 五分类映射：证据不足（`unbound`/`inconsistent`）不再被写成 `unqualified` | 覆盖证据（F-78/F-82） |
+| `8dadaab feat(guards)` | `guards.guard_write(kind, dry_run)` + `WRITE_RISK` 10 类命令 + CLI 11 处接线；顺带修 `points()` 在无 Row 工厂时 `dict(row)` 抛 TypeError 被吞（表现是「台账里查不到恢复点」） | 非迁移写入守卫（F-80 扩展） |
+| `1a81a6d feat(ui)` | `web/app.js` 4,137 行（+492/−123）、`index.html` 49 行、`styles.css` 529 行：UI-01 三组导航、UI-02 状态栏、UI-03 榜单 13 核心列 + 24 列切换、UI-04 详情 10 标签、UI-05 安全 Markdown + 标题导航 + 下载、UI-06 运维页状态映射 | 前端信息架构 |
+| `dc3ade9 docs(readme)` | README 重写为九节，旧 39KB 手册 `git mv` 到 `docs/OPERATIONS.md`，新增 `CHANGELOG.md` | 文档一致性 |
+| `afb68f1 fix(ui)` | `Handler._attach_buyable` 按 `fund_buyable_daily` 最新 `business_date` 批量补 `buyable_state/label/as_of`，未知不猜「可申购」；3 例测试 | 榜单可申购列 |
+| `0e9fdca chore(release)` | 版本单一来源 1.0.22（见 22.3） | 版本一致性（F-87） |
+
+### 22.3 版本单一来源（F-87）
+
+| 位置 | 修复前 | 修复后 |
+| --- | --- | --- |
+| 镜像标签 | `fundana:1.0.21` | `fundana:1.0.22` |
+| `config/app.yaml` `code_version` | `0.1.0` | `1.0.22` |
+| `fundana/__init__.py` `__version__` | `0.1.0` | `1.0.22` |
+| `deploy/docker/Dockerfile` `ARG BUILD_VERSION` | `0.1.0` | `1.0.22` |
+| `/api/v1/healthz` `code_version` | `0.1.0`（drill 实测） | `1.0.22`（生产实测） |
+
+`tests/test_release_version.py` 6 例交叉校验：semver 格式、`app.yaml`、Dockerfile ARG、README 徽章、CHANGELOG 顶部版本、禁止残留 `0.1.0`。任何一处漏改即失败。
+
+### 22.4 GitHub 规范化
+
+- **Conventional Commits**：本轮 7 个提交全部 `type(scope): imperative`，正文写动机与影响面。
+- **annotated tag**：`v1.0.22` 是仓库首个标签（此前 `git ls-remote --tags` 为空），指向真实发布代码提交 `0e9fdca`，不指向报告提交。
+- **Release**：`gh release create` 生成，`prerelease=true`、`assets=[]`。理由：自然验收 0/3，按 §11 不得冒充稳定/latest；GitHub 对唯一 Release 会自动显示 Latest，所以用 prerelease 标记，而不是靠正文声明。
+- **README**：九节结构（简介/核心功能/界面展示/快速开始/使用指南/数据与研究方法/架构/维护升级恢复/版本更新），徽章版本 1.0.22；旧手册保留在 `docs/OPERATIONS.md`。
+- **CHANGELOG**：倒序 `[1.0.22] → [1.0.21]`，`[Unreleased]` 已被 1.0.21 吸收；注明 `fundana:1.0.20` 是未打 tag 的中间镜像。
+- **Actions**：`.github/workflows/` 为空，本轮未调用任何 workflow。
+- **不上传**：备份、完整数据集、密钥、内部 IP、审计 ZIP 均未进入 Release 或 Git。
+
+### 22.5 部署与生产验证（1.0.21 → 1.0.22）
+
+| 步骤 | 时刻 | 结果 |
+| --- | --- | --- |
+| 预检 `python -m fundana migrate` | 16:44 | `{"risk":"none","pending":[]}`，低风险变更不需要新恢复点 |
+| 切 api 到 1.0.22 | 16:51 | `recreated` → healthz 200，`code_version 1.0.22`，`tables 82` |
+| 切 scheduler | 16:51 | **首次用 `compose start` 失败**：容器沿用旧镜像 1.0.21；改 `up -d --no-deps --force-recreate` 后为 1.0.22，`next run 21:30` |
+| 生产验证 | 16:57 | `/api/v1/rankings?board=bond_stable` total 33、`nav_as_of 2026-12-10`，前 5 行 `buyable_label=可申购`、`buyable_as_of=2026-12-11` |
+| 截图取证 | 16:56 | 24 张桌面/移动截图，全部在 1.0.22 上重拍 |
+
+> `docker compose start` 不会替换镜像，这是本轮新发现的运维缺陷（F-89）：升级脚本必须用 `up -d --force-recreate`，已写入 Release 说明与 `docs/OPERATIONS.md`。
+
+### 22.6 0064 恢复演练（1.0.21 镜像 + 0064 包）
+
+| 指标 | 值 |
+| --- | --- |
+| 恢复包 | `backups/20261211T1535-stage613-drill/20261211T153326-stage613-drill`（schema 0064 / gen 100） |
+| 恢复耗时 | `restore_s = 1124.6`（其中 db_copy 960.5） |
+| 恢复内容 | report_files 9,311；raw_files 3,929（134,109,147B）；startable=true；problems=[] |
+| 起 API | 需 `--user 0` 修正 10001 属主；`restart_to_healthy_ms = 4724` |
+| 语义核对 | 6 项全过：healthz 82 表 / coverage 状态 / datasets 10 项 / publications/current / rankings 33 + buyable / funds/472007 指标 |
+| `verify --db` | ok=true；files.problems=0；db{gen 100, 19d13f5a…, committed, nav/metric 12-10} |
+| 清理 | 演练容器与卷已删除（`fundana-drill-api`、`fundana-var-drill`、`fundana-reports-drill`） |
+
+证据：`audit/2026-12-api-audit/stage613/drill_api_semantics.json`、`drill_verify_db.json`。
+
+### 22.7 覆盖与日期语义
+
+| 指标 | 值 | 说明 |
+| --- | --- | --- |
+| 政策模式 | `active_pilot`（`coverage-policy-2026.12.1`） | 97% 到期 / 88% 全量双门 |
+| 到期口径 | **7,720 / 7,932 = 97.33%** | `qualified=true`，`due_pass=true` |
+| 全量口径 | **88.88%**（7,770 / 8,742） | `full_pass=true`（阈值 88%） |
+| 未验证到期 | 212 只（其中 unknown_schedule 83，其 due 覆盖仅 3/83） | 门禁允许但必须披露 |
+| 覆盖证据 | gen100 返回 `unverified / coverage_evidence_missing`；`publication_assessment` 表为空 | 上下文建于 0064 前，不得静默合格 |
+| 旧读数 92.20% | **作废**：分母 8,373 不对应任何现有集合 | §15 第 2 条 |
+| 指标 end_date | 12-10：54,299；12-04：3,374；12-09：518；12-08：182 | 12-04 残留为合法 PIT 快照 |
+| 净值行数 | 12-07 7,819 / 12-08 7,835 / 12-09 7,821 / 12-10 7,770 | — |
+
+按类别（gen100 `pools_json.coverage_policy.by_class`）：daily 7,818（due_covered 7,698）、irregular 26（19）、unknown_schedule 83（3）、weekly 455（due 5，carryover 5，covered 0）、lifecycle_pending 360（due 0，no_series 305）。到期分母 7,932 = 7,818 + 26 + 83 + 5，与 sum 校验一致。
+
+### 22.8 前瞻与生命周期
+
+| 项 | 值 |
+| --- | --- |
+| `forward_observation` 总行 | 201,192（2,875 只基金） |
+| matured | **22,903**（全部 30 天口径） |
+| not_ready | 30d 27,395 / 90d 50,298 / 180d 50,298 / 365d 50,298 |
+| 表结构限制 | 无逐行历史版本，状态原地更新；`24,581` 是 due_only 修复前读数（§15 第 6 条） |
+| 生命周期分布 | ACTIVE/NOT_DUE/AVAILABLE 7,972；TERMINATED 494；UNKNOWN/AVAILABLE 372；UNKNOWN/NOT_CHECKED 314；NO_VENDOR_NAV_SERIES 40；ACTIVE/DUE 20；ACTIVE/UNKNOWN 3 |
+| 2027-01-07 悬崖 | 224 只 not_before 到期；届时到期分母升至约 8,156，97% 需 7,912 只覆盖（当前 7,720） |
+
+### 22.9 持仓与公司行为
+
+| 项 | 值 |
+| --- | --- |
+| 2026Q3 持仓 | **110,490 行 / 7,897 只**（修复前 147,513） |
+| 行数下降来源 | 两批重采（1,207 + 1,220 只）按 `td` 序号错列后的覆盖写回，**不是删除合法持仓** |
+| `pct_nav <= 0` | 2,265 行（报告期占位），保留在库、排除出权重统计 |
+| `pct_nav > 100` | **5 行残留**：008659 105.24、010502 105.19、016314/016315 125.54、020351 102.20（待清洗，F-90） |
+| 公告级分红证据 | `dividend_evidence_v2.json`：15 只 / 25 条 / **20 条公告级**；PDF 复用 49、sha256 49 个、唯一 21；供应商一致 20、不一致 0 |
+| 单位政策 | 公告原文「元/10 份」→ `per_share = per_10 / 10`，**禁止二次除 10**；`per_share_recalc_all_ok=true` |
+| 库内事件表 | dividend VENDOR_CONSISTENT 506 / DERIVED_SERIES 163 / CONFLICT 2；split DERIVED 29 / VENDOR_DECLARED 1；来源全部 `em_pzd` |
+
+### 22.10 备份、恢复点与删除登记
+
+| 项 | 值 |
+| --- | --- |
+| 备份包 | 8 个外层目录 / **70,000,915,922B（66G）** |
+| 当前可恢复能力 | `20261211T134800-pre-1.0.19`（schema 0064 / gen 100 / protected / 含 raw）+ 当日演练通过的 0064 包 |
+| 台账 `recovery_point` | 仅 2 条，且 `schema_version` / `generation` **仍为 NULL**（F-88 未闭环） |
+| Stage 6.12 删除 | `prod-pre102`（曾 PROTECTED 且含 raw）、`prod-pre103`、`prod-pre104` —— **不可恢复**，删除时台账尚未建立，未留记录 |
+| 历史陈述 | Stage 6.12 报告「PROTECTED 全保留」为不实陈述，本轮如实登记，不做补救性改写 |
+
+### 22.11 UI 证据包（stage613 重建）
+
+| 项 | 值 |
+| --- | --- |
+| ZIP | `ui_screenshots_stage613.zip`，2,385,949B，29 条目（24 PNG + 5 元数据） |
+| 元数据 | `README.md`、`screenshot_index.json`、`route_inventory.json`、`feature_entry_matrix.json`、`user_journeys.json` |
+| 每张图字段 | 路径、路由、视口、feature_ids、git_sha、image_id、app_version、publication、data_as_of、environment、fixture_or_real、采集时间 |
+| 覆盖 | 16 个路由（桌面）+ 5 个移动视口 + 3 个交互态（状态栏展开、榜单列切换、详情风险标签） |
+| 采集环境 | 生产容器对外前端 `http://127.0.0.1:8091/`（LAN 192.168.0.151:8091），真实生产数据 |
+| 对照旧包缺陷 | Stage 6.12 的 89 项中 79 张 `feature_ids` 为空、归档路径 0/89 直接匹配、deployed 仅 10 张 |
+
+### 22.12 §15 十七条矛盾核对
+
+| # | 原陈述 | 源数据 | 结论 | 处理 |
+| --- | --- | --- | --- | --- |
+| 1 | Stage6.12「10 只公告金额匹配」 | stage612 JSON 写 announcement_level_count=0 / missing 15 / 全 null | **矛盾成立** | 生成器只写 fcode/name；用 dividend_evidence_v2 重建 20 条公告级；stage612 段标 SUPERSEDED 并保留原样 |
+| 2 | F-78 旧 92.20% 与同日 97.33%；「四种状态」 | pools by_class + coverage_evidence 常量 | 部分成立 | 92.20% 分母不可复现→作废；97.33% 可复现；状态常量实为五种，报告写四种是错，已改 |
+| 3 | 7,720/7,932 与「排除 221 = 100.12%」 | pools 分区 | 数学错误成立 | 97.33% 成立；100.12% 是分母被缩小的错误情景，禁止引用；354/314/224/221 已界定 |
+| 4 | 概览 12-04、榜单 12-10、JSON 12-10 | `api/server.py::_overview` 旧 effective_date | 缺陷成立且已修 | 概览改用 publication.metric_as_of，1.0.21 起状态栏与 datasets 均 12-10 |
+| 5 | 三段历史 EW 是真实冻结策略前瞻 | shadow_cohort | 表述错误 | 三段为事后重建等权曲线；W1 为正（+0.5894%），54 点为日频重算，不得断言三段均负 |
+| 6 | 前瞻计数 24,581 | forward_observation | 陈旧读数 | 当前 matured 22,903（仅 30d）；表无逐行版本，状态原地更新 |
+| 7 | Q3 147,513/110,490/108,225，37,023 消失 | fund_holding_bond | 成立但有解释 | 重采覆盖写回，非删合法持仓；2,265 条占位保留在库；108,225 为再扣非正权重口径 |
+| 8 | 326 抽样 8 冲突即合同级分类冲突 | fund_style / fund_profile | 夸大 | 8 个基于持仓名称/波动代理；472007 复核为代理误判；合同级证据仍缺 |
+| 9 | L8R 9 解除/2 仍拦/7 新增 | screen_decision | 口径错误 | gen100 冻结 L8R=11；9/2/7 是 shadow 重算，集合不同 |
+| 10 | PROTECTED 备份全部保留 | backups/ + recovery_point | 不实 | 删除 prod-pre102/103/104（pre102 曾 PROTECTED 含 raw）不可恢复，已如实登记 |
+| 11 | resource baseline 与 after 同值但 delta≠0 | stage612.resource_cleanup | 仪表缺陷 | baseline 实为收尾快照；本轮无开工基线，登记未测，下一轮开工先记录 |
+| 12 | manifest_facts 已读 db 子对象、0064 恢复完成 | recovery_point 表 | 部分为真 | 恢复演练已完成；台账 schema/generation 仍 NULL，未回填（F-88） |
+| 13 | 89 张截图覆盖最终版本、feature_ids 完整 | stage612 zip | 不实 | 79 张 feature_ids 空、0/89 路径匹配、deployed 仅 10 张；stage613 重建 24 张 + 16 路由 + 5 元数据 |
+| 14 | 27 功能有入口即可用 | UI 矩阵 | 夸大 | 19 working / 4 research_only / 3 未测 / 1 partial；CSV 导出与报告下载为浏览器端生成 |
+| 15 | 1.0.19 已推送即 tag/release 存在 | git ls-remote / gh release list | 缺失成立 | 原零 tag 零 release；本轮建 v1.0.22（annotated）+ prerelease |
+| 16 | 测试/缺陷数量 | unittest 输出与矩阵 | 按结构重算 | 宿主与镜像均 1,600 tests（skipped 12）；矩阵计数按结构汇总 |
+| 17 | 报告头部 stage/时间/环境、自然窗口 | audit_report 头与 run 表 | 已更新 | 头部改 stage613/1.0.22/2026-12-11 17:40；自然窗口自 16:51 起算 0/3；历史失败保留 |
+
+### 22.13 三十三项判定
+
+| # | 判定项 | 结论 | 依据 |
+| --- | --- | --- | --- |
+| 1 | Return Reconstruction | PASS | 365 天口径 8,304 daily_growth + 47 accum_proxy + 1 price_proxy；代理不进评分 |
+| 2 | Risk Metric Accuracy | PASS | 150 只样本 annual/vol/mdd 零漂移；sortino 按 mar_per 重算 + 对称截断 |
+| 3 | Risk Score Scientific Validity | RESEARCH_ONLY | cap 命中 21.4%；bond_short 63.3% 成员 sortino 为常数，区分度不足 |
+| 4 | Fundamental Risk Coverage | PARTIAL | 持仓覆盖 7,897 只，残留 5 条 pct_nav>100 与 2,265 条占位权重 |
+| 5 | Fund Classification | INSUFFICIENT | 合同级分类证据仍缺，8 处冲突为代理推断 |
+| 6 | Share-class Integrity | PASS | 5,313 家族 / 9,215 成员，份额折叠生效 |
+| 7 | Holding Cost Accuracy | PARTIAL | 赎回费六档可判 81.5%，1,583 只无天数档位仍 unknown |
+| 8 | Board Scientific Validity | PARTIAL | 八榜 267 条；core10 ⊄ core 仍有 1 只 |
+| 9 | Decision-chain Reproducibility | PASS | screen_decision 逐层可回放，阈值证据落库 |
+| 10 | Strategy Predictive Evidence | INSUFFICIENT | IC −0.0190，CI 跨 0，DSR null，n_trials 14 |
+| 11 | Forward Observation Integrity | PASS | 22,903 成熟观察均有后续净值；无逐行历史为设计限制 |
+| 12 | Coverage Policy | ACTIVE_PILOT | 到期 97.33% / 全量 88.88%，qualified=true，证据 unverified |
+| 13 | PIT Integrity | PARTIAL | 发布冻结 as_of，但 3,374 行指标 end_date 仍 12-04 |
+| 14 | Source Automation | PARTIAL | DJ 可补历史空洞、TX 关闭、EID 仅复核 |
+| 15 | Production Safety | PARTIAL | 守卫覆盖 10 类写入，但台账字段 NULL，非迁移写入仍靠纪律 |
+| 16 | Natural Acceptance | PENDING | 1.0.22 自 16:51 起算 0/3 |
+| 17 | Production Deployment | DEPLOYED | 1.0.22 双容器 healthy，healthz 1.0.22 |
+| 18 | Git | COMMITTED_PUSHED | HEAD 0e9fdca 与远端 main 一致 |
+| 19 | Resource Governance | PASS | 镜像 38（10.44GB），fundana 2 标签，宿主 429G 可用 |
+| 20 | Corporate Action Evidence | PARTIAL | 20 条公告级 + 21 个 PDF sha；库内 2 条 CONFLICT 未闭环 |
+| 21 | Holdings Data Integrity | PARTIAL | 错列已修，残留 5 条 >100% 与 2,265 条占位 |
+| 22 | L8R Risk Gate Validity | PASS | gen100 冻结 11 只，shadow 不混用 |
+| 23 | Actual Forward Research Results | INSUFFICIENT | 30 天组合 −0.09%，随机分位 0.07–0.12 |
+| 24 | Same-day Publication Idempotency | PARTIAL | gen98/99/100 同日三发，签名去重有效但日期证据未冻结 |
+| 25 | Publication Date & Coverage Integrity | PARTIAL | 日期一致；覆盖证据 unverified |
+| 26 | UI/UX Consistency | PASS | 16 路由一致，状态栏四项与 API 一致 |
+| 27 | User-facing Feature Entry Coverage | PARTIAL | 19 working / 4 research_only / 3 未测 / 1 partial |
+| 28 | User Journey & Responsive Integrity | PASS | 6 条旅程通过，移动端无横向溢出 |
+| 29 | UI Screenshot Evidence | PASS | 24 张 + 5 元数据，16 路由覆盖 |
+| 30 | Resource Cleanup & Backup Retention | PARTIAL | 删 3 旧标签 + 清理 profile；备份 8 包 66G，历史 PROTECTED 已丢 |
+| 31 | Git Commit Hygiene | PASS | Conventional Commits，7 个提交全部合规 |
+| 32 | Version/Tag/GitHub Release Consistency | PASS | tag v1.0.22 → 0e9fdca；release prerelease；镜像 revision 一致 |
+| 33 | README & CHANGELOG Accuracy | PASS | 九节结构、徽章、CHANGELOG 三档一致 |
+
+计数：**PASS 13 / PARTIAL 12 / INSUFFICIENT 3 / RESEARCH_ONLY 1 / ACTIVE_PILOT 1 / PENDING 1 / DEPLOYED 1 / COMMITTED_PUSHED 1 = 33**。
+
+### 22.14 资源（收尾实测）
+
+| 项 | 值 |
+| --- | --- |
+| 镜像 | 38 个 / 10.44GB；fundana 仅 `1.0.22`（当前）+ `1.0.21`（回滚），已删 1.0.18/1.0.19/1.0.20 |
+| 容器 | 10 个（运行 6 个，其中本项目 api + scheduler） |
+| 卷 | 64 个（活跃 5 个，本项目 `fundana-var`、`fundana-reports`） |
+| 构建缓存 | 28GB（可回收 426.7MB）；共享 builder，未执行全局 prune |
+| 宿主磁盘 | 953G 总 / 525G 已用 / **429G 可用**（56%） |
+| 备份 | 66G（8 包）；`audit/2026-12-api-audit/stage613` 11MB；UI 包 2.3MB |
+| 未测项 | 开工基线缺失（§15 第 11 条），本轮 delta 不可信 |
+
+### 22.15 本轮教训
+
+1. **`docker compose start` 不换镜像**：容器保持创建时的镜像，升级必须 `up -d --force-recreate`（F-89）。已验证 api 与 scheduler 各自都要 recreate。
+2. **生成链比结论更值得审**：公告段之所以全 null，是补丁脚本只填代码与名称；报告正文却按「10 只匹配」叙述。凡「报告说 X、JSON 说 Y」，一律先读 JSON 与证据文件，再改报告。
+3. **台账字段要写入时就填满**：`recovery_point` 建了表但 schema/generation 留 NULL，导致「有没有恢复点」这件事仍然只能靠 manifest 反推。
+4. **截图证据的元数据是主体**：89 张无 feature_ids 的图等于没有证据链；本轮的 5 份元数据文件才是可核对的部分。
+5. **Release 的语义要用平台能力表达**：自然验收未完成时用 prerelease，而不是在正文写一句「非稳定版」——后者不会被 GitHub 的 Latest 逻辑识别。
+
+---

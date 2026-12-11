@@ -746,3 +746,85 @@ rc13 **没有** F-37 的 eligible 分母修正：12-09 当日覆盖 7,710 / 8,74
 - 宿主：**1,570 tests / 12 skipped / OK / 181.1s**。
 - 镜像 fundana:1.0.19：**1,570 / 12 / OK / 200.5s**。
 - 本轮新增：`tests/test_stage612.py`（30 例：覆盖证据四状态、commit 三态、ManifestFacts 6 例、retention 计划、guard 分级）。
+
+---
+
+## 25. Stage 6.13 生产验收记录（2026-12-11 15:05 → 17:40 +08:00）
+
+### 25.1 变更清单
+
+| 项 | 内容 | 时刻 |
+| --- | --- | --- |
+| 代码 | 7 个提交 `9916662`…`0e9fdca`（datasets / coverage / guards / ui / readme / buyable / version） | 15:05–16:34 |
+| 镜像 | `fundana:1.0.21` → `fundana:1.0.22`（`sha256:2404fe12…`，GIT_SHA `0e9fdca`） | 16:39 构建完成 |
+| Tag / Release | `v1.0.22`（annotated，对象 `6a73a72c…`）+ GitHub Release **prerelease**、0 资产 | 16:45 / 16:47 |
+| 部署 | `.env` 切 1.0.22 → api `--force-recreate` → scheduler 二次 `--force-recreate` | 16:51 |
+| 迁移 | 无（`fundana migrate` 预检 `risk none`、`pending []`） | 16:44 |
+
+### 25.2 部署前后状态
+
+| 项 | before（1.0.21） | after（1.0.22） |
+| --- | --- | --- |
+| healthz `code_version` | `0.1.0`（更早镜像）；1.0.21 起为 `1.0.21` | **`1.0.22`**，`tables 82`，`status ok` |
+| 容器 | api + scheduler 1.0.21 healthy | api + scheduler 均 1.0.22 healthy |
+| schema / generation | 0064 / 100 | 0064 / **100（未变）** |
+| nav / metric | 2026-12-10 / 2026-12-10 | 同（未发布） |
+| 榜单 | bond_stable 33 行，`可申购` 列全 null | 33 行，前 5 行 `可申购`、`buyable_as_of 2026-12-11` |
+| 覆盖 | `/coverage/status` unverified | 同（未伪造） |
+
+### 25.3 生产验证命令与结果
+
+| 检查 | 结果 |
+| --- | --- |
+| `curl /api/v1/healthz` | ok / 82 表 / `1.0.22` |
+| `curl /api/v1/rankings?board=bond_stable` | total 33、`nav_as_of 2026-12-10`、`buyable_state confirmed_yes` ×5 |
+| `curl /api/v1/funds/472007` | `buyable_state confirmed_yes`、annual_dec 0.029136、mdd 0.0014995 |
+| `curl /api/v1/meta/datasets` | 10 项，`as_of` 覆盖净值/指标/池/运行/报告/覆盖/持仓/费率/前瞻 |
+| `curl /api/v1/coverage/status` | gen100 / `unverified` / `coverage_evidence_missing` |
+| 前端 | `http://127.0.0.1:8091/` 200；24 张截图全部在 1.0.22 上重拍 |
+
+### 25.4 0064 恢复演练（本轮完成）
+
+| 项 | 结果 |
+| --- | --- |
+| 恢复包 | `backups/20261211T1535-stage613-drill/20261211T153326-stage613-drill`（schema 0064 / gen 100） |
+| 耗时 | `restore_s 1124.6`（db_copy 960.5 / reports 3.6 / raw 1.4） |
+| 内容 | report_files 9,311；raw_files 3,929（134,109,147B） |
+| 启动 | healthz 200；`restart_to_healthy_ms 4724`；需 `--user 0` 修属主 |
+| 语义 | 6 项全过（82 表 / 覆盖 / 数据集 / publication / 榜单+buyable / 单基金指标） |
+| verify | `--db` ok；files.problems 0；gen 100、`19d13f5a…`、nav/metric 12-10 |
+| 清理 | 演练容器与卷已删；脚本保留在 `stage613/` |
+
+### 25.5 自然验收计数
+
+- **1.0.22 从 2026-12-11 16:51 起算，当前 0/3**；12-11 21:30 为第 1 个窗口，12-12/12-13 周末不计。
+- 政策试点 ACTIVE_PILOT **0/5**：仍需连续 5 个真实日满足 88/97 双门并带冻结证据。
+- 本轮**未产生新 publication**：generation 仍 100。
+- 1.0.19（14:22 起算）的计数随版本替换作废，不累计。
+
+### 25.6 资源（收尾实测）
+
+| 项 | 值 |
+| --- | --- |
+| 宿主磁盘 | 953G 总 / 525G 用 / **429G 可用** |
+| 镜像 | 38 个 / 10.44GB；fundana 仅 1.0.22（当前）+ 1.0.21（回滚） |
+| 容器 | 10（运行 6；本项目 api + scheduler） |
+| 卷 | 64（活跃 5；本项目 fundana-var / fundana-reports） |
+| 备份 | 8 包 / 70,000,915,922B（66G） |
+| 构建缓存 | 28GB（未全局 prune） |
+| 开工基线 | **未记录**，本轮 delta 不可信（§15 第 11 条） |
+
+### 25.7 回归
+
+- 宿主：**1,600 tests / 12 skipped / OK / 182.8s**。
+- 镜像 1.0.22：**1,600 / 12 / OK / 193.8s**。
+- 本轮新增：`tests/test_release_version.py` 6 例、`tests/test_stage613.py`（datasets / coverage 五分类 / guard_write）、`tests/test_stage612.py` 由 30 例扩到含 `_attach_buyable` 3 例。
+
+### 25.8 事故与偏差
+
+| 项 | 内容 |
+| --- | --- |
+| `compose start` 沿用旧镜像 | scheduler 首次启动仍 1.0.21（`up -d` 未生效），二次 `--force-recreate` 修正；记为 F-89，写入 Release 与 `docs/OPERATIONS.md` |
+| Release 的 Latest 标识 | `--latest=false` 对唯一 Release 无效，改用 `--prerelease` 才符合「非稳定版」语义 |
+| 报告生成链 | `stage612.corporate_actions_announcement` 全 null 而正文写「10 只匹配」，本轮标 SUPERSEDED 并用公告级证据重建 20 条 |
+| 历史备份 | `prod-pre102/103/104` 已删且不可恢复，如实登记为不可追溯 |
