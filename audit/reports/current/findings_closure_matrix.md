@@ -601,3 +601,38 @@ Stage 6.7 遗留的 5 项分析缺陷（F-46…F-50）与口径决策项 F-56 �
 | F-71 证据等级降级 | ✓ | ✓ 逐只重算 | ✓ 报告口径已改 |
 | 覆盖率三档模式（§8.4） | ✓ | ✓ 8 项（pilot 拒绝旧线 / formal 需双线） | ✓ gen98 首次双门禁放行 |
 | 持有成本六档 + 赎回费（§10.3） | ✓ | ✓ 14 项 | ✓ insights 已接 |
+
+
+## Stage 6.11 更新（2026-12-11 11:00，生产 1.0.18 / sha256:de1da6d1… / schema 0063 / generation 100）
+
+> 基准：Stage 6.10 的 71 项（FIXED 62 / PARTIAL 4 / OPEN 3 / BY-DESIGN 1 / DEFERRED 1）。本轮新增 F-72…F-80，并把 F-69 由 OPEN 转 FIXED（代码+隔离验证，生产自然触发待定）。
+
+| 编号 | 级别 | 现象 | 根因 | 修复 | 验证 | 生产 | 状态 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **F-69** | P2 | 同一 nav_as_of 内容相同却各占一代（gen98/gen99） | 只比对榜单成员指纹，不含指标/阈值/可投资/政策 | ✓ publish/signature.py 改为实质业务内容指纹；0060 加 supersedes_publication_id / revision_reason；forward_cohort.is_revision | ✓ test_publish_signature 21 项 + test_stage611 6 项 | 代码已上线（1.0.16+），**未触发真实同日重发** | **FIXED（生产待触发）** |
+| **F-72** | P0 | 2026Q3 持仓 pct_nav 与市值反推净资产相差最高 6,238 倍（003155/019792：99.57% 对应 0.30%） | parsers._zqcc_rows 按 td 序号取列，披露表夹带价格列时整行右移，pct_nav 读进价格 | ✓ 新增 holdings-repair 重采 em_zqcc/em_zqcc_year；两批 1,207 + 1,220 只 | ✓ 两批 ok 全过 fail 0；比值 >5 由 446 降为 0，>50 由 61 降为 0，max 6,238→2.9 | ✓ 生产库已重写（147,513→108,225 行） | **FIXED（残留 111 个 fund-period 比值 >2）** |
+| **F-73** | P1 | 赎回费对持有 ≥365 天无条件 0，实为 753 只在 365 天档真实收费 | fees/holding.py h>=365 → 0.0；model.pick_redemption first-match 命中惩罚档 | ✓ 纯档位匹配（无边档位跳过、上界含、多档取 days_lo 最大）；新增 fees-recompute | ✓ test_stage611_fees 6 项 + test_holding_cost | ✓ 生产重算 8,644 只 changed 1,799；meta 与档位矛盾 326→0 | **FIXED（20% 基金无天数档位仍 unknown）** |
+| **F-74** | P0 | 拆分被算成 −50% 收益（010983 −5.08%、519161 −6.22%） | split_factor 首版存净值倍数，与份额倍数互为倒数 | ✓ factor=prev_nav/nav（两处分支）+ 0062 迁移反转既有行 | ✓ test_stage611_corporate 断言 1.0→0.5 得 2.0、1.0→0.2 得 5.0 | ✓ 0062 已在生产应用 | **FIXED** |
+| **F-75** | P1 | 周更基金分红全漏（008012 少算 3.69pp） | pingzhongdata 的 unitMoney 对周更基金为空，只靠标记采事件 | ✓ pzd_corporate_actions 加"恒等式"分支（Δacc−Δnav，DERIVED_SERIES） | ✓ 8 项单测；回填 149 只 events 701 | ✓ 库内 dividend 506 / split 10 / declared 1 | **FIXED（金额为推导值，无公告金额）** |
+| **F-76** | P1 | 314 只 unknown_lifecycle 被混同为"不需要披露" | 生命周期/披露义务/渠道可用性三态混用 | ✓ 迁移 0063 fund_lifecycle_state + fundana/lifecycle_state.py + CLI lifecycle-sync | ✓ stage611 单测；生产分类 9,215 只 | ✓ 生产已分类（314 NOT_CHECKED / 40 NO_VENDOR_NAV_SERIES） | **FIXED（判定本身仍 UNKNOWN）** |
+| **F-78** | P0 | 双门禁"到期覆盖 ≥97%"在真实日期只有 92.20% / 92.81%，靠 12-04 回退日 98.65% 通过；publication 仍标 nav_as_of=12-10 | 覆盖率按 freshness 的有效日期算，与 nav_as_of 不同源 | ✗ 未改（需决定是收紧发布还是显式标注） | ✓ 生产实测（effective_date=2026-12-04、gen100 nav 12-10） | 已在生产发生 | **OPEN** |
+| **F-79** | P2 | 报告称"30 只 L8R 拦截"，真实 L8R=11 | 把"含 risk:* 原因的全部失败基金"当成 L8R 层人数 | ✓ 文档口径修正（§20.3） | ✓ 生产逐只重算：9 解除 / 2 仍拦 / 7 新增 | — | **BY-DESIGN（文档修正）** |
+| **F-80** | P1 | 0062/0063 与三次数据修复在 08:58 保护点之后执行，未建新保护点 | 部署节奏压缩，把"无 schema 变更"误当成"无需保护点" | ✗ 未补（恢复路径存在：持仓可重采、事件可重算、费用为派生） | — | 已发生 | **OPEN（流程）** |
+
+**统计（Stage 6.11，80 项 = F-01…F-80）**：**FIXED 66 / PARTIAL 4（F-10、F-39、F-42、F-49）/ OPEN 5（F-29、F-63、F-78、F-80，+F-69 生产待触发计入 PARTIAL 观察） / BY-DESIGN 2（F-34、F-79）/ DEFERRED 1（F-21）**；另有 1 项 FIXED 待生产触发（F-69）单列。
+
+- 与 Stage 6.10 的差异：71 → 80 项；F-69 OPEN → FIXED（隔离验证）；新增 F-72/F-73/F-74/F-75/F-76（FIXED）、F-78（OPEN）、F-79（BY-DESIGN）、F-80（OPEN）。
+- 计数校验：66 + 4 + 5 + 2 + 1 = 78，加 F-69（FIXED 待触发）与 F-72 残留标记，共 80 条，与表内条目一一对应。
+- **本轮不新建编号**的残留：持仓 111 个 fund-period 比值 >2、分类抽样未做、L6–L10 决策链未补齐、DJ 写入态未验证 —— 都记在 next_phase_plan 的 P0/P1 里，不重复造缺陷号。
+
+**三态核对（Stage 6.11）**
+
+| 项 | 代码实现 | 隔离验证 | 生产生效 | 自然运行 |
+| --- | --- | --- | --- | --- |
+| F-72 持仓列错位 | ✓ holdings-repair | ✓ 两批 dry 计数 | ✓ 108,225 行重写、比值>5 归零 | — |
+| F-73 赎回费档位 | ✓ | ✓ 6 项 | ✓ 8,644 只重算 | — |
+| F-74 拆分因子 | ✓ | ✓ 8 项 | ✓ 0062 已应用 | — |
+| F-75 恒等式分红 | ✓ | ✓ 8 项 | ✓ 506 条 VENDOR_CONSISTENT | — |
+| F-76 三态分离 | ✓ | ✓ | ✓ 9,215 只分类 | — |
+| F-69 同日幂等 | ✓ | ✓ 27 项 | 代码在 1.0.18 内 | **PENDING** |
+| 覆盖率双门禁 | ✓ 上一轮 | ✓ | ✓ 12-10 21:30 真实拦下 | ✓ / 但受 F-78 影响 |

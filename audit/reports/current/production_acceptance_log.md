@@ -615,3 +615,58 @@ rc13 **没有** F-37 的 eligible 分母修正：12-09 当日覆盖 7,710 / 8,74
 **没有迁移、没有重发布**：1.0.14 与 1.0.15 均无 schema 变更（仍是 0059），故未新建保护点；最近保护点仍为 `backups/20261210T220640-pre-1.0.11`（8,662,817,855B，verify ok）。
 
 **自然调度验收**：1.0.15 是今晚最终运行版本。2026-12-10 的三个 run（21:30 skipped、23:08 manual、23:20 manual）都不计入；12-11 07:30 为第 1 个观察窗口。当前 **0/3**（政策试点 0/5）。
+
+
+---
+
+## 23. Stage 6.11 生产运行与部署记录（2026-12-11 08:11 → 11:05）
+
+### 23.1 自然窗口（1.0.15 上的真实触发）
+
+| 时刻 | run_id | 镜像 | 结果 | 关键字段 |
+| --- | --- | --- | --- | --- |
+| 2026-12-10 21:30:01 | 20261210T213001-daily-d4c52e | 1.0.15 | **skipped** | reason=coverage_below_publish_threshold；candidate 88.64%、eligible 92.38%、blocked_by=["due_coverage_below_97"]、published_nav_as_of 12-09 |
+| 2026-12-11 07:30:00 | 20261211T073000-daily-62d1fd | 1.0.15 | **success**（trigger=auto） | nav 12-10、pub 19d13f5a / gen100；freshness.nav.effective_date=2026-12-04（95.09%）、max_coverage 88.88%、universe 8,742 |
+| 2026-12-11 07:37:40 | 20261211T073740-fuse-65b5b9 | 1.0.15 | success | notes=daily |
+| 2026-12-11 07:38:02 | 20261211T073802-screen-2e8975 | 1.0.15 | success | L8R=11，到达 L8+ 共 215 |
+| 2026-12-11 07:38:46 | 20261211T073846-maintenance-890afe | 1.0.15 | success | tasks=profile,fee,manager |
+
+21:30 的 skip 是**新双门禁在真实日期上生效**的证据（不是旧 90% 门禁）；07:30 的 success 是**靠 12-04 回退日**放行 —— 两者合起来说明 F-78（覆盖率与 nav_as_of 不同源）必须在下一阶段裁决。
+
+### 23.2 手工运行（不计入自然验收）
+
+| 时刻 | run_id | 内容 |
+| --- | --- | --- |
+| 12-10 23:08 / 23:20 | 20261210T230800-daily-0464e5 / 20261210T232038-daily-de29ef | 两次 daily（force=False、trigger=manual）→ gen98 / gen99，nav 均 12-10，实质内容相同（F-69 样本） |
+| 12-10 23:28:35 / 23:28:47 | 172067 / 8a589e | nav-fuse DJ **dry_run**，10 只、inserted 40、skipped 8,921、conflicts 0 |
+| 12-11 09:32:45 | 20261211T093245-holdings-repair-577319 | 持仓重采批 1：1,207 只、ok 1207、rows 47,248 |
+| 12-11 09:47:08 | 20261211T094708-holdings-repair-0ff40e | 持仓重采批 2：1,220 只、ok 1220、rows 70,304 |
+| 12-11 10:02:29 | 20261211T100229-corporate-actions-9e6009 | 事件回填首轮：149 只、events 519 |
+| 12-11 10:17:10 | 20261211T101710-corporate-actions-e4b0d7 | 事件回填二轮（恒等式分支）：events 701、inserted 182 |
+| 12-11 10:08:31 / 10:09:21 | fees-recompute ×2 | 8,644 只重算赎回费派生字段 |
+| 12-11 10:27:37 / 10:28:18 | lifecycle-sync fa47cb / 87be37 | **两次失败**（列名不符 / 输出路径权限），进程退出前无数据写入 → 已标 abandoned 并写 abandon_reason |
+
+### 23.3 部署与迁移
+
+| 时刻 | 动作 | 证据 |
+| --- | --- | --- |
+| 08:58–09:30 | 保护点 backups/pre1016-holdings/20261211T085850-pre-1.0.16-holdings-repair：valid、quick_check ok、nav_rows 10,460,360、含 reports+raw、PROTECTED（标签 pre-1.0.16-holdings-repair） | verify 输出 |
+| 09:0x | 1.0.17 部署（sha256:245c9a0c…），迁移 0060_publish_revision + 0061_corporate_action，表 77→79 | bootstrap --migrate 输出 |
+| 10:20 | 0062_split_factor_shares 应用（split_factor 反转为份额倍数） | db.migrate 返回 ["0062_split_factor_shares.sql"] |
+| 10:26 | 0063_fund_lifecycle 应用（新表 fund_lifecycle_state），表 82 | db.migrate 返回 ["0063_fund_lifecycle.sql"] |
+| 10:45 | **1.0.18 部署**（sha256:de1da6d1f3d91cfb8f44f8da761ba0b32fb88fa1314527606095f769cd851a41，GIT_SHA 6155e5d）；api/scheduler 双双 healthy | docker ps |
+| 10:47 | 生产状态核对：generation 100、schema_migration 63 条、表 82 | 只读探针 |
+
+**流程偏差（记入 F-80）**：0062/0063 与三次数据修复都在 08:58 保护点之后执行，没有新建保护点。恢复路径存在（持仓可重采、事件可从 raw/pingzhongdata 重算、费用为纯派生），但违反 AGENTS.md §9 的"重大数据修改前先建匹配保护点"。
+
+### 23.4 自然验收计数
+
+- 1.0.18 从 **2026-12-11 10:45** 起算，当前 **0/3**（12-11 21:30 为第 1 个观察窗口；12-12/12-13 周末不计）。
+- 政策试点（ACTIVE_PILOT）**0/5**：12-10 21:30 skipped 不计，12-11 07:30 是 1.0.15 且靠回退日放行，不计。
+- 12-11 07:30 的 gen100 与 12-10 的 gen98/gen99 都**不是** 1.0.18 自然运行。
+
+### 23.5 回归
+
+- 宿主：1,541 tests / 12 skipped / OK / 156.9s。
+- 镜像 fundana:1.0.18：1,541 / 12 / OK / 172.5s。
+- 本轮新增测试文件：test_stage611_fees（6）、test_stage611_corporate（8）、test_refcalc（8）、test_stage611（6）、test_publish_signature 重写（21）。

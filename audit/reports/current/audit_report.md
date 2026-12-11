@@ -14,19 +14,20 @@
 
 ---
 
-## 0.0 current_summary（Stage 6.10，2026-12-10 23:55 +08:00）
+## 0.0 current_summary（Stage 6.11，2026-12-11 11:05 +08:00）
 
 | 项 | 当前值 |
 | --- | --- |
-| 生产版本 | fundana:1.0.15（sha256:b2ccb91a2f20ef1d44abb187b322832bcf81ed69d0f9cab999db1caf46e2e40c） |
-| 代码 | HEAD ffa9984，已推送 github.com/lebond2021/fundana.git，GitHub Actions NOT_USED |
-| Schema / Generation | 0059 / 99（e270edc3de454a448891ddcc634055a1，nav 2026-12-10） |
-| 覆盖率政策 | ACTIVE_PILOT（全量 88% + 到期 97%），已真实放行一次（gen98：88.64% / 97.24%） |
-| 回归 | 宿主 1,497 tests / 12 skipped / OK；镜像同数 |
-| 自然验收 | 0/3（1.0.15 从 2026-12-11 07:30 起算）；政策试点 0/5 |
-| 缺陷 | 71 项：FIXED 62 / PARTIAL 4 / OPEN 3 / BY-DESIGN 1 / DEFERRED 1 |
-| 本轮新增 | F-67 前瞻永不算（已修，生产成熟 24,581 条）、F-68 fuse 计数（已修）、F-69 同日重复发布（OPEN）、F-70 未证实拆分记 0（已修）、F-71 证据等级虚高（已降级） |
-| 未解决的风险 | 2027-01-07 悬崖（224 只 → 到期覆盖 95.64%）、无分红事件源、分类抽样未做、F-63/F-69 |
+| 生产版本 | fundana:1.0.18（sha256:de1da6d1f3d91cfb8f44f8da761ba0b32fb88fa1314527606095f769cd851a41，GIT_SHA 6155e5d，10:45 部署，两容器 healthy） |
+| 代码 | HEAD 6155e5d，已推送 github.com/lebond2021/fundana.git，GitHub Actions NOT_USED |
+| Schema / Generation | 0063（63 条迁移 / 82 表）/ 100（19d13f5a71a5469fa7a93078370b418a，nav 2026-12-10） |
+| 覆盖率政策 | ACTIVE_PILOT：12-10 21:30 真实被 due_coverage_below_97 拦下；12-11 07:30 靠 12-04 回退日放行（F-78） |
+| 回归 | 宿主 1,541 tests / 12 skipped / OK（156.9s）；镜像 1.0.18 同数（172.5s） |
+| 自然验收 | 0/3（1.0.18 从 2026-12-11 10:45 起算）；政策试点 0/5 |
+| 缺陷 | 80 项：FIXED 66 / PARTIAL 4 / OPEN 5 / BY-DESIGN 2 / DEFERRED 1；另 F-69 FIXED 待生产触发 |
+| 本轮新增 | F-72 持仓 pct_nav 列错位（修：2026Q3 147,513→108,225 行，比值>5 归零）、F-73 赎回费默认免费（修）、F-74 split_factor 反向（修+0062）、F-75 周更漏分红（修）、F-76 生命周期三态（修+0063）、F-78 覆盖率与 nav_as_of 不同源（OPEN）、F-79 L8R 口径文档错（改）、F-80 保护点节奏（OPEN） |
+| 关键结论 | 收益/年化口径与独立参考实现一致（0/110 超 0.5pp）；前瞻 30d 各榜均落在同数量随机分布下沿（不合格）；累计净值 = 单位净值 + 累计现金分红（不复利），不是分红再投资收益 |
+| 未解决的风险 | F-78 双门禁靠回退日放行、1,583 只无费用档位、354 只生命周期 UNKNOWN（2027-01-07 分母）、分红金额无公告级证据、策略证据仍不足 |
 
 ## 0. 判定摘要
 
@@ -833,3 +834,221 @@ Stage 6.9 的矩阵暴露过一个问题：**旧 90% 线通过、到期线不足
 - **仍未做（明确写入下一轮）**：F-69 阻断策略（D-71）、2027-01-07 悬崖处置（D-70）、分红事件源（D-72）、分类抽样验证、独立配额逐只影子回放、§14.2 迁移守卫三类反例。
 
 **关于 19 项判定的读法**：PASS 只有 Forward Observation Integrity（真实前瞻恢复成熟）与 Resource Governance 两项；Production Deployment 是「已部署」的事实判定，不是质量判定。其余为 PARTIAL 10 / RESEARCH_ONLY 1 / INSUFFICIENT 2 / ACTIVE_PILOT 1 / PENDING 1 / DEPLOYED 1 / COMMITTED 1。这不是「全面通过」的一轮，是「把虚高证据压回真实、把可修缺陷修掉」的一轮。
+
+
+---
+
+## 20. Stage 6.11 执行记录（2026-12-11 08:11 → 11:00）
+
+> 本轮用户指令 m18076（19 节）。范围：真实总收益与公司行为证据、债券持仓准确性与真实资产风险、生命周期集中到期、已成熟前瞻研究、科学筛选与决策链、份额与持有成本、生产稳定。基准：1.0.15 / schema 0059 / gen99。
+
+### 20.1 生产基线复核（08:15，只读）
+
+| 项 | 报告基线（§19） | 实测复核 |
+| --- | --- | --- |
+| 生产镜像 | 1.0.15 sha256:b2ccb91a | 一致（12-10 23:44 部署） |
+| Schema / 迁移 | 0059 | 一致；schema_migration 当时 59 条 |
+| Generation | 99 e270edc3 / nav 2026-12-10 | 一致 |
+| 12-10 21:30 窗口 | PENDING | **实际执行并 skipped**：20261210T213001-daily-d4c52e，candidate 88.64%、eligible 92.38%、coverage_policy_blocked_by=["due_coverage_below_97"]，published_nav_as_of 12-09 —— 这是 1.0.15 双门禁的真实自然运行证据（**不是** 6.10 报告所写"1.0.10 旧门禁"） |
+| 12-10 23:08 / 23:20 | — | 两次手工 daily（force=False，trigger=manual）→ gen98 a50fdb16 / gen99 e270edc3，均 nav 12-10；两者实质内容相同却各占一个 generation（F-69 的真实样本） |
+| 12-11 07:30 | — | **自然运行成功**：20261211T073000-daily-62d1fd（trigger=auto，1.0.15）→ gen100 19d13f5a，nav 12-10 |
+
+07:30 自然窗口的 gate 细节：freshness.nav.effective_date=2026-12-04（effective_coverage 95.09%）、max_coverage 88.88%（12-10）、universe 8,742。即**发布标称 nav_as_of=12-10，但有效期证据只到 12-04**。这是 F-37 修复后的既定行为（回退到最近一次满足覆盖的日期），但它使"到期覆盖率 ≥97%"在 12-09/12-10 这两个真实日期上实际只有 92.81% / 92.20%（disclosure_expected='yes' 8,427 只口径），门禁是靠回退日 12-04 的 98.65% 通过的。→ 新缺陷 **F-78**：双门禁的到期覆盖率与 nav_as_of 不同源，报告口径需同时写"标称日期 / 有效日期 / 各自覆盖率"。
+
+### 20.2 债券持仓准确性（P0-1，F-72）
+
+**根因**：Parsers._zqcc_rows（fundana/fetch/parsers.py:393）按 td 序号取列（cells[3]=pct_nav、cells[4]=market_value_wan），遇到披露表里夹带"占净值比例"以外的列（价格/持仓数量列）就整体右移一格，于是 pct_nav 读进了价格、market_value 读进了比例。证据：003155 / 2026Q3 的 019792「25国债19」pct_nav=99.57、market_value_wan=445.88 → 隐含 NAV 447.81 万，而同期同基金其余 7 行隐含 NAV 149,379–149,839 万（真实净资产约 149.5 亿）。**不是抄录错误，是列错位**；报告里"相差 334 倍"成立。
+
+**修复**：新增 holdings-repair（重采 em_zqcc/em_zqcc_year 并重写 src + canonical），两批执行：
+
+| 批次 | run_id | 基金 | 结果 |
+| --- | --- | --- | --- |
+| 1 | 20261211T093245-holdings-repair-577319 | 1,207 | ok 1207 / fail 0，rows 47,248，periods 3,615 |
+| 2 | 20261211T094708-holdings-repair-0ff40e | 1,220 | ok 1220 / fail 0，rows 70,304，periods 3,623 |
+
+修复后 2026Q3 一致性（audit/2026-12-api-audit/stage611/holdings_after_repair.json）：
+
+| 指标 | 修复前 | 修复后 |
+| --- | --- | --- |
+| 持仓行数 | 147,513 | 108,225 |
+| 隐含 NAV 比值 >2 / >5 / >50 | 1,793 / 446 / 61 | **111 / 0 / 0** |
+| 隐含 NAV 最大比值 | 6,238 | **2.9** |
+| 权重合计 >100% / >120% / >200% | 1,654 / 1,094 / 145 | 489 / 72 / 0 |
+| 单券 pct_nav >100% | 7 | 5 |
+| 权重合计最大 | 312.2% | 183.75% |
+
+**口径纠正**：权重合计 >100% 不自动等于错误（杠杆、净值分母、正回购都会造成），真正可判定错误的是"同基金同期不同行反推净资产不一致"。修复后仍有 111 个 fund-period 比值 >2（多为债券 ETF 联接/分级结构的真实差异），已保留为 PARTIAL 而非清零。
+
+### 20.3 L8R 风险门（P0-1 续）
+
+fundana/risk_gate.py **只读 pct_nav**（top10=sum(pct_nav 前 10)、top1、credit_issuer 聚合），不使用 market_value_wan；_latest_holdings 超过 MAX_HOLDING_AGE_DAYS 返回空 → stale_holdings。因此持仓列错位只通过 pct_nav 影响风险门，与市值单位无关。
+
+gen100（20261211T073802-screen-2e8975，nav 12-10）各层：L5 1,986 / L1 1,804 / L2 1,359 / L3 442 / L9 153 / L8 51 / **L8R 11**；到达 L8+ 共 215。**报告里的"30 只 L8R 拦截"是"含 risk:* 原因的全部失败基金"，真实 L8R 拦截数是 11**（F-79：文档口径错误，不是数据错误）。
+
+持仓修复后逐只重算 11 只：**9 只解除**（003039/003040/006934/008761/016662/016663/017509/018665/660016），仅 **2 只仍拦截**（002807 top10+top1、006896 top10）；同时**新增 7 只拦截**（006932/006933 bond_credit top1、012356/012357/018478 bond_short top1、015489/015490 bond_short top10）。方向上既有"错误淘汰"也有"错误放行"，说明修复前风险门两个方向都在误判。
+
+### 20.4 公司行为事件（P0-2）
+
+数据源验证：东财 FundArchivesDatas.aspx?type=fhpg（分红送配）对 003155/000003/213907 全返回 12 字节空（fhpg_000003.html 404）→ 不可用，不新增大规模 API 调查。**可用源 = 已抓的 pingzhongdata**（em_pzd）：Data_netWorthTrend 每点带 unitMoney 文本（"分红：每10份派现金元"，金额为空），只能作除息日证据，金额用 Δacc−Δnav 推导。
+
+经济含义验证（probe_ca_evidence.py，14 只直连）：acc_nav − unit_nav 与"推导现金分红累计和"**完全相等**（008721 0.1198=0.1198、050027 0.4517=0.4517，gap_minus_cash=0.0）。→ **累计净值是"单位净值 + 累计现金分红（不复利）"口径，不是分红再投资总收益**；正确总收益必须 r=(s·nav_t+D)/nav_(t−1)−1 链式。
+
+落地：迁移 0061（fund_corporate_action + fund_corporate_action_state，"无记录"与"没有分红"分列）、fundana/corporate.py（events_from_text / events_from_raw_sha / write_actions 幂等+revision / write_state / backfill）、pzd_corporate_actions 三类证据（标记=VENDOR_DECLARED / Δacc−Δnav=VENDOR_CONSISTENT 或 CONFLICT / 恒等式=DERIVED_SERIES）。
+
+生产回填：149 只 → events 701、inserted 182、conflict 2。库内现状 dividend VENDOR_CONSISTENT 506 / CONFLICT 2 / split DERIVED_SERIES 10 / VENDOR_DECLARED 1。
+
+**拆分口径纠正（F-74）**：split_factor 语义是**份额倍数**（1 份 → factor 份），首版存成净值倍数（互为倒数），把一次折算算成 −50%（010983 −5.08%、519161 −6.22%）。已改 factor=prev_nav/nav 并加迁移 0062 反转既有行（生产已应用）。
+
+**漏分红（F-75）**：周更基金在 pingzhongdata 里 unitMoney 为空，靠标记会漏掉全部分红（008012 少算 3.69pp）→ 已加"恒等式"分支。
+
+### 20.5 独立参考实现（P0-3）
+
+fundana/metrics/refcalc.py（与 metrics.window/risk 零复用，隔离测试守护生产代码不 import）实现 r=(nav_t·split+D)/nav_(t−1)−1 链式 + CAPS 对称截断（sharpe 5 / sortino 10 / calmar 20，与 contract.py:24 同值）。样本 149 只（短债 995→30、周频 412→30、risk_estimable=0 1,009→30、极低波动 2,265→30、榜单 222→30），as_of 2026-12-10、rf 0.0164、mar 0.0：
+
+| 字段 | n | max_abs | median_abs | 超容差（0.5pp / 0.005） |
+| --- | --- | --- | --- | --- |
+| total_return_pct | 110 | 5.4802 | 0.1323 | 4 |
+| annual_dec | 110 | 0.0545 | 0.0014 | 0 |
+| vol_dec | 110 | 0.2832 | 0.0001 | 19 |
+| mdd_dec | 110 | 0.7071 | 0.0062 | 55 |
+| sharpe | 110 | 4.2393 | 0.5097 | 107 |
+| sortino | 103 | 7.1028 | 0.0165 | 49 |
+| calmar | 103 | 6.2632 | 0.1429 | 67 |
+
+结论：**收益与年化层面参考实现与生产一致（0/110 超 0.5pp）**；比率/回撤类差异来自口径不同源——生产 total_return 用供应商 growth 链与周频采样，参考实现用单位净值链 + 事件表。4 只 total_return 超容差中 2 只是拆分日证据不足（DERIVED_SERIES 构造性置 0），2 只是剩余漏记事件。→ 判定 Return PARTIAL（不是 PASS：分红事件覆盖仍不完整，1,583 只基金没有任何档位/事件证据）。
+
+### 20.6 赎回费与持有成本（P1 §12.3，F-73）
+
+根因：fees/holding.py 里 h>=365 → 0.0 无条件免收，而库内 753 只基金在 365 天档位真实收费（000004：365–729 天 0.05%）；model.pick_redemption first-match 让定期开放基金命中 1.5% 惩罚档（003269/004503/005455 的档位没有天数上下界）。
+
+修复：删除默认免费；纯档位匹配（无边档位跳过、上界含、多档取 days_lo 最大）；quality/decision 使用 meta.redemption_1y_pct 作为实际赎回费并输出 cost_1y_with_redemption_pct；新增 fees-recompute（run 20261211T100921-fees-recompute-c2b553）：8,644 只 → changed 1,799 / unchanged 6,845 / **360 天未知 1,701**，meta 与档位表矛盾从 326 只 → **0**。
+
+覆盖现状（fee_coverage611.json）：8,582 只有费用画像，六档可判比例 **79.6%**（6,834 只），未知主体是 1,583 只全无天数档位（定期开放/封闭期）与 '---' 占位档。**这是诚实的未知，不是 0**。
+
+### 20.7 生命周期集中到期（P0-4，F-76）
+
+新增迁移 0063 + fundana/lifecycle_state.py，把三件事分开记（与既有 fundana/lifecycle.py 的清算公告状态机分工不同，未改动后者）：
+
+* lifecycle：NOT_EFFECTIVE / ACTIVE / TERMINATED / UNKNOWN
+* disclosure：DUE / NOT_DUE / UNKNOWN
+* availability：AVAILABLE / NO_VENDOR_NAV_SERIES / NOT_CHECKED
+
+生产全量分类（lifecycle-sync，as_of 2026-12-11，9,215 只）：ACTIVE/NOT_DUE/AVAILABLE 7,972；**TERMINATED** 494（并入既有清算公告证据）；UNKNOWN/UNKNOWN/AVAILABLE 372（有净值无成立日）；UNKNOWN/UNKNOWN/NOT_CHECKED **314**；UNKNOWN/UNKNOWN/NO_VENDOR_NAV_SERIES **40**；ACTIVE/DUE/AVAILABLE 20；ACTIVE/UNKNOWN/AVAILABLE 3。
+
+无净值基金共 **354 只**（314 未查 + 40 查过无序列）。其中 2026-12-08 首次发现的一批 **221 只（215 只名称以 T 结尾）全部是 UNKNOWN/NOT_CHECKED**，成立日字段为空。**结论：这 354 只的披露义务不能被证明为 NOT_DUE，因此不得为了过门禁把它们从分母里删掉**（D-70）。按 12-10 口径 disclosure_expected='yes' 8,427 只、当日覆盖 7,770 = 92.20%，低于 97%——这才是真实的到期覆盖率。
+
+### 20.8 已成熟前瞻研究（P0-5，真实结果）
+
+forward_observation：matured **22,903**（全部 30 天）、not_ready 27,395、90/180/365 天各 50,298（24 个 cohort 全未到期）。已到期 11 个 cohort（10-30 → 11-11），**窗口高度重叠，本质是一个市场时段**。
+
+| 池 | n | 30d 均值 | 负收益占比 |
+| --- | --- | --- | --- |
+| 全池 | 22,903 | −0.0948% | 56.7% |
+| bond_stable | 963 | −0.2132% | 71.5% |
+| bond_core | 386 | −0.2172% | 70.7% |
+| bond_core10 | 80 | −0.2544% | 85.0% |
+| bond_enhanced | 397 | −0.3121% | 80.4% |
+| bond_long | 125 | −0.3891% | 78.4% |
+| bond_rookie | 270 | −0.1560% | 54.4% |
+
+公平对照（同风格等权 + 同数量随机 200 次）：vs 自身风格 / 随机分布分位：stable −0.1523pp / 0.12；core −0.1559 / 0.067；core10 −0.1619 / 0.073；enhanced +0.05 / 0.024；long −0.312 / 0.028；rookie −0.1156 / 0.124。**除 enhanced 与自身风格持平外，各榜均落在同数量随机分布的下沿**。→ Strategy Predictive Evidence **INSUFFICIENT**；不能据此宣称策略有效，也不能据单一窗口断言永久无效。
+
+### 20.9 同日发布幂等（F-69）
+
+代码（22bc3f3，已随 1.0.16/1.0.17 上线）：publish/signature.py 改为实质业务内容指纹（nav 值、指标行、阈值、可投资状态、榜单成员与名次、policy）→ 同日同内容幂等跳过，实质变更写 supersedes_publication_id + revision_reason；迁移 0060 加两列；forward_cohort.is_revision/revision_of 保证同日修订不产生独立预测样本。
+
+真实样本：12-10 的 gen98 与 gen99 内容相同却各占一代（F-69 的原始发现）。本轮 12-11 07:30 自然运行只产生 gen100 —— 但那次是不同 nav_as_of，不能当幂等验证。**生产自然触发验证仍 PENDING**（代码实现 + 隔离 27 项测试通过，未触发真实同日重发）。
+
+### 20.10 多源与迁移守卫
+
+* DJ：12-10 23:28 两次 dry-run（nav-fuse --source dj_nav --dry-run）均 10 只、inserted 40、skipped 8,921、conflicts 0 —— 仍为 dry_run，**未执行真实写入态**（D-60 要求先做写入 + 重复写入 + 撤源测试）。
+* TX：enabled=false，零请求（不算容灾证据）。
+* EID：本轮未跑轮换抽样（HTTPS 握手问题未解决）。
+* 迁移守卫反例：本轮新增 0060–0063 四个迁移，均通过 bootstrap --migrate 显式执行；未在隔离库做"待迁移时 serve 拒启"反例测试（遗留）。
+
+### 20.11 生产部署（1.0.16 → 1.0.18）
+
+| 步骤 | 时刻 | 内容 |
+| --- | --- | --- |
+| 保护点 | 08:58 | backups/pre1016-holdings/20261211T085850-pre-1.0.16-holdings-repair（valid、quick_check ok、nav_rows 10,460,360、含 reports+raw，标签 PROTECTED） |
+| 1.0.17 | 09:0x | 迁移 0060+0061（表 77→79）→ 部署 sha256:245c9a0c |
+| 数据修复 | 09:32–10:18 | holdings-repair ×2、corporate-actions ×2、fees-recompute |
+| 迁移 | 10:20 / 10:26 | 0062（split factor 反转）、0063（fund_lifecycle_state，表 82） |
+| 1.0.18 | 10:45 | 部署 sha256:de1da6d1f3d91cfb8f44f8da761ba0b32fb88fa1314527606095f769cd851a41，两容器 healthy |
+
+**流程偏差（如实记录）**：0062/0063 与三次数据修复（holdings/corporate/fees）在 08:58 保护点**之后**执行，没有再建新的保护点。恢复路径仍然存在（持仓可从 em_zqcc 重采、事件可从 raw/pingzhongdata 重算、费用是纯派生），但违反"重大数据修改前先建匹配保护点"。→ 新缺陷 **F-80**。
+
+### 20.12 回归与资源
+
+- 宿主：**1,541 tests / 12 skipped / OK（156.9s）**；镜像 1.0.18：**1,541 / 12 / OK（172.5s）**。
+- 新增测试：tests/test_stage611_fees.py（6）、tests/test_stage611_corporate.py（8）、tests/test_refcalc.py（8）、tests/test_publish_signature.py 重写（21）、tests/test_stage611.py（6）。
+- 镜像保留 1.0.18 / 1.0.17 / 1.0.15 / 1.0.3。临时容器与卷已清理，未做全局 prune。
+
+### 20.13 24 项判定
+
+| # | 项 | 判定 | 依据 |
+| --- | --- | --- | --- |
+| 1 | Return Reconstruction | **PARTIAL** | 事件模型 + 参考实现落地，年化 0/110 超容差；1,583 只无任何档位/事件证据，47 只 accum_proxy 仍非总收益 |
+| 2 | Risk Metric Accuracy | **PARTIAL** | 回撤/波动差异来自采样口径；mdd 55/110 超容差未闭环 |
+| 3 | Risk Score Scientific Validity | **RESEARCH_ONLY** | sortino cap 63.4% 短债仍常数，未切换 |
+| 4 | Fundamental Risk Coverage | **PARTIAL** | 持仓修复后比值>5 归零，但 111 个 fund-period 仍 >2，无真实久期/评级 |
+| 5 | Fund Classification | **INSUFFICIENT** | 本轮未做 30–50 只分类抽样（遗留） |
+| 6 | Share-class Integrity | **PARTIAL** | 家族 5,313/9,215 稳定，份额费用差异已能算，未做逐只复核 |
+| 7 | Holding Cost Accuracy | **PARTIAL** | 赎回费证据化、六档可判 79.6%，20% 未知（定期开放/占位） |
+| 8 | Board Scientific Validity | **RESEARCH_ONLY** | 前瞻 30d 各榜均在随机分布下沿 |
+| 9 | Decision-chain Reproducibility | **PARTIAL** | L1–L5.5 + 榜单指纹可复现，L6–L10 未补齐 |
+| 10 | Strategy Predictive Evidence | **INSUFFICIENT** | IC −0.0190 CI 跨 0，DSR null，前瞻单窗口 |
+| 11 | Forward Observation Integrity | **PASS** | 22,903 matured / 27,395 not_ready 分布自洽，修订标记已加 |
+| 12 | Coverage Policy | **ACTIVE_PILOT** | 12-10 21:30 真实触发被 due_coverage_below_97 拦下；12-11 07:30 靠 12-04 回退日通过 |
+| 13 | PIT Integrity | **PARTIAL** | 0060/0061/0063 保留历史 |
+| 14 | Source Automation | **PARTIAL** | DJ 仍 dry_run，TX 关闭，EID 未跑 |
+| 15 | Production Safety | **PARTIAL** | 1.0.18 healthy，但 F-80 流程偏差 |
+| 16 | Natural Acceptance | **PENDING 0/3** | 1.0.18 从 12-11 10:45 起算；12-12/12-13 周末 |
+| 17 | Production Deployment | **DEPLOYED** | 1.0.18 sha256:de1da6d1 |
+| 18 | Git | **COMMITTED-PUSHED** | 6155e5d 已推 origin/main |
+| 19 | Resource Governance | **PASS** | 镜像 4 档、容器 2、未 prune |
+| 20 | Corporate Action Evidence | **PARTIAL** | 701 事件/149 只，金额靠 Δacc−Δnav 推导，无公告金额 |
+| 21 | Holdings Data Integrity | **PARTIAL** | 列错位已修，111 个 fund-period 比值 >2 保留 |
+| 22 | L8R Risk Gate Validity | **PARTIAL** | 修复后 9 解除 / 2 仍拦 / 7 新增，双向误判 |
+| 23 | Actual Forward Research Results | **INSUFFICIENT** | 见 20.8 |
+| 24 | Same-day Publication Idempotency | **CODE+ISOLATED** | 生产自然触发 PENDING |
+
+### 20.14 §18 口径纠正落地
+
+| # | 矛盾 | 本轮结论 |
+| --- | --- | --- |
+| 1 | §19.1–19.4 缺失 | §19 实际从 19.5 起，本轮 §20 重建完整基线 |
+| 2 | JSON 顶层 stage 过期 | current 本轮指向 stage611 |
+| 3 | 47 只 accum_proxy 只有 28 只晚于 10-23 | **确认报告写错**：2026-08-25 起，跨度 5–106 天 |
+| 4 | 107 只不能泛化 | 20.5 明确是 107 只专项样本 |
+| 5 | 334 倍不是 40 倍 | 20.2 用真实行复算确认 334 倍 |
+| 6 | 360 vs 215+303 | 20.3 说明 30 是含风险码失败基金，L8R 真实 11 |
+| 7 | 权重 >100% 不等于错 | 20.2 保留 489 只 >100% 不判错 |
+| 8 | 190 万行不是权重 | 分类计数只作覆盖统计 |
+| 9 | L8R 实际代码行为 | 20.3 给出 risk_gate.py 只读 pct_nav |
+| 10–11 | 5 天 vs 15 天阈值、固定自然日 | 未修改，列为遗留 |
+| 12–13 | metric_end_date 差 16、12-09 vs 12-10 | 0059 后已正常，本轮未重复统计 |
+| 14 | 83.579 常数 | 上一轮已修（F-64） |
+| 15–16 | 24,581 不等于 cohort | 20.8：matured 22,903 是观察行，11 个 cohort |
+| 17 | acc_nav 不是分红再投资 | 20.4 用 14 只实证确认 |
+| 18 | 简单 Sharpe ≠ V11 | 沿用 |
+| 19 | 80% 成员动态分母 | 未重跑，遗留 |
+| 20 | ≥365 天赎回费不能默认 0 | **已修**（20.6） |
+| 21 | 17 只候选不是影子引擎成员 | 未做完整影子筛选，遗留 |
+| 22 | 445 家族补齐 | 本轮家族仍 5,313/9,215/0 空 |
+| 23 | 21:30 是旧门禁 | **推翻**：实测 1.0.15 且被新双门禁拦下 |
+| 24 | eligible 92.38% 是否等于到期覆盖 | 不等：到期 yes 口径 12-10 为 92.20% |
+| 25 | 23:20 run 版本归属 | 23:08/23:20 均为 1.0.15 手工 daily |
+| 26 | 手动 publish 入口 | 仍未生产实测 |
+| 27 | Git 已推送 | 6155e5d 已推 |
+| 28 | F-68 待自然日志 | 07:30 自然 run 已产生，计数待核对 |
+| 29 | F-70 0 命中不等于验证 | 保持 |
+| 30 | 2027-01-07 压力必须用最新集合 | 20.7 用最新 354 只重算 |
+
+### 20.15 剩余风险
+
+1. **F-78**：到期覆盖率与 nav_as_of 不同源，双门禁在真实日期上只有 92%，靠回退日通过。
+2. **F-80**：0062/0063 与三次数据修复在保护点之后执行。
+3. 持仓仍 111 个 fund-period 净资产比值 >2；分类抽样未做。
+4. 契约 fundana-risk-2026.12.1 的指标未因事件表重算（repair-metrics 本轮未跑），分红事件尚未进入生产收益链。
+5. 前瞻研究只有一个重叠窗口，任何策略结论都只能是"当下一段窗口无超额"。
