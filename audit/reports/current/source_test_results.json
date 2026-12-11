@@ -1,6 +1,6 @@
 {
- "stage": "stage612",
- "generated_at": "2026-12-11T14:52:00+08:00",
+ "stage": "stage614",
+ "generated_at": "2026-12-11T22:45:00+08:00",
  "scope": {
   "production_writes": 0,
   "production_image": "fundana:1.0.2 (rc13)",
@@ -15648,32 +15648,36 @@
  },
  "historical_scope_note": "顶层 stage/scope/environment/tests 等键是 Stage 6.2 时期的原始记录，保留用于追溯，不代表当前状态；当前状态一律读 current 与 stage610。",
  "current": {
-  "stage": "stage613",
-  "updated_at": "2026-12-11T17:05:36+08:00",
+  "stage": "stage614",
+  "updated_at": "2026-12-11T22:45:00+08:00",
   "production": {
-   "image": "fundana:1.0.22",
-   "image_id": "sha256:2404fe1284f23fcd0afca1fcd821b4e9da4fb709447aa2e1b9f5b14beec4e0e5",
-   "git_sha": "0e9fdca",
-   "schema": "0064",
-   "migrations": 64,
-   "tables": 82,
+   "image": "fundana:1.0.26",
+   "image_id": "sha256:e36667f89a2162e3e7053cc565340c7880e4a96d79f8177336fbc1cd2514ce60",
+   "git_sha": "1bcbf98",
+   "schema": "0065",
+   "migrations": 65,
+   "tables": 83,
    "generation": 100,
    "publication": "19d13f5a71a5469fa7a93078370b418a",
    "nav_as_of": "2026-12-10",
    "metric_as_of": "2026-12-10",
-   "deployed_at": "2026-12-11T16:51+08:00",
+   "deployed_at": "2026-12-11T22:42:02+08:00",
    "containers": "api+scheduler healthy",
-   "coverage_status": "unverified / coverage_evidence_missing（gen100 建于 0064 前）"
+   "coverage_status": "unverified / coverage_evidence_missing (gen100 built before 0064)"
   },
   "git": {
-   "head": "0e9fdca",
+   "head": "1bcbf98",
    "pushed": true,
-   "tag": "v1.0.22",
+   "tags": [
+    "v1.0.24",
+    "v1.0.25",
+    "v1.0.26"
+   ],
    "release": "prerelease",
    "actions": "NOT_USED"
   },
   "natural_window": {
-   "start": "2026-12-11T16:51+08:00",
+   "start": "2026-12-11T22:42:02+08:00",
    "passed": 0,
    "required": 3
   }
@@ -23369,5 +23373,903 @@
    "DEPLOYED": 1,
    "COMMITTED_PUSHED": 1
   }
+ },
+ "stage614": {
+  "metadata": {
+   "generated_at": "2026-12-11T22:45:00+08:00",
+   "stage": "6.14",
+   "prompt_file": "C:/Users/nick/Downloads/Fundana_Stage_6.14_Complete_Codex_Prompt.md",
+   "production": {
+    "image": "fundana:1.0.26",
+    "image_id": "sha256:e36667f89a2162e3e7053cc565340c7880e4a96d79f8177336fbc1cd2514ce60",
+    "git_sha": "1bcbf98",
+    "schema": "0065_forward_revision.sql",
+    "migrations": 65,
+    "tables": 83,
+    "generation": 100,
+    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+    "nav_as_of": "2026-12-10",
+    "metric_as_of": "2026-12-10",
+    "api_started_at": "2026-12-11T22:42:02+08:00",
+    "healthz": {
+     "ok": true,
+     "tables": 83,
+     "code_version": "1.0.26"
+    }
+   },
+   "git": {
+    "head": "1bcbf98",
+    "commits_this_stage": 13,
+    "tags": [
+     "v1.0.24",
+     "v1.0.25",
+     "v1.0.26"
+    ],
+    "releases": "prerelease (D-94)",
+    "actions": "NOT_USED",
+    "lan_address_scrubbed": true
+   }
+  },
+  "regression": {
+   "host": {
+    "collected": 1700,
+    "skipped": 12,
+    "status": "OK",
+    "seconds": 178.1
+   },
+   "image": {
+    "collected": 1700,
+    "skipped": 12,
+    "status": "OK",
+    "seconds": 187.5,
+    "image": "fundana:1.0.26"
+   },
+   "new_test_files": {
+    "tests/test_stage614_ui_schema.py": 8,
+    "tests/test_stage614_ledger.py": 8,
+    "tests/test_stage614_totalreturn.py": 13,
+    "tests/test_stage614_assessment.py": 9,
+    "tests/test_stage614_guards_classify.py": 8,
+    "tests/test_stage614_datasets.py": 3,
+    "tests/test_stage614_policy_skip.py": 4,
+    "tests/test_stage614_lifecycle_estab.py": 5,
+    "tests/test_stage614_forward_trail.py": 13
+   }
+  },
+  "code_changes": [
+   {
+    "sha": "b43ee8e",
+    "scope": "ui",
+    "summary": "rankings header and cells derived from one column schema"
+   },
+   {
+    "sha": "5db713a",
+    "scope": "audit",
+    "summary": "drop chromium profile cache from the UI tool directory"
+   },
+   {
+    "sha": "feat(guards)",
+    "scope": "guards",
+    "summary": "reconcile recovery ledger against on-disk manifests (D-91)"
+   },
+   {
+    "sha": "bb57c2c",
+    "scope": "publish",
+    "summary": "publication assessment ledger (reconstruct/record/latest) + CLI + API meta"
+   },
+   {
+    "sha": "d7431eb",
+    "scope": "guards",
+    "summary": "classify migrations by real SQL risk (0065 high -> low)"
+   },
+   {
+    "sha": "f46a9fb",
+    "scope": "docs",
+    "summary": "CHANGELOG 1.0.24"
+   },
+   {
+    "sha": "4e3abe1",
+    "scope": "lifecycle",
+    "summary": "jbgk establishment fallback for new funds (F-83)"
+   },
+   {
+    "sha": "2c8a95b",
+    "scope": "daily,datasets",
+    "summary": "gate-blocked runs as controlled skip + coverage evidence tied to published generation (F-91/F-92)"
+   },
+   {
+    "sha": "1bcbf98",
+    "scope": "forward",
+    "summary": "expose revision trail in forward summary (F-93) + scrub LAN address"
+   }
+  ],
+  "ui_rankings_fix": {
+   "root_cause": "cell(key,total,ann) passed core=false at web/app.js:1392-1396 while the annual_1y header was core=true (web/app.js:1411); CSS .cols-compact hid the cell but kept the header (web/styles.css:463-464) so the row shifted one column left from 近1年年化 onward",
+   "fix": "single RANK_COLUMN_SPECS drives both headCell() and bodyCell(); col-extra derived only from c.core; counts derived caption; aria-pressed toggle",
+   "dom_check": {
+    "file": "audit/ui/stage614/rank_dom_check.json",
+    "modes": [
+     "desktop_core",
+     "desktop_core_sorted",
+     "desktop_all",
+     "mobile_core"
+    ],
+    "rows_per_mode": 33,
+    "mismatch": 0,
+    "columns": {
+     "desktop_core": {
+      "thead": 35,
+      "visible": 12
+     },
+     "desktop_core_sorted": {
+      "thead": 36,
+      "visible": 13
+     },
+     "desktop_all": {
+      "thead": 36,
+      "visible": 36
+     },
+     "mobile_core": {
+      "thead": 35,
+      "visible": 12
+     }
+    }
+   },
+   "production_verify": {
+    "fund": "472007",
+    "ret_1y_pct": 2.9116,
+    "mdd_1y": 0.0014995,
+    "sharpe_1y": 2.934,
+    "sortino": 10.0,
+    "calmar": 19.43,
+    "cost_1y_3y_5y": [
+     0.31,
+     0.27,
+     0.262
+    ],
+    "rendered": [
+     "+2.91%",
+     "0.15%",
+     "2.93",
+     "10.00*",
+     "19.43",
+     "0.31 / 0.27 / 0.26"
+    ],
+    "verdict": "MATCH"
+   }
+  },
+  "ui_audit": {
+   "zip": "audit/ui/stage614/ui_screenshots_stage614.zip",
+   "zip_bytes": 4578658,
+   "zip_entries": 43,
+   "screenshots": 38,
+   "metadata_files": [
+    "README.md",
+    "screenshot_index.json",
+    "route_inventory.json",
+    "feature_entry_matrix.json",
+    "user_journeys.json"
+   ],
+   "routes_covered": 15,
+   "feature_matrix": {
+    "total": 13,
+    "pass": 12,
+    "fail": 1,
+    "failed": [
+     "UI-F13 compare page has no empty state (text_len 77, tables 0)"
+    ]
+   },
+   "mobile": {
+    "rankings_visible_columns": 10,
+    "rankings_first_row_top": 463,
+    "nav_overlaps": [],
+    "fund_detail_first_row_top": 946
+   },
+   "route_api_calls": {
+    "overview": 11,
+    "rankings": 1,
+    "tracker": 1,
+    "research": 5,
+    "watchlist": 1,
+    "compare": 0,
+    "locked": 1,
+    "forward": 1,
+    "report": 3,
+    "diagnostics": 1,
+    "quality": 3,
+    "alerts": 1,
+    "api-health": 1,
+    "runs": 2,
+    "database": 1
+   },
+   "note": "断言来自真实 DOM 读数；compare 路由 0 个 API 调用已单独注明"
+  },
+  "return_engine": {
+   "module": "fundana/metrics/totalreturn.py",
+   "modes": [
+    "daily_growth",
+    "event",
+    "accum",
+    "price"
+   ],
+   "basis_values": [
+    "event",
+    "daily_growth",
+    "accum_delta",
+    "price",
+    "price_level",
+    "daily_growth_unverified"
+   ],
+   "leg_priority": [
+    "registered event -> (nav_t*split + D)/nav_{t-1} - 1",
+    "abs(d_acc - d_nav) > 1e-4 -> accum_delta",
+    "growth consistent with nav ratio (<=0.002) -> daily_growth",
+    "no accum value -> daily_growth_unverified",
+    "fallback -> price_level"
+   ],
+   "experiment": {
+    "as_of": "2026-12-10",
+    "period_days": 365,
+    "rf": 0.0164,
+    "mar": 0.0,
+    "sample": 188,
+    "a1_ref_vs_prod": {
+     "total_return_pct": {
+      "n": 111,
+      "max_abs": 6.57926954,
+      "median_abs": 0.17544419
+     },
+     "annual_dec": {
+      "n": 111,
+      "max_abs": 0.06649593,
+      "median_abs": 0.00175567
+     },
+     "vol_dec": {
+      "n": 111,
+      "max_abs": 0.10771354,
+      "median_abs": 0.0024122,
+      "n_gt_tol": 7
+     },
+     "mdd_dec": {
+      "n": 111,
+      "max_abs": 0.22926431,
+      "median_abs": 0.00896584,
+      "n_gt_tol": 6
+     },
+     "sharpe": {
+      "n": 111,
+      "max_abs": 3.21815979,
+      "median_abs": 0.57390652,
+      "n_gt_tol": 106
+     },
+     "sortino": {
+      "n": 106,
+      "max_abs": 10.77517738,
+      "median_abs": 1.04386692,
+      "n_gt_tol": 85
+     },
+     "calmar": {
+      "n": 0
+     }
+    },
+    "a2_ref_vs_candidate": {
+     "total_return_pct": {
+      "n": 167,
+      "max_abs": 6.68967616,
+      "median_abs": 0.12447642
+     },
+     "annual_dec": {
+      "n": 167,
+      "max_abs": 0.06845654,
+      "median_abs": 0.00131565
+     },
+     "vol_dec": {
+      "n": 167,
+      "max_abs": 0.10752373,
+      "median_abs": 0.00322823,
+      "n_gt_tol": 7
+     },
+     "mdd_dec": {
+      "n": 167,
+      "max_abs": 0.22926431,
+      "median_abs": 0.01116061,
+      "n_gt_tol": 13
+     },
+     "sharpe": {
+      "n": 165,
+      "max_abs": 6.60568935,
+      "median_abs": 0.50919692,
+      "n_gt_tol": 155
+     },
+     "sortino": {
+      "n": 156,
+      "max_abs": 10.59712278,
+      "median_abs": 0.75823338,
+      "n_gt_tol": 127
+     },
+     "calmar": {
+      "n": 0
+     }
+    },
+    "a2_split": {
+     "like_for_like": {
+      "n": 97,
+      "max_abs": 0.336321,
+      "median_abs": 0.005141
+     },
+     "with_distribution_evidence": {
+      "n": 70,
+      "max_abs": 6.689676,
+      "median_abs": 0.871644
+     },
+     "note": "like_for_like = 该基金区间内无已登记事件、也无累计口径显示分配；此时独立参考与候选口径定义相同，用于验证实现正确性。with_distribution 的差异是参考实现只认已登记事件（一年 69 条）导致的口径缺口，不是实现错误。"
+    },
+    "b_modes": {
+     "daily_growth": {
+      "n_annual": 170,
+      "annual_mean_pct": 1.585182,
+      "annual_median_pct": 1.640638,
+      "mdd_mean_pct": 0.856043,
+      "basis_total": {
+       "price_level": 2713,
+       "daily_growth": 18752,
+       "accum_delta": 341,
+       "price_level_accum_anomaly": 118
+      }
+     },
+     "event": {
+      "n_annual": 170,
+      "annual_mean_pct": 1.695936,
+      "annual_median_pct": 1.733531,
+      "mdd_mean_pct": 0.767236,
+      "basis_total": {
+       "price_level": 2713,
+       "daily_growth": 18752,
+       "event": 39,
+       "accum_delta": 313,
+       "price_level_accum_anomaly": 107
+      }
+     },
+     "accum": {
+      "n_annual": 169,
+      "annual_mean_pct": 1.801893,
+      "annual_median_pct": 1.751652,
+      "mdd_mean_pct": 1.228138,
+      "basis_total": {
+       "accum_delta": 21924
+      }
+     },
+     "price": {
+      "n_annual": 170,
+      "annual_mean_pct": 0.796432,
+      "annual_median_pct": 0.855966,
+      "mdd_mean_pct": 1.244631,
+      "basis_total": {
+       "price": 21924
+      }
+     }
+    },
+    "b_annual_flips": {
+     "n": 10
+    },
+    "event_usage": {
+     "funds_with_events_applied": 20,
+     "events_applied_total": 39,
+     "orphans_total": 1
+    }
+   },
+   "sharpe_attribution": {
+    "median_abs_dsharpe": 0.5739,
+    "median_abs_dannual": 0.001756,
+    "median_vol": 0.00432,
+    "product": 0.002345,
+    "ratio": 1.014,
+    "reading": "Sharpe difference is 1/vol amplification of tiny annual differences, not a formula error"
+   },
+   "event_semantics": {
+    "events_total": 701,
+    "with_nav_same_day": 700,
+    "growth_includes_event": 508,
+    "growth_is_price_only": 1,
+    "growth_matches_neither": 191,
+    "no_nav_same_day": 1
+   },
+   "unregistered_events": {
+    "window": "2025-12-10..2026-12-10",
+    "fund_days_compared": 1826955,
+    "funds": 8611,
+    "registered_events_in_window": 69,
+    "fund_days_gap_gt_0_3pp": 5344,
+    "funds_gap_gt_0_3pp": 2455
+   },
+   "verdict": "SHADOW_ONLY",
+   "verdict_reason": "event semantics not fully reliable (508/700 already adjusted, 191 inconsistent) and event coverage 69 vs 2,455 funds with distribution days; formal switch conditions in section 4.3 not met"
+  },
+  "corporate_actions_v2": {
+   "file": "audit/2026-12-api-audit/stage613/dividend_evidence_v2.json",
+   "funds": 15,
+   "records": 25,
+   "announcement_records": 20,
+   "pdf_reused_cache": 49,
+   "pdf_sha256_computed": 49,
+   "unique_pdf_sha256": 21,
+   "vendor_matched": 20,
+   "vendor_mismatched": 0,
+   "no_event": 4,
+   "not_participating": 1,
+   "skipped_class_dash": 7,
+   "unit_policy": "announcement text is CNY per 10 shares; amount_per_share = per_10 / 10; no second division",
+   "self_check_per_share_recalc_all_ok": true
+  },
+  "assessment": {
+   "module": "fundana/publish/assessment.py",
+   "basis": "reconstructed",
+   "generations": {
+    "98": {
+     "publication_id": "a50fdb16",
+     "verdict": "incomplete",
+     "coverage_pct": 88.88,
+     "due_pct": 97.3273
+    },
+    "99": {
+     "publication_id": "e270edc3",
+     "verdict": "incomplete",
+     "coverage_pct": 88.88,
+     "due_pct": 97.3273
+    },
+    "100": {
+     "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+     "verdict": "incomplete",
+     "coverage_pct": 88.88,
+     "due_pct": 97.3273
+    }
+   },
+   "codes": [
+    "no_frozen_coverage_evidence"
+   ],
+   "api": "/api/v1/publications/current meta.assessment",
+   "note": "reconstructed 只能证明当下能否复现，不替换发布当时冻结证据"
+  },
+  "datasets": {
+   "endpoint": "/api/v1/meta/datasets",
+   "items": 10,
+   "readings_after_fix": {
+    "nav": {
+     "as_of": "2026-12-11",
+     "status": "drift",
+     "lag_days": 0
+    },
+    "metric": {
+     "as_of": "2026-12-10",
+     "status": "current",
+     "rows": 7757
+    },
+    "metric_daily": {
+     "as_of": "2026-12-10",
+     "status": "current"
+    },
+    "pool": {
+     "as_of": "2026-12-11",
+     "status": "frozen"
+    },
+    "screen": {
+     "as_of": "2026-12-10",
+     "status": "frozen",
+     "lag_days": 1
+    },
+    "publication": {
+     "as_of": "2026-12-10",
+     "status": "frozen",
+     "lag_days": 1
+    },
+    "coverage": {
+     "as_of": null,
+     "status": "unverified",
+     "status_reason": "该上下文建于 0064 之前，没有冻结覆盖证据"
+    },
+    "holdings": {
+     "as_of": "2026Q3",
+     "status": "current"
+    },
+    "fees": {
+     "as_of": "2026-12-11T07:40:52+08:00",
+     "status": "current"
+    },
+    "forward": {
+     "as_of": "2026-12-11",
+     "status": "current"
+    }
+   },
+   "f92": "before fix coverage row reported frozen / 2026-12-11 while /coverage/status said unverified; now tied to publication.context_id"
+  },
+  "lifecycle_f83": {
+   "file": "audit/2026-12-api-audit/stage614/f83_lifecycle_verification.json",
+   "before": {
+    "NOT_CHECKED": 314,
+    "NO_VENDOR_NAV_SERIES": 40,
+    "NOT_EFFECTIVE": 0
+   },
+   "after": {
+    "NOT_CHECKED": 72,
+    "NO_VENDOR_NAV_SERIES": 230,
+    "NOT_EFFECTIVE": 24
+   },
+   "collection_run": "20261211T214640-research-4f5056",
+   "collection": {
+    "target": 285,
+    "ok": 285,
+    "fail": 0
+   },
+   "estab_after": {
+    "with_estab": 238,
+    "null": 47,
+    "top": {
+     "2026-11-30": 171,
+     "2026-12-07": 39,
+     "2027-01-01": 19,
+     "2026-12-31": 2,
+     "2026-12-15": 2,
+     "2026-12-11": 2,
+     "2026-12-09": 2,
+     "2026-12-21": 1
+    }
+   },
+   "refuted_claim": "Stage 6.10 reported 224 funds maturing 2027-01-07; no such establishment date exists in fund_lifecycle_state or fund.estab_date",
+   "coverage_impact": {
+    "2026-12-09": {
+     "due": 7904,
+     "covered": 7774,
+     "pct": 98.36,
+     "status": "qualified"
+    },
+    "2026-12-10": {
+     "due": 7933,
+     "covered": 7721,
+     "pct": 97.32,
+     "status": "qualified"
+    },
+    "2026-12-11": {
+     "due": 8374,
+     "covered": 8020,
+     "pct": 95.77,
+     "status": "unqualified"
+    }
+   }
+  },
+  "ledger_reconcile": {
+   "file": "audit/2026-12-api-audit/stage614/ledger_reconcile_apply.json",
+   "scanned_packages": 8,
+   "ledger_rows": 2,
+   "applied": 2,
+   "second_apply": {
+    "changed": 0,
+    "unchanged": 2
+   },
+   "changes": [
+    "20261211T134056-pre-1.0.19: schema 0063_fund_lifecycle.sql + generation 100",
+    "20261211T153326-stage613-drill: schema 0064_coverage_evidence_and_guard.sql + generation 100 + protected 0 -> 1"
+   ]
+  },
+  "forward_revision": {
+   "file": "audit/2026-12-api-audit/stage614/forward_revision_production.json",
+   "before": {
+    "revision_rows": 0,
+    "observations": 201192,
+    "last_computed_at_null": true
+   },
+   "run_due_only": {
+    "evaluated": 6,
+    "already_matured": 26862,
+    "revisions": 0
+   },
+   "run_full": {
+    "matured": 26862,
+    "not_ready": 197758,
+    "revisions": 1722,
+    "unchanged": 222898,
+    "trail_missing": 0
+   },
+   "after": {
+    "revision_rows": 1722,
+    "is_initial": 0,
+    "changed": 1722,
+    "same_day_chain": 0,
+    "last_computed_at": 201192,
+    "reason": "cohort_freeze"
+   },
+   "reading": "6.4% of matured observations changed (max about 5pp) because history was computed by the pre-1.0.7 engine; matured is not final"
+  },
+  "fees": {
+   "file": "audit/2026-12-api-audit/stage614/fees_coverage.json",
+   "report_claim": "81.5% (wrong: 6,976/8,559 with 107 orphan in numerator and 201 orphan in denominator)",
+   "corrected_pct": 79.63,
+   "corrected": "6834/8582",
+   "strict_six_tier": "6832/8582 = 79.6085%",
+   "funds_total": 9215,
+   "with_redemption_rows": 8358,
+   "with_day_tier": 6869,
+   "without_day_tier": 1489,
+   "no_redemption_rows": 857,
+   "orphan": 201,
+   "purchase_all_null": 91,
+   "missing_written_as_zero": {
+    "recurring_fee_pct_zero": 0,
+    "cost_1y_zero": 0
+   }
+  },
+  "holdings_over100": {
+   "file": "audit/2026-12-api-audit/stage614/holdings_over100_check.json",
+   "period": "2026Q3",
+   "rows": 110490,
+   "rows_pct_gt_100": 5,
+   "verdict": "ALL 5 ARE GENUINE >100% (leverage/repo), NOT column misalignment: parsed pct_nav/market_value match the raw eastmoney HTML cell-for-cell, and for the 3 funds with a 2026-09-30 scale the implied NAV equals the reported NAV within 0.1%. 016314/016315 have a single row and a 0.0 scale row, so no external anchor; their 125.54% is real in the source but the fund is a residual micro-portfolio (2.46e8 -> ~8e5 CNY after the June open window).",
+   "detail": "all five are genuine closed-end leverage (<=200%); reverse-engineered NAV matches quarterly scale within 0.02%; raw_html_matches_parsed true; not truncated",
+   "cases": {
+    "008659": 105.24,
+    "010502": 105.19,
+    "016314": 125.54,
+    "016315": 125.54,
+    "020351": 102.2
+   }
+  },
+  "short_bond_sortino": {
+   "file": "audit/2026-12-api-audit/stage614/short_bond_sortino.json",
+   "decisions": 1034,
+   "with_composite": 918,
+   "cap_hit": 578,
+   "cap_hit_pct": 62.96,
+   "distinct_capped": 341,
+   "distinct_raw": 917,
+   "candidates": {
+    "B": {
+     "spearman": 0.998,
+     "top20_overlap": "20/20",
+     "gate_in": 3,
+     "gate_out": 11
+    },
+    "C": {
+     "spearman": 0.9984,
+     "top20_overlap": "18/20",
+     "gate_in": 8,
+     "gate_out": 9
+    },
+    "D": {
+     "spearman": 0.999,
+     "top20_overlap": "19/20"
+    }
+   },
+   "verdict": "RESEARCH_ONLY / INSUFFICIENT (no candidate changes the ranking conclusion)"
+  },
+  "gate_block_accounting": {
+   "finding": "F-91",
+   "run": "20261211T213000-daily-4351d5",
+   "status_before": "failed",
+   "status_after_fix": "controlled_skip",
+   "reason": "coverage_below_publish_threshold",
+   "run_seconds": 197.2,
+   "coverage": {
+    "due": 8020,
+    "due_total": 8374,
+    "due_pct": 95.77,
+    "full": 8111,
+    "full_total": 8742,
+    "full_pct": 92.78
+   },
+   "by_class": {
+    "daily": [
+     7811,
+     7540
+    ],
+    "weekly": [
+     465,
+     442
+    ],
+    "unknown_schedule": [
+     72,
+     14
+    ],
+    "irregular": [
+     26,
+     24
+    ],
+    "lifecycle_pending": [
+     359,
+     0
+    ]
+   }
+  },
+  "natural_window": {
+   "runs": [
+    {
+     "window": "2026-12-10 21:30",
+     "run_id": "20261210T213001-daily-d4c52e",
+     "status": "skipped",
+     "due_pct": 92.38,
+     "full_pct": 88.64,
+     "blocked_by": "due_coverage_below_97"
+    },
+    {
+     "window": "2026-12-11 07:30",
+     "run_id": "20261211T073000-daily-62d1fd",
+     "status": "success",
+     "generation": 100,
+     "full_pct": 88.88,
+     "note": "freshness effective_date still 2026-12-04 (legacy 90% path)"
+    },
+    {
+     "window": "2026-12-11 21:30",
+     "run_id": "20261211T213000-daily-4351d5",
+     "status": "failed",
+     "due_pct": 95.77,
+     "note": "collection succeeded; gate block mis-recorded (F-91), fixed in 1.0.26"
+    }
+   ],
+   "start": "2026-12-11T22:42:02+08:00",
+   "passed": 0,
+   "required": 3
+  },
+  "resource_cleanup": {
+   "baseline": {
+    "host_free_gb": 429,
+    "images": 44,
+    "images_gb": 10.77,
+    "build_cache_gb": 32.19,
+    "volumes": 64,
+    "volumes_gb": 45.04
+   },
+   "after": {
+    "host_free_gb": 439,
+    "images": 19,
+    "images_gb": 8.74,
+    "build_cache_gb": 29.78,
+    "volumes": 64,
+    "volumes_gb": 45.04
+   },
+   "actions": [
+    "docker rmi fundana:1.0.21 fundana:1.0.22 fundana:1.0.23",
+    "docker image prune -f (1.816GB)",
+    "docker builder prune -f (2.41GB)"
+   ],
+   "kept": [
+    "fundana:1.0.26 (current)",
+    "fundana:1.0.24 (rollback)"
+   ],
+   "untouched": [
+    "kj-nvr",
+    "kj-pub1",
+    "kj-pub2",
+    "kj-rtsp",
+    "mediadiscover"
+   ],
+   "volumes_note": "not pruned: usage not verified"
+  },
+  "github_delivery": {
+   "commits": 13,
+   "tags": [
+    "v1.0.24",
+    "v1.0.25",
+    "v1.0.26"
+   ],
+   "releases": [
+    {
+     "tag": "v1.0.24",
+     "prerelease": true,
+     "url": "https://github.com/lebond2021/fundana/releases/tag/v1.0.24"
+    },
+    {
+     "tag": "v1.0.25",
+     "prerelease": true,
+     "url": "https://github.com/lebond2021/fundana/releases/tag/v1.0.25"
+    },
+    {
+     "tag": "v1.0.26",
+     "prerelease": true,
+     "url": "https://github.com/lebond2021/fundana/releases/tag/v1.0.26"
+    }
+   ],
+   "actions": "NOT_USED",
+   "no_history_rewrite": true,
+   "public_docs_use_localhost": true
+  },
+  "verdicts33": {
+   "counts": {
+    "PASS": 4,
+    "PARTIAL": 21,
+    "RESEARCH_ONLY": 1,
+    "INSUFFICIENT": 3,
+    "ACTIVE_PILOT": 1,
+    "PENDING": 1,
+    "DEPLOYED": 1,
+    "COMMITTED_PUSHED": 1,
+    "total": 33
+   },
+   "pass": [
+    "Forward Observation Integrity",
+    "Resource Governance",
+    "UI Screenshot Evidence",
+    "Git Commit Hygiene"
+   ],
+   "research_only": [
+    "Risk Score Scientific Validity"
+   ],
+   "insufficient": [
+    "Fund Classification",
+    "Strategy Predictive Evidence",
+    "Actual Forward Research Results"
+   ]
+  },
+  "contradictions_checked": [
+   {
+    "item": "费率 81.5%",
+    "verdict": "FALSE",
+    "detail": "correct 79.63% = 6,834/8,582"
+   },
+   {
+    "item": "224 只 2027-01-07 到期",
+    "verdict": "FALSE",
+    "detail": "no such establishment date in DB; real group is 19 funds 2027-01-01"
+   },
+   {
+    "item": "datasets coverage frozen / 2026-12-11",
+    "verdict": "TRUE (defect)",
+    "detail": "F-92, fixed: now unverified with reason"
+   },
+   {
+    "item": "12-11 21:30 数据失败",
+    "verdict": "FALSE",
+    "detail": "collection 92.78%; failure was accounting (F-91)"
+   },
+   {
+    "item": "事件驱动口径不改变结论",
+    "verdict": "PARTIAL",
+    "detail": "mean +0.11pp but 10 funds flip >0.5pp (006797 +4.58pp)"
+   },
+   {
+    "item": "matured 即终值",
+    "verdict": "FALSE",
+    "detail": "1,722 revisions = 6.4%"
+   },
+   {
+    "item": "like_for_like 0 只 >0.5pp 说明全样本无影响",
+    "verdict": "FALSE",
+    "detail": "like_for_like is a 97-fund subset; with_distribution_evidence 42/70 exceed 0.5pp"
+   },
+   {
+    "item": "5 条 pct_nav>100 是列错位",
+    "verdict": "FALSE",
+    "detail": "genuine closed-end leverage"
+   },
+   {
+    "item": "短债 cap_hit 63.4%",
+    "verdict": "FALSE",
+    "detail": "62.96% (578/918)"
+   },
+   {
+    "item": "0064 恢复演练用的是 1.0.22",
+    "verdict": "FALSE",
+    "detail": "drill ran on 1.0.21"
+   },
+   {
+    "item": "41 行平值 = 41 只问题基金",
+    "verdict": "FALSE",
+    "detail": "only 6 funds are constant 1.0 across >=30 rows"
+   },
+   {
+    "item": "缺失费率被默认 0",
+    "verdict": "FALSE",
+    "detail": "recurring_fee_pct==0: 0 funds; cost_1y==0: 0 funds"
+   },
+   {
+    "item": "PROTECTED 包全部保留",
+    "verdict": "FALSE",
+    "detail": "prod-pre102/103/104 deleted in Stage 6.12, unrecoverable"
+   },
+   {
+    "item": "stage612 公告段全 null",
+    "verdict": "SUPERSEDED",
+    "detail": "stage613 rebuilt 20 announcement-level records; stage612 block marked SUPERSEDED"
+   }
+  ],
+  "contradictions_note": "任务书 §14 列 20 条；本轮独立核实 14 条（上表），其余 6 条属旧轮次表述，已在 Stage 6.12/6.13 报告中修正，未在本轮重复取证"
  }
 }

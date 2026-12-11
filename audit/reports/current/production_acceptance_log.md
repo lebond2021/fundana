@@ -828,3 +828,83 @@ rc13 **没有** F-37 的 eligible 分母修正：12-09 当日覆盖 7,710 / 8,74
 | Release 的 Latest 标识 | `--latest=false` 对唯一 Release 无效，改用 `--prerelease` 才符合「非稳定版」语义 |
 | 报告生成链 | `stage612.corporate_actions_announcement` 全 null 而正文写「10 只匹配」，本轮标 SUPERSEDED 并用公告级证据重建 20 条 |
 | 历史备份 | `prod-pre102/103/104` 已删且不可恢复，如实登记为不可追溯 |
+---
+
+## 26. Stage 6.14 自然窗口与部署记录（2026-12-11 22:45）
+
+### 26.1 自然窗口逐次记录
+
+| 窗口 | run_id | 状态 | 耗时 | 到期覆盖 | 全量覆盖 | 说明 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 12-10 21:30 | `20261210T213001-daily-d4c52e` | **skipped** | 238s | 92.38% | 88.64% | `blocked_by=due_coverage_below_97`，受控跳过 |
+| 12-11 07:30 | `20261211T073000-daily-62d1fd` | **success** | 526s | — | 88.88% | `trigger=auto`，产生 **gen100** `19d13f5a…`；freshness effective_date 仍是 2026-12-04（旧 90% 路径） |
+| 12-11 21:30 | `20261211T213000-daily-4351d5` | **failed**（记账缺陷） | 197s | **95.77%**（8,020/8,374） | 92.78%（8,111/8,742） | 采集已完成，被 policy 拦下却记 `no_effective_nav_date` → F-91，1.0.26 已修为 `controlled_skip` |
+
+**F-95 证据**：12-11 是周五，weekly 465 只进入到期分母（covered 442），到期池从 12-10 的 7,933 涨到 8,374 → 到期覆盖率被拖到 95.77%，结构性不可达 97%。
+
+### 26.2 部署记录（本轮 1.0.23 → 1.0.26）
+
+| 版本 | 镜像 SHA | 部署时刻 | schema | 备注 |
+| --- | --- | --- | --- | --- |
+| 1.0.23 | `sha256:23249271fc95…` | 12-11 约 19:30 | 0064 | P0 榜单列错位修复 |
+| 1.0.24 | `sha256:3956dc132b87…` | 12-11 约 21:00 | 0065 | 评估台账 + 前瞻留痕迁移 |
+| 1.0.25 | `sha256:d1415779e927…` | 12-11 约 22:10 | 0065 | F-83 成立日兜底 |
+| **1.0.26** | `sha256:e36667f89a2162e3e7053cc565340c7880e4a96d79f8177336fbc1cd2514ce60` | **12-11 22:42:02** | 0065 | F-91 / F-92 / F-93 |
+
+- 每次部署均先 `docker exec fundana-api python -m fundana migrate` 评估（1.0.23/1.0.25/1.0.26 返回 `risk none / pending []`，1.0.24 返回 `risk low / applied 0065`）。
+- 升级一律 `up -d --no-deps --force-recreate <svc>`（F-89：`compose start` 不换镜像）；api 与 scheduler 各自 recreate。
+- 1.0.26 部署后：`/api/v1/healthz` → `{"ok":true,"tables":83,"code_version":"1.0.26"}`；api healthy、scheduler 启动中。
+
+### 26.3 台账对账（D-91）
+
+| 阶段 | 结果 |
+| --- | --- |
+| dry-run | scanned_packages 8 / ledger_rows 2 / changed 2 |
+| apply | applied 2（14:09 包补 `0063_fund_lifecycle.sql`+gen100；drill 包补 `0064_coverage_evidence_and_guard.sql`+gen100，protected 0→1） |
+| 二次 apply | changed 0 / unchanged 2（幂等） |
+| 读回 | `guard-check` 与台账一致，notes 带 `source=disk_manifest / status=reconciled / previous` |
+
+### 26.4 前瞻重算（F-93）
+
+| 项 | 值 |
+| --- | --- |
+| 全量重算 | matured 26,862 / not_ready 197,758 |
+| 写入修订 | **1,722**（unchanged 222,898 / trail_missing 0） |
+| 观测总量 | 201,192，`last_computed_at` 全部填充 |
+| 修订性质 | `is_initial 0` / `changed 1,722` / 同日链 0 / reason 全 `cohort_freeze` / transition 全 `matured→matured` |
+| 含义 | 6.4% 的「成熟」观测数值会变，最大约 5pp —— matured 不是终值 |
+
+### 26.5 生产验证读数（1.0.26）
+
+| 接口 | 读数 |
+| --- | --- |
+| `/api/v1/coverage/status` | gen100 / `unverified` / `coverage_evidence_missing` / nav_as_of 2026-12-10 / note「该上下文建于 0064 之前」 |
+| `/api/v1/meta/datasets` | nav 12-11 drift / metric 12-10 current（7,757 行）/ coverage `None + unverified + status_reason`（**F-92 已生效**）/ holdings 2026Q3 / fees 2026-12-11T07:40:52 / forward 12-11 |
+| `/api/v1/publications/current` | gen100 / gate=warning / assessment `reconstructed + incomplete` |
+
+### 26.6 资源（收尾）
+
+| 项 | 开工（12-11 19:16） | 收尾（22:45） |
+| --- | --- | --- |
+| 宿主 C: | 953G 总 / **429G 可用** | 953G 总 / **439G 可用** |
+| 镜像 | 44 个 / 10.77GB | **19 个 / 8.74GB** |
+| fundana 镜像 | 1.0.21–1.0.25 | **1.0.26（当前）+ 1.0.24（回滚）** |
+| Build Cache | 32.19GB | 29.78GB |
+| 卷 | 64 / 45.04GB | 64 / 45.04GB（未 prune） |
+
+清理动作：`docker rmi 1.0.21 1.0.22 1.0.23` + `docker image prune -f`（1.816GB）+ `docker builder prune -f`（2.41GB）；未触碰他项目容器。
+
+### 26.7 回归
+
+- 宿主：**1,700 tests / 12 skipped / OK / 178.1s**
+- 镜像 1.0.26：**1,700 / 12 / OK / 187.5s**
+- 新增：`tests/test_stage614_policy_skip.py` 4 例、`tests/test_stage614_datasets.py` 3 例、`tests/test_stage614_ledger.py` 8 例、`tests/test_stage614_assessment.py` 9 例、`tests/test_stage614_totalreturn.py` 13 例、`tests/test_stage614_forward_trail.py` 13 例、`tests/test_stage614_lifecycle_estab.py` 5 例、`tests/test_stage614_ui_schema.py` 8 例、`tests/test_stage614_guards_classify.py` 8 例。
+
+### 26.8 事故与偏差
+
+| 项 | 说明 |
+| --- | --- |
+| 自然验收起点更正 | 报告 §0.0 曾写「1.0.26 自 22:36 起算」，实际 api 容器启动于 **22:42:02**，以 22:42 为准（22:36 是镜像构建完成时刻） |
+| 21:30 窗口 failed | 不是数据失败，是记账缺陷（F-91）；数据实际采集成功（全量 92.78%），门禁按 95.77% 到期覆盖正确拦下 |
+| 事件驱动未切换 | 按 §4.3 五条件评估后不满足，交付 shadow + 保持 PARTIAL；不为了「有结论」而切换口径 |
+| 周五结构性阻断 | F-95 属口径问题而非采集问题，需下一轮改造 weekly due 窗口 |

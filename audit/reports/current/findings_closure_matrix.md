@@ -712,3 +712,43 @@ Stage 6.7 遗留的 5 项分析缺陷（F-46…F-50）与口径决策项 F-56 �
 | 完整恢复演练（0064） | — | ✓ 6 项语义核对 + verify ok | ✓ 演练包与当前 schema 一致（restore 1124.6s） |
 
 ---
+---
+
+## Stage 6.14 更新（2026-12-11 22:45，生产 1.0.26 / schema 0065 / gen100）
+
+> 基准：Stage 6.13 收尾 **90 项**（F-01…F-90 连续）。本轮新增 **F-91…F-95**，合计 **95 项，编号连续无缺**。
+> 计数：**FIXED 78 / PARTIAL 7 / OPEN 6 / BY-DESIGN 3 / DEFERRED 1 = 95**。
+> 四项状态升级（F-88、F-83、F-90、F-82），五项新增。**FIXED ≠ 生产生效**，三态见本节末表。
+
+### 本轮状态变化
+
+| 编号 | 级别 | 现象 | 根因 | 修复/处置 | 验证 | 生产 | 状态 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **F-88** | P1 | `recovery_point` 台账 `schema_version`/`generation` 全 NULL，报告曾称已补读 db 子对象 | 写入路径没回填；`record()` 只写内存字典 | ✓ `guards.manifest_from_disk()` + `record(prefer_disk=True)` + `_ledger_apply()` + `reconcile_ledger(apply=)` + CLI `ledger-reconcile` | ✓ `tests/test_stage614_ledger.py` 8 例（dry-run/apply/幂等/manifest 缺事实/missing/invalid） | ✓ 生产 apply 2 行：14:09 包补 `0063`+gen100、drill 包补 `0064`+gen100 且 protected 0→1；二次 apply changed 0 | **FIXED** |
+| **F-83** | P1 | 「224 只 2027-01-07 到期」被当作覆盖率悬崖 | 上轮结论未经逐只核实；314 只无净值基金没有成立日 | ✓ `lifecycle_state.classify` 增加 `src_jbgk_profile` 成立日兜底 + `estab_source`；有成立日无净值判 `NO_VENDOR_NAV_SERIES` 不进到期分母 | ✓ `tests/test_stage614_lifecycle_estab.py` 5 例；生产 285 只补齐失败 0 | ✓ NOT_CHECKED 314→72、NO_VENDOR_NAV_SERIES 40→230、NOT_EFFECTIVE 0→24；**库内无任何 2027-01-07**，真实未生效群 19 只 2027-01-01 | **FIXED（原结论被推翻）** |
+| **F-90** | P2 | 2026Q3 持仓 5 行 `pct_nav > 100` | 上轮疑为列错位 | 逐条比对季报原文与反推净值 | ✓ `holdings_over100_check.json`：008659 反推 801,032–801,456 万 vs 80.14 亿 = 0.9998；010502 944,067 万 vs 94.4 亿 = 1.0001；`raw_html_matches_parsed true` | — | **BY-DESIGN**（定开债回购杠杆 ≤200%，真实值，不截断） |
+| **F-82** | P1 | gen98/99/100 无冻结覆盖证据 | 上下文建于 0064 之前 | ✓ 新增 `fundana/publish/assessment.py`（reconstruct/record/latest）+ CLI `assess-publications` + API `/publications/current` 的 `meta.assessment` | ✓ `tests/test_stage614_assessment.py` 9 例 | ✓ 三代全部 `verdict=incomplete` / `no_frozen_coverage_evidence`，coverage 88.88% / due 97.3273%；**不得静默合格** | **PARTIAL**（可重建但强度不足，冻结证据要等下一次真发布） |
+
+### 本轮新增（F-91…F-95）
+
+| 编号 | 级别 | 现象 | 根因 | 修复/处置 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| **F-91** | P1 | 12-11 21:30 窗口采集已完成（全量 92.78%）却记 `failed / no_effective_nav_date`，污染连续失败窗口与自然验收计数 | policy 不合格时 `runcontext` 清空 `nav_as_of` → `if not as_of` 分支里 `pending_disclosure_decision` 返回 `defer=False` → 落到 failed 分支 | ✓ `daily.policy_block_outcome()` 在 defer 之后、failed 之前拦截，记 `controlled_skip / coverage_below_publish_threshold` 并带 `blocked_by/policy_qualified`；失败只留给真异常 | **FIXED**（`tests/test_stage614_policy_skip.py` 4 例，含「拦截必须先于 failed」源码断言；1.0.26 已部署，下次窗口生效） |
+| **F-92** | P1 | `/meta/datasets` 的 coverage 行 `frozen / as_of 2026-12-11 / frozen_matches true`，同库 `/coverage/status` 却是 `unverified / coverage_evidence_missing` | datasets 取「最新上下文」而非「已发布上下文」；证据缺失时仍把上下文 as_of 当日期 | ✓ `datasets.py` 按 `publication.context_id` 取上下文（回退最新）；证据不合格输出 `unqualified + status_reason + blocked_by`，无证据输出 `unverified` | **FIXED**（3 例测试；生产 1.0.26 实测 coverage 行 `as_of None / status unverified / status_reason 该上下文建于 0064 之前`） |
+| **F-93** | P2 | 「matured」被当作终值；`forward_observation` 无修订留痕 | 换引擎重算后历史成熟观测会变，但库里只有一个当前值 | ✓ 迁移 0065 `forward_observation_revision` append-only + `revision_no`；`forward.summary` 暴露 `revisions{trail_available,revision_rows,revised_observations,last_computed_at}` 与每行 `revised_observations` | **PARTIAL**（留痕与 API 已生效：全量重算写入 1,722 条修订、`trail_missing 0`；**前端尚未展示 revision 提示**） |
+| **F-94** | P0 | 事件驱动总收益无法上生产：一年窗口只有 69 条已登记公司行为，而 2,455 只基金存在 >0.3pp 的分配/折算日差异 | 事件来源覆盖极低（公告 PDF 仅 20 条公告级、供应商 `unitMoney` 有除息日无金额、`fhpg` 端点返回 12 字节空） | 交付 shadow 引擎（`metrics/totalreturn.py`）+ 实验 A/B 证据；**不切换生产口径**，收益判定维持 PARTIAL | **OPEN**（唯一硬阻断：不补事件覆盖，事件驱动口径永远只能 shadow） |
+| **F-95** | P0 | 周五窗口到期覆盖率结构性不可达 97%：12-11 due 8,020/8,374 = **95.77%** | weekly 465 只在周五进入到期分母（covered 442），到期池从 12-10 的 7,933 涨到 8,374 | 已按 D-85 拒绝改分母；需按披露日历给 weekly 独立到期窗口（`coverage_policy` 的 due 口径改造） | **OPEN**（12-11 21:30 与后续每个周五都会触发） |
+
+### 三态核对（Stage 6.14）
+
+| 项 | 代码实现 | 隔离验证 | 生产生效 |
+| --- | --- | --- | --- |
+| F-91 门禁记账 | ✓ `daily.policy_block_outcome` | ✓ 4 例 | ✓ 1.0.26 已部署（下次被拦窗口验证） |
+| F-92 数据集证据同源 | ✓ `datasets.py` 按 context_id | ✓ 3 例 | ✓ `/meta/datasets` coverage = unverified + reason |
+| F-93 前瞻修订留痕 | ✓ 0065 + `forward.summary` | ✓ 13 例 | ✓ 1,722 条修订、`trail_missing 0`；前端未展示 |
+| F-88 台账对账 | ✓ `reconcile_ledger` | ✓ 8 例 | ✓ applied 2、幂等、`guard-check` 读回一致 |
+| F-83 成立日兜底 | ✓ jbgk 兜底 | ✓ 5 例 | ✓ 314→72、NOT_EFFECTIVE 24 |
+| F-82 评估台账 | ✓ `publish/assessment.py` | ✓ 9 例 | ✓ 三代 incomplete + API 暴露 |
+| F-94 事件覆盖 | ✓ shadow 引擎 | ✓ 13 例 + A/B 实验 | ✗ 不切换（by design） |
+| F-95 周五到期口径 | ✗ | ✗ | ✗ |
+| F-39 legacy 57 行 | — | — | 仍 PARTIAL（未升级为供应商自报日期） |
