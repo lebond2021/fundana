@@ -190,23 +190,67 @@ def inventory(conn, cfg=None, *, publication: dict | None = None,
         note="日频表用于时序诊断，不作为发布口径"))
 
     # 4) 基金池与生命周期
-    pool_ctx = {}
-    if _has_table(conn, "run_context_v2"):
+    # F-92（§7.2）：池必须绑定**发布记录的 context_id**，不能"回退最新上下文"——
+    # 最新上下文往往属于一次还没发布的候选轮（生产 12-11 的失败轮就是），
+    # 拿它冒充冻结池会让"发布池 12-10 / 池 12-11"同时出现。发布上下文缺失、
+    # 库里没有该上下文、或没有冻结证据时一律 unbound/unverified。
+    def _ctx_row(context_id: str | None) -> dict:
+        if not context_id or not _has_table(conn, "run_context_v2"):
+            return {}
         row = conn.execute(
             "SELECT context_id, business_date, created_at, completed_at, universe_size,"
-            " coverage_pct, universe_hash FROM run_context_v2"
-            " ORDER BY created_at DESC LIMIT 1").fetchone()
-        if row:
-            pool_ctx = dict(row)
-    items.append(_dataset(
+            " coverage_pct, universe_hash, coverage_evidence_id, coverage_evidence_json"
+            " FROM run_context_v2 WHERE context_id=? LIMIT 1", (str(context_id),)).fetchone()
+        return dict(row) if row else {}
+
+    pub_ctx_id = (publication or {}).get("context_id")
+    pool_ctx = _ctx_row(pub_ctx_id)
+    pool_extra: dict[str, Any] = {"context_id": pool_ctx.get("context_id"),
+                                  "universe_size": pool_ctx.get("universe_size"),
+                                  "binding": "publication.context_id"}
+    pool_note = None
+    if not pub_ctx_id:
+        pool_note = "发布记录没有 context_id：池日期无法绑定到发布快照"
+        pool_extra["binding"] = "unbound"
+    elif not pool_ctx:
+        pool_note = "发布上下文 %s 在库内不存在（不可逆的历史缺失）" % str(pub_ctx_id)[:12]
+        pool_extra["binding"] = "unbound"
+    else:
+        ev_id = pool_ctx.get("coverage_evidence_id")
+        if not ev_id and "coverage_evidence_json" not in pool_ctx:
+            pool_note = "发布上下文建在覆盖证据之前，没有冻结证据"
+            pool_extra["binding"] = "unverified"
+    item = _dataset(
         "pool",
-        scope="universe_scope_v2（本轮冻结的 included/pool/lifecycle）",
+        scope="universe_scope_v2（发布冻结的 included/pool/lifecycle）",
         as_of=(pool_ctx or {}).get("business_date"),
         available_at=(pool_ctx or {}).get("completed_at") or (pool_ctx or {}).get("created_at"),
         source="采集 + 生命周期分类", version=(pool_ctx or {}).get("universe_hash"),
         frozen_value=(pool_ctx or {}).get("business_date"), ref_date=business_date,
-        extra={"context_id": (pool_ctx or {}).get("context_id"),
-               "universe_size": (pool_ctx or {}).get("universe_size")}))
+        note=pool_note, extra=pool_extra)
+    if pool_extra["binding"] in ("unbound", "unverified"):
+        # 不合格的绑定不能显示成 frozen：状态直说拿不到冻结值
+        item["status"] = "unbound"
+    items.append(item)
+
+    # 4b) 当前候选（未发布）：单独一条，绝不与冻结池混用
+    cand = {}
+    if _has_table(conn, "run_context_v2"):
+        row = conn.execute(
+            "SELECT context_id, business_date, created_at, universe_size, coverage_pct"
+            " FROM run_context_v2 ORDER BY created_at DESC LIMIT 1").fetchone()
+        cand = dict(row) if row else {}
+    if cand and str(cand.get("context_id")) != str(pub_ctx_id):
+        items.append(_dataset(
+            "pool_candidate",
+            scope="run_context_v2 最近一次构建（**未发布候选**，不是冻结口径）",
+            as_of=cand.get("business_date"), available_at=cand.get("created_at"),
+            source="采集 + 生命周期分类", version=None, frozen_value=None,
+            ref_date=business_date,
+            note="候选轮上下文：只用于解释'当前采到哪一天'，不得当作发布快照",
+            extra={"context_id": cand.get("context_id"),
+                   "universe_size": cand.get("universe_size"),
+                   "published_context_id": pub_ctx_id}))
 
     # 5) 筛选运行
     sr = {}

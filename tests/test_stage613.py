@@ -161,10 +161,15 @@ class DatasetInventoryTest(unittest.TestCase):
         conn = sqlite3.connect(":memory:")
         conn.row_factory = sqlite3.Row
         inv = datasets.inventory(conn, StubCfg())
-        for key in ("nav", "metric", "pool", "publication"):
+        for key in ("nav", "metric", "publication"):
             it = _item(inv, key)
             self.assertIsNone(it["as_of"])
             self.assertEqual(it["status"], "unknown")
+        # F-92：没有发布上下文时，池必须显式 unbound，不能当作"未知日期"糊过去
+        pool = _item(inv, "pool")
+        self.assertIsNone(pool["as_of"])
+        self.assertEqual(pool["status"], "unbound")
+        self.assertEqual(pool["binding"], "unbound")
         self.assertTrue(inv["warnings"])
         self.assertEqual(inv["publication"]["nav_as_of"], None)
 

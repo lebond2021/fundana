@@ -63,6 +63,21 @@ def build(conn, cfg, days: int = 7) -> dict[str, Any]:
     if nav["last_date"] and latest_bd:
         max_age = (date.fromisoformat(str(latest_bd)[:10]) - date.fromisoformat(str(nav["last_date"])[:10])).days
 
+    # F-84（§7.2）：页面顶部的"净值年龄"必须说清用的是哪个日期口径。
+    # 生产实测：发布冻结净值日 12-10，但重算出的 legacy 有效日仍是 12-04，
+    # 旧代码只报 legacy 年龄 7 天，读者会以为数据停了一周。
+    pub_row = conn.execute(
+        "SELECT nav_as_of, metric_as_of, generation, created_at FROM publication"
+        " WHERE status='committed' ORDER BY generation DESC LIMIT 1").fetchone()
+    pub_nav = pub_row["nav_as_of"] if pub_row else None
+    pub_age = None
+    if pub_nav and latest_bd:
+        try:
+            pub_age = (date.fromisoformat(str(latest_bd)[:10])
+                       - date.fromisoformat(str(pub_nav)[:10])).days
+        except ValueError:
+            pub_age = None
+
     scale = conn.execute(
         "SELECT COUNT(*) AS rows, COUNT(DISTINCT fcode) AS funds,"
         " MIN(report_period) AS first_period, MAX(report_period) AS last_period"
@@ -121,6 +136,13 @@ def build(conn, cfg, days: int = 7) -> dict[str, Any]:
                     "partial_latest": bool(nav["last_date"] and effective_nav
                                            and str(nav["last_date"]) > str(effective_nav)),
                     "business_date": latest_bd, "nav_age_days": age,
+                    "nav_age_basis": "recomputed_effective_date",
+                    "recomputed_nav_as_of": effective_nav,
+                    "published_nav_as_of": pub_nav,
+                    "published_metric_as_of": (pub_row["metric_as_of"] if pub_row else None),
+                    "published_generation": (pub_row["generation"] if pub_row else None),
+                    "published_nav_age_days": pub_age,
+                    "latest_nav_as_of": nav["last_date"],
                     "max_age_days": max_age,
                     "nav_age_limit_days": cfg.get("quality", "nav_age_limit_days", default=10)},
             "scale_history": dict(scale),

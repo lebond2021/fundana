@@ -687,8 +687,12 @@ async function loadQuality() {
     cards.innerHTML = stat("净值行数", fmtInt(nav.rows), "覆盖 " + fmtInt(nav.funds) + " 只基金") +
       stat("已发布净值日", esc((pub && pub.nav_as_of) || (qCov && qCov.nav_as_of) || "未提供"),
         "发布冻结口径 · publication.nav_as_of（legacy 对照见下方五日期表）") +
-      stat("净值年龄", fmtInt(nav.nav_age_days) + " 天",
-        "业务日 " + (nav.business_date || "—") + " · 上限 " + fmtInt(nav.nav_age_limit_days) + " 天") +
+      stat("净值年龄（发布）",
+        (nav.published_nav_age_days == null ? "未提供" : fmtInt(nav.published_nav_age_days) + " 天"),
+        "口径 publication.nav_as_of " + (nav.published_nav_as_of || "—") +
+        " · 重算 legacy 有效日 " + (nav.recomputed_nav_as_of || "—") + " = " +
+        (nav.nav_age_days == null ? "未提供" : fmtInt(nav.nav_age_days) + " 天") +
+        " · 上限 " + fmtInt(nav.nav_age_limit_days) + " 天") +
       stat("最近门禁", lastGate ? lastGate.status : "—",
         lastGate ? ("阻断 " + fmtInt(lastGate.blocks) + " · 警告 " + fmtInt(lastGate.warnings)) : "无记录");
   }
@@ -1317,7 +1321,22 @@ function overviewHeroSide(pub, cov, ds) {
   const lags = list.map(function (d) { return d.lag_days; })
     .filter(function (v) { return v != null && !isNaN(Number(v)); }).map(Number);
   const maxLag = lags.length ? Math.max.apply(null, lags) : null;
-  const staleN = list.filter(function (d) { return d.status && String(d.status) !== "ok"; }).length;
+  /* F-84：数据集状态是 frozen/current/drift/unknown/unbound/candidate，没有 "ok"。
+     旧代码把 status !== "ok" 全算成异常，于是 10 个数据集报「10 个异常」。
+     这里按真实状态分组，只把漂移/未知/未绑定算异常。 */
+  const dsCount = { frozen: 0, current: 0, drift: 0, unknown: 0, unbound: 0, candidate: 0, other: 0 };
+  list.forEach(function (d) {
+    const s = String(d.status || "");
+    if (Object.prototype.hasOwnProperty.call(dsCount, s)) dsCount[s] += 1;
+    else dsCount.other += 1;
+  });
+  const staleN = dsCount.drift + dsCount.unknown + dsCount.unbound + dsCount.other;
+  const dsDetail = list.length ? [
+    dsCount.frozen + " 冻结", dsCount.current + " 当前",
+    dsCount.candidate ? dsCount.candidate + " 候选" : "", dsCount.drift ? dsCount.drift + " 漂移" : "",
+    dsCount.unknown ? dsCount.unknown + " 未知" : "", dsCount.unbound ? dsCount.unbound + " 未绑定" : "",
+    dsCount.other ? dsCount.other + " 其他" : ""
+  ].filter(Boolean).join(" / ") : "";
   return '<div class="hero-side" aria-label="发布口径与覆盖状态">' +
     heroKv("已发布净值日", esc(p.nav_as_of || (cov && cov.nav_as_of) || "未提供"), "publication.nav_as_of") +
     heroKv("指标日（发布冻结）", esc(p.metric_as_of || "未提供"), "publication.metric_as_of") +
@@ -1327,7 +1346,7 @@ function overviewHeroSide(pub, cov, ds) {
       "coverage.full_88 / due_97") +
     heroKv("数据集",
       list.length ? fmtInt(list.length) + " 个" + (staleN ? " · " + fmtInt(staleN) + " 个异常" : "") : "未提供",
-      maxLag == null ? "" : "最大滞后 " + fmtInt(maxLag) + " 天") +
+      (dsDetail ? dsDetail + " · " : "") + (maxLag == null ? "" : "最大滞后 " + fmtInt(maxLag) + " 天")) +
     '<div class="hero-kv"><span class="hero-kv-label">覆盖证据</span>' +
       '<span class="badge ' + ev.cls + '" title="' + esc(ev.why || "") + '">' + esc(ev.text) + "</span>" +
       '<span class="hero-kv-src">coverage.status</span></div>' +
