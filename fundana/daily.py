@@ -254,6 +254,25 @@ def publish_gate(ctx: dict[str, Any], *, mode: str | None = None) -> dict[str, A
             "legacy_min_pct": round(100.0 * coverage_policy.LEGACY_MIN, 2)}
 
 
+def policy_block_outcome(gate: dict[str, Any] | None) -> dict[str, Any] | None:
+    """覆盖门禁拦下的轮次是**受控跳过**，不是失败。
+
+    2026-12-11 21:30 窗口被记成 failed 的根因：runcontext 在 policy 不合格时清空
+    nav_as_of，daily 落进 `not as_of` 分支，而 pending_disclosure_decision 只回答
+    "要不要等披露"（no_deferral_needed），不区分"数据没到"与"程序出错"，于是
+    采集其实已经完成的轮次被记成 failed，污染连续失败窗口计数与自然窗口验收。
+    """
+    gate = gate or {}
+    blocked = list(gate.get("blocked_by") or [])
+    if not blocked:
+        return None
+    return {"status": "controlled_skip", "reason": "coverage_below_publish_threshold",
+            "blocked_by": blocked,
+            "policy_blocked_by": list(gate.get("policy_blocked_by") or []),
+            "legacy_qualified": gate.get("legacy_qualified"),
+            "policy_qualified": gate.get("policy_qualified")}
+
+
 def pending_disclosure_decision(ctx: dict[str, Any], snap: dict[str, Any],
                                published_nav: str | None,
                                *, floor: float | None = None) -> dict[str, Any]:
@@ -574,6 +593,17 @@ def _run_inner(cfg, conn, *, types: str | None = None, force: bool = False,
             return {"status": "deferred_pending_disclosure", "run_id": run_id,
                     "nav_date": nav_date, "published_nav_as_of": published_nav,
                     "reason": detail.get("blocked_by"), "stages": stages}
+        block = policy_block_outcome(_gate)
+        if block is not None:
+            # 采集已完成、只是当日数据不满足发布资格：受控跳过，不记 failed。
+            detail.update(block)
+            stages.append({"stage": "run_context", "ok": True, "blocked": True, **detail})
+            db.finish_run(conn, run_id, "skipped",
+                          notes=json.dumps(detail, ensure_ascii=False)[:900])
+            say(f"快照 {nav_date} 覆盖门禁未通过（{','.join(block['blocked_by'])}），"
+                f"本轮受控跳过，保留已发布 {published_nav}")
+            return {"status": "controlled_skip", "run_id": run_id, "nav_date": nav_date,
+                    "published_nav_as_of": published_nav, **block, "stages": stages}
         detail["reason"] = "no_effective_nav_date"
         stages.append({"stage": "run_context", "ok": False, **detail})
         db.finish_run(conn, run_id, "failed",

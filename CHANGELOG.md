@@ -6,6 +6,26 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；版本号遵循语义化版本。
 每条版本的"验证"只写实际执行过的检查，未执行的一律标 PENDING。
 
+## [1.0.26] - 2026-12-11
+
+### Fixed
+- **覆盖门禁拦截不再记 failed**：`fundana/daily.py::policy_block_outcome`。runcontext 在
+  覆盖政策不合格时清空 `nav_as_of`，daily 落进 `not as_of` 分支后，原先只看
+  `pending_disclosure_decision.defer`，于是把"采集已完成、当日数据不满足发布资格"
+  记成 `failed`（exit 1）。2026-12-11 21:30 的窗口就是这样被记成失败：due
+  8,020/8,374 = 95.77% < 97%，而全量 92.78% 是近期最高。现在按 `controlled_skip`
+  + `coverage_below_publish_threshold` 记账，失败只留给真正的异常。
+
+### Changed
+- 无 API/契约/schema 变化；无迁移。
+
+### 验证
+- `tests/test_stage614_policy_skip.py` 4 例（无拦截、政策拦截、仅旧线拦截、拦截分支先于 failed）。
+- 宿主与镜像全量回归 1,695 tests / skipped 12 / OK。
+
+### 追溯
+- 镜像 `fundana:1.0.26`；schema 0065；契约 `fundana-risk-2026.12.1`；Stage 6.14。
+
 ## [1.0.25] - 2026-12-11
 
 ### Fixed

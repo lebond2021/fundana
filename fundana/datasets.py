@@ -240,13 +240,27 @@ def inventory(conn, cfg=None, *, publication: dict | None = None,
                "coverage_qualified": (publication or {}).get("coverage_qualified")}))
 
     # 7) 覆盖证据
+    # F-92：必须引用**已发布那一代**的上下文。旧实现取"库里最新 run_context"，
+    # 于是 12-11 21:30 被门禁拦下的那轮（unqualified）被显示成 frozen/12-11，
+    # 而 /coverage/status 对同一份库回答 unverified/coverage_evidence_missing。
     cov_as_of = cov_avail = cov_status = cov_evidence_id = None
     cov_extra: dict[str, Any] = {"has_evidence": False}
+    cov_ctx_id = (publication or {}).get("context_id")
+    if not cov_ctx_id and (publication or {}).get("publication_id") and _has_table(
+            conn, "publication") and _has_column(conn, "publication", "context_id"):
+        cov_ctx_id = _scalar(conn, "SELECT context_id FROM publication WHERE publication_id=?",
+                             ((publication or {}).get("publication_id"),))
     if _has_table(conn, "run_context_v2") and _has_column(
             conn, "run_context_v2", "coverage_evidence_json"):
-        row = conn.execute(
-            "SELECT coverage_as_of, coverage_evidence_json, coverage_evidence_id"
-            " FROM run_context_v2 ORDER BY created_at DESC LIMIT 1").fetchone()
+        row = None
+        if cov_ctx_id:
+            row = conn.execute(
+                "SELECT coverage_as_of, coverage_evidence_json, coverage_evidence_id"
+                " FROM run_context_v2 WHERE context_id=?", (cov_ctx_id,)).fetchone()
+        if row is None:
+            row = conn.execute(
+                "SELECT coverage_as_of, coverage_evidence_json, coverage_evidence_id"
+                " FROM run_context_v2 ORDER BY created_at DESC LIMIT 1").fetchone()
         if row:
             cov_as_of, cov_evidence_id = row[0], row[2]
             if row[1]:
@@ -256,6 +270,7 @@ def inventory(conn, cfg=None, *, publication: dict | None = None,
                     cov_status = ev.get("status")
                     cov_avail = ev.get("computed_at")
                     cov_extra["has_evidence"] = True
+                    cov_extra["blocked_by"] = list(ev.get("blocked_by") or [])
                 except Exception:                              # noqa: BLE001
                     cov_status = None
     if not cov_extra["has_evidence"]:
@@ -264,6 +279,12 @@ def inventory(conn, cfg=None, *, publication: dict | None = None,
             "status": "unverified",
             "status_reason": "该上下文建于 0064 之前，没有冻结覆盖证据（coverage_evidence_json 为 NULL）",
         })
+    elif cov_status and cov_status != "qualified":
+        # 证据冻结了、但当日不满足发布资格：既不是 frozen（可发布），也不是 unverified（无证据）
+        cov_extra.update({
+            "status": "unqualified",
+            "status_reason": "覆盖证据已冻结但当日不满足发布资格（evidence_status=%s）" % cov_status,
+        })
     items.append(_dataset(
         "coverage",
         scope="run_context_v2.coverage_evidence_json（同日同快照）",
@@ -271,7 +292,9 @@ def inventory(conn, cfg=None, *, publication: dict | None = None,
         version="coverage-evidence-2026.12.2", frozen_value=cov_as_of,
         ref_date=business_date,
         note=("证据未冻结：as_of 为空表示没有可引用的覆盖日期，"
-              "不等于当天覆盖合格" if not cov_extra["has_evidence"] else None),
+              "不等于当天覆盖合格" if not cov_extra["has_evidence"]
+              else ("证据存在但不合格：as_of 是证据的目标日，不是已发布净值日"
+                    if cov_extra.get("status") == "unqualified" else None)),
         extra={**cov_extra, "evidence_id": cov_evidence_id,
                "evidence_status": cov_status}))
 
