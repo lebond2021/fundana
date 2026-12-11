@@ -1,0 +1,263 @@
+{
+ "generated_at": "2026-12-11T11:51:27+08:00",
+ "git_sha": "fcd9d19",
+ "source": "production-readonly",
+ "context_id": "fa94fec445ca93e832e239f00a77bf48",
+ "definitions": {
+  "A": "first_seen_date=2026-12-08 的全库基金（30 天宽限 → 承诺日 2027-01-07）",
+  "A_T": "A 中名称以 T（份额类别后缀）结尾者",
+  "B1": "pool=unknown 且 first_seen_date=2026-12-08（12-08 批次无净值）",
+  "B2": "pool=unknown（unknown_lifecycle 全量）",
+  "B3": "universe_scope_v2.last_nav_date 为空（无净值序列）",
+  "note": "fund_lifecycle_state 无承诺日字段；estab_date 在 unknown 池全为 NULL，成立日推算路线得 0，故 A 只能由 first_seen+宽限定义"
+ },
+ "counts": {
+  "A": 514,
+  "A_T": 507,
+  "B1": 221,
+  "B2": 314,
+  "B3": 354,
+  "A_inter_B1": 221,
+  "A_inter_B2": 221,
+  "A_inter_B3": 221,
+  "A_minus_B2": 293,
+  "A_T_inter_B2": 215,
+  "A_T_inter_B3": 215,
+  "B1_inter_B3": 221
+ },
+ "states": {
+  "A": {
+   "n": 514,
+   "lifecycle_state": {
+    "UNKNOWN": 514
+   },
+   "disclosure_state": {
+    "UNKNOWN": 514
+   },
+   "availability_state": {
+    "NOT_CHECKED": 221,
+    "AVAILABLE": 293
+   },
+   "pool": {
+    "unknown": 221,
+    "screening": 278,
+    "should_disclose": 15
+   },
+   "nav_on_date": 278,
+   "estab_date_null": 514,
+   "name_T": 507
+  },
+  "B1": {
+   "n": 221,
+   "lifecycle_state": {
+    "UNKNOWN": 221
+   },
+   "disclosure_state": {
+    "UNKNOWN": 221
+   },
+   "availability_state": {
+    "NOT_CHECKED": 221
+   },
+   "pool": {
+    "unknown": 221
+   },
+   "nav_on_date": 0,
+   "estab_date_null": 221,
+   "name_T": 215
+  },
+  "B2": {
+   "n": 314,
+   "lifecycle_state": {
+    "UNKNOWN": 314
+   },
+   "disclosure_state": {
+    "UNKNOWN": 314
+   },
+   "availability_state": {
+    "NOT_CHECKED": 314
+   },
+   "pool": {
+    "unknown": 314
+   },
+   "nav_on_date": 0,
+   "estab_date_null": 314,
+   "name_T": 262
+  },
+  "B3": {
+   "n": 354,
+   "lifecycle_state": {
+    "UNKNOWN": 354
+   },
+   "disclosure_state": {
+    "UNKNOWN": 354
+   },
+   "availability_state": {
+    "NOT_CHECKED": 314,
+    "NO_VENDOR_NAV_SERIES": 40
+   },
+   "pool": {
+    "unknown": 314,
+    "should_disclose": 39,
+    "pending": 1
+   },
+   "nav_on_date": 0,
+   "estab_date_null": 314,
+   "name_T": 262
+  },
+  "A_minus_B2": {
+   "n": 293,
+   "lifecycle_state": {
+    "UNKNOWN": 293
+   },
+   "disclosure_state": {
+    "UNKNOWN": 293
+   },
+   "availability_state": {
+    "AVAILABLE": 293
+   },
+   "pool": {
+    "screening": 278,
+    "should_disclose": 15
+   },
+   "nav_on_date": 278,
+   "estab_date_null": 293,
+   "name_T": 292
+  }
+ },
+ "A_minus_B2_sample": [
+  "029946",
+  "029947",
+  "029949",
+  "029951",
+  "029956",
+  "029964",
+  "029977",
+  "029999",
+  "030013",
+  "030019",
+  "030021",
+  "030037",
+  "030067",
+  "030068",
+  "030073",
+  "030083",
+  "030090",
+  "030107",
+  "030110",
+  "030113",
+  "030117",
+  "030118",
+  "030123",
+  "030138",
+  "030185",
+  "030191",
+  "030209",
+  "030215",
+  "030222",
+  "030225",
+  "030241",
+  "030252",
+  "030255",
+  "030256",
+  "030259",
+  "030262",
+  "030263",
+  "030266",
+  "030267",
+  "030277"
+ ],
+ "A_sample": [
+  "029551",
+  "029552",
+  "029946",
+  "029947",
+  "029949",
+  "029951",
+  "029956",
+  "029964",
+  "029972",
+  "029973",
+  "029977",
+  "029999",
+  "030013",
+  "030019",
+  "030021",
+  "030029",
+  "030030",
+  "030037",
+  "030067",
+  "030068"
+ ],
+ "due_coverage_sensitivity": {
+  "gen100_2026_12_10": {
+   "baseline": {
+    "num": 7720,
+    "den": 7932,
+    "pct": 97.33
+   },
+   "exclude_from_due_den": {
+    "exclude": 221,
+    "den": 7711,
+    "pct": 100.12
+   },
+   "include_into_due_den": {
+    "include": 221,
+    "den": 8153,
+    "pct": 94.69
+   }
+  },
+  "gen100_2026_12_10_task_224": {
+   "baseline": {
+    "num": 7720,
+    "den": 7932,
+    "pct": 97.33
+   },
+   "exclude_from_due_den": {
+    "exclude": 224,
+    "den": 7708,
+    "pct": 100.16
+   },
+   "include_into_due_den": {
+    "include": 224,
+    "den": 8156,
+    "pct": 94.65
+   }
+  },
+  "gen99_2026_12_09": {
+   "baseline": {
+    "num": 7719,
+    "den": 7932,
+    "pct": 97.31
+   },
+   "exclude_from_due_den": {
+    "exclude": 221,
+    "den": 7711,
+    "pct": 100.1
+   },
+   "include_into_due_den": {
+    "include": 221,
+    "den": 8153,
+    "pct": 94.68
+   }
+  },
+  "gen100_include_314": {
+   "baseline": {
+    "num": 7720,
+    "den": 7932,
+    "pct": 97.33
+   },
+   "exclude_from_due_den": {
+    "exclude": 0,
+    "den": 7932,
+    "pct": 97.33
+   },
+   "include_into_due_den": {
+    "include": 314,
+    "den": 8246,
+    "pct": 93.62
+   }
+  },
+  "formula": "到期覆盖率 = verified_due_covered / due_universe_size；due_universe_size=7932=daily7818+irregular26+unknown_schedule83+weekly5；lifecycle_pending 360 的 due=0 不计入分母",
+  "threshold": 0.97
+ }
+}

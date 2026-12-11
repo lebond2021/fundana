@@ -1,0 +1,170 @@
+[
+ {
+  "run_id": "20261211T073000-daily-62d1fd",
+  "business_date": "2026-12-10",
+  "nav_as_of": "2026-12-10",
+  "created_at": "2026-12-11T07:34:49+08:00",
+  "status": "qualified",
+  "qualified": true,
+  "target": "2026-12-10",
+  "blocked_by": [],
+  "full_pct": 88.8813,
+  "due_pct": 97.3273,
+  "evidence_id": "3cef3a61d68d1e90fb0b4714afca7afa"
+ },
+ {
+  "run_id": "20261210T232038-daily-de29ef",
+  "business_date": "2026-12-10",
+  "nav_as_of": "2026-12-10",
+  "created_at": "2026-12-10T23:22:20+08:00",
+  "status": "qualified",
+  "qualified": true,
+  "target": "2026-12-10",
+  "blocked_by": [],
+  "full_pct": 88.7097,
+  "due_pct": 97.3147,
+  "evidence_id": "ca11d1c96b2340159b4b8e8bad8bcd53"
+ },
+ {
+  "run_id": "20261210T230800-daily-0464e5",
+  "business_date": "2026-12-10",
+  "nav_as_of": "2026-12-10",
+  "created_at": "2026-12-10T23:09:06+08:00",
+  "status": "qualified",
+  "qualified": true,
+  "target": "2026-12-10",
+  "blocked_by": [],
+  "full_pct": 88.641,
+  "due_pct": 97.239,
+  "evidence_id": "556d49f6558b83dd9b1b396513457a65"
+ },
+ {
+  "run_id": "20261210T213001-daily-d4c52e",
+  "business_date": "2026-12-10",
+  "nav_as_of": "2026-12-10",
+  "created_at": "2026-12-10T21:33:59+08:00",
+  "status": "unqualified",
+  "qualified": false,
+  "target": "2026-12-10",
+  "blocked_by": [
+   "due_coverage_below_97"
+  ],
+  "full_pct": 88.641,
+  "due_pct": 96.8482,
+  "evidence_id": "1a684ba8281d63174f97d8e39cfa0543"
+ },
+ {
+  "run_id": "20261210T171416-daily-177d1d",
+  "business_date": "2026-12-09",
+  "nav_as_of": "2026-12-09",
+  "created_at": "2026-12-10T17:14:27+08:00",
+  "status": "qualified",
+  "qualified": true,
+  "target": "2026-12-09",
+  "blocked_by": [],
+  "full_pct": 89.4418,
+  "due_pct": 98.4175,
+  "evidence_id": "687217f701bdf9d07375055f04ed3f7c"
+ },
+ {
+  "run_id": "20261210T170855-daily-1cacb2",
+  "business_date": "2026-12-09",
+  "nav_as_of": "2026-12-09",
+  "created_at": "2026-12-10T17:09:12+08:00",
+  "status": "qualified",
+  "qualified": true,
+  "target": "2026-12-09",
+  "blocked_by": [],
+  "full_pct": 89.4418,
+  "due_pct": 98.4175,
+  "evidence_id": "40d80bbde13c0f2e099c7d7fa7ec3ece"
+ },
+ {
+  "run_id": "20261210T170234-daily-81686b",
+  "business_date": "2026-12-09",
+  "nav_as_of": "2026-12-09",
+  "created_at": "2026-12-10T17:05:59+08:00",
+  "status": "qualified",
+  "qualified": true,
+  "target": "2026-12-09",
+  "blocked_by": [],
+  "full_pct": 89.4418,
+  "due_pct": 98.4175,
+  "evidence_id": "cf9c3a22ad2addbc9e69a363c2435ec0"
+ },
+ {
+  "run_id": "20261210T144213-daily-ea919b",
+  "business_date": "2026-12-09",
+  "nav_as_of": "2026-12-09",
+  "created_at": "2026-12-10T14:44:18+08:00",
+  "status": "unbound",
+  "qualified": false,
+  "target": "2026-12-09",
+  "blocked_by": [
+   "coverage_evidence_unbound"
+  ],
+  "full_pct": 89.4189,
+  "due_pct": null,
+  "evidence_id": "8299ff975262807072cd04125a480859"
+ },
+ {
+  "run_id": "20261210T124419-daily-44371a",
+  "business_date": "2026-12-09",
+  "nav_as_of": "2026-12-09",
+  "created_at": "2026-12-10T12:48:08+08:00",
+  "status": "unbound",
+  "qualified": false,
+  "target": "2026-12-09",
+  "blocked_by": [
+   "coverage_evidence_unbound"
+  ],
+  "full_pct": 89.4189,
+  "due_pct": null,
+  "evidence_id": "78c6c8ccd33b0d019e812beff9a7cc19"
+ },
+ {
+  "run_id": "20261210T080034-daily-68287f",
+  "business_date": "2026-12-09",
+  "nav_as_of": "2026-12-04",
+  "created_at": "2026-12-10T08:05:02+08:00",
+  "status": "unbound",
+  "qualified": false,
+  "target": "2026-12-04",
+  "blocked_by": [
+   "coverage_evidence_unbound"
+  ],
+  "full_pct": 95.0812,
+  "due_pct": null,
+  "evidence_id": "49d93bfb21e329c194ab3cf57d410c7f"
+ },
+ {
+  "run_id": "20261209T213002-daily-c27253",
+  "business_date": "2026-12-09",
+  "nav_as_of": "2026-12-04",
+  "created_at": "2026-12-09T21:34:24+08:00",
+  "status": "unbound",
+  "qualified": false,
+  "target": "2026-12-04",
+  "blocked_by": [
+   "coverage_evidence_unbound"
+  ],
+  "full_pct": 94.4749,
+  "due_pct": null,
+  "evidence_id": "3530bd627d7ee968ffd0bea0c527cce4"
+ },
+ {
+  "run_id": "20261209T073001-daily-bf3406",
+  "business_date": "2026-12-08",
+  "nav_as_of": "2026-12-08",
+  "created_at": "2026-12-09T07:34:21+08:00",
+  "status": "unbound",
+  "qualified": false,
+  "target": "2026-12-08",
+  "blocked_by": [
+   "coverage_evidence_unbound"
+  ],
+  "full_pct": 91.1765,
+  "due_pct": null,
+  "evidence_id": "3464bb3c0c53e2e6c6c8bfd64eb6c7ab"
+ }
+]

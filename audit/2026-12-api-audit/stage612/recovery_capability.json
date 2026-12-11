@@ -1,0 +1,447 @@
+{
+ "generated_at": "2026-12-11T10:59:00+08:00",
+ "git_sha": "fcd9d19",
+ "source": "production-readonly",
+ "live": {
+  "db_path": "/app/var/db/fundana.db",
+  "db_bytes": 8723578880,
+  "db_mtime": "2026-12-11T10:59:53",
+  "wal_bytes": 0,
+  "shm_bytes": 32768,
+  "var_db_dir": [
+   {
+    "name": "fundana-backup-20261208T1320.db",
+    "bytes": 7388958720
+   },
+   {
+    "name": "fundana-backup-20261208T1320.db-shm",
+    "bytes": 32768
+   },
+   {
+    "name": "fundana-backup-20261208T1320.db-wal",
+    "bytes": 0
+   },
+   {
+    "name": "fundana.db",
+    "bytes": 8723578880
+   },
+   {
+    "name": "fundana.db-shm",
+    "bytes": 32768
+   },
+   {
+    "name": "fundana.db-wal",
+    "bytes": 0
+   }
+  ],
+  "schema_migration_columns": [
+   "version",
+   "applied_at",
+   "sha256"
+  ],
+  "migration_count": 63,
+  "migration_latest": {
+   "version": "0063_fund_lifecycle.sql",
+   "applied_at": "2026-12-11T10:27:15+08:00",
+   "sha256": "dcd2f8d683e173aee32e5e9b03ae6b582cf8f3aab9266e4498bd78bdcf6310c4"
+  },
+  "migration_last6": [
+   {
+    "version": "0058_threshold_evidence.sql",
+    "applied_at": "2026-12-10T16:19:51+08:00",
+    "sha256": "219542e3f3279af840ddedd9f6a5b8f4592abd7e679dc19df8045d537ba9e7c4"
+   },
+   {
+    "version": "0059_metric_risk_evidence.sql",
+    "applied_at": "2026-12-10T22:35:39+08:00",
+    "sha256": "e6346c895afe3383c4b0984f76c3059ed7a05c4bf69afe63167143f310ac6d3f"
+   },
+   {
+    "version": "0060_publish_revision.sql",
+    "applied_at": "2026-12-11T09:31:34+08:00",
+    "sha256": "978642eb955ae3e8e12ae5ee8c889aff35505160fc35bda7e5b0f21d10a0529d"
+   },
+   {
+    "version": "0061_corporate_action.sql",
+    "applied_at": "2026-12-11T09:31:34+08:00",
+    "sha256": "11283063828689c49b6fe081025a9c44fc04ff70eb0ab90d98c3de2265b570f2"
+   },
+   {
+    "version": "0062_split_factor_shares.sql",
+    "applied_at": "2026-12-11T10:14:19+08:00",
+    "sha256": "bcf2278b1f0e2508a5a18352b7a9acb19116d79e3323eb5490ec7de3e7c87a9a"
+   },
+   {
+    "version": "0063_fund_lifecycle.sql",
+    "applied_at": "2026-12-11T10:27:15+08:00",
+    "sha256": "dcd2f8d683e173aee32e5e9b03ae6b582cf8f3aab9266e4498bd78bdcf6310c4"
+   }
+  ],
+  "tables": 82,
+  "table_names": [
+   "daily_lock",
+   "daily_lock_event",
+   "fetch_log",
+   "forward_cohort",
+   "forward_member",
+   "forward_observation",
+   "fund",
+   "fund_buyable_daily",
+   "fund_corporate_action",
+   "fund_corporate_action_state",
+   "fund_coverage",
+   "fund_factor_exposure",
+   "fund_family",
+   "fund_fee_meta",
+   "fund_fee_schedule",
+   "fund_fee_tier",
+   "fund_holding_bond",
+   "fund_holding_policy",
+   "fund_lifecycle",
+   "fund_lifecycle_state",
+   "fund_manager_evidence",
+   "fund_manager_tenure",
+   "fund_metric",
+   "fund_metric_comparability",
+   "fund_metric_daily",
+   "fund_metric_invalid",
+   "fund_metric_snapshot",
+   "fund_nav_daily",
+   "fund_nav_retracted",
+   "fund_nav_revision",
+   "fund_profile",
+   "fund_quality_metric",
+   "fund_scale_history",
+   "fund_share_class",
+   "fund_style",
+   "fund_style_history",
+   "fund_tail_metric",
+   "fund_watchlist",
+   "fusion_event",
+   "maintenance_state",
+   "market_index_daily",
+   "nav_cross_check",
+   "nav_gap_queue",
+   "publication",
+   "publication_attempt",
+   "publication_gate",
+   "publication_recovery",
+   "raw_evidence_gap",
+   "raw_object",
+   "raw_refetch_log",
+   "run",
+   "run_context",
+   "run_context_v2",
+   "run_stage",
+   "schema_migration",
+   "screen_batch",
+   "screen_decision",
+   "screen_pick",
+   "screen_research_pool",
+   "screen_run",
+   "screen_run_input",
+   "screen_threshold",
+   "screen_threshold_meta",
+   "screening_snapshot",
+   "screening_tracker",
+   "screening_tracker_event",
+   "shadow_cohort",
+   "shadow_member",
+   "shadow_observation",
+   "source_state",
+   "sqlite_sequence",
+   "sqlite_stat1",
+   "src_directory",
+   "src_jbgk_profile",
+   "src_manager_history",
+   "src_pzd_profile",
+   "src_rank_row",
+   "src_snapshot_status",
+   "src_zqcc_holding",
+   "universe_scope",
+   "universe_scope_v2",
+   "validation_batch"
+  ],
+  "has_fund_lifecycle_state": true,
+  "lifecycle_rows": 9215,
+  "corporate_action_rows": 701,
+  "disk": {
+   "total_gb": 1081.1,
+   "free_gb": 943.0
+  },
+  "quick_check": "skipped(8.7GB, 只读容器内耗时过长)"
+ },
+ "backups_root": "backups/",
+ "recent_packages": [
+  {
+   "path": "backups/20261211T074346-daily",
+   "name": "20261211T074346-daily",
+   "manifest_bytes": 3182,
+   "created_at": "2026-12-11T08:07:47+08:00",
+   "elapsed_s": 1441.0,
+   "schema_version": "0059_metric_risk_evidence.sql",
+   "generation": 100,
+   "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+   "published_nav_as_of": "2026-12-10",
+   "funds": 9215,
+   "nav_rows": 10460360,
+   "quick_check": "ok",
+   "image": "fundana:1.0.15",
+   "image_id": "sha256:b2ccb91a2f20ef1d44abb187b322832bcf81ed69d0f9cab999db1caf46e2e40c",
+   "valid": true,
+   "consistency": {
+    "publication_during_backup": false,
+    "reports_vs_db": true,
+    "reports_empty": false
+   },
+   "artifacts": {
+    "fundana.db": 8707940352,
+    "reports.tar.gz": 70279074,
+    "config/app.yaml": 12762,
+    "config/source_registry.yaml": 8292,
+    "config/field_policy.yaml": 955,
+    "state.tar.gz": 211045117,
+    "raw.tar.gz": 129548181
+   },
+   "total_bytes": 9118834733,
+   "has_raw": true,
+   "has_reports": true,
+   "has_state": true,
+   "has_config": true,
+   "protected": false,
+   "db_bytes_on_disk": 8707940352,
+   "dir_bytes": 9118837915
+  },
+  {
+   "path": "backups/20261210T220640-pre-1.0.11",
+   "name": "20261210T220640-pre-1.0.11",
+   "manifest_bytes": 3090,
+   "created_at": "2026-12-10T22:34:49+08:00",
+   "elapsed_s": 1688.9,
+   "schema_version": "0058_threshold_evidence.sql",
+   "generation": 97,
+   "publication_id": "908d533c7a444b9ca30bdd2b9fec6890",
+   "published_nav_as_of": "2026-12-09",
+   "funds": 9215,
+   "nav_rows": 10460330,
+   "quick_check": "ok",
+   "image": "",
+   "image_id": "",
+   "valid": true,
+   "consistency": {
+    "publication_during_backup": false,
+    "reports_vs_db": true,
+    "reports_empty": false
+   },
+   "artifacts": {
+    "fundana.db": 8299970560,
+    "reports.tar.gz": 61545047,
+    "config/app.yaml": 12034,
+    "config/source_registry.yaml": 8292,
+    "config/field_policy.yaml": 955,
+    "state.tar.gz": 184842923,
+    "raw.tar.gz": 116434915
+   },
+   "total_bytes": 8662814726,
+   "has_raw": true,
+   "has_reports": true,
+   "has_state": true,
+   "has_config": true,
+   "protected": true,
+   "db_bytes_on_disk": 8299970560,
+   "dir_bytes": 8662817855
+  },
+  {
+   "path": "backups/20261210T213359-daily",
+   "name": "20261210T213359-daily",
+   "manifest": null,
+   "protected": false,
+   "db_bytes_on_disk": 8299970560,
+   "dir_bytes": 8299970560
+  },
+  {
+   "path": "backups/20261210T182952-pre-1.0.8",
+   "name": "20261210T182952-pre-1.0.8",
+   "manifest_bytes": 2087,
+   "created_at": "2026-12-10T18:59:38+08:00",
+   "elapsed_s": 1785.7,
+   "schema_version": "0058_threshold_evidence.sql",
+   "generation": 97,
+   "publication_id": "908d533c7a444b9ca30bdd2b9fec6890",
+   "published_nav_as_of": "2026-12-09",
+   "funds": 9215,
+   "nav_rows": 10452573,
+   "quick_check": "ok",
+   "image": "",
+   "image_id": "",
+   "valid": true,
+   "consistency": {},
+   "artifacts": {
+    "fundana.db": 8292167680,
+    "config/app.yaml": 12034,
+    "config/source_registry.yaml": 8292,
+    "config/field_policy.yaml": 955,
+    "state.tar.gz": 184842908
+   },
+   "total_bytes": 8477031869,
+   "has_raw": false,
+   "has_reports": false,
+   "has_state": true,
+   "has_config": true,
+   "protected": true,
+   "db_bytes_on_disk": 8292167680,
+   "dir_bytes": 8477033995
+  },
+  {
+   "path": "backups/20261210T080503-daily",
+   "name": "20261210T080503-daily",
+   "manifest_bytes": 2296,
+   "created_at": "2026-12-10T08:35:36+08:00",
+   "elapsed_s": 1832.9,
+   "schema_version": "0050_publication_recovery.sql",
+   "generation": 96,
+   "publication_id": "25b882d696c04f74851e5d525a0e75fa",
+   "published_nav_as_of": null,
+   "funds": 9215,
+   "nav_rows": 10452044,
+   "quick_check": "ok",
+   "image": "",
+   "image_id": "",
+   "valid": null,
+   "consistency": null,
+   "artifacts": {
+    "fundana.db": 7821189120,
+    "reports.tar.gz": 58750075,
+    "config/app.yaml": 11699,
+    "config/source_registry.yaml": 6847,
+    "config/field_policy.yaml": 955
+   },
+   "total_bytes": 7879958696,
+   "has_raw": false,
+   "has_reports": true,
+   "has_state": false,
+   "has_config": true,
+   "protected": false,
+   "db_bytes_on_disk": 7821189120,
+   "dir_bytes": 7879960992
+  },
+  {
+   "path": "backups/20261209T140043-rc19-rehearsal",
+   "name": "20261209T140043-rc19-rehearsal",
+   "manifest_bytes": 2605,
+   "created_at": "2026-12-09T14:24:30+08:00",
+   "elapsed_s": 1427.5,
+   "schema_version": "0051_gap_schedule_state.sql",
+   "generation": 99,
+   "publication_id": "05d7f6d793b7463cb3dce8ad220e49f6",
+   "published_nav_as_of": null,
+   "funds": 9215,
+   "nav_rows": 10442800,
+   "quick_check": "ok",
+   "image": "",
+   "image_id": "",
+   "valid": null,
+   "consistency": null,
+   "artifacts": {
+    "fundana.db": 7991685120,
+    "reports.tar.gz": 63773367,
+    "config/app.yaml": 11699,
+    "config/source_registry.yaml": 7042,
+    "config/field_policy.yaml": 955,
+    "state.tar.gz": 189090524,
+    "raw.tar.gz": 93714070
+   },
+   "total_bytes": 8338282777,
+   "has_raw": true,
+   "has_reports": true,
+   "has_state": true,
+   "has_config": true,
+   "protected": false,
+   "db_bytes_on_disk": 7991685120,
+   "dir_bytes": 8338285382
+  }
+ ],
+ "packages_with_schema_ge_0060": [],
+ "restore_drill": {
+  "evidence_path": "audit/2026-12-api-audit/stage66/restore_drill_result.json",
+  "exists": true,
+  "package": "backups/prod-pre103/20261210T115624-pre-1.0.3",
+  "package_bytes": 8162956038,
+  "ok": true,
+  "problems": [],
+  "restore_s": 477.8,
+  "db_copy_s": 466.2,
+  "startable": true,
+  "recovery_point": {
+   "generation": 96,
+   "nav_as_of": "2026-12-09",
+   "schema_version": "0050_publication_recovery.sql",
+   "reports_generation": 96,
+   "reports_consistent": true
+  },
+  "api_start": {
+   "image": "fundana:1.0.3",
+   "port": 18093,
+   "root_override": "fundana.config.ROOT=/r + /r/config -> /app/config",
+   "endpoints": {
+    "healthz": 200,
+    "publications/current": 200,
+    "rankings": 200,
+    "funds/000003": 200,
+    "universe/coverage": 200,
+    "report/current": 200
+   }
+  },
+  "first_attempt": {
+   "result": "failed",
+   "error": "PermissionError: '/restore/var' (volume root-owned, container user 10001)",
+   "lesson": "恢复必须 --user 0，恢复后 chown 10001 才能以服务用户启动"
+  },
+  "post_restore_migration": {
+   "applied": [
+    "0051_gap_schedule_state.sql",
+    "0052_gap_evidence.sql",
+    "0053_nav_date_evidence.sql",
+    "0054_metric_invalidation.sql",
+    "0055_nav_fusion_retraction.sql"
+   ],
+   "tables": 78,
+   "table_set_identical_to_production": true
+  },
+  "raw_files": 1862,
+  "report_files": 8293,
+  "raw_bytes": 106540265,
+  "recorded_in": "audit/reports/current/audit_report.md:275-291",
+  "known_pitfall": "首次以 user 10001 恢复失败 PermissionError: '/restore/var'，必须 --user 0 再 chown 10001"
+ },
+ "migration_gap": {
+  "db_latest": "0063_fund_lifecycle.sql",
+  "db_migration_count": 63,
+  "newest_backup_schema": "0059_metric_risk_evidence.sql",
+  "gap_versions": [
+   "0060",
+   "0061_corporate_action.sql",
+   "0062_split_factor_shares.sql",
+   "0063_fund_lifecycle.sql"
+  ]
+ },
+ "restore_path": {
+  "entrypoint": "deploy/docker/entrypoint.sh:15-16 —— 仅当库为空时执行 bootstrap --migrate；非空库不迁移",
+  "cli_migrate": "fundana/cli.py 的 bootstrap/collect/screen/publish/verify 等命令都调用 db.migrate(conn)，cmd_serve 不调用",
+  "consequence": "把 0059 包恢复回 /app/var 后直接 serve，会以 0059 schema 跑 0063 代码（缺 fund_lifecycle_state 等表/列），必须手工跑一次 migrate"
+ },
+ "verdict": {
+  "can_restore_to_matching_schema": "yes-with-manual-migrate",
+  "can_restore_to_current_data_state": "no",
+  "reason": [
+   "最近可用完整包 20261211T074346-daily 是 schema 0059 / gen100 / image fundana:1.0.15，落后当前 4 个迁移（0060-0063）",
+   "0061 corporate_action 事件表、0062 split_factor 反转（净值倍数→份额倍数）、0063 fund_lifecycle_state 9,215 行数据都在包外，恢复后必须重跑采集与 lifecycle 阶段重建",
+   "0062 是数据改写型迁移（UPDATE ... SET split_factor=ROUND(1.0/split_factor,6)），对已迁移库重放会二次反转；恢复 0059 包后迁移是首次应用，安全，但不可对当前库重跑",
+   "恢复后 serve 不会自动迁移（cmd_serve 无 db.migrate），必须手工执行一次迁移命令，否则运行期报缺表",
+   "0060-0063 段没有演练记录；最近一次完整演练是 2026-12-10 的 0050→0055（stage66/restore_drill_result.json）",
+   "卷内还留着 fundana-backup-20261208T1320.db（7.39GB，与主库同目录），恢复/拷贝时容易误用旧库，且占用双份空间"
+  ],
+  "rto_estimate_s": 480,
+  "rto_basis": "stage66 演练 restore_s=477.8（8.16GB 包），当前库 8.72GB 按同速率约 510s，加迁移与 lifecycle 重跑另计"
+ }
+}

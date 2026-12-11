@@ -1,0 +1,96 @@
+{
+ "overviewMobile": {
+  "inW": 461,
+  "scW": 461,
+  "vv": 1,
+  "bad": [
+   {
+    "tag": "A",
+    "cls": "",
+    "w": 49,
+    "right": 485
+   },
+   {
+    "tag": "A",
+    "cls": "",
+    "w": 49,
+    "right": 536
+   },
+   {
+    "tag": "A",
+    "cls": "",
+    "w": 69,
+    "right": 606
+   },
+   {
+    "tag": "A",
+    "cls": "",
+    "w": 49,
+    "right": 657
+   },
+   {
+    "tag": "A",
+    "cls": "",
+    "w": 49,
+    "right": 708
+   },
+   {
+    "tag": "A",
+    "cls": "",
+    "w": 49,
+    "right": 759
+   },
+   {
+    "tag": "A",
+    "cls": "",
+    "w": 63,
+    "right": 824
+   },
+   {
+    "tag": "TABLE",
+    "cls": "",
+    "w": 2462,
+    "right": 2477
+   }
+  ]
+ },
+ "navMobile": {
+  "navW": 362,
+  "navScrollW": 810,
+  "lastRight": 824,
+  "navOverflow": 448
+ },
+ "fund4401": {
+  "details": 0,
+  "texts": [
+   "排名走势",
+   "决策快照",
+   "为什么选它 / 它不适合谁",
+   "门槛变化对比",
+   "同家族份额成本（A/C/D）",
+   "跨源校验",
+   "判定原因码"
+  ],
+  "hasNotice": false
+ },
+ "overviewText": "候选池 9,215 只 · 数据截止 2026-12-04（覆盖 94.8%） · 最新 2026-12-10 仅 88.6% · 指标日 2026-12-04 · 20261211T073802-screen-2e8975 · generation 100",
+ "overviewStats": "9,215 | 债券型基金 | 10,460,360 | 净值观测 | 6,209 | 当日可申购 | 44 | 正式入选",
+ "trackerSub": "以交易日为单位累积：一个交易日只记一份快照，同一天重跑采集、重算指标后重新发布，以当天最后一次发布为准，不会把同一天算成多次。新增 / 退出 / 回流按相邻两个交易日比对。频率 = 出现次数 ÷ 已记交易日数；目前只积累了 1 个交易日，所以首批基金的出现次数都是 1、频率都是 100%——它会随着每个交易日发布而变得有区分度。",
+ "trackerCards": "已记交易日 | 18 | 一个交易日一份，同日重发不叠加 | 在榜 | 44 | 最新交易日的快照内 | 已退出 | 237 | 曾入榜、最新交易日不在榜 | 出现≥3次 | 158 | 跨交易日累积",
+ "researchWarn": "这不是正式榜单。增强债 1 年窗口 7 项硬比较 0 只全过（ADR-017 不静默调阈值）；本表列出距门槛 1 项以内的 398 只，仅供研究跟踪，序号不代表推荐。",
+ "forwardStats": "证据等级 | LEVEL_2 | 有成熟观测，样本或月份不足 | cohort 数 | 24 | 每次正式发布建一个 | 成熟正式观测 | 1,360 | 净值越过观察终点才算 | 最近到期 | 2026-12-12 | 还有 1 天 · 未到期 197,758 条",
+ "qualityCards": "净值行数 | 10,460,360 | 覆盖 9,058 只基金 | 净值有效日 | 2026-12-04 | 覆盖 94.8% · 最新 2026-12-10 仅 88.6% | 净值年龄 | 7 天 | 业务日 2026-12-11 · 上限 10 天 | 最近门禁 | warning | 阻断 0 · 警告 5",
+ "healthStats": "接口总数 | 21 | 注册表 source-registry-2026.11.2 | 健康 / 降级 | 10 / 3 | 异常 4 · 未验证 4 · 未注册 0 | 窗口调用 | 7,522 | 业务成功 6,174 · 慢请求 0.08% | 总成功率 | 82.08% | p95 656 ms · 平均 493 ms",
+ "healthUnknownSources": [
+  "未知来源 dj_nav_paged 跨源校验 https://danjuanapp.com/djapi/fund/nav/history/{code}?page",
+  "未知来源 tx_nav 跨源校验 https://qt.gtimg.cn/?q=jj{code} 43 100.00% 330 333 0.00% 2026-1",
+  "未知来源 tx_nav_batch 跨源校验 https://qt.gtimg.cn/?q={codes} 110 100.00% 326 334 0.00% ",
+  "未知来源 em_zqcc_year 主链路 https://fundf10.eastmoney.com/FundArchivesDatas.aspx?type=",
+  "未知来源 em_index_kline 主链路 https://push2his.eastmoney.com/api/qt/stock/kline/get?se",
+  "未知来源 tx_index_kline 主链路 https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param",
+  "未知来源 csrc_lifecycle 主链路 http://eid.csrc.gov.cn/fund/disclose/advanced_search_rep",
+  "未知来源 csrc_lifecycle_pdf 主链路 http://eid.csrc.gov.cn/fund/disclose/instance_show_p",
+  "未知来源 cb_new_composite 主链路 https://yield.chinabond.com.cn/cbweb-mn/indices/single"
+ ],
+ "reportHead": "generation 100 · 19d13f5a71a5469fa7a93078370b418a"
+}

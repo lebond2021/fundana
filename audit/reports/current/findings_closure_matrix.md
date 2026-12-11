@@ -636,3 +636,36 @@ Stage 6.7 遗留的 5 项分析缺陷（F-46…F-50）与口径决策项 F-56 �
 | F-76 三态分离 | ✓ | ✓ | ✓ 9,215 只分类 | — |
 | F-69 同日幂等 | ✓ | ✓ 27 项 | 代码在 1.0.18 内 | **PENDING** |
 | 覆盖率双门禁 | ✓ 上一轮 | ✓ | ✓ 12-10 21:30 真实拦下 | ✓ / 但受 F-78 影响 |
+## Stage 6.12 更新（2026-12-11 14:52，生产 1.0.19 / sha256:e4363c43… / schema 0064 / generation 100）
+
+> 基准：Stage 6.11 报 80 项，但编号到 F-80 且 **F-77 缺号**（实有 79 条）。本轮补 F-77，并新增 F-81…F-84，合计 **84 项，编号连续无缺**。
+> 计数：**FIXED 70 / PARTIAL 5 / OPEN 6 / BY-DESIGN 2 / DEFERRED 1 = 84**。
+
+### 本轮状态变化
+
+| 编号 | 级别 | 现象 | 根因 | 修复/处置 | 验证 | 生产 | 状态 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **F-78** | P0 | 覆盖率用 12-04 的 95.09% 证明 12-10 合格，publication 仍标 nav 12-10 | 覆盖率按 freshness 有效日期计算，与 nav_as_of 不同源；publication 无覆盖字段 | ✓ coverage_evidence.py（当日快照 + evidence_id + 四状态）、0064 六列 + publication 五列、runcontext 绑定、commit/gate/emptycheck 三处硬拦截、/api/v1/coverage/status、UI 只读该端点 | ✓ test_stage612 30 例；15 步隔离演练；真实 run_context_v2 重建 gen98/99/100 证据 | ✓ 1.0.19 生产：gen100 如实返回 `unverified / coverage_evidence_missing`，不再假称合格；新发布必须带同日证据 | **FIXED**（生产取证 + 无证据即阻断） |
+| **F-80** | P1 | 0062/0063 与三次数据修复在保护点之后执行；迁移无技术守卫 | 把"无 schema 变更"当成"无需保护点"；serve/scheduler 会隐式迁移 | ✓ guards.py（风险分级/恢复点台账/require/classify_pending）、`FUNDANA_AUTO_MIGRATE` 全面拒绝、serve 遇 pending exit 3、daily 不再 db.migrate、`fundana migrate` 显式入口 + 磁盘包认领 | ✓ 15 步演练全过（serve 拒启、CLI 拒迁、备份入口无 ensure_schema、无恢复点阻断、认领后放行）；生产 `migrate --apply` 被自己拦住后修复再放行 | ✓ 0064 经 guard 放行（basis=disk_manifest_bootstrap）；保留策略 `backup-retention` 已实现 | **FIXED**（机制生效；完整恢复演练见残留） |
+| **F-77** | P1 | 恢复点台账无法认领自家备份：`migrate --apply --backup-root` 恒返回 `recovery_ledger_unavailable` | backup.create 先写 manifest 再 protect，`protected` 只在内存；`includes_raw` 从未落盘；guards 只认 manifest 字段 | ✓ manifest 落盘 `includes_raw`，manifest 写入挪到 protect 之后；`guards.manifest_facts` 同时读 manifest / artifacts / paths.raw / PROTECTED 标记 / db 子对象 | ✓ tests/test_stage612.py::ManifestFactsTest 6 例 | ✓ 生产 0064 迁移实际认领成功 | **FIXED** |
+| **F-81** | P1 | `scan_backups` 只扫 root 直接子目录，`--out` 父目录会多一层时间戳 → 备份"存在但看不见" | 路径深度假设 | ✓ `scan_backups(root, depth=2)`：看 root 自身、子目录、再下探一层 | ✓ 嵌套包认领用例 | ✓ 生产 `backups/20261211T134800-pre-1.0.19/20261211T134056-…` 被正确认领 | **FIXED** |
+| **F-72** | P0 | 持仓 pct_nav 列错位（原 6,238 倍偏差） | 披露表夹带价格列导致整行右移 | ✓ 上一轮修复 | ✓ 上一轮 | ✓ 生产 108,225 行已重写 | **PARTIAL**（残留 23 行/5 个 fund-period 比值>2、5 条单券>100%，需季报原文逐条判定，本轮只给出清单不下结论） |
+
+### 本轮新增（F-82…F-84）
+
+| 编号 | 级别 | 现象 | 影响 | 现状 |
+| --- | --- | --- | --- | --- |
+| **F-82** | P1 | gen98/99/100 的 `run_context_v2` 建于 0064 之前，没有冻结覆盖证据；离线可重建，但"重建"与"当时冻结"证据强度不同 | 这三次发布的日期—覆盖绑定无法自证，只能标 `reconstructed` | **OPEN（需裁决）**：允许标注 reconstructed 后回填，还是永久保留为 legacy 不进证据链 |
+| **F-83** | P1 | 314 只 unknown 生命周期中有 224 只将在 2027-01-07 进入到期分母 | 覆盖率从 97.33% 掉到 93.6–94.7%，门禁会持续阻断，且不是"当天采集失败" | **OPEN**：必须在到期前把 lifecycle 三态判定做实（D-74） |
+| **F-84** | P2 | 概览同时显示"正式净值日 2026-12-10"与"指标日 2026-12-04" | 用户易误读为指标已更新 | **OPEN**：要么让 metric 随 nav 推进，要么在 UI 把两个日期的含义写清 |
+
+### 三态核对（Stage 6.12）
+
+| 项 | 代码实现 | 隔离验证 | 生产生效 |
+| --- | --- | --- | --- |
+| F-78 覆盖证据同日绑定 | ✓ coverage_evidence.py + 0064 + 四状态 | ✓ test_stage612 30 例 + 真实快照重建 | ✓ /coverage/status 如实 unverified；新发布强制带证据 |
+| F-80 迁移守卫 | ✓ guards.py + CLI + serve + daily | ✓ 15 步演练 | ✓ 0064 经 guard 放行 |
+| F-77 / F-81 恢复点认领 | ✓ manifest_facts + depth=2 | ✓ ManifestFactsTest 6 例 | ✓ 生产认领成功 |
+| UI 六项修复 | ✓ web/app.js + styles.css | ✓ 89 张真实截图 | ✓ 部署后 10 张重拍（含 coverage 状态行） |
+| F-69 同日幂等 | ✓ | ✓ 27 项 | **PENDING**（本轮无自然同日重发） |
+| 完整恢复演练（0064 后） | — | — | **未做**：因此 Production Safety 保持 PARTIAL |

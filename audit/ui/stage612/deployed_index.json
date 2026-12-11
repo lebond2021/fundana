@@ -1,0 +1,169 @@
+{
+ "generated_at": "2026-12-11T14:28:13+08:00",
+ "base_url": "http://127.0.0.1:8091/",
+ "total": 10,
+ "screenshots": [
+  {
+   "screenshot_id": "dep_fund_472007_desktop",
+   "relative_path": "audit/ui/stage612/deployed/dep_fund_472007_desktop.png",
+   "route": "#/fund/472007",
+   "page_name": "基金详情",
+   "entry_path": "#/fund/472007",
+   "scenario": "部署后首屏｜汇添富利率债",
+   "viewport": "desktop 1440x900",
+   "capture_time": "2026-12-11T14:27:09+08:00",
+   "environment": "production docker fundana:1.0.19 http://127.0.0.1:8091",
+   "fixture_or_real": "real",
+   "feature_ids": [
+    "UI-ENTRY"
+   ],
+   "notes": "部署后实拍；覆盖状态来自 /api/v1/coverage/status（gen100 上下文建于 0064 之前，故为 unverified）"
+  },
+  {
+   "screenshot_id": "dep_fund_472007_mobile",
+   "relative_path": "audit/ui/stage612/deployed/dep_fund_472007_mobile.png",
+   "route": "#/fund/472007",
+   "page_name": "基金详情",
+   "entry_path": "#/fund/472007",
+   "scenario": "移动首屏｜390 宽无横向溢出",
+   "viewport": "mobile 390x844",
+   "capture_time": "2026-12-11T14:27:24+08:00",
+   "environment": "production docker fundana:1.0.19 http://127.0.0.1:8091",
+   "fixture_or_real": "real",
+   "feature_ids": [
+    "UI-E"
+   ],
+   "notes": "部署后实拍；覆盖状态来自 /api/v1/coverage/status（gen100 上下文建于 0064 之前，故为 unverified）"
+  },
+  {
+   "screenshot_id": "dep_fund_999999_desktop",
+   "relative_path": "audit/ui/stage612/deployed/dep_fund_999999_desktop.png",
+   "route": "#/fund/999999",
+   "page_name": "基金详情",
+   "entry_path": "#/fund/999999",
+   "scenario": "异常态｜不存在的代码给出空态说明与三个动作按钮",
+   "viewport": "desktop 1440x900",
+   "capture_time": "2026-12-11T14:27:11+08:00",
+   "environment": "production docker fundana:1.0.19 http://127.0.0.1:8091",
+   "fixture_or_real": "real",
+   "feature_ids": [
+    "UI-D"
+   ],
+   "notes": "部署后实拍；覆盖状态来自 /api/v1/coverage/status（gen100 上下文建于 0064 之前，故为 unverified）"
+  },
+  {
+   "screenshot_id": "dep_fund_999999_mobile",
+   "relative_path": "audit/ui/stage612/deployed/dep_fund_999999_mobile.png",
+   "route": "#/fund/999999",
+   "page_name": "基金详情",
+   "entry_path": "#/fund/999999",
+   "scenario": "移动空态｜390 宽",
+   "viewport": "mobile 390x844",
+   "capture_time": "2026-12-11T14:27:26+08:00",
+   "environment": "production docker fundana:1.0.19 http://127.0.0.1:8091",
+   "fixture_or_real": "real",
+   "feature_ids": [
+    "UI-D",
+    "UI-E"
+   ],
+   "notes": "部署后实拍；覆盖状态来自 /api/v1/coverage/status（gen100 上下文建于 0064 之前，故为 unverified）"
+  },
+  {
+   "screenshot_id": "dep_overview_desktop",
+   "relative_path": "audit/ui/stage612/deployed/dep_overview_desktop.png",
+   "route": "#/overview",
+   "page_name": "概览",
+   "entry_path": "#/overview",
+   "scenario": "部署后首屏｜覆盖状态如实显示“正式净值日 2026-12-10 · 证据未就绪（无冻结覆盖证据）”",
+   "viewport": "desktop 1440x900",
+   "capture_time": "2026-12-11T14:27:05+08:00",
+   "environment": "production docker fundana:1.0.19 http://127.0.0.1:8091",
+   "fixture_or_real": "real",
+   "feature_ids": [
+    "F-78",
+    "UI-A"
+   ],
+   "notes": "部署后实拍；覆盖状态来自 /api/v1/coverage/status（gen100 上下文建于 0064 之前，故为 unverified）"
+  },
+  {
+   "screenshot_id": "dep_overview_mobile",
+   "relative_path": "audit/ui/stage612/deployed/dep_overview_mobile.png",
+   "route": "#/overview",
+   "page_name": "概览",
+   "entry_path": "#/overview",
+   "scenario": "移动首屏｜390 宽无横向溢出（scrollWidth=390，缩放 1）",
+   "viewport": "mobile 390x844",
+   "capture_time": "2026-12-11T14:27:20+08:00",
+   "environment": "production docker fundana:1.0.19 http://127.0.0.1:8091",
+   "fixture_or_real": "real",
+   "feature_ids": [
+    "UI-E"
+   ],
+   "notes": "部署后实拍；覆盖状态来自 /api/v1/coverage/status（gen100 上下文建于 0064 之前，故为 unverified）"
+  },
+  {
+   "screenshot_id": "dep_rankings_desktop",
+   "relative_path": "audit/ui/stage612/deployed/dep_rankings_desktop.png",
+   "route": "#/rankings",
+   "page_name": "榜单",
+   "entry_path": "#/rankings",
+   "scenario": "部署后首屏｜稳健榜 33 只，31 列首列固定",
+   "viewport": "desktop 1440x900",
+   "capture_time": "2026-12-11T14:27:07+08:00",
+   "environment": "production docker fundana:1.0.19 http://127.0.0.1:8091",
+   "fixture_or_real": "real",
+   "feature_ids": [
+    "UI-F"
+   ],
+   "notes": "部署后实拍；覆盖状态来自 /api/v1/coverage/status（gen100 上下文建于 0064 之前，故为 unverified）"
+  },
+  {
+   "screenshot_id": "dep_rankings_mobile",
+   "relative_path": "audit/ui/stage612/deployed/dep_rankings_mobile.png",
+   "route": "#/rankings",
+   "page_name": "榜单",
+   "entry_path": "#/rankings",
+   "scenario": "移动首屏｜390 宽无横向溢出",
+   "viewport": "mobile 390x844",
+   "capture_time": "2026-12-11T14:27:22+08:00",
+   "environment": "production docker fundana:1.0.19 http://127.0.0.1:8091",
+   "fixture_or_real": "real",
+   "feature_ids": [
+    "UI-E"
+   ],
+   "notes": "部署后实拍；覆盖状态来自 /api/v1/coverage/status（gen100 上下文建于 0064 之前，故为 unverified）"
+  },
+  {
+   "screenshot_id": "dep_research_desktop",
+   "relative_path": "audit/ui/stage612/deployed/dep_research_desktop.png",
+   "route": "#/research",
+   "page_name": "研究",
+   "entry_path": "#/research",
+   "scenario": "研究页｜正式增强榜 1 年窗口 11 只（不再写死 0）+ 398 只观察池",
+   "viewport": "desktop 1440x900",
+   "capture_time": "2026-12-11T14:27:13+08:00",
+   "environment": "production docker fundana:1.0.19 http://127.0.0.1:8091",
+   "fixture_or_real": "real",
+   "feature_ids": [
+    "UI-B"
+   ],
+   "notes": "部署后实拍；覆盖状态来自 /api/v1/coverage/status（gen100 上下文建于 0064 之前，故为 unverified）"
+  },
+  {
+   "screenshot_id": "dep_tracker_desktop",
+   "relative_path": "audit/ui/stage612/deployed/dep_tracker_desktop.png",
+   "route": "#/tracker",
+   "page_name": "跟踪",
+   "entry_path": "#/tracker",
+   "scenario": "跟踪页｜口径说明按实际交易日累积，不再写死“1 个交易日”",
+   "viewport": "desktop 1440x900",
+   "capture_time": "2026-12-11T14:27:15+08:00",
+   "environment": "production docker fundana:1.0.19 http://127.0.0.1:8091",
+   "fixture_or_real": "real",
+   "feature_ids": [
+    "UI-C"
+   ],
+   "notes": "部署后实拍；覆盖状态来自 /api/v1/coverage/status（gen100 上下文建于 0064 之前，故为 unverified）"
+  }
+ ]
+}

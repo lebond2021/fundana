@@ -1,0 +1,146 @@
+[
+  {
+    "relative_path": "audit/ui/stage612/after/after_overview_desktop.png",
+    "route": "#/overview",
+    "page_name": "概览",
+    "viewport": "1440x900",
+    "scenario": "首屏：hero 数据状态口径 + 近一年横截面",
+    "notes": "A 项降级显示「净值日 2026-12-04（覆盖 94.8%）· 状态：证据未就绪 · 历史口径（待证据）」；coverage 字段待部署后复验（当前 8091 旧镜像 /api/v1/coverage/status 返回 404，A 项走降级路径）"
+  },
+  {
+    "relative_path": "audit/ui/stage612/after/after_overview_mobile.png",
+    "route": "#/overview",
+    "page_name": "概览",
+    "viewport": "390x844",
+    "scenario": "首屏（390×844）",
+    "notes": "E 项：390 宽实测 innerWidth=390、docScrollWidth=390、无水平滚动；导航内容 810px 在 362px 容器内可横滚；coverage 字段待部署后复验（当前 8091 旧镜像 /api/v1/coverage/status 返回 404，A 项走降级路径）"
+  },
+  {
+    "relative_path": "audit/ui/stage612/after/after_rankings_bond_stable_desktop.png",
+    "route": "#/rankings?board=bond_stable",
+    "page_name": "榜单（稳健债）",
+    "viewport": "1440x900",
+    "scenario": "首屏：31 列表格 + 列数提示 + meta 口径",
+    "notes": "F 项：列数提示「共 31 列，可横向滚动（代码 / 名称列已固定）」，tableClient 1310 / scrollWidth 2481；A 项 meta 行降级显示；coverage 字段待部署后复验（当前 8091 旧镜像 /api/v1/coverage/status 返回 404，A 项走降级路径）"
+  },
+  {
+    "relative_path": "audit/ui/stage612/after/after_rankings_scrolled_desktop.png",
+    "route": "#/rankings?board=bond_stable",
+    "page_name": "榜单（稳健债）",
+    "viewport": "1440x900",
+    "scenario": "表格横向滚到 700px，验证代码/名称列 sticky",
+    "notes": "F 项：sticky 生效，代码列 left 0px、名称列 left 59.25px，表头同步固定"
+  },
+  {
+    "relative_path": "audit/ui/stage612/after/after_tracker_desktop.png",
+    "route": "#/tracker",
+    "page_name": "跟踪榜",
+    "viewport": "1440x900",
+    "scenario": "首屏：副标题口径",
+    "notes": "C 项：删掉「只积累 1 个交易日」，改为「随每个交易日发布累积，当前交易日数与出现次数见下方统计卡」"
+  },
+  {
+    "relative_path": "audit/ui/stage612/after/after_research_desktop.png",
+    "route": "#/research",
+    "page_name": "研究",
+    "viewport": "1440x900",
+    "scenario": "首屏：影子榜提示与 <code> 渲染",
+    "notes": "B 项：<code> 渲染为等宽元素（python3 -m fundana shadow-rank），页面无字面 <code>/<br>；影子榜提示不再重复「请先运行」"
+  },
+  {
+    "relative_path": "audit/ui/stage612/after/after_research_watch_desktop.png",
+    "route": "#/research",
+    "page_name": "研究",
+    "viewport": "1440x900",
+    "scenario": "滚到增强观察池（#watch-body）",
+    "notes": "B 项：文案由数据决定「增强债 1 年窗口 7 项硬比较：1 年窗口下本轮正式榜已入选 11 只」，不再写死 0 只"
+  },
+  {
+    "relative_path": "audit/ui/stage612/after/after_fund_999999_desktop.png",
+    "route": "#/fund/999999",
+    "page_name": "基金详情（不存在）",
+    "viewport": "1440x900",
+    "scenario": "404 空态",
+    "notes": "D 项：「未找到基金 999999」+ 可能原因 + 返回榜单/重新输入代码/搜索基金 三个按钮；接口原文保留在 h1 的 title"
+  },
+  {
+    "relative_path": "audit/ui/stage612/after/after_fund_000032_desktop.png",
+    "route": "#/fund/000032",
+    "page_name": "基金详情",
+    "viewport": "1440x900",
+    "scenario": "正常详情对照（确认空态未影响正常路径）",
+    "notes": "h1「易方达信用债债券A 000032」"
+  },
+  {
+    "relative_path": "audit/ui/stage612/after/after_quality_desktop.png",
+    "route": "#/quality",
+    "page_name": "数据质量",
+    "viewport": "1440x900",
+    "scenario": "首屏",
+    "notes": "无改动，作为回归对照"
+  },
+  {
+    "relative_path": "audit/ui/stage612/after/after_rankings_bond_stable_mobile.png",
+    "route": "#/rankings?board=bond_stable",
+    "page_name": "榜单（稳健债）",
+    "viewport": "390x844",
+    "scenario": "首屏：31 列表格在 390 宽",
+    "notes": "E/F 项：390 宽实测 innerWidth=390、docScrollWidth=390、无水平滚动；导航内容 810px 在 362px 容器内可横滚；表格容器 overflow-x:auto（tableClient 360 / scrollWidth 2481），列数提示仍在；coverage 字段待部署后复验（当前 8091 旧镜像 /api/v1/coverage/status 返回 404，A 项走降级路径）"
+  },
+  {
+    "relative_path": "audit/ui/stage612/after/after_rankings_scrolled_mobile.png",
+    "route": "#/rankings?board=bond_stable",
+    "page_name": "榜单（稳健债）",
+    "viewport": "390x844",
+    "scenario": "表格横向滚到 700px",
+    "notes": "F 项：移动端 sticky 同样生效（代码列 left 0px、名称列 left 59.25px）"
+  },
+  {
+    "relative_path": "audit/ui/stage612/after/after_tracker_mobile.png",
+    "route": "#/tracker",
+    "page_name": "跟踪榜",
+    "viewport": "390x844",
+    "scenario": "首屏",
+    "notes": "C 项副标题生效；390 宽实测 innerWidth=390、docScrollWidth=390、无水平滚动；导航内容 810px 在 362px 容器内可横滚"
+  },
+  {
+    "relative_path": "audit/ui/stage612/after/after_research_mobile.png",
+    "route": "#/research",
+    "page_name": "研究",
+    "viewport": "390x844",
+    "scenario": "首屏",
+    "notes": "B 项 <code> 等宽渲染；390 宽实测 innerWidth=390、docScrollWidth=390、无水平滚动；导航内容 810px 在 362px 容器内可横滚"
+  },
+  {
+    "relative_path": "audit/ui/stage612/after/after_research_watch_mobile.png",
+    "route": "#/research",
+    "page_name": "研究",
+    "viewport": "390x844",
+    "scenario": "滚到增强观察池（#watch-body）",
+    "notes": "B 项「正式榜已入选 11 只」文案；观察池表格在 390 下按内容换行显示（未破坏视口）"
+  },
+  {
+    "relative_path": "audit/ui/stage612/after/after_fund_999999_mobile.png",
+    "route": "#/fund/999999",
+    "page_name": "基金详情（不存在）",
+    "viewport": "390x844",
+    "scenario": "404 空态",
+    "notes": "D 项空态与按钮在窄屏可用；390 宽实测 innerWidth=390、docScrollWidth=390、无水平滚动；导航内容 810px 在 362px 容器内可横滚"
+  },
+  {
+    "relative_path": "audit/ui/stage612/after/after_fund_000032_mobile.png",
+    "route": "#/fund/000032",
+    "page_name": "基金详情",
+    "viewport": "390x844",
+    "scenario": "正常详情对照",
+    "notes": "窄屏无水平溢出"
+  },
+  {
+    "relative_path": "audit/ui/stage612/after/after_quality_mobile.png",
+    "route": "#/quality",
+    "page_name": "数据质量",
+    "viewport": "390x844",
+    "scenario": "首屏",
+    "notes": "无改动，回归对照；390 宽实测 innerWidth=390、docScrollWidth=390、无水平滚动；导航内容 810px 在 362px 容器内可横滚"
+  }
+]

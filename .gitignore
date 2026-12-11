@@ -39,5 +39,10 @@ tx_sh*.json
 .img_hash.txt
 .tree_hash*.txt
 
+# UI 截图与打包产物：留在工作区作为交付物，不进 git（索引与清单仍提交）
+# 见 audit/ui/stage612/README.md 与 audit/ui/stage612/screenshot_index.json
+audit/ui/**/*.png
+audit/ui/**/*.zip
+
 # 部署切换时的 .env 备份
 .env.bak*

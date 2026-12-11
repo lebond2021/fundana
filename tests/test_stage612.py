@@ -476,6 +476,13 @@ class ManifestFactsTest(unittest.TestCase):
         self.assertEqual(row["includes_raw"], 1)
         self.assertEqual(row["protected"], 1)
 
+    def test_nested_db_block_supplies_schema_and_generation(self):
+        # 真实 manifest 把 schema/generation 放在 db 子对象里，顶层没有。
+        facts = guards.manifest_facts({"valid": True, "db": {"schema_version": "0063_fund_lifecycle.sql",
+                                                             "generation": 100}}, self.root)
+        self.assertEqual(facts["schema_version"], "0063_fund_lifecycle.sql")
+        self.assertEqual(facts["generation"], 100)
+
     def test_protect_updates_manifest(self):
         from fundana import backup as backup_mod
         pkg = self._package(self.root / "b", with_marker=False)

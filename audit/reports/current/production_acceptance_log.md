@@ -670,3 +670,79 @@ rc13 **没有** F-37 的 eligible 分母修正：12-09 当日覆盖 7,710 / 8,74
 - 宿主：1,541 tests / 12 skipped / OK / 156.9s。
 - 镜像 fundana:1.0.18：1,541 / 12 / OK / 172.5s。
 - 本轮新增测试文件：test_stage611_fees（6）、test_stage611_corporate（8）、test_refcalc（8）、test_stage611（6）、test_publish_signature 重写（21）。
+
+## 24. Stage 6.12 生产窗口与部署记录（2026-12-11 13:40 → 14:52，生产 1.0.18 → 1.0.19）
+
+### 24.1 停写与恢复点
+
+| 时刻 | 动作 | 结果 |
+| --- | --- | --- |
+| 13:40:56 | 以 1.0.18 打 PROTECTED 恢复点 | `backups/20261211T134800-pre-1.0.19/20261211T134056-pre-1.0.19`，9,139,521,162B，含 raw，schema 0063，generation 100，nav_rows 10,460,360，funds 9,215，quick_check ok，consistency 全 true |
+| 13:40–13:52 | `docker compose stop api scheduler` | 停写窗口开始 |
+| 14:09:25 | `backup --verify` + `--protect` | `recovery_point` 首行写入：verified=1、protected=1、includes_raw=1、total_bytes 与包一致 |
+| 首次备份失败 | 缺 `-v fundana-reports:/app/reports:ro` | consistency reports_empty=true，产出 FAILED 包 9,069,242,334B；已删除该目录与游离容器，未计入保留 |
+
+### 24.2 迁移被自己的守卫拦住（真实失败，非演练）
+
+`docker run … -m fundana migrate --apply --backup-root /backups/20261211T134800-pre-1.0.19` 返回 `{"blocked":"recovery_ledger_unavailable"}`，尽管恢复点就在磁盘上。两条根因：
+
+1. `fundana/backup.py::create` 先写 manifest 再 `protect()`，`protected` 只存在内存，manifest 里是 false；`includes_raw` 从未写过。
+2. `guards.scan_backups` 只扫 root 直接子目录，而 `--out` 传父目录时实际包多一层时间戳。
+
+修复（提交 `9f4d35e`）：新增 `guards.manifest_facts` 同时读 manifest / artifacts / paths.raw / PROTECTED 标记 / db 子对象；`scan_backups(root, depth=2)`；`backup.create` 把 manifest 写入挪到 protect 之后并落盘 `includes_raw`。重建镜像 `fundana:1.0.19 = e4363c43…`（GIT_SHA 9f4d35e）。
+
+### 24.3 迁移与切换
+
+| 时刻 | 动作 | 结果 |
+| --- | --- | --- |
+| 14:22:13 | `migrate --apply` 重试 | risk=**high**，basis=**disk_manifest_bootstrap**，applied `0064_coverage_evidence_and_guard.sql`，`ledger_backfill {"scanned":1,"recorded":1}`，schema_migration 63 → **64** |
+| 14:23 前后 | `.env` 切 `FUNDANA_IMAGE=fundana:1.0.19` / `FUNDANA_IMAGE_ID=sha256:e4363c43…` + `compose up -d` | api / scheduler 均 fundana:1.0.19，healthy |
+| 14:52 | 复核 | 两容器 Up 25m healthy；`schema_migration` 64 行 |
+
+窗口合计约 **43 分钟**（13:40 备份起 → 14:23 起服），短于 D-2 批准的 180 分钟。
+
+### 24.4 部署后端点验证
+
+| 端点 | 结果 |
+| --- | --- |
+| `/api/v1/healthz` | ok，82 表 |
+| `/health`、`/healthz` | **404**（不存在，勿再当健康检查用） |
+| `/api/v1/coverage/status` | schema coverage-evidence-2026.12.2；nav_as_of 2026-12-10；coverage_as_of **null**；qualified **false**；status **unverified**；blocked_by `["coverage_evidence_missing"]`；generation 100；publication 19d13f5a…；run 20261211T073802-screen-2e8975；note「该上下文建于 0064 之前，没有冻结覆盖证据」 |
+| `/api/v1/publications/current` | 其 `meta.coverage` 已带同一份覆盖状态 |
+| `screen_run` 表 | 0064 新增的 `coverage_as_of` / `coverage_evidence_id` / `coverage_pct` 三列存在，历史 4 行均为 null（正确：这些 run 发生在 0064 之前） |
+
+**结论**：F-78 的"没有同日证据就不许宣称合格"在生产上第一次真的生效了 —— 端点对当前 publication 明确回答 unverified，而不是拿 12-04 的 95.09% 冒充 12-10。
+
+### 24.5 UI 部署后实拍
+
+10 张真实浏览器截图（1440×900 / 390×844）落在 `audit/ui/stage612/deployed/`，实测要点：
+
+- 概览副标题：`候选池 9,215 只 · 正式净值日 2026-12-10 · 状态：证据未就绪（无冻结覆盖证据） · 指标日 2026-12-04 · run … · generation 100` —— 数据状态改读 `/api/v1/coverage/status`，不再是静态文案。
+- 移动端 390 宽：overview / rankings / research 三路由 `scrollWidth=390`、无缩放。
+- `#/fund/999999`：显示空态 + 三个动作按钮，不再裸错误码。
+- 研究页：11 只正式 + 398 只观察池，`<code>` 已正常渲染。
+
+### 24.6 自然验收计数
+
+- **1.0.19 从 2026-12-11 14:22 起算**（0064 应用完成、容器随后启动），当前 **0/3**；12-11 21:30 为第 1 个观察窗口，12-12/12-13 周末不计。
+- 政策试点 ACTIVE_PILOT **0/5**：12-10 21:30 skipped、12-11 07:30 靠回退日放行，均不计。
+- **本轮没有产生新 publication**：generation 仍 100（`19d13f5a71a5469fa7a93078370b418a`），nav/metric 均 2026-12-10。
+- 旧计数作废：1.0.18 从 10:45 起算的 0/3 因版本被替换而失效，不是"继续累计"。
+
+### 24.7 资源清理（收尾）
+
+| 项 | before | after | delta |
+| --- | --- | --- | --- |
+| 宿主可用磁盘 | 372,253,921,280B | **482,741,153,792B** | **+110.5GB** |
+| `backups/` | 147,654,209,129B | **60,861,366,973B** | −86.8GB（删 11 个包） |
+| `audit/` | 8,452,665,366B | **260,778,475B** | −8.19GB（删 stage65/bk_conc 库副本） |
+| fundana 镜像标签 | 5 | **2**（1.0.19 + 1.0.18） | −3 |
+| build cache | 28.37GB | 26.08GB | −2.29GB（`builder prune`） |
+
+保留包与理由：`pre-1.0.19`（0063 当前保护点）、`pre1016-holdings`（0059 数据修复前）、`pre-1.0.11`（0058）、`pre-1.0.8`（0058）、`prod-pre106`（0058 事故点）、`20261211T074346-daily`（0059 日常）、`20261210T080503-daily`（0050 历史）。全机 Local Volumes 64 个/44.6GB 未动 —— 不属于本项目，按 AGENTS.md §5 不碰。
+
+### 24.8 回归
+
+- 宿主：**1,570 tests / 12 skipped / OK / 181.1s**。
+- 镜像 fundana:1.0.19：**1,570 / 12 / OK / 200.5s**。
+- 本轮新增：`tests/test_stage612.py`（30 例：覆盖证据四状态、commit 三态、ManifestFacts 6 例、retention 计划、guard 分级）。

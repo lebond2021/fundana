@@ -1,0 +1,558 @@
+{
+ "generated_at": "2026-12-11T11:51:12+08:00",
+ "git_sha": "fcd9d19",
+ "source": "production-readonly",
+ "items": {
+  "98": {
+   "generation": 98,
+   "publication_id": "a50fdb160e504062ba9a61c814aa79ac",
+   "status": "committed",
+   "run_id": "20261210T231210-screen-c5bc91",
+   "context_id": "62e958de536df62c5e8fb566743f2632",
+   "business_date": "2026-12-10",
+   "screen_run_business_date": "2026-12-10",
+   "coverage_policy_business_date": "2026-12-10",
+   "nav_as_of": "2026-12-10",
+   "metric_as_of": "2026-12-10",
+   "run_context_nav_as_of": "2026-12-10",
+   "run_context_metric_as_of": "2026-12-10",
+   "coverage_full": {
+    "num": 7749,
+    "den": 8742,
+    "pct": 88.64
+   },
+   "coverage_due": {
+    "num": 7713,
+    "num_by_class": 7713,
+    "den": 7932,
+    "pct": 97.24,
+    "pct_by_class": 97.24
+   },
+   "thresholds": {
+    "due": 0.97,
+    "full": 0.88,
+    "legacy_90": 90.0,
+    "due_pass": true,
+    "full_pass": true,
+    "legacy_90_pass": false,
+    "qualified": true
+   },
+   "candidates": [
+    {
+     "coverage_pct": 88.64,
+     "date": "2026-12-10",
+     "funds": 7749
+    },
+    {
+     "coverage_pct": 89.46,
+     "date": "2026-12-09",
+     "funds": 7821
+    }
+   ],
+   "candidate_count": 2,
+   "not_before": "2026-12-09",
+   "blocked_by": [],
+   "should_disclose": {
+    "publish_qualified": false,
+    "publish_blocker": "coverage_below_publish_threshold",
+    "publish_coverage_pct": 88.64,
+    "effective_basis": "legacy_90",
+    "effective_date": "2026-12-10",
+    "effective_coverage_pct": 92.38,
+    "effective_coverage_pct_eligible": 92.38,
+    "size": 8742,
+    "by_date_denominator": {
+     "eligible": 8388,
+     "should_disclose": 8742
+    },
+    "by_date_recent": [
+     {
+      "coverage_pct": 88.64,
+      "coverage_pct_eligible": 92.38,
+      "date": "2026-12-10",
+      "eligible": 8388,
+      "funds": 7749
+     },
+     {
+      "coverage_pct": 89.46,
+      "coverage_pct_eligible": 93.24,
+      "date": "2026-12-09",
+      "eligible": 8388,
+      "funds": 7821
+     },
+     {
+      "coverage_pct": 89.62,
+      "coverage_pct_eligible": 93.41,
+      "date": "2026-12-08",
+      "eligible": 8388,
+      "funds": 7835
+     },
+     {
+      "coverage_pct": 89.44,
+      "coverage_pct_eligible": 93.22,
+      "date": "2026-12-07",
+      "eligible": 8388,
+      "funds": 7819
+     },
+     {
+      "coverage_pct": 95.09,
+      "coverage_pct_eligible": 99.11,
+      "date": "2026-12-04",
+      "eligible": 8388,
+      "funds": 8313
+     },
+     {
+      "coverage_pct": 89.46,
+      "coverage_pct_eligible": 93.24,
+      "date": "2026-12-03",
+      "eligible": 8388,
+      "funds": 7821
+     }
+    ]
+   },
+   "freshness_nav": {
+    "effective_date": "2026-12-04",
+    "effective_coverage_pct": 95.09,
+    "max_date": "2026-12-10",
+    "max_coverage_pct": 88.64,
+    "as_of": "2026-12-10",
+    "as_of_frozen": true,
+    "warnings": null
+   },
+   "freshness_business_date": "2026-12-10",
+   "params": {
+    "covered_on_date": 7749,
+    "due_basis_mix": {
+     "calendar": 7818,
+     "carryover_missed": 5,
+     "conservative_class": 109,
+     "lifecycle_pending": 360,
+     "not_due_calendar": 450
+    }
+   },
+   "policy_version": "coverage-policy-2026.12.1",
+   "mode": "active_pilot",
+   "by_class": {
+    "daily": {
+     "due": 7818,
+     "due_covered": 7691,
+     "n": 7818,
+     "nav_on_date": 7693,
+     "no_series": 0,
+     "not_due": 0,
+     "unknown_or_unverified": 127
+    },
+    "irregular": {
+     "due": 26,
+     "due_covered": 19,
+     "n": 26,
+     "nav_on_date": 19,
+     "no_series": 0,
+     "not_due": 0,
+     "unknown_or_unverified": 7
+    },
+    "lifecycle_pending": {
+     "due": 0,
+     "due_covered": 0,
+     "n": 360,
+     "nav_on_date": 13,
+     "no_series": 305,
+     "not_due": 360,
+     "unknown_or_unverified": 0
+    },
+    "unknown_schedule": {
+     "due": 83,
+     "due_covered": 3,
+     "n": 83,
+     "nav_on_date": 3,
+     "no_series": 49,
+     "not_due": 0,
+     "unknown_or_unverified": 80
+    },
+    "weekly": {
+     "due": 5,
+     "due_covered": 0,
+     "n": 455,
+     "nav_on_date": 21,
+     "no_series": 0,
+     "not_due": 450,
+     "unknown_or_unverified": 5
+    }
+   },
+   "checks": {
+    "nav_as_of": "2026-12-10",
+    "evidence_effective_date": "2026-12-04",
+    "nav_as_of_equals_evidence_date": false,
+    "stale_evidence": true,
+    "publish_date_after_evidence": true,
+    "pass_88_full": true,
+    "pass_97_due": true,
+    "pass_90_legacy": false
+   }
+  },
+  "99": {
+   "generation": 99,
+   "publication_id": "e270edc3de454a448891ddcc634055a1",
+   "status": "committed",
+   "run_id": "20261210T232537-screen-2704af",
+   "context_id": "6c70ba020251bbfb2a43aed646a161bf",
+   "business_date": "2026-12-10",
+   "screen_run_business_date": "2026-12-10",
+   "coverage_policy_business_date": "2026-12-10",
+   "nav_as_of": "2026-12-10",
+   "metric_as_of": "2026-12-10",
+   "run_context_nav_as_of": "2026-12-10",
+   "run_context_metric_as_of": "2026-12-10",
+   "coverage_full": {
+    "num": 7755,
+    "den": 8742,
+    "pct": 88.71
+   },
+   "coverage_due": {
+    "num": 7719,
+    "num_by_class": 7719,
+    "den": 7932,
+    "pct": 97.31,
+    "pct_by_class": 97.31
+   },
+   "thresholds": {
+    "due": 0.97,
+    "full": 0.88,
+    "legacy_90": 90.0,
+    "due_pass": true,
+    "full_pass": true,
+    "legacy_90_pass": false,
+    "qualified": true
+   },
+   "candidates": [
+    {
+     "coverage_pct": 88.71,
+     "date": "2026-12-10",
+     "funds": 7755
+    }
+   ],
+   "candidate_count": 1,
+   "not_before": "2026-12-10",
+   "blocked_by": [],
+   "should_disclose": {
+    "publish_qualified": false,
+    "publish_blocker": "coverage_below_publish_threshold",
+    "publish_coverage_pct": 88.71,
+    "effective_basis": "legacy_90",
+    "effective_date": "2026-12-10",
+    "effective_coverage_pct": 92.45,
+    "effective_coverage_pct_eligible": 92.45,
+    "size": 8742,
+    "by_date_denominator": {
+     "eligible": 8388,
+     "should_disclose": 8742
+    },
+    "by_date_recent": [
+     {
+      "coverage_pct": 88.71,
+      "coverage_pct_eligible": 92.45,
+      "date": "2026-12-10",
+      "eligible": 8388,
+      "funds": 7755
+     },
+     {
+      "coverage_pct": 89.46,
+      "coverage_pct_eligible": 93.24,
+      "date": "2026-12-09",
+      "eligible": 8388,
+      "funds": 7821
+     },
+     {
+      "coverage_pct": 89.62,
+      "coverage_pct_eligible": 93.41,
+      "date": "2026-12-08",
+      "eligible": 8388,
+      "funds": 7835
+     },
+     {
+      "coverage_pct": 89.44,
+      "coverage_pct_eligible": 93.22,
+      "date": "2026-12-07",
+      "eligible": 8388,
+      "funds": 7819
+     },
+     {
+      "coverage_pct": 95.09,
+      "coverage_pct_eligible": 99.11,
+      "date": "2026-12-04",
+      "eligible": 8388,
+      "funds": 8313
+     },
+     {
+      "coverage_pct": 89.46,
+      "coverage_pct_eligible": 93.24,
+      "date": "2026-12-03",
+      "eligible": 8388,
+      "funds": 7821
+     }
+    ]
+   },
+   "freshness_nav": {
+    "effective_date": "2026-12-04",
+    "effective_coverage_pct": 95.09,
+    "max_date": "2026-12-10",
+    "max_coverage_pct": 88.71,
+    "as_of": "2026-12-10",
+    "as_of_frozen": true,
+    "warnings": null
+   },
+   "freshness_business_date": "2026-12-10",
+   "params": {
+    "covered_on_date": 7755,
+    "due_basis_mix": {
+     "calendar": 7818,
+     "carryover_missed": 5,
+     "conservative_class": 109,
+     "lifecycle_pending": 360,
+     "not_due_calendar": 450
+    }
+   },
+   "policy_version": "coverage-policy-2026.12.1",
+   "mode": "active_pilot",
+   "by_class": {
+    "daily": {
+     "due": 7818,
+     "due_covered": 7697,
+     "n": 7818,
+     "nav_on_date": 7699,
+     "no_series": 0,
+     "not_due": 0,
+     "unknown_or_unverified": 121
+    },
+    "irregular": {
+     "due": 26,
+     "due_covered": 19,
+     "n": 26,
+     "nav_on_date": 19,
+     "no_series": 0,
+     "not_due": 0,
+     "unknown_or_unverified": 7
+    },
+    "lifecycle_pending": {
+     "due": 0,
+     "due_covered": 0,
+     "n": 360,
+     "nav_on_date": 13,
+     "no_series": 305,
+     "not_due": 360,
+     "unknown_or_unverified": 0
+    },
+    "unknown_schedule": {
+     "due": 83,
+     "due_covered": 3,
+     "n": 83,
+     "nav_on_date": 3,
+     "no_series": 49,
+     "not_due": 0,
+     "unknown_or_unverified": 80
+    },
+    "weekly": {
+     "due": 5,
+     "due_covered": 0,
+     "n": 455,
+     "nav_on_date": 21,
+     "no_series": 0,
+     "not_due": 450,
+     "unknown_or_unverified": 5
+    }
+   },
+   "checks": {
+    "nav_as_of": "2026-12-10",
+    "evidence_effective_date": "2026-12-04",
+    "nav_as_of_equals_evidence_date": false,
+    "stale_evidence": true,
+    "publish_date_after_evidence": true,
+    "pass_88_full": true,
+    "pass_97_due": true,
+    "pass_90_legacy": false
+   }
+  },
+  "100": {
+   "generation": 100,
+   "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+   "status": "committed",
+   "run_id": "20261211T073802-screen-2e8975",
+   "context_id": "fa94fec445ca93e832e239f00a77bf48",
+   "business_date": "2026-12-10",
+   "screen_run_business_date": "2026-12-11",
+   "coverage_policy_business_date": "2026-12-10",
+   "nav_as_of": "2026-12-10",
+   "metric_as_of": "2026-12-10",
+   "run_context_nav_as_of": "2026-12-10",
+   "run_context_metric_as_of": "2026-12-10",
+   "coverage_full": {
+    "num": 7770,
+    "den": 8742,
+    "pct": 88.88
+   },
+   "coverage_due": {
+    "num": 7720,
+    "num_by_class": 7720,
+    "den": 7932,
+    "pct": 97.33,
+    "pct_by_class": 97.33
+   },
+   "thresholds": {
+    "due": 0.97,
+    "full": 0.88,
+    "legacy_90": 90.0,
+    "due_pass": true,
+    "full_pass": true,
+    "legacy_90_pass": false,
+    "qualified": true
+   },
+   "candidates": [
+    {
+     "coverage_pct": 88.88,
+     "date": "2026-12-10",
+     "funds": 7770
+    }
+   ],
+   "candidate_count": 1,
+   "not_before": "2026-12-10",
+   "blocked_by": [],
+   "should_disclose": {
+    "publish_qualified": false,
+    "publish_blocker": "coverage_below_publish_threshold",
+    "publish_coverage_pct": 88.88,
+    "effective_basis": "legacy_90",
+    "effective_date": "2026-12-10",
+    "effective_coverage_pct": 92.63,
+    "effective_coverage_pct_eligible": 92.63,
+    "size": 8742,
+    "by_date_denominator": {
+     "eligible": 8388,
+     "should_disclose": 8742
+    },
+    "by_date_recent": [
+     {
+      "coverage_pct": 88.88,
+      "coverage_pct_eligible": 92.63,
+      "date": "2026-12-10",
+      "eligible": 8388,
+      "funds": 7770
+     },
+     {
+      "coverage_pct": 89.46,
+      "coverage_pct_eligible": 93.24,
+      "date": "2026-12-09",
+      "eligible": 8388,
+      "funds": 7821
+     },
+     {
+      "coverage_pct": 89.62,
+      "coverage_pct_eligible": 93.41,
+      "date": "2026-12-08",
+      "eligible": 8388,
+      "funds": 7835
+     },
+     {
+      "coverage_pct": 89.44,
+      "coverage_pct_eligible": 93.22,
+      "date": "2026-12-07",
+      "eligible": 8388,
+      "funds": 7819
+     },
+     {
+      "coverage_pct": 95.09,
+      "coverage_pct_eligible": 99.11,
+      "date": "2026-12-04",
+      "eligible": 8388,
+      "funds": 8313
+     },
+     {
+      "coverage_pct": 89.46,
+      "coverage_pct_eligible": 93.24,
+      "date": "2026-12-03",
+      "eligible": 8388,
+      "funds": 7821
+     }
+    ]
+   },
+   "freshness_nav": {
+    "effective_date": "2026-12-04",
+    "effective_coverage_pct": 95.09,
+    "max_date": "2026-12-10",
+    "max_coverage_pct": 88.88,
+    "as_of": "2026-12-11",
+    "as_of_frozen": true,
+    "warnings": null
+   },
+   "freshness_business_date": "2026-12-11",
+   "params": {
+    "covered_on_date": 7770,
+    "due_basis_mix": {
+     "calendar": 7818,
+     "carryover_missed": 5,
+     "conservative_class": 109,
+     "lifecycle_pending": 360,
+     "not_due_calendar": 450
+    }
+   },
+   "policy_version": "coverage-policy-2026.12.1",
+   "mode": "active_pilot",
+   "by_class": {
+    "daily": {
+     "due": 7818,
+     "due_covered": 7698,
+     "n": 7818,
+     "nav_on_date": 7711,
+     "no_series": 0,
+     "not_due": 0,
+     "unknown_or_unverified": 120
+    },
+    "irregular": {
+     "due": 26,
+     "due_covered": 19,
+     "n": 26,
+     "nav_on_date": 19,
+     "no_series": 0,
+     "not_due": 0,
+     "unknown_or_unverified": 7
+    },
+    "lifecycle_pending": {
+     "due": 0,
+     "due_covered": 0,
+     "n": 360,
+     "nav_on_date": 16,
+     "no_series": 305,
+     "not_due": 360,
+     "unknown_or_unverified": 0
+    },
+    "unknown_schedule": {
+     "due": 83,
+     "due_covered": 3,
+     "n": 83,
+     "nav_on_date": 3,
+     "no_series": 49,
+     "not_due": 0,
+     "unknown_or_unverified": 80
+    },
+    "weekly": {
+     "due": 5,
+     "due_covered": 0,
+     "n": 455,
+     "nav_on_date": 21,
+     "no_series": 0,
+     "not_due": 450,
+     "unknown_or_unverified": 5
+    }
+   },
+   "checks": {
+    "nav_as_of": "2026-12-10",
+    "evidence_effective_date": "2026-12-04",
+    "nav_as_of_equals_evidence_date": false,
+    "stale_evidence": true,
+    "publish_date_after_evidence": true,
+    "pass_88_full": true,
+    "pass_97_due": true,
+    "pass_90_legacy": false
+   }
+  }
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "overviewSub": "候选池 9,215 只 · 正式净值日 2026-12-10 · 状态：证据未就绪（无冻结覆盖证据） · 指标日 2026-12-04 · 20261211T073802-screen-2e8975 · generation 100",
+ "overviewCoverageHtml": "候选池 9,215 只 · <span class=\"\" title=\"evidence_id — · 状态 unverified · generation 100 · 该上下文建于 0064 之前，没有冻结覆盖证据\">正式净值日 2026-12-10 · 状态：证据未就绪（无冻结覆盖证据）</span> · 指标日 2026-12-04 · 20261211T073802-screen-2e8975 · generation 100",
+ "coverageStatusApi": "{\"schema_version\":\"coverage-evidence-2026.12.2\",\"nav_as_of\":\"2026-12-10\",\"coverage_as_of\":null,\"target_nav_date\":null,\"latest_observed_date\":null,\"business_date\":\"2026-12-11\",\"qualified\":false,\"status\":\"unverified\",\"blocked_by\":[\"coverage_evidence_missing\"],\"evidence_id\":null,\"basis\":null,\"generation\":100,\"publication_id\":\"19d13f5a71a5469fa7a93078370b418a\",\"run_id\":\"20261211T073802-screen-2e8975\",",
+ "fund999999": "未找到基金 999999 | 可能原因：该代码尚未纳入候选池（不在采集 / 筛选范围内），或代码输入有误。 | 返回榜单 | 重新输入代码 | 搜索基金 | 接口原文保留在标题提示里（悬停「未找到基金」可见）。",
+ "researchText": "研究 | research_only：只换窗口复算或挑出距门槛最近者，不改阈值、不写库、不进正式发布。 | 增强债影子榜窗口 | 365 天 ≈ 1.0 年 | 730 天 ≈ 2.0 年 | 1095 天 ≈ 3.0 年 | 1825 天 ≈ 5.0 年 | 重新载入 | 正式增强榜固定 1 年窗口；这里用同一套 7 项阈值换窗口复算，回答“换 3 年会不会有人通过”，不改变正式结论。 | 尚未生成 1095d 影子榜，请先运行 fundana shadow --window 1095 | 增强观察池 | 这不是正式榜单。增强债 1 年窗口 7 项硬比较：1 年窗口下本轮正式榜已入选 11 只；本表列出未通过、距门槛 1 项以内的 398 只，仅供研究跟踪，序号不代表推荐。 | 代码\t名称\t风格\t通过\t差在哪\t1年年化\tSharpe\tCalmar\t1年回撤\t日胜率 | 010053\t安信聚利增强债券B\t二级债基（增强）\t10/11\tstrict_overlay\t7.44%\t0.96\t2.69\t2.00%\t54.4% | 006839\t安信聚利增强债券A\t二级债基（增强）\t10/11\tstrict_overlay\t7.42%\t0.95\t2.67\t2.00%\t54.8% | 000406\t汇添富双利增强债券A\t二级债基（增强）\t10/11\tstrict_overlay\t7.40%\t0.71\t0.80\t7.68%\t53.5% | 006840\t安信聚利增强债券C\t二级债基（增强）\t10/11\tstrict_overlay\t7.29%\t0.92\t2.63\t1.99%\t53.9% | ",
+ "trackerSub": "以交易日为单位累积：一个交易日只记一份快照，同一天重跑采集、重算指标后重新发布，以当天最后一次发布为准，不会把同一天算成多次。新增 / 退出 / 回流按相邻两个交易日比对。频率 = 出现次数 ÷ 已记交易日数；随每个交易日发布累积，当前交易日数与出现次数见下方统计卡。",
+ "mobileOverview": {
+  "inW": 390,
+  "scW": 390,
+  "vv": 1
+ },
+ "mobileRankings": {
+  "scW": 390
+ },
+ "mobileFund": {
+  "scW": 390
+ }
+}

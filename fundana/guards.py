@@ -183,8 +183,8 @@ def record(conn, path, manifest: dict[str, Any], *, kind: str = "manual",
     facts = manifest_facts(manifest, path)
     payload = {"point_id": point_id,
                "kind": kind, "path": path, "created_at": manifest.get("created_at") or "",
-               "total_bytes": int(total), "schema_version": manifest.get("schema_version"),
-               "generation": manifest.get("generation"),
+               "total_bytes": int(total), "schema_version": facts["schema_version"],
+               "generation": facts["generation"],
                "verified": 1 if verified else 0,
                "verified_at": manifest.get("created_at") or "",
                "protected": 1 if facts["protected"] else 0,
@@ -292,8 +292,8 @@ def recovery_point_from_disk(root, risk: str, *, now: datetime | None = None):
                 "created_at": manifest.get("created_at"),
                 "age_hours": round(age, 2) if age is not None else None,
                 "includes_raw": has_raw, "protected": bool(facts["protected"]),
-                "schema_version": manifest.get("schema_version"),
-                "generation": manifest.get("generation"),
+                "schema_version": facts["schema_version"],
+                "generation": facts["generation"],
                 "basis": "disk_manifest_bootstrap"}
     return None
 
@@ -379,7 +379,13 @@ def manifest_facts(manifest: dict[str, Any], path) -> dict[str, Any]:
     has_raw = bool(manifest.get("raw") or manifest.get("includes_raw")
                    or RAW_ARTIFACT in arts or (isinstance(paths, dict) and paths.get("raw")))
     protected = bool(manifest.get("protected") or (Path(path) / PROTECT_MARKER).is_file())
-    return {"includes_raw": has_raw, "protected": protected}
+    db = manifest.get("db") or {}
+    facts = {"includes_raw": has_raw, "protected": protected,
+             "schema_version": manifest.get("schema_version") or (db.get("schema_version") if isinstance(db, dict) else None),
+             "generation": manifest.get("generation") if manifest.get("generation") is not None
+                           else (db.get("generation") if isinstance(db, dict) else None),
+             "verified": manifest.get("valid")}
+    return facts
 
 
 def scan_backups(root, *, depth: int = 2) -> list[dict[str, Any]]:

@@ -1,6 +1,6 @@
 {
- "stage": "stage611",
- "generated_at": "2026-12-11T11:05:00+08:00",
+ "stage": "stage612",
+ "generated_at": "2026-12-11T14:52:00+08:00",
  "scope": {
   "production_writes": 0,
   "production_image": "fundana:1.0.2 (rc13)",
@@ -15648,24 +15648,25 @@
  },
  "historical_scope_note": "顶层 stage/scope/environment/tests 等键是 Stage 6.2 时期的原始记录，保留用于追溯，不代表当前状态；当前状态一律读 current 与 stage610。",
  "current": {
-  "stage": "stage611",
-  "updated_at": "2026-12-11T11:05:00+08:00",
+  "stage": "stage612",
+  "updated_at": "2026-12-11T14:52:00+08:00",
   "production": {
-   "image": "fundana:1.0.18",
-   "image_id": "sha256:de1da6d1f3d91cfb8f44f8da761ba0b32fb88fa1314527606095f769cd851a41",
-   "git_sha": "6155e5d",
-   "schema": "0063",
-   "migrations": 63,
+   "image": "fundana:1.0.19",
+   "image_id": "sha256:e4363c43529a321eb936cea272d9ad73de36d61352c12240fe6a64229fb00ae1",
+   "git_sha": "9f4d35e",
+   "schema": "0064",
+   "migrations": 64,
    "tables": 82,
    "generation": 100,
    "publication": "19d13f5a71a5469fa7a93078370b418a",
    "nav_as_of": "2026-12-10",
    "metric_as_of": "2026-12-10",
-   "deployed_at": "2026-12-11T10:45+08:00",
-   "containers": "api+scheduler healthy"
+   "deployed_at": "2026-12-11T14:23+08:00",
+   "containers": "api+scheduler healthy",
+   "coverage_status": "unverified / coverage_evidence_missing（gen100 上下文建于 0064 前）"
   },
   "git": {
-   "head": "6155e5d",
+   "head": "9f4d35e",
    "pushed": true,
    "remote": "https://github.com/lebond2021/fundana.git",
    "branch": "main",
@@ -15676,7 +15677,7 @@
    "Risk Metric Accuracy": "PARTIAL",
    "Risk Score Scientific Validity": "RESEARCH_ONLY",
    "Fundamental Risk Coverage": "PARTIAL",
-   "Fund Classification": "INSUFFICIENT",
+   "Fund Classification": "PARTIAL",
    "Share-class Integrity": "PARTIAL",
    "Holding Cost Accuracy": "PARTIAL",
    "Board Scientific Validity": "RESEARCH_ONLY",
@@ -15695,7 +15696,13 @@
    "Holdings Data Integrity": "PARTIAL",
    "L8R Risk Gate Validity": "PARTIAL",
    "Actual Forward Research Results": "INSUFFICIENT",
-   "Same-day Publication Idempotency": "CODE+ISOLATED"
+   "Same-day Publication Idempotency": "CODE+ISOLATED",
+   "Publication Date & Coverage Integrity": "PARTIAL",
+   "UI/UX Consistency": "PARTIAL",
+   "User-facing Feature Entry Coverage": "PARTIAL",
+   "User Journey & Responsive Integrity": "PARTIAL",
+   "UI Screenshot Evidence": "PASS",
+   "Resource Cleanup & Backup Retention": "PASS"
   }
  },
  "stage610": {
@@ -17276,5 +17283,5478 @@
    "audit/2026-12-api-audit/stage611/probe_ca_evidence.py",
    "audit/2026-12-api-audit/stage611/probe_refcalc611.py"
   ]
+ },
+ "stage612": {
+  "metadata": {
+   "stage": "6.12",
+   "authorization": "C:/Users/nick/Downloads/Fundana_Stage_6.12_Codex_Prompt.md（用户转发，19 节 + 30 项验收）",
+   "git_sha_head": "9f4d35e",
+   "commits": [
+    "380f612 F-78 coverage evidence",
+    "8b0f97b F-80 guards",
+    "e5d26f2 UI",
+    "9f4d35e guards manifest facts"
+   ],
+   "evidence_dir": "audit/2026-12-api-audit/stage612/",
+   "screenshots": "audit/ui/stage612/"
+  },
+  "f78_publication_eligibility": {
+   "decision": "D-73 方案 A（收紧）：覆盖资格必须与 publication 的 nav_as_of 同日、同快照、同池",
+   "evidence": "publication_eligibility.json",
+   "items": {
+    "98": {
+     "generation": 98,
+     "publication_id": "a50fdb160e504062ba9a61c814aa79ac",
+     "status": "committed",
+     "run_id": "20261210T231210-screen-c5bc91",
+     "context_id": "62e958de536df62c5e8fb566743f2632",
+     "business_date": "2026-12-10",
+     "screen_run_business_date": "2026-12-10",
+     "coverage_policy_business_date": "2026-12-10",
+     "nav_as_of": "2026-12-10",
+     "metric_as_of": "2026-12-10",
+     "run_context_nav_as_of": "2026-12-10",
+     "run_context_metric_as_of": "2026-12-10",
+     "coverage_full": {
+      "num": 7749,
+      "den": 8742,
+      "pct": 88.64
+     },
+     "coverage_due": {
+      "num": 7713,
+      "num_by_class": 7713,
+      "den": 7932,
+      "pct": 97.24,
+      "pct_by_class": 97.24
+     },
+     "thresholds": {
+      "due": 0.97,
+      "full": 0.88,
+      "legacy_90": 90.0,
+      "due_pass": true,
+      "full_pass": true,
+      "legacy_90_pass": false,
+      "qualified": true
+     },
+     "candidates": [
+      {
+       "coverage_pct": 88.64,
+       "date": "2026-12-10",
+       "funds": 7749
+      },
+      {
+       "coverage_pct": 89.46,
+       "date": "2026-12-09",
+       "funds": 7821
+      }
+     ],
+     "candidate_count": 2,
+     "not_before": "2026-12-09",
+     "blocked_by": [],
+     "should_disclose": {
+      "publish_qualified": false,
+      "publish_blocker": "coverage_below_publish_threshold",
+      "publish_coverage_pct": 88.64,
+      "effective_basis": "legacy_90",
+      "effective_date": "2026-12-10",
+      "effective_coverage_pct": 92.38,
+      "effective_coverage_pct_eligible": 92.38,
+      "size": 8742,
+      "by_date_denominator": {
+       "eligible": 8388,
+       "should_disclose": 8742
+      },
+      "by_date_recent": [
+       {
+        "coverage_pct": 88.64,
+        "coverage_pct_eligible": 92.38,
+        "date": "2026-12-10",
+        "eligible": 8388,
+        "funds": 7749
+       },
+       {
+        "coverage_pct": 89.46,
+        "coverage_pct_eligible": 93.24,
+        "date": "2026-12-09",
+        "eligible": 8388,
+        "funds": 7821
+       },
+       {
+        "coverage_pct": 89.62,
+        "coverage_pct_eligible": 93.41,
+        "date": "2026-12-08",
+        "eligible": 8388,
+        "funds": 7835
+       },
+       {
+        "coverage_pct": 89.44,
+        "coverage_pct_eligible": 93.22,
+        "date": "2026-12-07",
+        "eligible": 8388,
+        "funds": 7819
+       },
+       {
+        "coverage_pct": 95.09,
+        "coverage_pct_eligible": 99.11,
+        "date": "2026-12-04",
+        "eligible": 8388,
+        "funds": 8313
+       },
+       {
+        "coverage_pct": 89.46,
+        "coverage_pct_eligible": 93.24,
+        "date": "2026-12-03",
+        "eligible": 8388,
+        "funds": 7821
+       }
+      ]
+     },
+     "freshness_nav": {
+      "effective_date": "2026-12-04",
+      "effective_coverage_pct": 95.09,
+      "max_date": "2026-12-10",
+      "max_coverage_pct": 88.64,
+      "as_of": "2026-12-10",
+      "as_of_frozen": true,
+      "warnings": null
+     },
+     "freshness_business_date": "2026-12-10",
+     "params": {
+      "covered_on_date": 7749,
+      "due_basis_mix": {
+       "calendar": 7818,
+       "carryover_missed": 5,
+       "conservative_class": 109,
+       "lifecycle_pending": 360,
+       "not_due_calendar": 450
+      }
+     },
+     "policy_version": "coverage-policy-2026.12.1",
+     "mode": "active_pilot",
+     "by_class": {
+      "daily": {
+       "due": 7818,
+       "due_covered": 7691,
+       "n": 7818,
+       "nav_on_date": 7693,
+       "no_series": 0,
+       "not_due": 0,
+       "unknown_or_unverified": 127
+      },
+      "irregular": {
+       "due": 26,
+       "due_covered": 19,
+       "n": 26,
+       "nav_on_date": 19,
+       "no_series": 0,
+       "not_due": 0,
+       "unknown_or_unverified": 7
+      },
+      "lifecycle_pending": {
+       "due": 0,
+       "due_covered": 0,
+       "n": 360,
+       "nav_on_date": 13,
+       "no_series": 305,
+       "not_due": 360,
+       "unknown_or_unverified": 0
+      },
+      "unknown_schedule": {
+       "due": 83,
+       "due_covered": 3,
+       "n": 83,
+       "nav_on_date": 3,
+       "no_series": 49,
+       "not_due": 0,
+       "unknown_or_unverified": 80
+      },
+      "weekly": {
+       "due": 5,
+       "due_covered": 0,
+       "n": 455,
+       "nav_on_date": 21,
+       "no_series": 0,
+       "not_due": 450,
+       "unknown_or_unverified": 5
+      }
+     },
+     "checks": {
+      "nav_as_of": "2026-12-10",
+      "evidence_effective_date": "2026-12-04",
+      "nav_as_of_equals_evidence_date": false,
+      "stale_evidence": true,
+      "publish_date_after_evidence": true,
+      "pass_88_full": true,
+      "pass_97_due": true,
+      "pass_90_legacy": false
+     }
+    },
+    "99": {
+     "generation": 99,
+     "publication_id": "e270edc3de454a448891ddcc634055a1",
+     "status": "committed",
+     "run_id": "20261210T232537-screen-2704af",
+     "context_id": "6c70ba020251bbfb2a43aed646a161bf",
+     "business_date": "2026-12-10",
+     "screen_run_business_date": "2026-12-10",
+     "coverage_policy_business_date": "2026-12-10",
+     "nav_as_of": "2026-12-10",
+     "metric_as_of": "2026-12-10",
+     "run_context_nav_as_of": "2026-12-10",
+     "run_context_metric_as_of": "2026-12-10",
+     "coverage_full": {
+      "num": 7755,
+      "den": 8742,
+      "pct": 88.71
+     },
+     "coverage_due": {
+      "num": 7719,
+      "num_by_class": 7719,
+      "den": 7932,
+      "pct": 97.31,
+      "pct_by_class": 97.31
+     },
+     "thresholds": {
+      "due": 0.97,
+      "full": 0.88,
+      "legacy_90": 90.0,
+      "due_pass": true,
+      "full_pass": true,
+      "legacy_90_pass": false,
+      "qualified": true
+     },
+     "candidates": [
+      {
+       "coverage_pct": 88.71,
+       "date": "2026-12-10",
+       "funds": 7755
+      }
+     ],
+     "candidate_count": 1,
+     "not_before": "2026-12-10",
+     "blocked_by": [],
+     "should_disclose": {
+      "publish_qualified": false,
+      "publish_blocker": "coverage_below_publish_threshold",
+      "publish_coverage_pct": 88.71,
+      "effective_basis": "legacy_90",
+      "effective_date": "2026-12-10",
+      "effective_coverage_pct": 92.45,
+      "effective_coverage_pct_eligible": 92.45,
+      "size": 8742,
+      "by_date_denominator": {
+       "eligible": 8388,
+       "should_disclose": 8742
+      },
+      "by_date_recent": [
+       {
+        "coverage_pct": 88.71,
+        "coverage_pct_eligible": 92.45,
+        "date": "2026-12-10",
+        "eligible": 8388,
+        "funds": 7755
+       },
+       {
+        "coverage_pct": 89.46,
+        "coverage_pct_eligible": 93.24,
+        "date": "2026-12-09",
+        "eligible": 8388,
+        "funds": 7821
+       },
+       {
+        "coverage_pct": 89.62,
+        "coverage_pct_eligible": 93.41,
+        "date": "2026-12-08",
+        "eligible": 8388,
+        "funds": 7835
+       },
+       {
+        "coverage_pct": 89.44,
+        "coverage_pct_eligible": 93.22,
+        "date": "2026-12-07",
+        "eligible": 8388,
+        "funds": 7819
+       },
+       {
+        "coverage_pct": 95.09,
+        "coverage_pct_eligible": 99.11,
+        "date": "2026-12-04",
+        "eligible": 8388,
+        "funds": 8313
+       },
+       {
+        "coverage_pct": 89.46,
+        "coverage_pct_eligible": 93.24,
+        "date": "2026-12-03",
+        "eligible": 8388,
+        "funds": 7821
+       }
+      ]
+     },
+     "freshness_nav": {
+      "effective_date": "2026-12-04",
+      "effective_coverage_pct": 95.09,
+      "max_date": "2026-12-10",
+      "max_coverage_pct": 88.71,
+      "as_of": "2026-12-10",
+      "as_of_frozen": true,
+      "warnings": null
+     },
+     "freshness_business_date": "2026-12-10",
+     "params": {
+      "covered_on_date": 7755,
+      "due_basis_mix": {
+       "calendar": 7818,
+       "carryover_missed": 5,
+       "conservative_class": 109,
+       "lifecycle_pending": 360,
+       "not_due_calendar": 450
+      }
+     },
+     "policy_version": "coverage-policy-2026.12.1",
+     "mode": "active_pilot",
+     "by_class": {
+      "daily": {
+       "due": 7818,
+       "due_covered": 7697,
+       "n": 7818,
+       "nav_on_date": 7699,
+       "no_series": 0,
+       "not_due": 0,
+       "unknown_or_unverified": 121
+      },
+      "irregular": {
+       "due": 26,
+       "due_covered": 19,
+       "n": 26,
+       "nav_on_date": 19,
+       "no_series": 0,
+       "not_due": 0,
+       "unknown_or_unverified": 7
+      },
+      "lifecycle_pending": {
+       "due": 0,
+       "due_covered": 0,
+       "n": 360,
+       "nav_on_date": 13,
+       "no_series": 305,
+       "not_due": 360,
+       "unknown_or_unverified": 0
+      },
+      "unknown_schedule": {
+       "due": 83,
+       "due_covered": 3,
+       "n": 83,
+       "nav_on_date": 3,
+       "no_series": 49,
+       "not_due": 0,
+       "unknown_or_unverified": 80
+      },
+      "weekly": {
+       "due": 5,
+       "due_covered": 0,
+       "n": 455,
+       "nav_on_date": 21,
+       "no_series": 0,
+       "not_due": 450,
+       "unknown_or_unverified": 5
+      }
+     },
+     "checks": {
+      "nav_as_of": "2026-12-10",
+      "evidence_effective_date": "2026-12-04",
+      "nav_as_of_equals_evidence_date": false,
+      "stale_evidence": true,
+      "publish_date_after_evidence": true,
+      "pass_88_full": true,
+      "pass_97_due": true,
+      "pass_90_legacy": false
+     }
+    },
+    "100": {
+     "generation": 100,
+     "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+     "status": "committed",
+     "run_id": "20261211T073802-screen-2e8975",
+     "context_id": "fa94fec445ca93e832e239f00a77bf48",
+     "business_date": "2026-12-10",
+     "screen_run_business_date": "2026-12-11",
+     "coverage_policy_business_date": "2026-12-10",
+     "nav_as_of": "2026-12-10",
+     "metric_as_of": "2026-12-10",
+     "run_context_nav_as_of": "2026-12-10",
+     "run_context_metric_as_of": "2026-12-10",
+     "coverage_full": {
+      "num": 7770,
+      "den": 8742,
+      "pct": 88.88
+     },
+     "coverage_due": {
+      "num": 7720,
+      "num_by_class": 7720,
+      "den": 7932,
+      "pct": 97.33,
+      "pct_by_class": 97.33
+     },
+     "thresholds": {
+      "due": 0.97,
+      "full": 0.88,
+      "legacy_90": 90.0,
+      "due_pass": true,
+      "full_pass": true,
+      "legacy_90_pass": false,
+      "qualified": true
+     },
+     "candidates": [
+      {
+       "coverage_pct": 88.88,
+       "date": "2026-12-10",
+       "funds": 7770
+      }
+     ],
+     "candidate_count": 1,
+     "not_before": "2026-12-10",
+     "blocked_by": [],
+     "should_disclose": {
+      "publish_qualified": false,
+      "publish_blocker": "coverage_below_publish_threshold",
+      "publish_coverage_pct": 88.88,
+      "effective_basis": "legacy_90",
+      "effective_date": "2026-12-10",
+      "effective_coverage_pct": 92.63,
+      "effective_coverage_pct_eligible": 92.63,
+      "size": 8742,
+      "by_date_denominator": {
+       "eligible": 8388,
+       "should_disclose": 8742
+      },
+      "by_date_recent": [
+       {
+        "coverage_pct": 88.88,
+        "coverage_pct_eligible": 92.63,
+        "date": "2026-12-10",
+        "eligible": 8388,
+        "funds": 7770
+       },
+       {
+        "coverage_pct": 89.46,
+        "coverage_pct_eligible": 93.24,
+        "date": "2026-12-09",
+        "eligible": 8388,
+        "funds": 7821
+       },
+       {
+        "coverage_pct": 89.62,
+        "coverage_pct_eligible": 93.41,
+        "date": "2026-12-08",
+        "eligible": 8388,
+        "funds": 7835
+       },
+       {
+        "coverage_pct": 89.44,
+        "coverage_pct_eligible": 93.22,
+        "date": "2026-12-07",
+        "eligible": 8388,
+        "funds": 7819
+       },
+       {
+        "coverage_pct": 95.09,
+        "coverage_pct_eligible": 99.11,
+        "date": "2026-12-04",
+        "eligible": 8388,
+        "funds": 8313
+       },
+       {
+        "coverage_pct": 89.46,
+        "coverage_pct_eligible": 93.24,
+        "date": "2026-12-03",
+        "eligible": 8388,
+        "funds": 7821
+       }
+      ]
+     },
+     "freshness_nav": {
+      "effective_date": "2026-12-04",
+      "effective_coverage_pct": 95.09,
+      "max_date": "2026-12-10",
+      "max_coverage_pct": 88.88,
+      "as_of": "2026-12-11",
+      "as_of_frozen": true,
+      "warnings": null
+     },
+     "freshness_business_date": "2026-12-11",
+     "params": {
+      "covered_on_date": 7770,
+      "due_basis_mix": {
+       "calendar": 7818,
+       "carryover_missed": 5,
+       "conservative_class": 109,
+       "lifecycle_pending": 360,
+       "not_due_calendar": 450
+      }
+     },
+     "policy_version": "coverage-policy-2026.12.1",
+     "mode": "active_pilot",
+     "by_class": {
+      "daily": {
+       "due": 7818,
+       "due_covered": 7698,
+       "n": 7818,
+       "nav_on_date": 7711,
+       "no_series": 0,
+       "not_due": 0,
+       "unknown_or_unverified": 120
+      },
+      "irregular": {
+       "due": 26,
+       "due_covered": 19,
+       "n": 26,
+       "nav_on_date": 19,
+       "no_series": 0,
+       "not_due": 0,
+       "unknown_or_unverified": 7
+      },
+      "lifecycle_pending": {
+       "due": 0,
+       "due_covered": 0,
+       "n": 360,
+       "nav_on_date": 16,
+       "no_series": 305,
+       "not_due": 360,
+       "unknown_or_unverified": 0
+      },
+      "unknown_schedule": {
+       "due": 83,
+       "due_covered": 3,
+       "n": 83,
+       "nav_on_date": 3,
+       "no_series": 49,
+       "not_due": 0,
+       "unknown_or_unverified": 80
+      },
+      "weekly": {
+       "due": 5,
+       "due_covered": 0,
+       "n": 455,
+       "nav_on_date": 21,
+       "no_series": 0,
+       "not_due": 450,
+       "unknown_or_unverified": 5
+      }
+     },
+     "checks": {
+      "nav_as_of": "2026-12-10",
+      "evidence_effective_date": "2026-12-04",
+      "nav_as_of_equals_evidence_date": false,
+      "stale_evidence": true,
+      "publish_date_after_evidence": true,
+      "pass_88_full": true,
+      "pass_97_due": true,
+      "pass_90_legacy": false
+     }
+    }
+   },
+   "states": [
+    "qualified",
+    "unqualified",
+    "incomplete",
+    "inconsistent",
+    "unbound"
+   ],
+   "schema": "coverage-evidence-2026.12.2",
+   "migration": "0064_coverage_evidence_and_guard.sql",
+   "endpoint": "/api/v1/coverage/status",
+   "production_after_deploy": {
+    "status": "unverified",
+    "qualified": false,
+    "coverage_as_of": null,
+    "blocked_by": [
+     "coverage_evidence_missing"
+    ],
+    "note": "gen100 的上下文建于 0064 之前，没有冻结证据；端点如实回答而不是拿 12-04 的 95.09% 冒充 12-10"
+   },
+   "backfill_reconstructed": [
+    {
+     "run": null,
+     "verdict": null,
+     "full": null,
+     "due": null,
+     "evidence_id": "3cef3a61d68d1e90fb0b4714afca7afa"
+    },
+    {
+     "run": null,
+     "verdict": null,
+     "full": null,
+     "due": null,
+     "evidence_id": "ca11d1c96b2340159b4b8e8bad8bcd53"
+    },
+    {
+     "run": null,
+     "verdict": null,
+     "full": null,
+     "due": null,
+     "evidence_id": "556d49f6558b83dd9b1b396513457a65"
+    },
+    {
+     "run": null,
+     "verdict": null,
+     "full": null,
+     "due": null,
+     "evidence_id": "1a684ba8281d63174f97d8e39cfa0543"
+    },
+    {
+     "run": null,
+     "verdict": null,
+     "full": null,
+     "due": null,
+     "evidence_id": "687217f701bdf9d07375055f04ed3f7c"
+    },
+    {
+     "run": null,
+     "verdict": null,
+     "full": null,
+     "due": null,
+     "evidence_id": "40d80bbde13c0f2e099c7d7fa7ec3ece"
+    },
+    {
+     "run": null,
+     "verdict": null,
+     "full": null,
+     "due": null,
+     "evidence_id": "cf9c3a22ad2addbc9e69a363c2435ec0"
+    },
+    {
+     "run": null,
+     "verdict": null,
+     "full": null,
+     "due": null,
+     "evidence_id": "8299ff975262807072cd04125a480859"
+    },
+    {
+     "run": null,
+     "verdict": null,
+     "full": null,
+     "due": null,
+     "evidence_id": "78c6c8ccd33b0d019e812beff9a7cc19"
+    },
+    {
+     "run": null,
+     "verdict": null,
+     "full": null,
+     "due": null,
+     "evidence_id": "49d93bfb21e329c194ab3cf57d410c7f"
+    },
+    {
+     "run": null,
+     "verdict": null,
+     "full": null,
+     "due": null,
+     "evidence_id": "3530bd627d7ee968ffd0bea0c527cce4"
+    },
+    {
+     "run": null,
+     "verdict": null,
+     "full": null,
+     "due": null,
+     "evidence_id": "3464bb3c0c53e2e6c6c8bfd64eb6c7ab"
+    }
+   ]
+  },
+  "f80_migration_guard": {
+   "module": "fundana/guards.py",
+   "risks": [
+    "none",
+    "low",
+    "medium",
+    "high",
+    "critical"
+   ],
+   "requirements": {
+    "medium": "72h",
+    "high": "24h + raw",
+    "critical": "24h + raw + PROTECTED"
+   },
+   "auto_migrate": "FUNDANA_AUTO_MIGRATE 一律拒绝（BLOCK_AUTO_MIGRATE）",
+   "serve_on_pending": "exit 3",
+   "scheduler": "daily.main 不再 db.migrate，改 guards.assert_migrations_applied",
+   "drill_ok": true,
+   "drill_steps": 15,
+   "drill_evidence": "f80_guard_drill_result.json",
+   "production_migration": {
+    "applied": "0064_coverage_evidence_and_guard.sql",
+    "applied_at": "2026-12-11T14:22:13+08:00",
+    "risk": "high",
+    "basis": "disk_manifest_bootstrap",
+    "first_attempt_blocked": "recovery_ledger_unavailable（被自己的守卫拦住，根因见 F-77/F-81）"
+   }
+  },
+  "corporate_actions_announcement": {
+   "evidence": "dividend_evidence.json / dividend_evidence.md",
+   "announcement_level_count": 0,
+   "missing_count": 15,
+   "items": [
+    {
+     "fcode": "290009",
+     "name": "泰信债券周期回报A",
+     "status": null,
+     "amount_per_share": null,
+     "ex_date": null,
+     "record_date": null,
+     "pay_date": null,
+     "source": null
+    },
+    {
+     "fcode": "008012",
+     "name": "前海联合淳丰87个月定开债A",
+     "status": null,
+     "amount_per_share": null,
+     "ex_date": null,
+     "record_date": null,
+     "pay_date": null,
+     "source": null
+    },
+    {
+     "fcode": "010983",
+     "name": "兴银汇泽87个月定开债",
+     "status": null,
+     "amount_per_share": null,
+     "ex_date": null,
+     "record_date": null,
+     "pay_date": null,
+     "source": null
+    },
+    {
+     "fcode": "519161",
+     "name": "新华安享惠金定期债券C",
+     "status": null,
+     "amount_per_share": null,
+     "ex_date": null,
+     "record_date": null,
+     "pay_date": null,
+     "source": null
+    },
+    {
+     "fcode": "001785",
+     "name": "民生加银岁岁增利债券D",
+     "status": null,
+     "amount_per_share": null,
+     "ex_date": null,
+     "record_date": null,
+     "pay_date": null,
+     "source": null
+    },
+    {
+     "fcode": "029442",
+     "name": "国泰弘泽债券发起A",
+     "status": null,
+     "amount_per_share": null,
+     "ex_date": null,
+     "record_date": null,
+     "pay_date": null,
+     "source": null
+    },
+    {
+     "fcode": "029443",
+     "name": "国泰弘泽债券发起C",
+     "status": null,
+     "amount_per_share": null,
+     "ex_date": null,
+     "record_date": null,
+     "pay_date": null,
+     "source": null
+    },
+    {
+     "fcode": "029474",
+     "name": "富安达安泰债券A",
+     "status": null,
+     "amount_per_share": null,
+     "ex_date": null,
+     "record_date": null,
+     "pay_date": null,
+     "source": null
+    },
+    {
+     "fcode": "029475",
+     "name": "富安达安泰债券C",
+     "status": null,
+     "amount_per_share": null,
+     "ex_date": null,
+     "record_date": null,
+     "pay_date": null,
+     "source": null
+    },
+    {
+     "fcode": "000032",
+     "name": "易方达信用债债券A",
+     "status": null,
+     "amount_per_share": null,
+     "ex_date": null,
+     "record_date": null,
+     "pay_date": null,
+     "source": null
+    },
+    {
+     "fcode": "050027",
+     "name": "博时信用债纯债债券A",
+     "status": null,
+     "amount_per_share": null,
+     "ex_date": null,
+     "record_date": null,
+     "pay_date": null,
+     "source": null
+    },
+    {
+     "fcode": "100018",
+     "name": "富国天利增长债券A",
+     "status": null,
+     "amount_per_share": null,
+     "ex_date": null,
+     "record_date": null,
+     "pay_date": null,
+     "source": null
+    },
+    {
+     "fcode": "110027",
+     "name": "易方达安心回报债券A",
+     "status": null,
+     "amount_per_share": null,
+     "ex_date": null,
+     "record_date": null,
+     "pay_date": null,
+     "source": null
+    },
+    {
+     "fcode": "000005",
+     "name": "嘉实增强信用定期债券",
+     "status": null,
+     "amount_per_share": null,
+     "ex_date": null,
+     "record_date": null,
+     "pay_date": null,
+     "source": null
+    },
+    {
+     "fcode": "202101",
+     "name": "南方宝元债券A",
+     "status": null,
+     "amount_per_share": null,
+     "ex_date": null,
+     "record_date": null,
+     "pay_date": null,
+     "source": null
+    }
+   ],
+   "note": "Δacc−Δnav 只作内部一致性，不作公告级证明"
+  },
+  "lifecycle": {
+   "evidence": "lifecycle_intersect.json",
+   "definitions": {
+    "A": "first_seen_date=2026-12-08 的全库基金（30 天宽限 → 承诺日 2027-01-07）",
+    "A_T": "A 中名称以 T（份额类别后缀）结尾者",
+    "B1": "pool=unknown 且 first_seen_date=2026-12-08（12-08 批次无净值）",
+    "B2": "pool=unknown（unknown_lifecycle 全量）",
+    "B3": "universe_scope_v2.last_nav_date 为空（无净值序列）",
+    "note": "fund_lifecycle_state 无承诺日字段；estab_date 在 unknown 池全为 NULL，成立日推算路线得 0，故 A 只能由 first_seen+宽限定义"
+   },
+   "counts": {
+    "A": 514,
+    "A_T": 507,
+    "B1": 221,
+    "B2": 314,
+    "B3": 354,
+    "A_inter_B1": 221,
+    "A_inter_B2": 221,
+    "A_inter_B3": 221,
+    "A_minus_B2": 293,
+    "A_T_inter_B2": 215,
+    "A_T_inter_B3": 215,
+    "B1_inter_B3": 221
+   },
+   "states": {
+    "A": {
+     "n": 514,
+     "lifecycle_state": {
+      "UNKNOWN": 514
+     },
+     "disclosure_state": {
+      "UNKNOWN": 514
+     },
+     "availability_state": {
+      "NOT_CHECKED": 221,
+      "AVAILABLE": 293
+     },
+     "pool": {
+      "unknown": 221,
+      "screening": 278,
+      "should_disclose": 15
+     },
+     "nav_on_date": 278,
+     "estab_date_null": 514,
+     "name_T": 507
+    },
+    "B1": {
+     "n": 221,
+     "lifecycle_state": {
+      "UNKNOWN": 221
+     },
+     "disclosure_state": {
+      "UNKNOWN": 221
+     },
+     "availability_state": {
+      "NOT_CHECKED": 221
+     },
+     "pool": {
+      "unknown": 221
+     },
+     "nav_on_date": 0,
+     "estab_date_null": 221,
+     "name_T": 215
+    },
+    "B2": {
+     "n": 314,
+     "lifecycle_state": {
+      "UNKNOWN": 314
+     },
+     "disclosure_state": {
+      "UNKNOWN": 314
+     },
+     "availability_state": {
+      "NOT_CHECKED": 314
+     },
+     "pool": {
+      "unknown": 314
+     },
+     "nav_on_date": 0,
+     "estab_date_null": 314,
+     "name_T": 262
+    },
+    "B3": {
+     "n": 354,
+     "lifecycle_state": {
+      "UNKNOWN": 354
+     },
+     "disclosure_state": {
+      "UNKNOWN": 354
+     },
+     "availability_state": {
+      "NOT_CHECKED": 314,
+      "NO_VENDOR_NAV_SERIES": 40
+     },
+     "pool": {
+      "unknown": 314,
+      "should_disclose": 39,
+      "pending": 1
+     },
+     "nav_on_date": 0,
+     "estab_date_null": 314,
+     "name_T": 262
+    },
+    "A_minus_B2": {
+     "n": 293,
+     "lifecycle_state": {
+      "UNKNOWN": 293
+     },
+     "disclosure_state": {
+      "UNKNOWN": 293
+     },
+     "availability_state": {
+      "AVAILABLE": 293
+     },
+     "pool": {
+      "screening": 278,
+      "should_disclose": 15
+     },
+     "nav_on_date": 278,
+     "estab_date_null": 293,
+     "name_T": 292
+    }
+   },
+   "due_coverage_sensitivity": {
+    "gen100_2026_12_10": {
+     "baseline": {
+      "num": 7720,
+      "den": 7932,
+      "pct": 97.33
+     },
+     "exclude_from_due_den": {
+      "exclude": 221,
+      "den": 7711,
+      "pct": 100.12
+     },
+     "include_into_due_den": {
+      "include": 221,
+      "den": 8153,
+      "pct": 94.69
+     }
+    },
+    "gen100_2026_12_10_task_224": {
+     "baseline": {
+      "num": 7720,
+      "den": 7932,
+      "pct": 97.33
+     },
+     "exclude_from_due_den": {
+      "exclude": 224,
+      "den": 7708,
+      "pct": 100.16
+     },
+     "include_into_due_den": {
+      "include": 224,
+      "den": 8156,
+      "pct": 94.65
+     }
+    },
+    "gen99_2026_12_09": {
+     "baseline": {
+      "num": 7719,
+      "den": 7932,
+      "pct": 97.31
+     },
+     "exclude_from_due_den": {
+      "exclude": 221,
+      "den": 7711,
+      "pct": 100.1
+     },
+     "include_into_due_den": {
+      "include": 221,
+      "den": 8153,
+      "pct": 94.68
+     }
+    },
+    "gen100_include_314": {
+     "baseline": {
+      "num": 7720,
+      "den": 7932,
+      "pct": 97.33
+     },
+     "exclude_from_due_den": {
+      "exclude": 0,
+      "den": 7932,
+      "pct": 97.33
+     },
+     "include_into_due_den": {
+      "include": 314,
+      "den": 8246,
+      "pct": 93.62
+     }
+    },
+    "formula": "到期覆盖率 = verified_due_covered / due_universe_size；due_universe_size=7932=daily7818+irregular26+unknown_schedule83+weekly5；lifecycle_pending 360 的 due=0 不计入分母",
+    "threshold": 0.97
+   },
+   "A_minus_B2_sample_size": 40
+  },
+  "holdings": {
+   "evidence": "holdings_reconcile.json",
+   "reconcile_39288": {
+    "task_number": 39288,
+    "baseline_rows": 147513,
+    "current_rows": 110490,
+    "diff_total": 37023,
+    "lost_pairs": 37023,
+    "added_pairs": 0,
+    "explain_lost": 37023,
+    "explain_zero_weight": 2265,
+    "sum": 39288,
+    "clean_rows_after": 108225,
+    "note": "任务书 108,225 = 当前 110,490 行中 pct_nav>0 且 market_value_wan 非空的子集；39,288 = 37,023 行消失 + 2,265 行现为 pct<=0"
+   },
+   "anomalies": {
+    "generated_at": "2026-12-11T11:52:00+08:00",
+    "git_sha": "fcd9d19",
+    "source": "production-readonly",
+    "scanned_rows": 1835721,
+    "fund_periods": 162947,
+    "implied_nav_ratio_gt2": {
+     "n_rows": 23,
+     "n_fund_periods": 5,
+     "by_period": {
+      "2020Q4": 1,
+      "2026Q1": 16,
+      "2026Q2": 6
+     },
+     "rows": [
+      {
+       "fcode": "485120",
+       "report_period": "2020Q4",
+       "bond_code": "190211",
+       "pct_nav": 5.03,
+       "implied_nav_wan": 119485.09,
+       "median_implied_nav_wan": 31335.25,
+       "ratio": 3.813
+      },
+      {
+       "fcode": "014000",
+       "report_period": "2026Q1",
+       "bond_code": "113671",
+       "pct_nav": 0.01,
+       "implied_nav_wan": 4522400.0,
+       "median_implied_nav_wan": 2123100.0,
+       "ratio": 2.13
+      },
+      {
+       "fcode": "014001",
+       "report_period": "2026Q1",
+       "bond_code": "113671",
+       "pct_nav": 0.01,
+       "implied_nav_wan": 4522400.0,
+       "median_implied_nav_wan": 2123100.0,
+       "ratio": 2.13
+      },
+      {
+       "fcode": "014000",
+       "report_period": "2026Q1",
+       "bond_code": "123224",
+       "pct_nav": 0.01,
+       "implied_nav_wan": 4521100.0,
+       "median_implied_nav_wan": 2123100.0,
+       "ratio": 2.129
+      },
+      {
+       "fcode": "014001",
+       "report_period": "2026Q1",
+       "bond_code": "123224",
+       "pct_nav": 0.01,
+       "implied_nav_wan": 4521100.0,
+       "median_implied_nav_wan": 2123100.0,
+       "ratio": 2.129
+      },
+      {
+       "fcode": "014000",
+       "report_period": "2026Q1",
+       "bond_code": "111005",
+       "pct_nav": 0.01,
+       "implied_nav_wan": 4377400.0,
+       "median_implied_nav_wan": 2123100.0,
+       "ratio": 2.062
+      },
+      {
+       "fcode": "014001",
+       "report_period": "2026Q1",
+       "bond_code": "111005",
+       "pct_nav": 0.01,
+       "implied_nav_wan": 4377400.0,
+       "median_implied_nav_wan": 2123100.0,
+       "ratio": 2.062
+      },
+      {
+       "fcode": "018042",
+       "report_period": "2026Q2",
+       "bond_code": "113677",
+       "pct_nav": 0.01,
+       "implied_nav_wan": 597600.0,
+       "median_implied_nav_wan": 290200.0,
+       "ratio": 2.059
+      },
+      {
+       "fcode": "519030",
+       "report_period": "2026Q2",
+       "bond_code": "113677",
+       "pct_nav": 0.01,
+       "implied_nav_wan": 597600.0,
+       "median_implied_nav_wan": 290200.0,
+       "ratio": 2.059
+      },
+      {
+       "fcode": "014000",
+       "report_period": "2026Q1",
+       "bond_code": "118040",
+       "pct_nav": 0.01,
+       "implied_nav_wan": 4358300.0,
+       "median_implied_nav_wan": 2123100.0,
+       "ratio": 2.053
+      },
+      {
+       "fcode": "014001",
+       "report_period": "2026Q1",
+       "bond_code": "118040",
+       "pct_nav": 0.01,
+       "implied_nav_wan": 4358300.0,
+       "median_implied_nav_wan": 2123100.0,
+       "ratio": 2.053
+      },
+      {
+       "fcode": "018042",
+       "report_period": "2026Q2",
+       "bond_code": "113667",
+       "pct_nav": 0.01,
+       "implied_nav_wan": 594300.0,
+       "median_implied_nav_wan": 290200.0,
+       "ratio": 2.048
+      },
+      {
+       "fcode": "519030",
+       "report_period": "2026Q2",
+       "bond_code": "113667",
+       "pct_nav": 0.01,
+       "implied_nav_wan": 594300.0,
+       "median_implied_nav_wan": 290200.0,
+       "ratio": 2.048
+      },
+      {
+       "fcode": "014000",
+       "report_period": "2026Q1",
+       "bond_code": "113618",
+       "pct_nav": 0.01,
+       "implied_nav_wan": 4340800.0,
+       "median_implied_nav_wan": 2123100.0,
+       "ratio": 2.045
+      },
+      {
+       "fcode": "014001",
+       "report_period": "2026Q1",
+       "bond_code": "113618",
+       "pct_nav": 0.01,
+       "implied_nav_wan": 4340800.0,
+       "median_implied_nav_wan": 2123100.0,
+       "ratio": 2.045
+      },
+      {
+       "fcode": "014000",
+       "report_period": "2026Q1",
+       "bond_code": "113678",
+       "pct_nav": 0.01,
+       "implied_nav_wan": 4304600.0,
+       "median_implied_nav_wan": 2123100.0,
+       "ratio": 2.028
+      },
+      {
+       "fcode": "014001",
+       "report_period": "2026Q1",
+       "bond_code": "113678",
+       "pct_nav": 0.01,
+       "implied_nav_wan": 4304600.0,
+       "median_implied_nav_wan": 2123100.0,
+       "ratio": 2.028
+      },
+      {
+       "fcode": "014000",
+       "report_period": "2026Q1",
+       "bond_code": "123235",
+       "pct_nav": 0.01,
+       "implied_nav_wan": 4296900.0,
+       "median_implied_nav_wan": 2123100.0,
+       "ratio": 2.024
+      },
+      {
+       "fcode": "014001",
+       "report_period": "2026Q1",
+       "bond_code": "123235",
+       "pct_nav": 0.01,
+       "implied_nav_wan": 4296900.0,
+       "median_implied_nav_wan": 2123100.0,
+       "ratio": 2.024
+      },
+      {
+       "fcode": "018042",
+       "report_period": "2026Q2",
+       "bond_code": "113691",
+       "pct_nav": 0.01,
+       "implied_nav_wan": 584400.0,
+       "median_implied_nav_wan": 290200.0,
+       "ratio": 2.014
+      },
+      {
+       "fcode": "519030",
+       "report_period": "2026Q2",
+       "bond_code": "113691",
+       "pct_nav": 0.01,
+       "implied_nav_wan": 584400.0,
+       "median_implied_nav_wan": 290200.0,
+       "ratio": 2.014
+      },
+      {
+       "fcode": "014000",
+       "report_period": "2026Q1",
+       "bond_code": "113695",
+       "pct_nav": 0.01,
+       "implied_nav_wan": 4248700.0,
+       "median_implied_nav_wan": 2123100.0,
+       "ratio": 2.001
+      },
+      {
+       "fcode": "014001",
+       "report_period": "2026Q1",
+       "bond_code": "113695",
+       "pct_nav": 0.01,
+       "implied_nav_wan": 4248700.0,
+       "median_implied_nav_wan": 2123100.0,
+       "ratio": 2.001
+      }
+     ]
+    },
+    "weight_gt100": {
+     "n_rows": 237,
+     "by_period": {
+      "2022Q4": 14,
+      "2018Q2": 2,
+      "2018Q1": 3,
+      "2018Q3": 2,
+      "2022Q3": 9,
+      "2023Q1": 10,
+      "2023Q2": 9,
+      "2023Q3": 9,
+      "2022Q1": 10,
+      "2022Q2": 10,
+      "2021Q4": 14,
+      "2021Q1": 12,
+      "2024Q2": 6,
+      "2021Q2": 14,
+      "2020Q4": 11,
+      "2021Q3": 15,
+      "2024Q3": 7,
+      "2025Q3": 5,
+      "2026Q3": 5,
+      "2023Q4": 10,
+      "2018Q4": 1,
+      "2024Q1": 4,
+      "2020Q2": 8,
+      "2020Q3": 6,
+      "2024Q4": 3,
+      "2019Q4": 3,
+      "2019Q2": 6,
+      "2025Q1": 5,
+      "2025Q2": 3,
+      "2025Q4": 5,
+      "2026Q2": 5,
+      "2019Q1": 1,
+      "2026Q1": 7,
+      "2020Q1": 3
+     },
+     "q3_2026": [
+      {
+       "fcode": "016314",
+       "report_period": "2026Q3",
+       "bond_code": "019848",
+       "bond_name": "26国债15",
+       "pct_nav": 125.54,
+       "market_value_wan": 100.26
+      },
+      {
+       "fcode": "016315",
+       "report_period": "2026Q3",
+       "bond_code": "019848",
+       "bond_name": "26国债15",
+       "pct_nav": 125.54,
+       "market_value_wan": 100.26
+      },
+      {
+       "fcode": "008659",
+       "report_period": "2026Q3",
+       "bond_code": "220205",
+       "bond_name": "22国开05",
+       "pct_nav": 105.24,
+       "market_value_wan": 843432.38
+      },
+      {
+       "fcode": "010502",
+       "report_period": "2026Q3",
+       "bond_code": "180205",
+       "bond_name": "18国开05",
+       "pct_nav": 105.19,
+       "market_value_wan": 993063.91
+      },
+      {
+       "fcode": "020351",
+       "report_period": "2026Q3",
+       "bond_code": "2600002",
+       "bond_name": "26超长特别国债02",
+       "pct_nav": 102.2,
+       "market_value_wan": 13311.45
+      }
+     ],
+     "all": [
+      {
+       "fcode": "001086",
+       "report_period": "2022Q4",
+       "bond_code": "019688",
+       "bond_name": "22国债23",
+       "pct_nav": 362.78,
+       "market_value_wan": 289.97
+      },
+      {
+       "fcode": "001087",
+       "report_period": "2022Q4",
+       "bond_code": "019688",
+       "bond_name": "22国债23",
+       "pct_nav": 362.78,
+       "market_value_wan": 289.97
+      },
+      {
+       "fcode": "519225",
+       "report_period": "2018Q2",
+       "bond_code": "018005",
+       "bond_name": "国开1701",
+       "pct_nav": 189.79,
+       "market_value_wan": 132.3
+      },
+      {
+       "fcode": "003637",
+       "report_period": "2018Q1",
+       "bond_code": "018005",
+       "bond_name": "国开1701",
+       "pct_nav": 172.8,
+       "market_value_wan": 3110.59
+      },
+      {
+       "fcode": "003638",
+       "report_period": "2018Q1",
+       "bond_code": "018005",
+       "bond_name": "国开1701",
+       "pct_nav": 172.8,
+       "market_value_wan": 3110.59
+      },
+      {
+       "fcode": "004108",
+       "report_period": "2018Q3",
+       "bond_code": "018002",
+       "bond_name": "国开1302",
+       "pct_nav": 158.31,
+       "market_value_wan": 20.18
+      },
+      {
+       "fcode": "004109",
+       "report_period": "2018Q3",
+       "bond_code": "018002",
+       "bond_name": "国开1302",
+       "pct_nav": 158.31,
+       "market_value_wan": 20.18
+      },
+      {
+       "fcode": "008489",
+       "report_period": "2022Q3",
+       "bond_code": "180413",
+       "bond_name": "18农发13",
+       "pct_nav": 138.36,
+       "market_value_wan": 564265.55
+      },
+      {
+       "fcode": "008490",
+       "report_period": "2022Q3",
+       "bond_code": "180413",
+       "bond_name": "18农发13",
+       "pct_nav": 138.36,
+       "market_value_wan": 564265.55
+      },
+      {
+       "fcode": "008489",
+       "report_period": "2023Q1",
+       "bond_code": "180413",
+       "bond_name": "18农发13",
+       "pct_nav": 137.58,
+       "market_value_wan": 553858.83
+      },
+      {
+       "fcode": "008490",
+       "report_period": "2023Q1",
+       "bond_code": "180413",
+       "bond_name": "18农发13",
+       "pct_nav": 137.58,
+       "market_value_wan": 553858.83
+      },
+      {
+       "fcode": "008489",
+       "report_period": "2023Q2",
+       "bond_code": "180413",
+       "bond_name": "18农发13",
+       "pct_nav": 137.48,
+       "market_value_wan": 558342.71
+      },
+      {
+       "fcode": "008490",
+       "report_period": "2023Q2",
+       "bond_code": "180413",
+       "bond_name": "18农发13",
+       "pct_nav": 137.48,
+       "market_value_wan": 558342.71
+      },
+      {
+       "fcode": "008489",
+       "report_period": "2023Q3",
+       "bond_code": "180413",
+       "bond_name": "18农发13",
+       "pct_nav": 137.38,
+       "market_value_wan": 562872.95
+      },
+      {
+       "fcode": "008490",
+       "report_period": "2023Q3",
+       "bond_code": "180413",
+       "bond_name": "18农发13",
+       "pct_nav": 137.38,
+       "market_value_wan": 562872.95
+      },
+      {
+       "fcode": "008489",
+       "report_period": "2022Q1",
+       "bond_code": "180413",
+       "bond_name": "18农发13",
+       "pct_nav": 135.82,
+       "market_value_wan": 555228.66
+      },
+      {
+       "fcode": "008490",
+       "report_period": "2022Q1",
+       "bond_code": "180413",
+       "bond_name": "18农发13",
+       "pct_nav": 135.82,
+       "market_value_wan": 555228.66
+      },
+      {
+       "fcode": "008489",
+       "report_period": "2022Q2",
+       "bond_code": "180413",
+       "bond_name": "18农发13",
+       "pct_nav": 135.71,
+       "market_value_wan": 559723.82
+      },
+      {
+       "fcode": "008490",
+       "report_period": "2022Q2",
+       "bond_code": "180413",
+       "bond_name": "18农发13",
+       "pct_nav": 135.71,
+       "market_value_wan": 559723.82
+      },
+      {
+       "fcode": "008489",
+       "report_period": "2022Q4",
+       "bond_code": "180413",
+       "bond_name": "18农发13",
+       "pct_nav": 135.57,
+       "market_value_wan": 549421.42
+      },
+      {
+       "fcode": "008490",
+       "report_period": "2022Q4",
+       "bond_code": "180413",
+       "bond_name": "18农发13",
+       "pct_nav": 135.57,
+       "market_value_wan": 549421.42
+      },
+      {
+       "fcode": "008489",
+       "report_period": "2021Q4",
+       "bond_code": "180413",
+       "bond_name": "18农发13",
+       "pct_nav": 135.33,
+       "market_value_wan": 548602.91
+      },
+      {
+       "fcode": "008490",
+       "report_period": "2021Q4",
+       "bond_code": "180413",
+       "bond_name": "18农发13",
+       "pct_nav": 135.33,
+       "market_value_wan": 548602.91
+      },
+      {
+       "fcode": "008489",
+       "report_period": "2021Q1",
+       "bond_code": "180413",
+       "bond_name": "18农发13",
+       "pct_nav": 135.04,
+       "market_value_wan": 549597.52
+      },
+      {
+       "fcode": "008490",
+       "report_period": "2021Q1",
+       "bond_code": "180413",
+       "bond_name": "18农发13",
+       "pct_nav": 135.04,
+       "market_value_wan": 549597.52
+      },
+      {
+       "fcode": "002749",
+       "report_period": "2024Q2",
+       "bond_code": "240304",
+       "bond_name": "24进出04",
+       "pct_nav": 134.52,
+       "market_value_wan": 1604.3
+      },
+      {
+       "fcode": "008489",
+       "report_period": "2021Q2",
+       "bond_code": "180413",
+       "bond_name": "18农发13",
+       "pct_nav": 133.82,
+       "market_value_wan": 549271.12
+      },
+      {
+       "fcode": "008490",
+       "report_period": "2021Q2",
+       "bond_code": "180413",
+       "bond_name": "18农发13",
+       "pct_nav": 133.82,
+       "market_value_wan": 549271.12
+      },
+      {
+       "fcode": "008489",
+       "report_period": "2020Q4",
+       "bond_code": "180413",
+       "bond_name": "18农发13",
+       "pct_nav": 133.52,
+       "market_value_wan": 538853.49
+      },
+      {
+       "fcode": "008490",
+       "report_period": "2020Q4",
+       "bond_code": "180413",
+       "bond_name": "18农发13",
+       "pct_nav": 133.52,
+       "market_value_wan": 538853.49
+      },
+      {
+       "fcode": "008489",
+       "report_period": "2021Q3",
+       "bond_code": "180413",
+       "bond_name": "18农发13",
+       "pct_nav": 132.62,
+       "market_value_wan": 548938.4
+      },
+      {
+       "fcode": "008490",
+       "report_period": "2021Q3",
+       "bond_code": "180413",
+       "bond_name": "18农发13",
+       "pct_nav": 132.62,
+       "market_value_wan": 548938.4
+      },
+      {
+       "fcode": "007859",
+       "report_period": "2021Q3",
+       "bond_code": "200204",
+       "bond_name": "20国开04",
+       "pct_nav": 130.33,
+       "market_value_wan": 7107.1
+      },
+      {
+       "fcode": "007860",
+       "report_period": "2021Q3",
+       "bond_code": "200204",
+       "bond_name": "20国开04",
+       "pct_nav": 130.33,
+       "market_value_wan": 7107.1
+      },
+      {
+       "fcode": "010502",
+       "report_period": "2022Q4",
+       "bond_code": "180205",
+       "bond_name": "18国开05",
+       "pct_nav": 130.28,
+       "market_value_wan": 1047368.25
+      },
+      {
+       "fcode": "519225",
+       "report_period": "2018Q1",
+       "bond_code": "018005",
+       "bond_name": "国开1701",
+       "pct_nav": 129.18,
+       "market_value_wan": 131.56
+      },
+      {
+       "fcode": "010502",
+       "report_period": "2022Q2",
+       "bond_code": "180205",
+       "bond_name": "18国开05",
+       "pct_nav": 127.82,
+       "market_value_wan": 1029416.19
+      },
+      {
+       "fcode": "016314",
+       "report_period": "2024Q3",
+       "bond_code": "019735",
+       "bond_name": "24国债04",
+       "pct_nav": 127.58,
+       "market_value_wan": 254.07
+      },
+      {
+       "fcode": "016315",
+       "report_period": "2024Q3",
+       "bond_code": "019735",
+       "bond_name": "24国债04",
+       "pct_nav": 127.58,
+       "market_value_wan": 254.07
+      },
+      {
+       "fcode": "010502",
+       "report_period": "2022Q3",
+       "bond_code": "180205",
+       "bond_name": "18国开05",
+       "pct_nav": 127.4,
+       "market_value_wan": 1038404.08
+      }
+     ]
+    }
+   },
+   "periods": {
+    "2026Q3": {
+     "rows_before": 147513,
+     "rows_after": 110490,
+     "delta": -37023,
+     "pairs_lost": 37023,
+     "pairs_added": 0,
+     "funds_before": 7897,
+     "funds_after": 7897,
+     "funds_lost_entirely": 0,
+     "funds_new": 0,
+     "funds_unchanged_set": 7897,
+     "top1_changed_funds": 1303,
+     "rows_pct_le0_before": 3289,
+     "rows_pct_le0_after": 2265,
+     "rows_pct_null_before": 0,
+     "rows_pct_null_after": 0,
+     "observed_at_before": {
+      "2026-10-31": 129793,
+      "2026-11-05": 17278,
+      "2026-11-11": 169,
+      "2026-11-09": 142,
+      "2026-11-06": 131
+     },
+     "observed_at_after": {
+      "2026-10-31": 56893,
+      "2026-12-11": 37486,
+      "2026-11-05": 15960,
+      "2026-11-06": 57,
+      "2026-11-11": 55,
+      "2026-11-09": 39
+     },
+     "top1_changed_sample": [
+      "000032",
+      "000080",
+      "000081",
+      "000086",
+      "000152",
+      "000153",
+      "000171",
+      "000194",
+      "000205",
+      "000206",
+      "000252",
+      "000253",
+      "000289",
+      "000306",
+      "000333",
+      "000334",
+      "000355",
+      "000356",
+      "000377",
+      "000378",
+      "000385",
+      "000386",
+      "000395",
+      "000396",
+      "000561",
+      "000562",
+      "000720",
+      "000898",
+      "000899",
+      "001086"
+     ]
+    },
+    "2026Q2": {
+     "rows_before": 85364,
+     "rows_after": 85545,
+     "delta": 181,
+     "pairs_lost": 0,
+     "pairs_added": 181,
+     "funds_before": 7716,
+     "funds_after": 7718,
+     "funds_lost_entirely": 0,
+     "funds_new": 2,
+     "funds_unchanged_set": 7716,
+     "top1_changed_funds": 1,
+     "rows_pct_le0_before": 1827,
+     "rows_pct_le0_after": 1828,
+     "rows_pct_null_before": 0,
+     "rows_pct_null_after": 0,
+     "observed_at_before": {
+      "2026-11-05": 85330,
+      "2026-10-31": 34
+     },
+     "observed_at_after": {
+      "2026-11-05": 46388,
+      "2026-12-11": 39123,
+      "2026-10-31": 34
+     },
+     "top1_changed_sample": [
+      "159816"
+     ]
+    }
+   }
+  },
+  "fees_boards": {
+   "evidence": "fees_boards_diff.json",
+   "fees": {
+    "redemption_rows": 20031,
+    "redemption_funds": 8559,
+    "meta_funds": 8644,
+    "all_funds": 9215,
+    "no_day_tier_funds": 1583,
+    "no_day_tier_meaning": "有 redemption 档位行但所有档位 days_lo 与 days_hi 均为 NULL（金额分档或 '---' 占位），非「无记录」",
+    "has_day_tier_funds": 6976,
+    "meta_without_redemption_row": 85,
+    "no_redemption_row_at_all": 857,
+    "no_redemption_row_sample": [
+     "000107",
+     "000108",
+     "000160",
+     "000202",
+     "000225",
+     "000237",
+     "000247",
+     "000269",
+     "000316",
+     "000400",
+     "000421",
+     "000426",
+     "000428",
+     "000435",
+     "000437",
+     "000510",
+     "000616",
+     "000624",
+     "000632",
+     "000781"
+    ],
+    "boundaries": [
+     30,
+     90,
+     180,
+     365,
+     1095,
+     1825
+    ],
+    "boundary_rate_distribution": {
+     "30": {
+      "0.0": 7056,
+      "0.1": 746,
+      "0.5": 218,
+      "1.5": 166,
+      "0.3": 103,
+      "1.0": 80,
+      "0.25": 52,
+      "0.2": 38
+     },
+     "90": {
+      "0.0": 7355,
+      "0.1": 596,
+      "0.5": 184,
+      "1.5": 148,
+      "1.0": 67,
+      "0.3": 50,
+      "0.25": 47,
+      "0.05": 30
+     },
+     "180": {
+      "0.0": 7626,
+      "0.1": 480,
+      "1.5": 135,
+      "0.5": 69,
+      "1.0": 68,
+      "0.3": 46,
+      "0.05": 39,
+      "0.25": 31
+     },
+     "365": {
+      "0.0": 7818,
+      "0.05": 245,
+      "0.1": 157,
+      "1.5": 127,
+      "1.0": 62,
+      "0.5": 51,
+      "0.25": 35,
+      "0.3": 13
+     },
+     "1095": {
+      "0.0": 8169,
+      "1.5": 126,
+      "0.1": 104,
+      "1.0": 57,
+      "0.5": 42,
+      "0.25": 29,
+      "0.6": 10,
+      "0.9": 8
+     },
+     "1825": {
+      "0.0": 8170,
+      "1.5": 125,
+      "0.1": 104,
+      "1.0": 57,
+      "0.5": 42,
+      "0.25": 29,
+      "0.6": 10,
+      "0.9": 8
+     }
+    },
+    "unresolvable_funds_lt2_bounds": 0,
+    "inconsistent_across_bounds": 0,
+    "inconsistent_sample": [],
+    "raw_label_top": {
+     "小于7天": 6453,
+     "大于等于7天": 3443,
+     "大于等于7天，小于30天": 2410,
+     "大于等于30天": 2121,
+     "---": 1470,
+     "大于等于180天": 249,
+     "大于等于730天": 199,
+     "大于等于365天，小于730天": 184,
+     "大于等于90天": 181,
+     "大于等于30天，小于180天": 174,
+     "大于等于7天，小于365天": 165,
+     "大于等于7天，小于90天": 136
+    },
+    "verdict": "六档边界统一：可解析基金 0 只跨档矛盾；1,583 只是「有档位但无天数区间」而非「无事件证据」"
+   },
+   "f63": {
+    "020060": {
+     "family": {
+      "family_id": "鹏扬基金::鹏扬淳旭债券",
+      "class_letter": "A",
+      "is_primary": 1
+     },
+     "boards_current": [
+      "bond_core"
+     ],
+     "boards_prev": [
+      "bond_rookie"
+     ],
+     "boards_gen97": [
+      "bond_core"
+     ]
+    },
+    "020061": {
+     "family": {
+      "family_id": "鹏扬基金::鹏扬淳旭债券",
+      "class_letter": "C",
+      "is_primary": 0
+     },
+     "boards_current": [],
+     "boards_prev": [],
+     "boards_gen97": [
+      "bond_rookie"
+     ]
+    },
+    "cross_family_current": {
+     "families_cross_board": 31,
+     "top": {
+      "富国基金::富国投资级信用债债券型": [
+       "bond_core",
+       "bond_long",
+       "bond_rookie",
+       "bond_stable",
+       "bond_watch"
+      ],
+      "工银瑞信基金::工银纯债债券": [
+       "bond_core",
+       "bond_long",
+       "bond_rookie",
+       "bond_stable"
+      ],
+      "鹏华基金::鹏华丰达债券": [
+       "bond_core",
+       "bond_core10",
+       "bond_long",
+       "bond_stable"
+      ],
+      "博时基金::博时臻选纯债债券": [
+       "bond_core",
+       "bond_core10",
+       "bond_long",
+       "bond_stable"
+      ],
+      "鹏扬基金::鹏扬淳合债券": [
+       "bond_core",
+       "bond_core10",
+       "bond_rookie",
+       "bond_stable"
+      ],
+      "工银瑞信基金::工银瑞福纯债债券": [
+       "bond_core",
+       "bond_core10",
+       "bond_long",
+       "bond_stable"
+      ],
+      "海富通基金::海富通中短债债券": [
+       "bond_core",
+       "bond_long",
+       "bond_rookie",
+       "bond_stable"
+      ],
+      "汇添富基金::汇添富中高等级信用债": [
+       "bond_core",
+       "bond_core10",
+       "bond_long",
+       "bond_stable"
+      ]
+     }
+    },
+    "cross_family_prev": {
+     "families_cross_board": 34,
+     "top": {
+      "富国基金::富国投资级信用债债券型": [
+       "bond_core",
+       "bond_rookie",
+       "bond_stable",
+       "bond_watch"
+      ],
+      "易方达基金::易方达投资级信用债债券": [
+       "bond_core",
+       "bond_core10",
+       "bond_stable",
+       "bond_watch"
+      ],
+      "工银瑞信基金::工银纯债债券": [
+       "bond_core",
+       "bond_rookie",
+       "bond_stable"
+      ],
+      "泰康基金::泰康安惠纯债债券": [
+       "bond_core",
+       "bond_core10",
+       "bond_stable"
+      ],
+      "鹏华基金::鹏华丰达债券": [
+       "bond_core",
+       "bond_core10",
+       "bond_stable"
+      ],
+      "博时基金::博时臻选纯债债券": [
+       "bond_core",
+       "bond_core10",
+       "bond_stable"
+      ],
+      "鹏扬基金::鹏扬淳合债券": [
+       "bond_core",
+       "bond_rookie",
+       "bond_stable"
+      ],
+      "工银瑞信基金::工银瑞福纯债债券": [
+       "bond_core",
+       "bond_core10",
+       "bond_stable"
+      ]
+     }
+    },
+    "note": "020060 A 类只进 bond_core（被 formal_target_trim 从 stable 剔除）；020061 C 类 L7 未达 L9，本轮无榜；跨榜同族问题仍普遍"
+   },
+   "board_diff": {
+    "run_id": "20261211T073802-screen-2e8975",
+    "prev_run_id": "20261209T213912-screen-4f437f",
+    "boards": {
+     "bond_stable": {
+      "n": 33,
+      "prev_n": 56,
+      "kept": 29,
+      "added": [
+       "011961",
+       "008411",
+       "006870",
+       "016596"
+      ],
+      "removed": [
+       "018804",
+       "016607",
+       "013068",
+       "003078",
+       "020135",
+       "018880",
+       "020082",
+       "006496",
+       "013951",
+       "016628",
+       "018568",
+       "005171",
+       "013699",
+       "008206",
+       "014297",
+       "004555",
+       "019369",
+       "008688",
+       "040040",
+       "000015",
+       "020092",
+       "530021",
+       "002486",
+       "008646",
+       "006070",
+       "006073",
+       "007564"
+      ]
+     },
+     "bond_enhanced": {
+      "n": 11,
+      "prev_n": 0,
+      "kept": 0,
+      "added": [
+       "006207",
+       "002632",
+       "015771",
+       "005138",
+       "003167",
+       "003192",
+       "519188",
+       "206015",
+       "014712",
+       "000186",
+       "020002"
+      ],
+      "removed": []
+     },
+     "bond_core": {
+      "n": 43,
+      "prev_n": 35,
+      "kept": 32,
+      "added": [
+       "011961",
+       "008411",
+       "006870",
+       "019954",
+       "020060",
+       "005531",
+       "003193",
+       "016481",
+       "019097",
+       "010262",
+       "008574"
+      ],
+      "removed": [
+       "013068",
+       "020082",
+       "007564"
+      ]
+     },
+     "bond_core10": {
+      "n": 10,
+      "prev_n": 10,
+      "kept": 7,
+      "added": [
+       "011658",
+       "006055",
+       "016172"
+      ],
+      "removed": [
+       "020083",
+       "016628",
+       "008783"
+      ]
+     },
+     "bond_long": {
+      "n": 20,
+      "prev_n": 0,
+      "kept": 0,
+      "added": [
+       "011961",
+       "007616",
+       "013068",
+       "003566",
+       "006980",
+       "000402",
+       "002927",
+       "003209",
+       "006169",
+       "261002",
+       "000015",
+       "000147",
+       "003078",
+       "008206",
+       "011658",
+       "007227",
+       "006870",
+       "002486",
+       "040040",
+       "530021"
+      ],
+      "removed": []
+     },
+     "bond_watch": {
+      "n": 106,
+      "prev_n": 62,
+      "kept": 55,
+      "added": [
+       "013265",
+       "014721",
+       "006163",
+       "001968",
+       "012266",
+       "005019",
+       "006897",
+       "002985",
+       "000289",
+       "005455",
+       "005375",
+       "001950",
+       "013966",
+       "006997",
+       "005988",
+       "005124",
+       "007429",
+       "005871",
+       "006120",
+       "008139",
+       "015330",
+       "006927",
+       "015487",
+       "012797",
+       "009786",
+       "003500",
+       "005989",
+       "019724",
+       "002603",
+       "008498",
+       "005862",
+       "014973",
+       "007513",
+       "519334",
+       "008620",
+       "015316",
+       "002552",
+       "159816",
+       "005766",
+       "017789",
+       "011881",
+       "015488",
+       "009343",
+       "008463",
+       "007335",
+       "008362",
+       "019606",
+       "005361",
+       "005158",
+       "016792",
+       "014452"
+      ],
+      "removed": [
+       "006412",
+       "006415",
+       "014710",
+       "006276",
+       "001819",
+       "016688",
+       "006708"
+      ]
+     },
+     "bond_locked": {
+      "n": 14,
+      "prev_n": 9,
+      "kept": 8,
+      "added": [
+       "016301",
+       "016302",
+       "015816",
+       "000105",
+       "000106",
+       "013579"
+      ],
+      "removed": [
+       "015746"
+      ]
+     },
+     "bond_rookie": {
+      "n": 30,
+      "prev_n": 30,
+      "kept": 24,
+      "added": [
+       "023818",
+       "022379",
+       "023072",
+       "020545",
+       "020040",
+       "020935"
+      ],
+      "removed": [
+       "020060",
+       "019489",
+       "022143",
+       "021506",
+       "021105",
+       "021340"
+      ]
+     }
+    },
+    "dropped": [
+     {
+      "board": "bond_stable",
+      "fcode": "000944",
+      "family_id": "工银瑞信基金::工银中高等级信用债债券",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "003157",
+      "family_id": "招商基金::招商招悦纯债",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_enhanced",
+      "fcode": "005139",
+      "family_id": "前海开源基金::前海开源弘丰债券",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_enhanced",
+      "fcode": "006208",
+      "family_id": "泰康基金::泰康裕泰债券",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "007920",
+      "family_id": "诺德基金::诺德短债",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "011659",
+      "family_id": "汇添富基金::汇添富中高等级信用债",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "011660",
+      "family_id": "汇添富基金::汇添富中高等级信用债",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "013865",
+      "family_id": "平安基金::平安元泓30天滚动持有短债",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "004322",
+      "family_id": "创金合信基金::创金合信尊隆纯债",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "014457",
+      "family_id": "招商基金::招商稳恒中短债60天持有债券",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "014670",
+      "family_id": "银华基金::银华安盈短债债券",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "015351",
+      "family_id": "银河基金::银河季季盈90天滚动持有短债",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_enhanced",
+      "fcode": "015370",
+      "family_id": "华泰柏瑞基金::华泰柏瑞季季红债券",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "016211",
+      "family_id": "摩根基金(中国)::摩根瑞享纯债债券",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "016482",
+      "family_id": "兴证全球基金::兴全恒信债券",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "016608",
+      "family_id": "中金基金::中金安盈90天持有中短债",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "016800",
+      "family_id": "建信基金::建信鑫和30天持有期债券",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "018137",
+      "family_id": "景顺长城基金::景顺长城中债0-3年政策性金融债指数",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "018692",
+      "family_id": "兴证全球基金::兴全恒盛90天持有债券",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "016318",
+      "family_id": "东方基金::东方臻裕债券",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "004127",
+      "family_id": "鹏华基金::鹏华丰康债券",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "019369",
+      "family_id": "银华基金::银华安丰中短期政策性金融债债券",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "019756",
+      "family_id": "东方红资产管理::东方红季鑫90天持有纯债",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "019909",
+      "family_id": "国寿安保基金::国寿安保泰悦3个月滚动持有债券",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "014059",
+      "family_id": "富国基金::富国安慧短债债券",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "019977",
+      "family_id": "博时基金::博时富信纯债债券",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_enhanced",
+      "fcode": "020012",
+      "family_id": "国泰基金::国泰金龙债券",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "000033",
+      "family_id": "易方达基金::易方达信用债债券",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "000206",
+      "family_id": "易方达基金::易方达投资级信用债债券",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "020317",
+      "family_id": "鹏华基金::鹏华丰达债券",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "040045",
+      "family_id": "华安基金::华安添鑫中短债",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "019317",
+      "family_id": "银华基金::银华纯债信用债券(LOF)",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "019344",
+      "family_id": "广发基金::广发聚源债券(LOF)",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "485022",
+      "family_id": "工银瑞信基金::工银尊益中短债",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_enhanced",
+      "fcode": "519189",
+      "family_id": "万家基金::万家信用恒利债券",
+      "reason": "family_rep_lost"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "006207",
+      "style": "bond_secondary_enhanced",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "002632",
+      "style": "bond_secondary_enhanced",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "015771",
+      "style": "bond_convertible",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "005138",
+      "style": "bond_secondary_enhanced",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "472007",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "003167",
+      "style": "bond_secondary_enhanced",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "003192",
+      "style": "bond_primary_enhanced",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "519188",
+      "style": "bond_primary_enhanced",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "206015",
+      "style": "bond_primary_enhanced",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "003452",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "014712",
+      "style": "bond_primary_enhanced",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "013864",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "019908",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "016210",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "013111",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "008875",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "009615",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "019479",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "013745",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "019204",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "009593",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "018691",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "009655",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "016596",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "019755",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "006834",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "006496",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "002864",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "011953",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "020092",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "014785",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "004555",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "006073",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "008646",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "013951",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "018138",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "019396",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "018880",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "018804",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "012395",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "006684",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "011880",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "005171",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "013699",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "014297",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "003930",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "000186",
+      "style": "bond_primary_enhanced",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "018568",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "020002",
+      "style": "bond_primary_enhanced",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "009219",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "013068",
+      "company": "博时基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "020082",
+      "company": "易方达基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "017054",
+      "company": "工银瑞信基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "261002",
+      "company": "景顺长城基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "000943",
+      "style": "bond_credit",
+      "reason": "core_style_cap"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "003156",
+      "style": "bond_credit",
+      "reason": "core_style_cap"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "005350",
+      "style": "bond_short",
+      "reason": "core_style_cap"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "040026",
+      "style": "bond_credit",
+      "reason": "core_style_cap"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "006645",
+      "style": "bond_credit",
+      "reason": "core_style_cap"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "110051",
+      "style": "bond_short",
+      "reason": "core_style_cap"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "000147",
+      "style": "bond_credit",
+      "reason": "core_style_cap"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "161820",
+      "style": "bond_credit",
+      "reason": "core_style_cap"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "016024",
+      "style": "bond_short",
+      "reason": "core_style_cap"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "002868",
+      "company": "鹏华基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "014815",
+      "style": "bond_short",
+      "reason": "core_style_cap"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "003223",
+      "style": "bond_credit",
+      "reason": "core_style_cap"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "015893",
+      "style": "bond_credit",
+      "reason": "core_style_cap"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "162715",
+      "company": "广发基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "013399",
+      "style": "bond_short",
+      "reason": "core_style_cap"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "016172",
+      "company": "鹏扬基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "018798",
+      "company": "易方达基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "004463",
+      "company": "鹏华基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "005099",
+      "company": "易方达基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "005467",
+      "style": "bond_credit",
+      "reason": "core_style_cap"
+     },
+     {
+      "board": "bond_core",
+      "fcode": "003280",
+      "company": "鹏华基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "006207",
+      "style": "bond_secondary_enhanced",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "002632",
+      "style": "bond_secondary_enhanced",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "015771",
+      "style": "bond_convertible",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "005138",
+      "style": "bond_secondary_enhanced",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "472007",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "003167",
+      "style": "bond_secondary_enhanced",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "003192",
+      "style": "bond_primary_enhanced",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "519188",
+      "style": "bond_primary_enhanced",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "206015",
+      "style": "bond_primary_enhanced",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "003452",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "014712",
+      "style": "bond_primary_enhanced",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "013864",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "019908",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "016210",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "013111",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "008875",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "009615",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "019479",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "013745",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "019204",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "009593",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "018691",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "009655",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "016596",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "019755",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "006834",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "006496",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "002864",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "011953",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "020092",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "014785",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "004555",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "006073",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "008646",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "013951",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "018138",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "019396",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "018880",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "018804",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "012395",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "006684",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "011880",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "005171",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "013699",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "014297",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "003930",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "000186",
+      "style": "bond_primary_enhanced",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "018568",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "020002",
+      "style": "bond_primary_enhanced",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "009219",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "011961",
+      "reason": "core10_style_cap",
+      "style": "bond_short"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "014456",
+      "reason": "core10_style_cap",
+      "style": "bond_short"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "008411",
+      "reason": "company_cap",
+      "company": "博时基金"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "015350",
+      "reason": "core10_style_cap",
+      "style": "bond_short"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "012563",
+      "reason": "core10_style_cap",
+      "style": "bond_short"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "007227",
+      "reason": "core10_style_cap",
+      "style": "bond_short"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "006870",
+      "reason": "core10_style_cap",
+      "style": "bond_short"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "017054",
+      "reason": "core10_style_cap",
+      "style": "bond_short"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "016607",
+      "reason": "core10_style_cap",
+      "style": "bond_short"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "017305",
+      "reason": "core10_style_cap",
+      "style": "bond_short"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "019954",
+      "reason": "core10_style_cap",
+      "style": "bond_short"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "005350",
+      "reason": "core10_style_cap",
+      "style": "bond_short"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "110051",
+      "reason": "core10_style_cap",
+      "style": "bond_short"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "016024",
+      "reason": "core10_style_cap",
+      "style": "bond_short"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "014815",
+      "reason": "core10_style_cap",
+      "style": "bond_short"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "013399",
+      "reason": "core10_style_cap",
+      "style": "bond_short"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "020082",
+      "reason": "high_corr",
+      "max_corr": 0.8522
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "008411",
+      "reason": "core10_style_cap",
+      "style": "bond_credit"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "020083",
+      "reason": "core10_style_cap",
+      "style": "bond_credit"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "007616",
+      "reason": "core10_style_cap",
+      "style": "bond_credit"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "020082",
+      "reason": "core10_style_cap",
+      "style": "bond_credit"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "002927",
+      "reason": "core10_style_cap",
+      "style": "bond_credit"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "000943",
+      "reason": "core10_style_cap",
+      "style": "bond_credit"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "003156",
+      "reason": "core10_style_cap",
+      "style": "bond_credit"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "040026",
+      "reason": "core10_style_cap",
+      "style": "bond_credit"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "006645",
+      "reason": "core10_style_cap",
+      "style": "bond_credit"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "000147",
+      "reason": "core10_style_cap",
+      "style": "bond_credit"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "530021",
+      "reason": "high_corr",
+      "max_corr": 0.8503
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "161820",
+      "reason": "core10_style_cap",
+      "style": "bond_credit"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "003193",
+      "reason": "high_corr",
+      "max_corr": 0.8527
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "003223",
+      "reason": "core10_style_cap",
+      "style": "bond_credit"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "015893",
+      "reason": "core10_style_cap",
+      "style": "bond_credit"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "006596",
+      "reason": "high_corr",
+      "max_corr": 0.8545
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "005467",
+      "reason": "core10_style_cap",
+      "style": "bond_credit"
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "016951",
+      "reason": "high_corr",
+      "max_corr": 0.9347
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "000402",
+      "reason": "high_corr",
+      "max_corr": 0.8585
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "002868",
+      "reason": "high_corr",
+      "max_corr": 0.9063
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "261002",
+      "reason": "high_corr",
+      "max_corr": 0.8574
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "016799",
+      "reason": "high_corr",
+      "max_corr": 0.8561
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "006070",
+      "reason": "high_corr",
+      "max_corr": 0.9166
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "040040",
+      "reason": "high_corr",
+      "max_corr": 0.8727
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "020060",
+      "reason": "high_corr",
+      "max_corr": 0.9477
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "000015",
+      "reason": "high_corr",
+      "max_corr": 0.872
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "162715",
+      "reason": "high_corr",
+      "max_corr": 0.9042
+     },
+     {
+      "board": "bond_core10",
+      "fcode": "005099",
+      "reason": "high_corr",
+      "max_corr": 0.8504
+     },
+     {
+      "board": "bond_long",
+      "fcode": "005138",
+      "style": "bond_secondary_enhanced",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "006207",
+      "style": "bond_secondary_enhanced",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "002632",
+      "style": "bond_secondary_enhanced",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "013492",
+      "reason": "long_5y_annual_missing"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "015771",
+      "style": "bond_convertible",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "003167",
+      "style": "bond_secondary_enhanced",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "019908",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "014456",
+      "reason": "long_manager_coverage"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "020083",
+      "reason": "long_5y_annual_missing"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "008875",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "519188",
+      "style": "bond_primary_enhanced",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "206015",
+      "style": "bond_primary_enhanced",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "018691",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "016951",
+      "reason": "long_5y_annual_missing"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "003452",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "020135",
+      "reason": "long_manager_coverage"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "472007",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "013111",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "015350",
+      "reason": "long_5y_annual_missing"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "011953",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "016210",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "016607",
+      "reason": "long_5y_annual_missing"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "003192",
+      "style": "bond_primary_enhanced",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "014712",
+      "style": "bond_primary_enhanced",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "016799",
+      "reason": "long_5y_annual_missing"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "018880",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "018804",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "013745",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "013864",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "017305",
+      "reason": "long_manager_coverage"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "012563",
+      "reason": "long_5y_annual_missing"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "014297",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "016628",
+      "reason": "long_5y_annual_missing"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "009615",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "013951",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "009655",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "013699",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "020082",
+      "reason": "long_5y_annual_missing"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "019755",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "003156",
+      "reason": "long_manager_coverage"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "005171",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "018798",
+      "reason": "long_5y_annual_missing"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "019954",
+      "reason": "long_manager_coverage"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "017054",
+      "reason": "long_5y_annual_missing"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "018568",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "008783",
+      "reason": "long_manager_coverage"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "014785",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "019479",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "004555",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "006834",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "006684",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "009593",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "016172",
+      "reason": "long_5y_annual_missing"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "019204",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "012395",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "020092",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "016481",
+      "reason": "long_5y_annual_missing"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "006496",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "019396",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "015893",
+      "reason": "long_5y_annual_missing"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "013399",
+      "reason": "long_5y_annual_missing"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "008646",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "006073",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "002864",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "020060",
+      "reason": "long_5y_coverage"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "016024",
+      "reason": "long_5y_annual_missing"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "016596",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "018138",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "000186",
+      "style": "bond_primary_enhanced",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "011880",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "020002",
+      "style": "bond_primary_enhanced",
+      "reason": "core_style_excluded"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "009219",
+      "reason": "core_manager_tenure"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "019097",
+      "reason": "long_manager_coverage"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "014815",
+      "reason": "long_5y_annual_missing"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "003930",
+      "reason": "core_share_scale"
+     },
+     {
+      "board": "bond_long",
+      "fcode": "008411",
+      "company": "博时基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "013068",
+      "company": "博时基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "020082",
+      "company": "易方达基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "017054",
+      "company": "工银瑞信基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "261002",
+      "company": "景顺长城基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "019204",
+      "company": "鹏华基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "009655",
+      "company": "工银瑞信基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "006834",
+      "company": "工银瑞信基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "017305",
+      "company": "国寿安保基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "000943",
+      "company": "工银瑞信基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "011953",
+      "company": "招商基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "006980",
+      "company": "国寿安保基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "003156",
+      "company": "招商基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "040026",
+      "company": "华安基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "110051",
+      "company": "易方达基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "000147",
+      "company": "易方达基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "014785",
+      "company": "华安基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "005531",
+      "company": "华安基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "018138",
+      "company": "景顺长城基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "019396",
+      "company": "博时基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "161820",
+      "company": "银华基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "018804",
+      "company": "广发基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "016024",
+      "company": "工银瑞信基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "002868",
+      "company": "鹏华基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "006684",
+      "company": "富国基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "008783",
+      "company": "南方基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "003223",
+      "company": "广发基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "005171",
+      "company": "富国基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "016628",
+      "company": "广发基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "015893",
+      "company": "广发基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "162715",
+      "company": "广发基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "016172",
+      "company": "鹏扬基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "018798",
+      "company": "易方达基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "004463",
+      "company": "鹏华基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "008206",
+      "company": "国泰基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "006596",
+      "company": "国泰基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "005099",
+      "company": "易方达基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "008211",
+      "company": "银华基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "003280",
+      "company": "鹏华基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "009219",
+      "company": "大成基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_rookie",
+      "fcode": "020810",
+      "family_id": "泰康基金::泰康悦享60天持有期债券",
+      "reason": "family_cap"
+     },
+     {
+      "board": "bond_rookie",
+      "fcode": "020808",
+      "family_id": "泰康基金::泰康悦享60天持有期债券",
+      "reason": "family_cap"
+     },
+     {
+      "board": "bond_rookie",
+      "fcode": "020717",
+      "family_id": "景顺长城基金::景顺长城60天持有期债券",
+      "reason": "family_cap"
+     },
+     {
+      "board": "bond_rookie",
+      "fcode": "022143",
+      "company": "富国基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_rookie",
+      "fcode": "020154",
+      "family_id": "华宝基金::华宝0-3年政金债指数",
+      "reason": "family_cap"
+     },
+     {
+      "board": "bond_rookie",
+      "fcode": "020570",
+      "family_id": "建信基金::建信宁远90天持有期债券",
+      "reason": "family_cap"
+     },
+     {
+      "board": "bond_rookie",
+      "fcode": "021120",
+      "family_id": "中银基金::中银月月鑫30天滚动持有债券",
+      "reason": "family_cap"
+     },
+     {
+      "board": "bond_rookie",
+      "fcode": "020656",
+      "company": "景顺长城基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_rookie",
+      "fcode": "021410",
+      "family_id": "平安基金::平安元利90天持有债券",
+      "reason": "family_cap"
+     },
+     {
+      "board": "bond_rookie",
+      "fcode": "019489",
+      "company": "景顺长城基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_rookie",
+      "fcode": "020376",
+      "family_id": "广发基金::广发景丰纯债",
+      "reason": "family_cap"
+     },
+     {
+      "board": "bond_rookie",
+      "fcode": "020943",
+      "company": "鹏扬基金",
+      "reason": "company_cap"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "006496",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "006070",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "016607",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "002864",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "040040",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "003078",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "019954",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "005350",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "020092",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "006645",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "020060",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "000015",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "004555",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "006073",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "008646",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "530021",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "013951",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "020135",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "018880",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "012395",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "003193",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "002486",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "014815",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "011880",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "013699",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "016481",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "014297",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "003930",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "013399",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "008688",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "019097",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "018568",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "005467",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "010262",
+      "reason": "formal_target_trim"
+     },
+     {
+      "board": "bond_stable",
+      "fcode": "008574",
+      "reason": "formal_target_trim"
+     }
+    ]
+   },
+   "boards": {
+    "counts": {
+     "bond_core": 43,
+     "bond_core10": 10,
+     "bond_enhanced": 11,
+     "bond_locked": 14,
+     "bond_long": 20,
+     "bond_rookie": 30,
+     "bond_stable": 33,
+     "bond_watch": 106
+    },
+    "members": {
+     "bond_core": [
+      "000015",
+      "000402",
+      "002486",
+      "002927",
+      "003078",
+      "003193",
+      "003209",
+      "003566",
+      "005531",
+      "006055",
+      "006070",
+      "006169",
+      "006596",
+      "006870",
+      "006980",
+      "007227",
+      "007616",
+      "008206",
+      "008211",
+      "008411",
+      "008574",
+      "008688",
+      "008783",
+      "010262",
+      "011658",
+      "011961",
+      "012563",
+      "013492",
+      "014456",
+      "015350",
+      "016481",
+      "016607",
+      "016628",
+      "016799",
+      "016951",
+      "017305",
+      "019097",
+      "019954",
+      "020060",
+      "020083",
+      "020135",
+      "040040",
+      "530021"
+     ],
+     "bond_core10": [
+      "003078",
+      "003209",
+      "003566",
+      "006055",
+      "006169",
+      "011658",
+      "013068",
+      "013492",
+      "016172",
+      "020135"
+     ],
+     "bond_enhanced": [
+      "000186",
+      "002632",
+      "003167",
+      "003192",
+      "005138",
+      "006207",
+      "014712",
+      "015771",
+      "020002",
+      "206015",
+      "519188"
+     ],
+     "bond_locked": [
+      "000105",
+      "000106",
+      "005595",
+      "006004",
+      "013579",
+      "013808",
+      "014086",
+      "014087",
+      "015815",
+      "015816",
+      "016301",
+      "016302",
+      "018192",
+      "018193"
+     ],
+     "bond_long": [
+      "000015",
+      "000147",
+      "000402",
+      "002486",
+      "002927",
+      "003078",
+      "003209",
+      "003566",
+      "006169",
+      "006870",
+      "006980",
+      "007227",
+      "007616",
+      "008206",
+      "011658",
+      "011961",
+      "013068",
+      "040040",
+      "261002",
+      "530021"
+     ],
+     "bond_rookie": [
+      "016538",
+      "020040",
+      "020153",
+      "020295",
+      "020319",
+      "020377",
+      "020545",
+      "020569",
+      "020627",
+      "020716",
+      "020807",
+      "020935",
+      "021112",
+      "021119",
+      "021220",
+      "021409",
+      "021422",
+      "021430",
+      "021449",
+      "021695",
+      "021767",
+      "021808",
+      "022056",
+      "022111",
+      "022250",
+      "022379",
+      "022413",
+      "022552",
+      "023072",
+      "023818"
+     ],
+     "bond_stable": [
+      "000402",
+      "002927",
+      "003209",
+      "003452",
+      "003566",
+      "006055",
+      "006169",
+      "006870",
+      "007227",
+      "007616",
+      "008411",
+      "008875",
+      "009593",
+      "009615",
+      "011658",
+      "011961",
+      "012563",
+      "013111",
+      "013492",
+      "013745",
+      "013864",
+      "014456",
+      "015350",
+      "016210",
+      "016596",
+      "016799",
+      "016951",
+      "018691",
+      "019479",
+      "019755",
+      "019908",
+      "020083",
+      "472007"
+     ],
+     "bond_watch": [
+      "000032",
+      "000078",
+      "000205",
+      "000289",
+      "000469",
+      "000516",
+      "000517",
+      "001950",
+      "001968",
+      "002143",
+      "002548",
+      "002552",
+      "002603",
+      "002985",
+      "003337",
+      "003500",
+      "004032",
+      "004438",
+      "004736",
+      "005019",
+      "005070",
+      "005124",
+      "005158",
+      "005289",
+      "005361",
+      "005375",
+      "005383",
+      "005398",
+      "005455",
+      "005485",
+      "005712",
+      "005766",
+      "005862",
+      "005871",
+      "005896",
+      "005988",
+      "005989",
+      "006027",
+      "006120",
+      "006137",
+      "006163",
+      "006171",
+      "006187",
+      "006219",
+      "006747",
+      "006897",
+      "006927",
+      "006984",
+      "006997",
+      "007278",
+      "007335",
+      "007429",
+      "007513",
+      "007598",
+      "007617",
+      "007618",
+      "007889",
+      "008064",
+      "008139",
+      "008344",
+      "008361",
+      "008362",
+      "008463",
+      "008497",
+      "008498",
+      "008509",
+      "008620",
+      "008649",
+      "008693",
+      "008738",
+      "008807",
+      "008938",
+      "009118",
+      "009166",
+      "009343",
+      "009594",
+      "009786",
+      "009802",
+      "011881",
+      "011943",
+      "012266",
+      "012797",
+      "012948",
+      "013115",
+      "013265",
+      "013966",
+      "014290",
+      "014452",
+      "014721",
+      "014973",
+      "015209",
+      "015315",
+      "015316",
+      "015330",
+      "015487",
+      "015488",
+      "016512",
+      "016792",
+      "017789",
+      "019074",
+      "019515",
+      "019606",
+      "019724",
+      "159816",
+      "519334",
+      "970169"
+     ]
+    }
+   },
+   "quota_mode": {
+    "mode_current": "coupled",
+    "engine_refs": [
+     "fundana/screen/thresholds.py:327 FORMAL_BOARD_QUOTA_MODE='coupled'",
+     "fundana/screen/engine.py:2108 _formal_board_counts(...)"
+    ],
+    "eligible_pool_L9": {
+     "stable": 137,
+     "enhanced": 16
+    },
+    "dedup_stages": {
+     "family_rep_lost": {
+      "stable": 30,
+      "enhanced": 5
+     },
+     "company_cap": {
+      "stable": 39
+     },
+     "formal_target_trim": {
+      "stable": 35,
+      "note": "该阶段本身就是 coupled 配额产物，independent 模式下不应触发"
+     }
+    },
+    "post_dedup_pool": {
+     "stable": 33,
+     "enhanced": 11
+    },
+    "coupled_published": {
+     "stable": 33,
+     "enhanced": 11
+    },
+    "quota_fn_literal": {
+     "on_full_pool": {
+      "coupled": [
+       48,
+       16
+      ],
+      "independent": [
+       50,
+       16
+      ]
+     },
+     "on_post_dedup_pool": {
+      "coupled": [
+       48,
+       16
+      ],
+      "independent": [
+       33,
+       11
+      ]
+     }
+    },
+    "independent_counterfactual": {
+     "assumption": "关闭 coupled 配额（即不触发 formal_target_trim），family/company 去重保留",
+     "pre_trim_pool": {
+      "stable": 68,
+      "enhanced": 11
+     },
+     "result": {
+      "stable": 50,
+      "enhanced": 11
+     },
+     "delta_members": {
+      "stable": 17,
+      "enhanced": 0
+     },
+     "added_stable_in_pool_order": [
+      "006496",
+      "006070",
+      "016607",
+      "002864",
+      "040040",
+      "003078",
+      "019954",
+      "005350",
+      "020092",
+      "006645",
+      "020060",
+      "000015",
+      "004555",
+      "006073",
+      "008646",
+      "530021",
+      "013951"
+     ],
+     "added_enhanced": []
+    },
+    "independent_upper_bound": {
+     "assumption": "同时放开 family_rep_lost（同族多份额可跨榜）",
+     "result": {
+      "stable": 50,
+      "enhanced": 16
+     },
+     "delta_members": {
+      "stable": 17,
+      "enhanced": 5
+     },
+     "added_enhanced": [
+      "006208",
+      "005139",
+      "519189",
+      "015370",
+      "020012"
+     ]
+    },
+    "note": "两套口径的完整 diff 已落到 independent_counterfactual/upper_bound；coupled 实产 267 只/8 榜"
+   }
+  },
+  "forward": {
+   "evidence": "forward_diff.json",
+   "matured_diff": {
+    "before": 24581,
+    "before_source": "audit/2026-12-api-audit/stage610/daily_after_deploy.out:990 forward.refresh_skipped.already_matured（gen98，2026-12-10T23:12）",
+    "after": 22903,
+    "delta": 1678,
+    "before_semantics": "due_only 评估中被跳过的 (fcode,horizon=30) 已成熟对数量（计数器），非表行数",
+    "after_semantics": "forward_observation 中 status='matured' 的实际行数（仅 horizon 30）",
+    "by_cohort": [
+     {
+      "cohort_id": "20261101T143258-screen-a4991b",
+      "business_date": "2026-10-30",
+      "matured": 2314,
+      "computed_at": "2026-12-10T22:38",
+      "members": 2949
+     },
+     {
+      "cohort_id": "20261101T163244-screen-ac9b26",
+      "business_date": "2026-11-01",
+      "matured": 2313,
+      "computed_at": "2026-12-10T22:38",
+      "members": 2904
+     },
+     {
+      "cohort_id": "20261104T073233-screen-e51c22",
+      "business_date": "2026-11-03",
+      "matured": 2063,
+      "computed_at": "2026-12-10T22:38",
+      "members": 2351
+     },
+     {
+      "cohort_id": "20261105T073220-screen-0bb3f1",
+      "business_date": "2026-11-04",
+      "matured": 2008,
+      "computed_at": "2026-12-10T22:38",
+      "members": 2378
+     },
+     {
+      "cohort_id": "20261106T073215-screen-42f8d1",
+      "business_date": "2026-11-05",
+      "matured": 2006,
+      "computed_at": "2026-12-10T22:38",
+      "members": 2371
+     },
+     {
+      "cohort_id": "20261109T073322-screen-126d6a",
+      "business_date": "2026-11-06",
+      "matured": 2003,
+      "computed_at": "2026-12-10T22:38",
+      "members": 2358
+     },
+     {
+      "cohort_id": "20261110T073216-screen-98a7b9",
+      "business_date": "2026-11-09",
+      "matured": 2000,
+      "computed_at": "2026-12-10T22:38",
+      "members": 2365
+     },
+     {
+      "cohort_id": "20261110T165813-screen-275c43",
+      "business_date": "2026-11-09",
+      "matured": 1979,
+      "computed_at": "2026-12-10T22:38",
+      "members": 2272
+     },
+     {
+      "cohort_id": "20261110T173117-screen-915f20",
+      "business_date": "2026-11-09",
+      "matured": 2085,
+      "computed_at": "2026-12-10T22:38",
+      "members": 2328
+     },
+     {
+      "cohort_id": "20261111T073218-screen-e621be",
+      "business_date": "2026-11-10",
+      "matured": 2068,
+      "computed_at": "2026-12-10T22:38",
+      "members": 2311
+     },
+     {
+      "cohort_id": "20261112T073236-screen-34e360",
+      "business_date": "2026-11-11",
+      "matured": 2064,
+      "computed_at": "2026-12-11T07:43",
+      "members": 2281
+     }
+    ],
+    "by_computed_at": [
+     {
+      "computed_at": "2026-12-10T22:38",
+      "n": 20839
+     },
+     {
+      "computed_at": "2026-12-11T07:43",
+      "n": 2064
+     }
+    ],
+    "status_by_horizon": [
+     {
+      "status": "matured",
+      "horizon_days": 30,
+      "n": 22903
+     },
+     {
+      "status": "not_ready",
+      "horizon_days": 30,
+      "n": 27395
+     },
+     {
+      "status": "not_ready",
+      "horizon_days": 90,
+      "n": 50298
+     },
+     {
+      "status": "not_ready",
+      "horizon_days": 180,
+      "n": 50298
+     },
+     {
+      "status": "not_ready",
+      "horizon_days": 365,
+      "n": 50298
+     }
+    ],
+    "not_ready_30_reasons": [
+     {
+      "reason": "no_nav_after_cohort",
+      "n": 27389
+     },
+     {
+      "reason": "insufficient_points_7<17",
+      "n": 4
+     },
+     {
+      "reason": "insufficient_points_12<17",
+      "n": 2
+     }
+    ],
+    "not_ready_30_past_end": [
+     {
+      "reason": "insufficient_points_7<17",
+      "n": 4
+     },
+     {
+      "reason": "insufficient_points_12<17",
+      "n": 2
+     }
+    ],
+    "structural_note": "matured 行只有两个 computed_at 批次：2026-12-10T22:38 全量重评估写入 20,839 行（10 个 cohort），2026-12-11T07:43 新增 2,064 行（2026-11-11 cohort 的 30d 到期）。23:12 的计数器读数 24,581 比 22:38 批次多 3,742，说明当日 22:38→23:12 之间 matured 集合更大，之后部分行被改回 not_ready 或被同键覆盖；forward_observation 无历史行（is_revision 全 0、revision_of 全 NULL），1,678 的差额无法逐行归因——这本身是审计缺口（缺少状态变更留痕）",
+    "unattributable_residue": 1678,
+    "residue_hypotheses": [
+     "22:38 全量重评估把部分 cohort 的 30d 判为 matured，随后按更严格口径重判为 not_ready（覆盖写）",
+     "计数器统计的是 (fcode,horizon) 对，若同一 cohort 内 fcode 重复出现在 forward_member 会重复计数",
+     "同日三次发布（c5bc91/2704af/2e8975）各自建 cohort，旧同日 cohort 被新快照替代时 matured 集合随之变化"
+    ]
+   },
+   "perf_30d": {
+    "n_obs_rows": 22903,
+    "total_return_pct": {
+     "n": 22903,
+     "mean": -0.094823,
+     "median": -0.031484,
+     "p10": -0.481099,
+     "p25": -0.20257,
+     "p75": 0.078609,
+     "p90": 0.185115,
+     "worst": -15.119456,
+     "best": 2.723512
+    },
+    "mdd_dec": {
+     "n": 22903,
+     "mean": 0.004559,
+     "median": 0.003794,
+     "p10": 0.001,
+     "p25": 0.001899,
+     "p75": 0.006096,
+     "p90": 0.008615,
+     "worst": 0.0,
+     "best": 0.151195
+    },
+    "mdd_pct_gt_1": 1402,
+    "mdd_pct_gt_5": 19,
+    "negative_return_rows": 12992,
+    "negative_share": 0.5673,
+    "path": {
+     "n_obs": {
+      "n": 22903,
+      "mean": 20.477798,
+      "median": 21,
+      "p10": 19,
+      "p25": 20,
+      "p75": 21,
+      "p90": 21,
+      "worst": 19,
+      "best": 22
+     },
+     "start_lag_days": {
+      "n": 22903,
+      "mean": 1.376981,
+      "median": 1,
+      "p10": 1,
+      "p25": 1,
+      "p75": 1,
+      "p90": 3,
+      "worst": 1,
+      "best": 3
+     },
+     "max_gap_days": {
+      "n": 22903,
+      "mean": 3.0,
+      "median": 3,
+      "p10": 3,
+      "p25": 3,
+      "p75": 3,
+      "p90": 3,
+      "worst": 3,
+      "best": 3
+     },
+     "start_date_top": {
+      "2026-11-10": 6064,
+      "2026-11-02": 4627,
+      "2026-11-11": 2068,
+      "2026-11-12": 2064,
+      "2026-11-04": 2063,
+      "2026-11-05": 2008
+     },
+     "end_date_top": {
+      "2026-12-09": 6064,
+      "2026-12-04": 6017,
+      "2026-12-10": 4132,
+      "2026-11-27": 2314,
+      "2026-12-01": 2313,
+      "2026-12-03": 2063
+     }
+    },
+    "fee_assumption": "total_return_pct 为区间净值原始收益，未扣申购费/赎回费/销售服务费；现有 forward 链路无费率扣减参数，费用敏感性需在分析层用 fund_fee_meta (redemption_1y_pct/redemption_3y_pct/mgr_fee_pct) 另行折算"
+   },
+   "windows_60d": [
+    {
+     "window": "W1_2026-04-08_2026-06-26",
+     "start": "2026-04-08",
+     "end": "2026-06-26",
+     "n_funds": 7383,
+     "trading_days": 60,
+     "curve_points": 54,
+     "ew_return_pct": 0.5894,
+     "median_return_pct": 0.48,
+     "p10_pct": -0.8248,
+     "p90_pct": 1.3538,
+     "negative_share_pct": 20.79,
+     "ew_mdd_pct": -0.3547,
+     "ew_mdd_at": "2026-06-11",
+     "by_style": {
+      "bond_pure": {
+       "n": 2780,
+       "ew_return_pct": 0.3973,
+       "median_pct": 0.5579
+      },
+      "bond_secondary_enhanced": {
+       "n": 1181,
+       "ew_return_pct": 0.8589,
+       "median_pct": 0.4446
+      },
+      "bond_short": {
+       "n": 922,
+       "ew_return_pct": 0.337,
+       "median_pct": 0.368
+      },
+      "bond_index": {
+       "n": 659,
+       "ew_return_pct": 0.3775,
+       "median_pct": 0.4966
+      },
+      "bond_convertible": {
+       "n": 549,
+       "ew_return_pct": 1.6738,
+       "median_pct": 0.3573
+      },
+      "bond_primary_enhanced": {
+       "n": 441,
+       "ew_return_pct": 0.3158,
+       "median_pct": 0.4535
+      },
+      "bond_credit": {
+       "n": 426,
+       "ew_return_pct": 0.5668,
+       "median_pct": 0.5971
+      },
+      "bond_rate": {
+       "n": 260,
+       "ew_return_pct": 0.6562,
+       "median_pct": 0.6739
+      },
+      "unknown": {
+       "n": 165,
+       "ew_return_pct": 1.2298,
+       "median_pct": -0.0519
+      }
+     }
+    },
+    {
+     "window": "W2_2026-06-29_2026-09-18",
+     "start": "2026-06-29",
+     "end": "2026-09-18",
+     "n_funds": 7525,
+     "trading_days": 60,
+     "curve_points": 60,
+     "ew_return_pct": -0.0953,
+     "median_return_pct": 0.3208,
+     "p10_pct": -1.5676,
+     "p90_pct": 0.7267,
+     "negative_share_pct": 25.41,
+     "ew_mdd_pct": -0.5377,
+     "ew_mdd_at": "2026-07-20",
+     "by_style": {
+      "bond_pure": {
+       "n": 2788,
+       "ew_return_pct": 0.3281,
+       "median_pct": 0.4175
+      },
+      "bond_secondary_enhanced": {
+       "n": 1275,
+       "ew_return_pct": -0.71,
+       "median_pct": -0.4195
+      },
+      "bond_short": {
+       "n": 925,
+       "ew_return_pct": 0.2233,
+       "median_pct": 0.322
+      },
+      "bond_index": {
+       "n": 664,
+       "ew_return_pct": 0.1644,
+       "median_pct": 0.2631
+      },
+      "bond_convertible": {
+       "n": 549,
+       "ew_return_pct": -1.997,
+       "median_pct": -0.5033
+      },
+      "bond_primary_enhanced": {
+       "n": 449,
+       "ew_return_pct": 0.2417,
+       "median_pct": 0.3451
+      },
+      "bond_credit": {
+       "n": 446,
+       "ew_return_pct": 0.0779,
+       "median_pct": 0.3528
+      },
+      "bond_rate": {
+       "n": 259,
+       "ew_return_pct": 0.2666,
+       "median_pct": 0.3612
+      },
+      "unknown": {
+       "n": 170,
+       "ew_return_pct": -0.9305,
+       "median_pct": -0.173
+      }
+     }
+    },
+    {
+     "window": "W3_2026-09-21_2026-12-10",
+     "start": "2026-09-21",
+     "end": "2026-12-10",
+     "n_funds": 7357,
+     "trading_days": 60,
+     "curve_points": 53,
+     "ew_return_pct": -0.5317,
+     "median_return_pct": 0.1904,
+     "p10_pct": -2.8978,
+     "p90_pct": 0.9977,
+     "negative_share_pct": 39.34,
+     "ew_mdd_pct": -1.1489,
+     "ew_mdd_at": "2026-11-26",
+     "by_style": {
+      "bond_pure": {
+       "n": 2710,
+       "ew_return_pct": 0.4212,
+       "median_pct": 0.3757
+      },
+      "bond_secondary_enhanced": {
+       "n": 1368,
+       "ew_return_pct": -1.7817,
+       "median_pct": -1.4125
+      },
+      "bond_short": {
+       "n": 926,
+       "ew_return_pct": 0.1014,
+       "median_pct": 0.219
+      },
+      "bond_index": {
+       "n": 665,
+       "ew_return_pct": 0.5,
+       "median_pct": 0.5156
+      },
+      "bond_convertible": {
+       "n": 549,
+       "ew_return_pct": -5.377,
+       "median_pct": -3.2372
+      },
+      "bond_credit": {
+       "n": 442,
+       "ew_return_pct": -0.4441,
+       "median_pct": 0.1247
+      },
+      "bond_primary_enhanced": {
+       "n": 439,
+       "ew_return_pct": 0.0292,
+       "median_pct": 0.1554
+      },
+      "bond_rate": {
+       "n": 258,
+       "ew_return_pct": 0.3612,
+       "median_pct": 0.7306
+      }
+     }
+    }
+   ],
+   "coverage_note": "等权、无选择、无费用；仅观测市场与风格差异，不用于策略宣称",
+   "note": "三个 60 交易日非重叠窗口，等权、无选择、未扣费"
+  },
+  "classification_sample": {
+   "evidence": "classification_sample.json",
+   "per_style_cap": 40,
+   "styles": {
+    "bond_convertible": {
+     "sampled": 40,
+     "vol_median_pct": 6.795
+    },
+    "bond_secondary_enhanced": {
+     "sampled": 40,
+     "vol_median_pct": 3.613
+    },
+    "bond_primary_enhanced": {
+     "sampled": 40,
+     "vol_median_pct": 1.021
+    },
+    "bond_short": {
+     "sampled": 40,
+     "vol_median_pct": 0.211
+    },
+    "bond_index": {
+     "sampled": 40,
+     "vol_median_pct": 0.78
+    },
+    "bond_rate": {
+     "sampled": 40,
+     "vol_median_pct": 1.05
+    },
+    "bond_credit": {
+     "sampled": 40,
+     "vol_median_pct": 1.461
+    },
+    "bond_cash_enhanced": {
+     "sampled": 6,
+     "vol_median_pct": 5.484
+    },
+    "bond_pure": {
+     "sampled": 40,
+     "vol_median_pct": 1.191
+    }
+   }
+  },
+  "ui": {
+   "index": "audit/ui/stage612/screenshot_index.json",
+   "total": 89,
+   "routes_covered": 21,
+   "routes": [
+    "#/alerts",
+    "#/api-health",
+    "#/compare",
+    "#/database",
+    "#/diagnostics",
+    "#/forward",
+    "#/fund",
+    "#/fund/000032",
+    "#/fund/004401",
+    "#/fund/472007",
+    "#/fund/999999",
+    "#/locked",
+    "#/overview",
+    "#/quality",
+    "#/rankings",
+    "#/rankings?board=bond_stable",
+    "#/report",
+    "#/research",
+    "#/runs",
+    "#/tracker",
+    "#/watchlist"
+   ],
+   "viewport_counts": {
+    "desktop": 69,
+    "mobile": 20
+   },
+   "field_missing_counts": {},
+   "zip": "audit/ui/stage612/ui_screenshots_stage612.zip",
+   "zip_entries": 94,
+   "zip_bytes": 9920185,
+   "feature_entries": 27,
+   "feature_availability": {
+    "working": 19,
+    "write_untested": 3,
+    "research_only": 4,
+    "partial": 1
+   },
+   "fixes": [
+    "A 数据状态只读 /api/v1/coverage/status（不再静态文案）",
+    "B 研究页榜数改读 /overview boards.bond_enhanced，<code> 渲染修复",
+    "C 跟踪榜删除写死\"只积累 1 个交易日\"",
+    "D #/fund/999999 空态 + 动作按钮",
+    "E 移动端 390 宽无横向滚动（.split>*{min-width:0}）",
+    "F 榜单 31 列 sticky 首列 + 滚动提示"
+   ],
+   "measured": {
+    "overview_subtitle": "候选池 9,215 只 · 正式净值日 2026-12-10 · 状态：证据未就绪（无冻结覆盖证据） · 指标日 2026-12-04",
+    "mobile_scrollWidth": 390,
+    "mobile_scale": 1
+   }
+  },
+  "recovery": {
+   "evidence": "recovery_capability.json",
+   "verdict_before_0064": {
+    "can_restore_to_matching_schema": "yes-with-manual-migrate",
+    "can_restore_to_current_data_state": "no",
+    "reason": [
+     "最近可用完整包 20261211T074346-daily 是 schema 0059 / gen100 / image fundana:1.0.15，落后当前 4 个迁移（0060-0063）",
+     "0061 corporate_action 事件表、0062 split_factor 反转（净值倍数→份额倍数）、0063 fund_lifecycle_state 9,215 行数据都在包外，恢复后必须重跑采集与 lifecycle 阶段重建",
+     "0062 是数据改写型迁移（UPDATE ... SET split_factor=ROUND(1.0/split_factor,6)），对已迁移库重放会二次反转；恢复 0059 包后迁移是首次应用，安全，但不可对当前库重跑",
+     "恢复后 serve 不会自动迁移（cmd_serve 无 db.migrate），必须手工执行一次迁移命令，否则运行期报缺表",
+     "0060-0063 段没有演练记录；最近一次完整演练是 2026-12-10 的 0050→0055（stage66/restore_drill_result.json）",
+     "卷内还留着 fundana-backup-20261208T1320.db（7.39GB，与主库同目录），恢复/拷贝时容易误用旧库，且占用双份空间"
+    ],
+    "rto_estimate_s": 480,
+    "rto_basis": "stage66 演练 restore_s=477.8（8.16GB 包），当前库 8.72GB 按同速率约 510s，加迁移与 lifecycle 重跑另计"
+   },
+   "migration_gap": {
+    "db_latest": "0063_fund_lifecycle.sql",
+    "db_migration_count": 63,
+    "newest_backup_schema": "0059_metric_risk_evidence.sql",
+    "gap_versions": [
+     "0060",
+     "0061_corporate_action.sql",
+     "0062_split_factor_shares.sql",
+     "0063_fund_lifecycle.sql"
+    ]
+   },
+   "packages_with_schema_ge_0060_before": [],
+   "note": "0064 之后尚未重跑完整恢复演练；Production Safety 因此保持 PARTIAL"
+  },
+  "regression": {
+   "host": "1,570 tests / 12 skipped / OK / 181.1s",
+   "image": "1,570 / 12 / OK / 200.5s",
+   "new_file": "tests/test_stage612.py (30)"
+  },
+  "deployment": {
+   "image": "fundana:1.0.19",
+   "image_id": "sha256:e4363c43529a321eb936cea272d9ad73de36d61352c12240fe6a64229fb00ae1",
+   "git_sha": "9f4d35e",
+   "schema": "0064",
+   "migrations": 64,
+   "stop_write_window": "2026-12-11T13:40 → 14:23（约 43 分钟）",
+   "recovery_point": "backups/20261211T134800-pre-1.0.19/20261211T134056-pre-1.0.19（9,139,521,162B, PROTECTED, includes_raw）",
+   "generation_unchanged": 100
+  },
+  "new_defects": [
+   "F-77 FIXED",
+   "F-78 FIXED",
+   "F-80 FIXED",
+   "F-81 FIXED",
+   "F-82 OPEN",
+   "F-83 OPEN",
+   "F-84 OPEN"
+  ],
+  "defect_totals": {
+   "total": 84,
+   "fixed": 70,
+   "partial": 5,
+   "open": 6,
+   "by_design": 2,
+   "deferred": 1
+  },
+  "verdicts30": {
+   "Return Reconstruction": "PARTIAL",
+   "Risk Metric Accuracy": "PARTIAL",
+   "Risk Score Scientific Validity": "RESEARCH_ONLY",
+   "Fundamental Risk Coverage": "PARTIAL",
+   "Fund Classification": "PARTIAL",
+   "Share-class Integrity": "PARTIAL",
+   "Holding Cost Accuracy": "PARTIAL",
+   "Board Scientific Validity": "RESEARCH_ONLY",
+   "Decision-chain Reproducibility": "PARTIAL",
+   "Strategy Predictive Evidence": "INSUFFICIENT",
+   "Forward Observation Integrity": "PASS",
+   "Coverage Policy": "ACTIVE_PILOT",
+   "PIT Integrity": "PARTIAL",
+   "Source Automation": "PARTIAL",
+   "Production Safety": "PARTIAL",
+   "Natural Acceptance": "PENDING 0/3",
+   "Production Deployment": "DEPLOYED",
+   "Git": "COMMITTED-PUSHED",
+   "Resource Governance": "PASS",
+   "Corporate Action Evidence": "PARTIAL",
+   "Holdings Data Integrity": "PARTIAL",
+   "L8R Risk Gate Validity": "PARTIAL",
+   "Actual Forward Research Results": "INSUFFICIENT",
+   "Same-day Publication Idempotency": "CODE+ISOLATED",
+   "Publication Date & Coverage Integrity": "PARTIAL",
+   "UI/UX Consistency": "PARTIAL",
+   "User-facing Feature Entry Coverage": "PARTIAL",
+   "User Journey & Responsive Integrity": "PARTIAL",
+   "UI Screenshot Evidence": "PASS",
+   "Resource Cleanup & Backup Retention": "PASS"
+  }
+ },
+ "ui_audit": {
+  "index": "audit/ui/stage612/screenshot_index.json",
+  "generated_at": "2026-12-11T14:28:48+08:00",
+  "git_sha": "9f4d35e4d5bb94bdba2a02b429053eafd8024af8",
+  "image_id": "sha256:e4363c43529a321eb936cea272d9ad73de36d61352c12240fe6a64229fb00ae1",
+  "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+  "data_as_of": "2026-12-10",
+  "total": 89,
+  "routes_covered": 21,
+  "viewport_counts": {
+   "desktop": 69,
+   "mobile": 20
+  },
+  "groups": {
+   "after": 18,
+   "baseline": 61,
+   "deployed": 10
+  },
+  "field_missing_counts": {},
+  "required_fields": [
+   "screenshot_id",
+   "relative_path",
+   "route",
+   "page_name",
+   "entry_path",
+   "scenario",
+   "viewport",
+   "capture_time",
+   "environment",
+   "git_sha",
+   "image_id",
+   "publication_id",
+   "data_as_of",
+   "fixture_or_real",
+   "feature_ids",
+   "notes"
+  ],
+  "feature_entry_matrix": {
+   "file": "audit/ui/stage612/feature_entry_matrix.json",
+   "count": 27,
+   "availability": {
+    "working": 19,
+    "write_untested": 3,
+    "research_only": 4,
+    "partial": 1
+   },
+   "fields": [
+    "feature_id",
+    "name",
+    "audience",
+    "backend",
+    "frontend",
+    "entry_path",
+    "availability",
+    "data_status",
+    "permission_effect",
+    "test",
+    "screenshot",
+    "action",
+    "notes"
+   ]
+  },
+  "fixed": [
+   "A 数据状态只读 /api/v1/coverage/status（不再静态文案）",
+   "B 研究页榜数改读 /overview boards.bond_enhanced，<code> 渲染修复",
+   "C 跟踪榜删除写死\"只积累 1 个交易日\"",
+   "D #/fund/999999 空态 + 动作按钮",
+   "E 移动端 390 宽无横向滚动（.split>*{min-width:0}）",
+   "F 榜单 31 列 sticky 首列 + 滚动提示"
+  ],
+  "not_fixed": [
+   "概览 hero 在大屏下方留白（本轮未做整站重设计）",
+   "榜单 31 列信息密度高，仅加 sticky 与提示",
+   "部分英文枚举（core/stable/enhanced）未中文化",
+   "API 健康页 9 个标签名缺失"
+  ],
+  "browser": "Chrome headless via CDP（_tools/cdp.mjs），viewport 1440×900 / 390×844，真实渲染 + 真实数据",
+  "zip": {
+   "path": "audit/ui/stage612/ui_screenshots_stage612.zip",
+   "bytes": 9920185,
+   "entries": 94,
+   "in_git": false
+  }
+ },
+ "resource_cleanup": {
+  "baseline": {
+   "captured_at": "2026-12-11T14:34:55+08:00",
+   "host_free_bytes": 482741153792,
+   "fundana_images": "fundana:1.0.19 e4363c43529a 232MB;fundana:1.0.18 de1da6d1f3d9 231MB;",
+   "all_image_tags": 18,
+   "fundana_volumes": "fundana-reports;fundana-var;",
+   "fundana_containers": "fundana-scheduler=fundana:1.0.19;fundana-api=fundana:1.0.19;",
+   "docker_system_df": "Images:36:10.33GB:6.911GB (66%);Containers:10:81.92kB:36.86kB (45%);Local Volumes:64:44.61GB:16.68GB (37%);Build Cache:292:26.08GB:116.9MB;",
+   "backups_bytes": 60861366973,
+   "audit_bytes": 260778475,
+   "var_bytes": 16457800954,
+   "reports_bytes": 667248897,
+   "db_files_bytes": 16112627712,
+   "worktree_changes": 92
+  },
+  "after": {
+   "captured_at": "2026-12-11T14:52+08:00",
+   "host_free_bytes": 482741153792,
+   "backups_bytes": 60861366973,
+   "audit_bytes": 260778475,
+   "fundana_image_tags": 2,
+   "fundana_images": [
+    "fundana:1.0.19 (e4363c43529a)",
+    "fundana:1.0.18 (de1da6d1f3d9)"
+   ],
+   "build_cache_after_prune": "26.08GB"
+  },
+  "delta": {
+   "host_free_bytes": 110487232512,
+   "backups_bytes": -86792842156,
+   "audit_bytes": -8191886891,
+   "image_tags": -3,
+   "build_cache": "-2.29GB"
+  },
+  "deleted": [
+   "audit/2026-12-api-audit/stage65/bk_conc（8.04GB 库副本）",
+   "backups/prod-pre102、prod-pre103、prod-pre104、raw63、s66-verify、drill、20261208T165237-drill-consistent2、20261209T140043-rc19-rehearsal、20261209T073914-daily、20261208T230705-daily、20261210T213359-daily（无 manifest 残包）",
+   "镜像标签 fundana:1.0.17 / 1.0.15 / 1.0.3",
+   "构建缓存 2.29GB（docker builder prune -f）"
+  ],
+  "kept": [
+   "pre-1.0.19（0063 当前保护点，PROTECTED）",
+   "pre1016-holdings（0059 数据修复前）",
+   "pre-1.0.11（0058）、pre-1.0.8（0058）、prod-pre106（0058 事故点）",
+   "20261211T074346-daily（0059 日常）、20261210T080503-daily（0050 历史）",
+   "镜像 fundana:1.0.19（生产）+ fundana:1.0.18（回滚）"
+  ],
+  "untouched": "全机 Local Volumes 64 个 / 44.6GB —— 属其他项目，按 AGENTS.md §5 不动",
+  "lesson": "MSYS 下 cmd //c rmdir 只开交互 shell 并返回 0，不删文件；必须 rm -rf"
  }
 }

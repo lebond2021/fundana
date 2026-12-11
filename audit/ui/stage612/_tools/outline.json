@@ -1,0 +1,893 @@
+{
+ "outline": [
+  {
+   "hash": "#/overview",
+   "h1": "全市场债券基金，先看横截面再看个体",
+   "h2": [
+    "近一年横截面",
+    "年化收益分布",
+    "各风格表现（近一年）",
+    "筛选漏斗（最近一次运行）",
+    "风格分布",
+    "主要淘汰原因",
+    "稳健榜前 10"
+   ],
+   "buttons": [
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆"
+   ],
+   "selects": [],
+   "inputs": [
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    }
+   ],
+   "tables": 4,
+   "rows": 41,
+   "details": 0,
+   "tabs": [],
+   "textLen": 4620,
+   "scrH": 3072,
+   "scrollW": 1440,
+   "errs": [],
+   "warns": [],
+   "loading": 0,
+   "empty": false,
+   "id": "01_overview",
+   "route": "#/overview",
+   "page_name": "概览",
+   "shot": "C:/Users/nick/Documents/fund/fund/audit/ui/stage612/baseline/01_overview_desktop.png"
+  },
+  {
+   "hash": "#/rankings",
+   "h1": "榜单",
+   "h2": [],
+   "buttons": [
+    "稳健榜",
+    "增强榜",
+    "长期核心（观察）",
+    "核心精选（50）",
+    "收益精选（10）",
+    "新锐榜（1–3 年）",
+    "观察榜",
+    "持有期受限",
+    "增强观察池（研究）",
+    "筛选",
+    "区间收益",
+    "年化",
+    "导出 CSV",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "☆",
+    "上一页",
+    "下一页"
+   ],
+   "selects": [
+    {
+     "id": "style",
+     "label": "",
+     "val": "",
+     "opts": 10
+    },
+    {
+     "id": "sort",
+     "label": "",
+     "val": "rank:asc",
+     "opts": 11
+    }
+   ],
+   "inputs": [
+    {
+     "type": "search",
+     "id": "q",
+     "ph": "代码或名称"
+    },
+    {
+     "type": "checkbox",
+     "id": "dedupe",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    },
+    {
+     "type": "checkbox",
+     "id": "",
+     "ph": ""
+    }
+   ],
+   "tables": 1,
+   "rows": 33,
+   "details": 0,
+   "tabs": [],
+   "textLen": 7026,
+   "scrH": 1133,
+   "scrollW": 1440,
+   "errs": [],
+   "warns": [],
+   "loading": 0,
+   "empty": false,
+   "id": "02_rankings",
+   "route": "#/rankings",
+   "page_name": "榜单",
+   "shot": "C:/Users/nick/Documents/fund/fund/audit/ui/stage612/baseline/02_rankings_desktop.png"
+  },
+  {
+   "hash": "#/tracker",
+   "h1": "跟踪榜",
+   "h2": [],
+   "buttons": [],
+   "selects": [],
+   "inputs": [
+    {
+     "type": "checkbox",
+     "id": "trk-exited",
+     "ph": ""
+    }
+   ],
+   "tables": 1,
+   "rows": 44,
+   "details": 0,
+   "tabs": [],
+   "textLen": 4045,
+   "scrH": 1049,
+   "scrollW": 1440,
+   "errs": [],
+   "warns": [],
+   "loading": 0,
+   "empty": false,
+   "id": "03_tracker",
+   "route": "#/tracker",
+   "page_name": "跟踪",
+   "shot": "C:/Users/nick/Documents/fund/fund/audit/ui/stage612/baseline/03_tracker_desktop.png"
+  },
+  {
+   "hash": "#/compare",
+   "h1": "基金对比",
+   "h2": [],
+   "buttons": [
+    "对比"
+   ],
+   "selects": [],
+   "inputs": [
+    {
+     "type": "text",
+     "id": "cmp-codes",
+     "ph": "代码，用逗号分隔，如 000032,000003"
+    }
+   ],
+   "tables": 0,
+   "rows": 0,
+   "details": 0,
+   "tabs": [],
+   "textLen": 77,
+   "scrH": 900,
+   "scrollW": 1440,
+   "errs": [],
+   "warns": [],
+   "loading": 0,
+   "empty": false,
+   "id": "04_compare",
+   "route": "#/compare",
+   "page_name": "对比",
+   "shot": "C:/Users/nick/Documents/fund/fund/audit/ui/stage612/baseline/04_compare_desktop.png"
+  },
+  {
+   "hash": "#/watchlist",
+   "h1": "收藏",
+   "h2": [],
+   "buttons": [
+    "加入收藏",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "移除",
+    "移除",
+    "移除",
+    "移除"
+   ],
+   "selects": [],
+   "inputs": [
+    {
+     "type": "text",
+     "id": "watch-code",
+     "ph": "输入 6 位基金代码"
+    },
+    {
+     "type": "text",
+     "id": "watch-note",
+     "ph": "备注（可选）"
+    }
+   ],
+   "tables": 1,
+   "rows": 4,
+   "details": 0,
+   "tabs": [],
+   "textLen": 403,
+   "scrH": 900,
+   "scrollW": 1440,
+   "errs": [],
+   "warns": [],
+   "loading": 0,
+   "empty": false,
+   "id": "05_watchlist",
+   "route": "#/watchlist",
+   "page_name": "自选",
+   "shot": "C:/Users/nick/Documents/fund/fund/audit/ui/stage612/baseline/05_watchlist_desktop.png"
+  },
+  {
+   "hash": "#/locked",
+   "h1": "持有期受限",
+   "h2": [
+    "持有期档位分布"
+   ],
+   "buttons": [
+    "全部",
+    "91–180 天",
+    "181–365 天",
+    "366–730 天",
+    "731 天以上",
+    "区间收益",
+    "年化",
+    "导出 CSV",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "i",
+    "上一页",
+    "下一页"
+   ],
+   "selects": [
+    {
+     "id": "lockup",
+     "label": "",
+     "val": "",
+     "opts": 3
+    }
+   ],
+   "inputs": [],
+   "tables": 1,
+   "rows": 14,
+   "details": 0,
+   "tabs": [],
+   "textLen": 2171,
+   "scrH": 1338,
+   "scrollW": 1440,
+   "errs": [],
+   "warns": [],
+   "loading": 0,
+   "empty": true,
+   "id": "06_locked",
+   "route": "#/locked",
+   "page_name": "持有期",
+   "shot": "C:/Users/nick/Documents/fund/fund/audit/ui/stage612/baseline/06_locked_desktop.png"
+  },
+  {
+   "hash": "#/research",
+   "h1": "研究",
+   "h2": [
+    "增强观察池",
+    "v9/v10 排序影子（最新一轮）",
+    "v9/v10 影子前瞻"
+   ],
+   "buttons": [
+    "重新载入"
+   ],
+   "selects": [
+    {
+     "id": "shadow-win",
+     "label": "",
+     "val": "1095",
+     "opts": 4
+    }
+   ],
+   "inputs": [],
+   "tables": 4,
+   "rows": 168,
+   "details": 0,
+   "tabs": [],
+   "textLen": 10950,
+   "scrH": 2805,
+   "scrollW": 1440,
+   "errs": [],
+   "warns": [
+    "这不是正式榜单。增强债 1 年窗口 7 项硬比较 0 只全过（ADR-017 不静默调阈值）；本表列出距门槛 1 项以内的 398 只，仅供研究跟踪，序号不代表推荐。"
+   ],
+   "loading": 0,
+   "empty": true,
+   "id": "07_research",
+   "route": "#/research",
+   "page_name": "研究",
+   "shot": "C:/Users/nick/Documents/fund/fund/audit/ui/stage612/baseline/07_research_desktop.png"
+  },
+  {
+   "hash": "#/diagnostics",
+   "h1": "诊断",
+   "h2": [],
+   "buttons": [],
+   "selects": [],
+   "inputs": [],
+   "tables": 0,
+   "rows": 0,
+   "details": 0,
+   "tabs": [],
+   "textLen": 456,
+   "scrH": 900,
+   "scrollW": 1440,
+   "errs": [],
+   "warns": [],
+   "loading": 0,
+   "empty": false,
+   "id": "08_diagnostics",
+   "route": "#/diagnostics",
+   "page_name": "诊断",
+   "shot": "C:/Users/nick/Documents/fund/fund/audit/ui/stage612/baseline/08_diagnostics_desktop.png"
+  },
+  {
+   "hash": "#/quality",
+   "h1": "数据质量",
+   "h2": [
+    "数据源成功率",
+    "关键字段缺失率",
+    "跨源核对（按业务日）",
+    "发布门禁历史",
+    "覆盖标记",
+    "幸存者偏差诊断（公开目录快照）"
+   ],
+   "buttons": [
+    "7 天",
+    "30 天",
+    "90 天"
+   ],
+   "selects": [],
+   "inputs": [],
+   "tables": 5,
+   "rows": 39,
+   "details": 0,
+   "tabs": [],
+   "textLen": 2527,
+   "scrH": 2523,
+   "scrollW": 1440,
+   "errs": [],
+   "warns": [],
+   "loading": 0,
+   "empty": false,
+   "id": "09_quality",
+   "route": "#/quality",
+   "page_name": "质量",
+   "shot": "C:/Users/nick/Documents/fund/fund/audit/ui/stage612/baseline/09_quality_desktop.png"
+  },
+  {
+   "hash": "#/alerts",
+   "h1": "产品告警",
+   "h2": [
+    "告警明细",
+    "按类型",
+    "口径"
+   ],
+   "buttons": [
+    "全部",
+    "收益精选 10",
+    "核心精选 50",
+    "稳健榜",
+    "增强榜",
+    "刷新"
+   ],
+   "selects": [],
+   "inputs": [],
+   "tables": 2,
+   "rows": 15,
+   "details": 0,
+   "tabs": [],
+   "textLen": 1273,
+   "scrH": 1341,
+   "scrollW": 1440,
+   "errs": [],
+   "warns": [],
+   "loading": 0,
+   "empty": false,
+   "id": "10_alerts",
+   "route": "#/alerts",
+   "page_name": "告警",
+   "shot": "C:/Users/nick/Documents/fund/fund/audit/ui/stage612/baseline/10_alerts_desktop.png"
+  },
+  {
+   "hash": "#/api-health",
+   "h1": "API 健康",
+   "h2": [
+    "接口清单",
+    "异常与降级详情",
+    "东财 · 基金名录 em_directory",
+    "东财 · 基本概况（jbgk） em_jbgk",
+    "东财 · 基金档案（pingzhongdata） em_pzd",
+    "东财 · 开放式排行 em_rank",
+    "未知来源 tx_nav",
+    "东财 · 历史净值（lsjz） em_lsjz",
+    "东财 · 规模变动（gmbd） em_gmbd",
+    "东财 · 债券持仓（季报） em_zqcc",
+    "未知来源 em_index_kline",
+    "未知来源 tx_index_kline",
+    "未知来源 cb_new_composite",
+    "健康度口径"
+   ],
+   "buttons": [
+    "1 天",
+    "7 天",
+    "30 天",
+    "刷新"
+   ],
+   "selects": [],
+   "inputs": [],
+   "tables": 1,
+   "rows": 21,
+   "details": 0,
+   "tabs": [],
+   "textLen": 5766,
+   "scrH": 2882,
+   "scrollW": 1440,
+   "errs": [],
+   "warns": [],
+   "loading": 0,
+   "empty": false,
+   "id": "11_api_health",
+   "route": "#/api-health",
+   "page_name": "API健康",
+   "shot": "C:/Users/nick/Documents/fund/fund/audit/ui/stage612/baseline/11_api_health_desktop.png"
+  },
+  {
+   "hash": "#/forward",
+   "h1": "前瞻验证",
+   "h2": [
+    "cohort 一览",
+    "观察期进度",
+    "按观察期对比",
+    "证据等级怎么算"
+   ],
+   "buttons": [],
+   "selects": [],
+   "inputs": [],
+   "tables": 3,
+   "rows": 203,
+   "details": 0,
+   "tabs": [],
+   "textLen": 11047,
+   "scrH": 2571,
+   "scrollW": 1440,
+   "errs": [],
+   "warns": [],
+   "loading": 0,
+   "empty": false,
+   "id": "12_forward",
+   "route": "#/forward",
+   "page_name": "前瞻",
+   "shot": "C:/Users/nick/Documents/fund/fund/audit/ui/stage612/baseline/12_forward_desktop.png"
+  },
+  {
+   "hash": "#/report",
+   "h1": "发布报告",
+   "h2": [
+    "summary.md",
+    "文件清单（前 60）"
+   ],
+   "buttons": [],
+   "selects": [],
+   "inputs": [],
+   "tables": 1,
+   "rows": 60,
+   "details": 0,
+   "tabs": [],
+   "textLen": 8685,
+   "scrH": 3789,
+   "scrollW": 1440,
+   "errs": [],
+   "warns": [],
+   "loading": 0,
+   "empty": false,
+   "id": "13_report",
+   "route": "#/report",
+   "page_name": "报告",
+   "shot": "C:/Users/nick/Documents/fund/fund/audit/ui/stage612/baseline/13_report_desktop.png"
+  },
+  {
+   "hash": "#/runs",
+   "h1": "运行状态",
+   "h2": [
+    "数据来源与真实性",
+    "运行历史",
+    "抓取状态"
+   ],
+   "buttons": [],
+   "selects": [],
+   "inputs": [],
+   "tables": 3,
+   "rows": 66,
+   "details": 0,
+   "tabs": [],
+   "textLen": 3777,
+   "scrH": 1517,
+   "scrollW": 1440,
+   "errs": [],
+   "warns": [],
+   "loading": 0,
+   "empty": false,
+   "id": "14_runs",
+   "route": "#/runs",
+   "page_name": "运行",
+   "shot": "C:/Users/nick/Documents/fund/fund/audit/ui/stage612/baseline/14_runs_desktop.png"
+  },
+  {
+   "hash": "#/database",
+   "h1": "数据库与存储",
+   "h2": [
+    "占用构成"
+   ],
+   "buttons": [],
+   "selects": [],
+   "inputs": [],
+   "tables": 1,
+   "rows": 4,
+   "details": 0,
+   "tabs": [],
+   "textLen": 349,
+   "scrH": 900,
+   "scrollW": 1440,
+   "errs": [],
+   "warns": [],
+   "loading": 0,
+   "empty": false,
+   "id": "15_database",
+   "route": "#/database",
+   "page_name": "数据库",
+   "shot": "C:/Users/nick/Documents/fund/fund/audit/ui/stage612/baseline/15_database_desktop.png"
+  },
+  {
+   "hash": "#/fund/472007",
+   "h1": "汇添富利率债\n472007",
+   "h2": [
+    "九周期风险收益",
+    "同类分位 · 信用债",
+    "净值曲线（近 3 年）",
+    "筛选结论"
+   ],
+   "buttons": [
+    "☆",
+    "概览",
+    "决策",
+    "业绩",
+    "净值明细",
+    "风险",
+    "因子",
+    "持仓",
+    "费用",
+    "经理",
+    "档案",
+    "i",
+    "i",
+    "i",
+    "i"
+   ],
+   "selects": [],
+   "inputs": [],
+   "tables": 1,
+   "rows": 9,
+   "details": 0,
+   "tabs": [
+    "概览",
+    "决策",
+    "业绩",
+    "净值明细",
+    "风险",
+    "因子",
+    "持仓",
+    "费用",
+    "经理",
+    "档案"
+   ],
+   "textLen": 943,
+   "scrH": 1626,
+   "scrollW": 1440,
+   "errs": [],
+   "warns": [],
+   "loading": 0,
+   "empty": false,
+   "id": "16_fund",
+   "route": "#/fund/472007",
+   "page_name": "基金详情",
+   "shot": "C:/Users/nick/Documents/fund/fund/audit/ui/stage612/baseline/16_fund_desktop.png"
+  }
+ ],
+ "consoleErrs": [
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

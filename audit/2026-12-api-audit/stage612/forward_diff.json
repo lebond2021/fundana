@@ -1,0 +1,1263 @@
+{
+ "generated_at": "2026-12-11T10:59:00+08:00",
+ "git_sha": "fcd9d19",
+ "source": "production-readonly",
+ "matured_diff": {
+  "before": 24581,
+  "before_source": "audit/2026-12-api-audit/stage610/daily_after_deploy.out:990 forward.refresh_skipped.already_matured（gen98，2026-12-10T23:12）",
+  "after": 22903,
+  "delta": 1678,
+  "before_semantics": "due_only 评估中被跳过的 (fcode,horizon=30) 已成熟对数量（计数器），非表行数",
+  "after_semantics": "forward_observation 中 status='matured' 的实际行数（仅 horizon 30）",
+  "by_cohort": [
+   {
+    "cohort_id": "20261101T143258-screen-a4991b",
+    "business_date": "2026-10-30",
+    "matured": 2314,
+    "computed_at": "2026-12-10T22:38",
+    "members": 2949
+   },
+   {
+    "cohort_id": "20261101T163244-screen-ac9b26",
+    "business_date": "2026-11-01",
+    "matured": 2313,
+    "computed_at": "2026-12-10T22:38",
+    "members": 2904
+   },
+   {
+    "cohort_id": "20261104T073233-screen-e51c22",
+    "business_date": "2026-11-03",
+    "matured": 2063,
+    "computed_at": "2026-12-10T22:38",
+    "members": 2351
+   },
+   {
+    "cohort_id": "20261105T073220-screen-0bb3f1",
+    "business_date": "2026-11-04",
+    "matured": 2008,
+    "computed_at": "2026-12-10T22:38",
+    "members": 2378
+   },
+   {
+    "cohort_id": "20261106T073215-screen-42f8d1",
+    "business_date": "2026-11-05",
+    "matured": 2006,
+    "computed_at": "2026-12-10T22:38",
+    "members": 2371
+   },
+   {
+    "cohort_id": "20261109T073322-screen-126d6a",
+    "business_date": "2026-11-06",
+    "matured": 2003,
+    "computed_at": "2026-12-10T22:38",
+    "members": 2358
+   },
+   {
+    "cohort_id": "20261110T073216-screen-98a7b9",
+    "business_date": "2026-11-09",
+    "matured": 2000,
+    "computed_at": "2026-12-10T22:38",
+    "members": 2365
+   },
+   {
+    "cohort_id": "20261110T165813-screen-275c43",
+    "business_date": "2026-11-09",
+    "matured": 1979,
+    "computed_at": "2026-12-10T22:38",
+    "members": 2272
+   },
+   {
+    "cohort_id": "20261110T173117-screen-915f20",
+    "business_date": "2026-11-09",
+    "matured": 2085,
+    "computed_at": "2026-12-10T22:38",
+    "members": 2328
+   },
+   {
+    "cohort_id": "20261111T073218-screen-e621be",
+    "business_date": "2026-11-10",
+    "matured": 2068,
+    "computed_at": "2026-12-10T22:38",
+    "members": 2311
+   },
+   {
+    "cohort_id": "20261112T073236-screen-34e360",
+    "business_date": "2026-11-11",
+    "matured": 2064,
+    "computed_at": "2026-12-11T07:43",
+    "members": 2281
+   }
+  ],
+  "by_computed_at": [
+   {
+    "computed_at": "2026-12-10T22:38",
+    "n": 20839
+   },
+   {
+    "computed_at": "2026-12-11T07:43",
+    "n": 2064
+   }
+  ],
+  "status_by_horizon": [
+   {
+    "status": "matured",
+    "horizon_days": 30,
+    "n": 22903
+   },
+   {
+    "status": "not_ready",
+    "horizon_days": 30,
+    "n": 27395
+   },
+   {
+    "status": "not_ready",
+    "horizon_days": 90,
+    "n": 50298
+   },
+   {
+    "status": "not_ready",
+    "horizon_days": 180,
+    "n": 50298
+   },
+   {
+    "status": "not_ready",
+    "horizon_days": 365,
+    "n": 50298
+   }
+  ],
+  "not_ready_30_reasons": [
+   {
+    "reason": "no_nav_after_cohort",
+    "n": 27389
+   },
+   {
+    "reason": "insufficient_points_7<17",
+    "n": 4
+   },
+   {
+    "reason": "insufficient_points_12<17",
+    "n": 2
+   }
+  ],
+  "not_ready_30_past_end": [
+   {
+    "reason": "insufficient_points_7<17",
+    "n": 4
+   },
+   {
+    "reason": "insufficient_points_12<17",
+    "n": 2
+   }
+  ],
+  "structural_note": "matured 行只有两个 computed_at 批次：2026-12-10T22:38 全量重评估写入 20,839 行（10 个 cohort），2026-12-11T07:43 新增 2,064 行（2026-11-11 cohort 的 30d 到期）。23:12 的计数器读数 24,581 比 22:38 批次多 3,742，说明当日 22:38→23:12 之间 matured 集合更大，之后部分行被改回 not_ready 或被同键覆盖；forward_observation 无历史行（is_revision 全 0、revision_of 全 NULL），1,678 的差额无法逐行归因——这本身是审计缺口（缺少状态变更留痕）",
+  "unattributable_residue": 1678,
+  "residue_hypotheses": [
+   "22:38 全量重评估把部分 cohort 的 30d 判为 matured，随后按更严格口径重判为 not_ready（覆盖写）",
+   "计数器统计的是 (fcode,horizon) 对，若同一 cohort 内 fcode 重复出现在 forward_member 会重复计数",
+   "同日三次发布（c5bc91/2704af/2e8975）各自建 cohort，旧同日 cohort 被新快照替代时 matured 集合随之变化"
+  ]
+ },
+ "perf_30d": {
+  "n_obs_rows": 22903,
+  "total_return_pct": {
+   "n": 22903,
+   "mean": -0.094823,
+   "median": -0.031484,
+   "p10": -0.481099,
+   "p25": -0.20257,
+   "p75": 0.078609,
+   "p90": 0.185115,
+   "worst": -15.119456,
+   "best": 2.723512
+  },
+  "mdd_dec": {
+   "n": 22903,
+   "mean": 0.004559,
+   "median": 0.003794,
+   "p10": 0.001,
+   "p25": 0.001899,
+   "p75": 0.006096,
+   "p90": 0.008615,
+   "worst": 0.0,
+   "best": 0.151195
+  },
+  "mdd_pct_gt_1": 1402,
+  "mdd_pct_gt_5": 19,
+  "negative_return_rows": 12992,
+  "negative_share": 0.5673,
+  "path": {
+   "n_obs": {
+    "n": 22903,
+    "mean": 20.477798,
+    "median": 21,
+    "p10": 19,
+    "p25": 20,
+    "p75": 21,
+    "p90": 21,
+    "worst": 19,
+    "best": 22
+   },
+   "start_lag_days": {
+    "n": 22903,
+    "mean": 1.376981,
+    "median": 1,
+    "p10": 1,
+    "p25": 1,
+    "p75": 1,
+    "p90": 3,
+    "worst": 1,
+    "best": 3
+   },
+   "max_gap_days": {
+    "n": 22903,
+    "mean": 3.0,
+    "median": 3,
+    "p10": 3,
+    "p25": 3,
+    "p75": 3,
+    "p90": 3,
+    "worst": 3,
+    "best": 3
+   },
+   "start_date_top": {
+    "2026-11-10": 6064,
+    "2026-11-02": 4627,
+    "2026-11-11": 2068,
+    "2026-11-12": 2064,
+    "2026-11-04": 2063,
+    "2026-11-05": 2008
+   },
+   "end_date_top": {
+    "2026-12-09": 6064,
+    "2026-12-04": 6017,
+    "2026-12-10": 4132,
+    "2026-11-27": 2314,
+    "2026-12-01": 2313,
+    "2026-12-03": 2063
+   }
+  },
+  "fee_assumption": "total_return_pct 为区间净值原始收益，未扣申购费/赎回费/销售服务费；现有 forward 链路无费率扣减参数，费用敏感性需在分析层用 fund_fee_meta (redemption_1y_pct/redemption_3y_pct/mgr_fee_pct) 另行折算"
+ },
+ "windows_60d": {
+  "trading_days_available": 6484,
+  "first_date": "2002-09-20",
+  "last_date": "2026-12-10",
+  "window_len": 60,
+  "n_windows": 108,
+  "non_overlapping_windows": [
+   {
+    "start": "2002-09-26",
+    "end": "2002-12-26",
+    "trading_days": 60,
+    "funds_any_nav": 2,
+    "funds_ge48_rows": 1,
+    "median_rows_per_fund": 45.0
+   },
+   {
+    "start": "2002-12-27",
+    "end": "2003-04-01",
+    "trading_days": 60,
+    "funds_any_nav": 2,
+    "funds_ge48_rows": 2,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2003-04-02",
+    "end": "2003-07-03",
+    "trading_days": 60,
+    "funds_any_nav": 4,
+    "funds_ge48_rows": 2,
+    "median_rows_per_fund": 43.0
+   },
+   {
+    "start": "2003-07-04",
+    "end": "2003-09-24",
+    "trading_days": 60,
+    "funds_any_nav": 7,
+    "funds_ge48_rows": 5,
+    "median_rows_per_fund": 59
+   },
+   {
+    "start": "2003-09-25",
+    "end": "2003-12-23",
+    "trading_days": 60,
+    "funds_any_nav": 11,
+    "funds_ge48_rows": 7,
+    "median_rows_per_fund": 59
+   },
+   {
+    "start": "2003-12-24",
+    "end": "2004-03-29",
+    "trading_days": 60,
+    "funds_any_nav": 11,
+    "funds_ge48_rows": 11,
+    "median_rows_per_fund": 60
+   },
+   {
+    "start": "2004-03-30",
+    "end": "2004-06-28",
+    "trading_days": 60,
+    "funds_any_nav": 12,
+    "funds_ge48_rows": 11,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2004-06-29",
+    "end": "2004-09-20",
+    "trading_days": 60,
+    "funds_any_nav": 12,
+    "funds_ge48_rows": 12,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2004-09-21",
+    "end": "2004-12-20",
+    "trading_days": 60,
+    "funds_any_nav": 13,
+    "funds_ge48_rows": 12,
+    "median_rows_per_fund": 60
+   },
+   {
+    "start": "2004-12-21",
+    "end": "2005-03-24",
+    "trading_days": 60,
+    "funds_any_nav": 13,
+    "funds_ge48_rows": 13,
+    "median_rows_per_fund": 60
+   },
+   {
+    "start": "2005-03-25",
+    "end": "2005-06-23",
+    "trading_days": 60,
+    "funds_any_nav": 13,
+    "funds_ge48_rows": 13,
+    "median_rows_per_fund": 60
+   },
+   {
+    "start": "2005-06-24",
+    "end": "2005-09-15",
+    "trading_days": 60,
+    "funds_any_nav": 14,
+    "funds_ge48_rows": 13,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2005-09-16",
+    "end": "2005-12-15",
+    "trading_days": 60,
+    "funds_any_nav": 16,
+    "funds_ge48_rows": 16,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2005-12-16",
+    "end": "2006-03-21",
+    "trading_days": 60,
+    "funds_any_nav": 16,
+    "funds_ge48_rows": 16,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2006-03-22",
+    "end": "2006-06-20",
+    "trading_days": 60,
+    "funds_any_nav": 24,
+    "funds_ge48_rows": 18,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2006-06-21",
+    "end": "2006-09-12",
+    "trading_days": 60,
+    "funds_any_nav": 27,
+    "funds_ge48_rows": 24,
+    "median_rows_per_fund": 60
+   },
+   {
+    "start": "2006-09-13",
+    "end": "2006-12-11",
+    "trading_days": 60,
+    "funds_any_nav": 27,
+    "funds_ge48_rows": 27,
+    "median_rows_per_fund": 60
+   },
+   {
+    "start": "2006-12-12",
+    "end": "2007-03-14",
+    "trading_days": 60,
+    "funds_any_nav": 28,
+    "funds_ge48_rows": 27,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2007-03-15",
+    "end": "2007-06-12",
+    "trading_days": 60,
+    "funds_any_nav": 30,
+    "funds_ge48_rows": 27,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2007-06-13",
+    "end": "2007-09-03",
+    "trading_days": 60,
+    "funds_any_nav": 30,
+    "funds_ge48_rows": 30,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2007-09-04",
+    "end": "2007-11-30",
+    "trading_days": 60,
+    "funds_any_nav": 31,
+    "funds_ge48_rows": 31,
+    "median_rows_per_fund": 60
+   },
+   {
+    "start": "2007-12-03",
+    "end": "2008-02-29",
+    "trading_days": 60,
+    "funds_any_nav": 33,
+    "funds_ge48_rows": 31,
+    "median_rows_per_fund": 60
+   },
+   {
+    "start": "2008-03-03",
+    "end": "2008-05-28",
+    "trading_days": 60,
+    "funds_any_nav": 53,
+    "funds_ge48_rows": 35,
+    "median_rows_per_fund": 60
+   },
+   {
+    "start": "2008-05-29",
+    "end": "2008-08-21",
+    "trading_days": 60,
+    "funds_any_nav": 56,
+    "funds_ge48_rows": 54,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2008-08-22",
+    "end": "2008-11-19",
+    "trading_days": 60,
+    "funds_any_nav": 74,
+    "funds_ge48_rows": 56,
+    "median_rows_per_fund": 59.0
+   },
+   {
+    "start": "2008-11-20",
+    "end": "2009-02-19",
+    "trading_days": 60,
+    "funds_any_nav": 85,
+    "funds_ge48_rows": 73,
+    "median_rows_per_fund": 59
+   },
+   {
+    "start": "2009-02-20",
+    "end": "2009-05-18",
+    "trading_days": 60,
+    "funds_any_nav": 95,
+    "funds_ge48_rows": 83,
+    "median_rows_per_fund": 60
+   },
+   {
+    "start": "2009-05-19",
+    "end": "2009-08-12",
+    "trading_days": 60,
+    "funds_any_nav": 111,
+    "funds_ge48_rows": 94,
+    "median_rows_per_fund": 60
+   },
+   {
+    "start": "2009-08-13",
+    "end": "2009-11-12",
+    "trading_days": 60,
+    "funds_any_nav": 115,
+    "funds_ge48_rows": 109,
+    "median_rows_per_fund": 60
+   },
+   {
+    "start": "2009-11-13",
+    "end": "2010-02-05",
+    "trading_days": 60,
+    "funds_any_nav": 116,
+    "funds_ge48_rows": 115,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2010-02-08",
+    "end": "2010-05-11",
+    "trading_days": 60,
+    "funds_any_nav": 116,
+    "funds_ge48_rows": 115,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2010-05-12",
+    "end": "2010-08-06",
+    "trading_days": 60,
+    "funds_any_nav": 124,
+    "funds_ge48_rows": 116,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2010-08-09",
+    "end": "2010-11-10",
+    "trading_days": 60,
+    "funds_any_nav": 138,
+    "funds_ge48_rows": 123,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2010-11-11",
+    "end": "2011-02-10",
+    "trading_days": 60,
+    "funds_any_nav": 154,
+    "funds_ge48_rows": 136,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2011-02-11",
+    "end": "2011-05-10",
+    "trading_days": 60,
+    "funds_any_nav": 168,
+    "funds_ge48_rows": 150,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2011-05-11",
+    "end": "2011-08-03",
+    "trading_days": 60,
+    "funds_any_nav": 195,
+    "funds_ge48_rows": 167,
+    "median_rows_per_fund": 60
+   },
+   {
+    "start": "2011-08-04",
+    "end": "2011-11-03",
+    "trading_days": 60,
+    "funds_any_nav": 205,
+    "funds_ge48_rows": 184,
+    "median_rows_per_fund": 60
+   },
+   {
+    "start": "2011-11-04",
+    "end": "2012-02-03",
+    "trading_days": 60,
+    "funds_any_nav": 218,
+    "funds_ge48_rows": 203,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2012-02-06",
+    "end": "2012-05-03",
+    "trading_days": 60,
+    "funds_any_nav": 240,
+    "funds_ge48_rows": 217,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2012-05-04",
+    "end": "2012-07-26",
+    "trading_days": 60,
+    "funds_any_nav": 263,
+    "funds_ge48_rows": 229,
+    "median_rows_per_fund": 60
+   },
+   {
+    "start": "2012-07-27",
+    "end": "2012-10-24",
+    "trading_days": 60,
+    "funds_any_nav": 287,
+    "funds_ge48_rows": 249,
+    "median_rows_per_fund": 60
+   },
+   {
+    "start": "2012-10-25",
+    "end": "2013-01-21",
+    "trading_days": 60,
+    "funds_any_nav": 328,
+    "funds_ge48_rows": 272,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2013-01-22",
+    "end": "2013-04-24",
+    "trading_days": 60,
+    "funds_any_nav": 370,
+    "funds_ge48_rows": 311,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2013-04-25",
+    "end": "2013-07-24",
+    "trading_days": 60,
+    "funds_any_nav": 424,
+    "funds_ge48_rows": 343,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2013-07-25",
+    "end": "2013-10-25",
+    "trading_days": 60,
+    "funds_any_nav": 472,
+    "funds_ge48_rows": 394,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2013-10-28",
+    "end": "2014-01-20",
+    "trading_days": 60,
+    "funds_any_nav": 516,
+    "funds_ge48_rows": 434,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2014-01-21",
+    "end": "2014-04-22",
+    "trading_days": 60,
+    "funds_any_nav": 537,
+    "funds_ge48_rows": 458,
+    "median_rows_per_fund": 60
+   },
+   {
+    "start": "2014-04-23",
+    "end": "2014-07-18",
+    "trading_days": 60,
+    "funds_any_nav": 554,
+    "funds_ge48_rows": 477,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2014-07-21",
+    "end": "2014-10-20",
+    "trading_days": 60,
+    "funds_any_nav": 585,
+    "funds_ge48_rows": 497,
+    "median_rows_per_fund": 60
+   },
+   {
+    "start": "2014-10-21",
+    "end": "2015-01-14",
+    "trading_days": 60,
+    "funds_any_nav": 610,
+    "funds_ge48_rows": 521,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2015-01-15",
+    "end": "2015-04-16",
+    "trading_days": 60,
+    "funds_any_nav": 626,
+    "funds_ge48_rows": 539,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2015-04-17",
+    "end": "2015-07-13",
+    "trading_days": 60,
+    "funds_any_nav": 642,
+    "funds_ge48_rows": 552,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2015-07-14",
+    "end": "2015-10-13",
+    "trading_days": 60,
+    "funds_any_nav": 658,
+    "funds_ge48_rows": 564,
+    "median_rows_per_fund": 59.0
+   },
+   {
+    "start": "2015-10-14",
+    "end": "2016-01-06",
+    "trading_days": 60,
+    "funds_any_nav": 706,
+    "funds_ge48_rows": 575,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2016-01-07",
+    "end": "2016-04-07",
+    "trading_days": 60,
+    "funds_any_nav": 773,
+    "funds_ge48_rows": 624,
+    "median_rows_per_fund": 60
+   },
+   {
+    "start": "2016-04-08",
+    "end": "2016-07-05",
+    "trading_days": 60,
+    "funds_any_nav": 848,
+    "funds_ge48_rows": 661,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2016-07-06",
+    "end": "2016-09-28",
+    "trading_days": 60,
+    "funds_any_nav": 976,
+    "funds_ge48_rows": 727,
+    "median_rows_per_fund": 59.0
+   },
+   {
+    "start": "2016-09-29",
+    "end": "2016-12-28",
+    "trading_days": 60,
+    "funds_any_nav": 1195,
+    "funds_ge48_rows": 830,
+    "median_rows_per_fund": 60
+   },
+   {
+    "start": "2016-12-29",
+    "end": "2017-03-27",
+    "trading_days": 60,
+    "funds_any_nav": 1347,
+    "funds_ge48_rows": 987,
+    "median_rows_per_fund": 58
+   },
+   {
+    "start": "2017-03-28",
+    "end": "2017-06-26",
+    "trading_days": 60,
+    "funds_any_nav": 1422,
+    "funds_ge48_rows": 1147,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2017-06-27",
+    "end": "2017-09-18",
+    "trading_days": 60,
+    "funds_any_nav": 1495,
+    "funds_ge48_rows": 1202,
+    "median_rows_per_fund": 60
+   },
+   {
+    "start": "2017-09-19",
+    "end": "2017-12-18",
+    "trading_days": 60,
+    "funds_any_nav": 1535,
+    "funds_ge48_rows": 1251,
+    "median_rows_per_fund": 60
+   },
+   {
+    "start": "2017-12-19",
+    "end": "2018-03-15",
+    "trading_days": 60,
+    "funds_any_nav": 1622,
+    "funds_ge48_rows": 1282,
+    "median_rows_per_fund": 58.0
+   },
+   {
+    "start": "2018-03-16",
+    "end": "2018-06-12",
+    "trading_days": 60,
+    "funds_any_nav": 1707,
+    "funds_ge48_rows": 1327,
+    "median_rows_per_fund": 59
+   },
+   {
+    "start": "2018-06-13",
+    "end": "2018-09-04",
+    "trading_days": 60,
+    "funds_any_nav": 1806,
+    "funds_ge48_rows": 1396,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2018-09-05",
+    "end": "2018-12-04",
+    "trading_days": 60,
+    "funds_any_nav": 1952,
+    "funds_ge48_rows": 1480,
+    "median_rows_per_fund": 59.0
+   },
+   {
+    "start": "2018-12-05",
+    "end": "2019-03-06",
+    "trading_days": 60,
+    "funds_any_nav": 2130,
+    "funds_ge48_rows": 1597,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2019-03-07",
+    "end": "2019-06-03",
+    "trading_days": 60,
+    "funds_any_nav": 2299,
+    "funds_ge48_rows": 1769,
+    "median_rows_per_fund": 59
+   },
+   {
+    "start": "2019-06-04",
+    "end": "2019-08-23",
+    "trading_days": 60,
+    "funds_any_nav": 2452,
+    "funds_ge48_rows": 1914,
+    "median_rows_per_fund": 59.0
+   },
+   {
+    "start": "2019-08-26",
+    "end": "2019-11-25",
+    "trading_days": 60,
+    "funds_any_nav": 2662,
+    "funds_ge48_rows": 2063,
+    "median_rows_per_fund": 60.0
+   },
+   {
+    "start": "2019-11-26",
+    "end": "2020-02-01",
+    "trading_days": 60,
+    "funds_any_nav": 2843,
+    "funds_ge48_rows": 0,
+    "median_rows_per_fund": 42
+   },
+   {
+    "start": "2020-02-02",
+    "end": "2020-04-03",
+    "trading_days": 60,
+    "funds_any_nav": 2974,
+    "funds_ge48_rows": 2,
+    "median_rows_per_fund": 45.0
+   },
+   {
+    "start": "2020-04-07",
+    "end": "2020-06-30",
+    "trading_days": 60,
+    "funds_any_nav": 3202,
+    "funds_ge48_rows": 2445,
+    "median_rows_per_fund": 56.0
+   },
+   {
+    "start": "2020-07-01",
+    "end": "2020-09-18",
+    "trading_days": 60,
+    "funds_any_nav": 3395,
+    "funds_ge48_rows": 2683,
+    "median_rows_per_fund": 58
+   },
+   {
+    "start": "2020-09-21",
+    "end": "2020-12-17",
+    "trading_days": 60,
+    "funds_any_nav": 3537,
+    "funds_ge48_rows": 2824,
+    "median_rows_per_fund": 58
+   },
+   {
+    "start": "2020-12-18",
+    "end": "2021-02-17",
+    "trading_days": 60,
+    "funds_any_nav": 3622,
+    "funds_ge48_rows": 2,
+    "median_rows_per_fund": 38.0
+   },
+   {
+    "start": "2021-02-18",
+    "end": "2021-04-18",
+    "trading_days": 60,
+    "funds_any_nav": 3685,
+    "funds_ge48_rows": 4,
+    "median_rows_per_fund": 41
+   },
+   {
+    "start": "2021-04-19",
+    "end": "2021-06-17",
+    "trading_days": 60,
+    "funds_any_nav": 3792,
+    "funds_ge48_rows": 2,
+    "median_rows_per_fund": 40.0
+   },
+   {
+    "start": "2021-06-18",
+    "end": "2021-08-23",
+    "trading_days": 60,
+    "funds_any_nav": 3916,
+    "funds_ge48_rows": 1,
+    "median_rows_per_fund": 47.0
+   },
+   {
+    "start": "2021-08-24",
+    "end": "2021-11-09",
+    "trading_days": 60,
+    "funds_any_nav": 4051,
+    "funds_ge48_rows": 3242,
+    "median_rows_per_fund": 49
+   },
+   {
+    "start": "2021-11-10",
+    "end": "2022-01-16",
+    "trading_days": 60,
+    "funds_any_nav": 4248,
+    "funds_ge48_rows": 9,
+    "median_rows_per_fund": 47.0
+   },
+   {
+    "start": "2022-01-17",
+    "end": "2022-03-25",
+    "trading_days": 60,
+    "funds_any_nav": 4345,
+    "funds_ge48_rows": 6,
+    "median_rows_per_fund": 45
+   },
+   {
+    "start": "2022-03-27",
+    "end": "2022-06-04",
+    "trading_days": 60,
+    "funds_any_nav": 4478,
+    "funds_ge48_rows": 7,
+    "median_rows_per_fund": 44.0
+   },
+   {
+    "start": "2022-06-05",
+    "end": "2022-08-03",
+    "trading_days": 60,
+    "funds_any_nav": 4619,
+    "funds_ge48_rows": 10,
+    "median_rows_per_fund": 43
+   },
+   {
+    "start": "2022-08-04",
+    "end": "2022-10-02",
+    "trading_days": 60,
+    "funds_any_nav": 4752,
+    "funds_ge48_rows": 13,
+    "median_rows_per_fund": 41.0
+   },
+   {
+    "start": "2022-10-03",
+    "end": "2022-12-01",
+    "trading_days": 60,
+    "funds_any_nav": 4925,
+    "funds_ge48_rows": 3,
+    "median_rows_per_fund": 39
+   },
+   {
+    "start": "2022-12-02",
+    "end": "2023-01-30",
+    "trading_days": 60,
+    "funds_any_nav": 5079,
+    "funds_ge48_rows": 4,
+    "median_rows_per_fund": 37
+   },
+   {
+    "start": "2023-01-31",
+    "end": "2023-03-31",
+    "trading_days": 60,
+    "funds_any_nav": 5181,
+    "funds_ge48_rows": 13,
+    "median_rows_per_fund": 44
+   },
+   {
+    "start": "2023-04-01",
+    "end": "2023-05-30",
+    "trading_days": 60,
+    "funds_any_nav": 5267,
+    "funds_ge48_rows": 16,
+    "median_rows_per_fund": 38
+   },
+   {
+    "start": "2023-05-31",
+    "end": "2023-07-29",
+    "trading_days": 60,
+    "funds_any_nav": 5374,
+    "funds_ge48_rows": 13,
+    "median_rows_per_fund": 41.0
+   },
+   {
+    "start": "2023-07-30",
+    "end": "2023-09-27",
+    "trading_days": 60,
+    "funds_any_nav": 5543,
+    "funds_ge48_rows": 13,
+    "median_rows_per_fund": 43
+   },
+   {
+    "start": "2023-09-28",
+    "end": "2023-11-26",
+    "trading_days": 60,
+    "funds_any_nav": 5683,
+    "funds_ge48_rows": 4,
+    "median_rows_per_fund": 36
+   },
+   {
+    "start": "2023-11-27",
+    "end": "2024-01-25",
+    "trading_days": 60,
+    "funds_any_nav": 5897,
+    "funds_ge48_rows": 10,
+    "median_rows_per_fund": 44
+   },
+   {
+    "start": "2024-01-26",
+    "end": "2024-03-27",
+    "trading_days": 60,
+    "funds_any_nav": 6103,
+    "funds_ge48_rows": 2,
+    "median_rows_per_fund": 38
+   },
+   {
+    "start": "2024-03-28",
+    "end": "2024-05-26",
+    "trading_days": 60,
+    "funds_any_nav": 6277,
+    "funds_ge48_rows": 1,
+    "median_rows_per_fund": 37
+   },
+   {
+    "start": "2024-05-27",
+    "end": "2024-07-26",
+    "trading_days": 60,
+    "funds_any_nav": 6464,
+    "funds_ge48_rows": 9,
+    "median_rows_per_fund": 45.0
+   },
+   {
+    "start": "2024-07-28",
+    "end": "2024-09-26",
+    "trading_days": 60,
+    "funds_any_nav": 6640,
+    "funds_ge48_rows": 9,
+    "median_rows_per_fund": 42.0
+   },
+   {
+    "start": "2024-09-27",
+    "end": "2024-11-27",
+    "trading_days": 60,
+    "funds_any_nav": 6795,
+    "funds_ge48_rows": 8,
+    "median_rows_per_fund": 39
+   },
+   {
+    "start": "2024-11-28",
+    "end": "2025-02-02",
+    "trading_days": 60,
+    "funds_any_nav": 6952,
+    "funds_ge48_rows": 9,
+    "median_rows_per_fund": 42.0
+   },
+   {
+    "start": "2025-02-03",
+    "end": "2025-04-13",
+    "trading_days": 60,
+    "funds_any_nav": 7098,
+    "funds_ge48_rows": 9,
+    "median_rows_per_fund": 47.0
+   },
+   {
+    "start": "2025-04-14",
+    "end": "2025-06-19",
+    "trading_days": 60,
+    "funds_any_nav": 7252,
+    "funds_ge48_rows": 9,
+    "median_rows_per_fund": 45.0
+   },
+   {
+    "start": "2025-06-20",
+    "end": "2025-08-27",
+    "trading_days": 60,
+    "funds_any_nav": 7435,
+    "funds_ge48_rows": 6787,
+    "median_rows_per_fund": 49
+   },
+   {
+    "start": "2025-08-28",
+    "end": "2025-10-31",
+    "trading_days": 60,
+    "funds_any_nav": 7560,
+    "funds_ge48_rows": 7,
+    "median_rows_per_fund": 41.0
+   },
+   {
+    "start": "2025-11-02",
+    "end": "2026-01-19",
+    "trading_days": 60,
+    "funds_any_nav": 7732,
+    "funds_ge48_rows": 7118,
+    "median_rows_per_fund": 54.0
+   },
+   {
+    "start": "2026-01-20",
+    "end": "2026-04-07",
+    "trading_days": 60,
+    "funds_any_nav": 7833,
+    "funds_ge48_rows": 7248,
+    "median_rows_per_fund": 49
+   },
+   {
+    "start": "2026-04-08",
+    "end": "2026-06-26",
+    "trading_days": 60,
+    "funds_any_nav": 7987,
+    "funds_ge48_rows": 7383,
+    "median_rows_per_fund": 54
+   },
+   {
+    "start": "2026-06-29",
+    "end": "2026-09-18",
+    "trading_days": 60,
+    "funds_any_nav": 8145,
+    "funds_ge48_rows": 7525,
+    "median_rows_per_fund": 60
+   },
+   {
+    "start": "2026-09-21",
+    "end": "2026-12-10",
+    "trading_days": 60,
+    "funds_any_nav": 8568,
+    "funds_ge48_rows": 7357,
+    "median_rows_per_fund": 52.0
+   }
+  ],
+  "recent_windows_2024plus": [
+   {
+    "start": "2024-01-26",
+    "end": "2024-03-27",
+    "trading_days": 60,
+    "funds_any_nav": 6103,
+    "funds_ge48_rows": 2,
+    "median_rows_per_fund": 38
+   },
+   {
+    "start": "2024-03-28",
+    "end": "2024-05-26",
+    "trading_days": 60,
+    "funds_any_nav": 6277,
+    "funds_ge48_rows": 1,
+    "median_rows_per_fund": 37
+   },
+   {
+    "start": "2024-05-27",
+    "end": "2024-07-26",
+    "trading_days": 60,
+    "funds_any_nav": 6464,
+    "funds_ge48_rows": 9,
+    "median_rows_per_fund": 45.0
+   },
+   {
+    "start": "2024-07-28",
+    "end": "2024-09-26",
+    "trading_days": 60,
+    "funds_any_nav": 6640,
+    "funds_ge48_rows": 9,
+    "median_rows_per_fund": 42.0
+   },
+   {
+    "start": "2024-09-27",
+    "end": "2024-11-27",
+    "trading_days": 60,
+    "funds_any_nav": 6795,
+    "funds_ge48_rows": 8,
+    "median_rows_per_fund": 39
+   },
+   {
+    "start": "2024-11-28",
+    "end": "2025-02-02",
+    "trading_days": 60,
+    "funds_any_nav": 6952,
+    "funds_ge48_rows": 9,
+    "median_rows_per_fund": 42.0
+   },
+   {
+    "start": "2025-02-03",
+    "end": "2025-04-13",
+    "trading_days": 60,
+    "funds_any_nav": 7098,
+    "funds_ge48_rows": 9,
+    "median_rows_per_fund": 47.0
+   },
+   {
+    "start": "2025-04-14",
+    "end": "2025-06-19",
+    "trading_days": 60,
+    "funds_any_nav": 7252,
+    "funds_ge48_rows": 9,
+    "median_rows_per_fund": 45.0
+   },
+   {
+    "start": "2025-06-20",
+    "end": "2025-08-27",
+    "trading_days": 60,
+    "funds_any_nav": 7435,
+    "funds_ge48_rows": 6787,
+    "median_rows_per_fund": 49
+   },
+   {
+    "start": "2025-08-28",
+    "end": "2025-10-31",
+    "trading_days": 60,
+    "funds_any_nav": 7560,
+    "funds_ge48_rows": 7,
+    "median_rows_per_fund": 41.0
+   },
+   {
+    "start": "2025-11-02",
+    "end": "2026-01-19",
+    "trading_days": 60,
+    "funds_any_nav": 7732,
+    "funds_ge48_rows": 7118,
+    "median_rows_per_fund": 54.0
+   },
+   {
+    "start": "2026-01-20",
+    "end": "2026-04-07",
+    "trading_days": 60,
+    "funds_any_nav": 7833,
+    "funds_ge48_rows": 7248,
+    "median_rows_per_fund": 49
+   },
+   {
+    "start": "2026-04-08",
+    "end": "2026-06-26",
+    "trading_days": 60,
+    "funds_any_nav": 7987,
+    "funds_ge48_rows": 7383,
+    "median_rows_per_fund": 54
+   },
+   {
+    "start": "2026-06-29",
+    "end": "2026-09-18",
+    "trading_days": 60,
+    "funds_any_nav": 8145,
+    "funds_ge48_rows": 7525,
+    "median_rows_per_fund": 60
+   },
+   {
+    "start": "2026-09-21",
+    "end": "2026-12-10",
+    "trading_days": 60,
+    "funds_any_nav": 8568,
+    "funds_ge48_rows": 7357,
+    "median_rows_per_fund": 52.0
+   }
+  ],
+  "sample_3_windows": [
+   {
+    "start": "2026-04-08",
+    "end": "2026-06-26",
+    "trading_days": 60,
+    "funds_any_nav": 7987,
+    "funds_ge48_rows": 7383,
+    "median_rows_per_fund": 54
+   },
+   {
+    "start": "2026-06-29",
+    "end": "2026-09-18",
+    "trading_days": 60,
+    "funds_any_nav": 8145,
+    "funds_ge48_rows": 7525,
+    "median_rows_per_fund": 60
+   },
+   {
+    "start": "2026-09-21",
+    "end": "2026-12-10",
+    "trading_days": 60,
+    "funds_any_nav": 8568,
+    "funds_ge48_rows": 7357,
+    "median_rows_per_fund": 52.0
+   }
+  ],
+  "support": "forward 现有基础设施按 publication 冻结 cohort + 固定 30/90/180/365 天 horizon 评估，evaluate() 只认 horizon_days 枚举，没有任意窗口起点/长度参数；要做 ≥3 个非重叠 60 交易日窗口需新增 window 评估器（可复用 _series/_observe 的 mdd/收益算法），不能靠现有 cohort 直接产出"
+ }
+}

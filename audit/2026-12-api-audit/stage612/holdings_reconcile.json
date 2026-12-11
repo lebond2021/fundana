@@ -1,0 +1,745 @@
+{
+ "generated_at": "2026-12-11T11:52:46+08:00",
+ "git_sha": "fcd9d19",
+ "source": "production-readonly+backup-20261211T074346",
+ "baseline": {
+  "package": "backups/20261211T074346-daily",
+  "schema": "0059_metric_risk_evidence.sql"
+ },
+ "periods": {
+  "2026Q3": {
+   "rows_before": 147513,
+   "rows_after": 110490,
+   "delta": -37023,
+   "pairs_lost": 37023,
+   "pairs_added": 0,
+   "funds_before": 7897,
+   "funds_after": 7897,
+   "funds_lost_entirely": 0,
+   "funds_new": 0,
+   "funds_unchanged_set": 7897,
+   "top1_changed_funds": 1303,
+   "rows_pct_le0_before": 3289,
+   "rows_pct_le0_after": 2265,
+   "rows_pct_null_before": 0,
+   "rows_pct_null_after": 0,
+   "observed_at_before": {
+    "2026-10-31": 129793,
+    "2026-11-05": 17278,
+    "2026-11-11": 169,
+    "2026-11-09": 142,
+    "2026-11-06": 131
+   },
+   "observed_at_after": {
+    "2026-10-31": 56893,
+    "2026-12-11": 37486,
+    "2026-11-05": 15960,
+    "2026-11-06": 57,
+    "2026-11-11": 55,
+    "2026-11-09": 39
+   },
+   "top1_changed_sample": [
+    "000032",
+    "000080",
+    "000081",
+    "000086",
+    "000152",
+    "000153",
+    "000171",
+    "000194",
+    "000205",
+    "000206",
+    "000252",
+    "000253",
+    "000289",
+    "000306",
+    "000333",
+    "000334",
+    "000355",
+    "000356",
+    "000377",
+    "000378",
+    "000385",
+    "000386",
+    "000395",
+    "000396",
+    "000561",
+    "000562",
+    "000720",
+    "000898",
+    "000899",
+    "001086"
+   ]
+  },
+  "2026Q2": {
+   "rows_before": 85364,
+   "rows_after": 85545,
+   "delta": 181,
+   "pairs_lost": 0,
+   "pairs_added": 181,
+   "funds_before": 7716,
+   "funds_after": 7718,
+   "funds_lost_entirely": 0,
+   "funds_new": 2,
+   "funds_unchanged_set": 7716,
+   "top1_changed_funds": 1,
+   "rows_pct_le0_before": 1827,
+   "rows_pct_le0_after": 1828,
+   "rows_pct_null_before": 0,
+   "rows_pct_null_after": 0,
+   "observed_at_before": {
+    "2026-11-05": 85330,
+    "2026-10-31": 34
+   },
+   "observed_at_after": {
+    "2026-11-05": 46388,
+    "2026-12-11": 39123,
+    "2026-10-31": 34
+   },
+   "top1_changed_sample": [
+    "159816"
+   ]
+  }
+ },
+ "reconcile_39288": {
+  "task_number": 39288,
+  "baseline_rows": 147513,
+  "current_rows": 110490,
+  "diff_total": 37023,
+  "lost_pairs": 37023,
+  "added_pairs": 0,
+  "explain_lost": 37023,
+  "explain_zero_weight": 2265,
+  "sum": 39288,
+  "clean_rows_after": 108225,
+  "note": "任务书 108,225 = 当前 110,490 行中 pct_nav>0 且 market_value_wan 非空的子集；39,288 = 37,023 行消失 + 2,265 行现为 pct<=0"
+ },
+ "anomalies": {
+  "generated_at": "2026-12-11T11:52:00+08:00",
+  "git_sha": "fcd9d19",
+  "source": "production-readonly",
+  "scanned_rows": 1835721,
+  "fund_periods": 162947,
+  "implied_nav_ratio_gt2": {
+   "n_rows": 23,
+   "n_fund_periods": 5,
+   "by_period": {
+    "2020Q4": 1,
+    "2026Q1": 16,
+    "2026Q2": 6
+   },
+   "rows": [
+    {
+     "fcode": "485120",
+     "report_period": "2020Q4",
+     "bond_code": "190211",
+     "pct_nav": 5.03,
+     "implied_nav_wan": 119485.09,
+     "median_implied_nav_wan": 31335.25,
+     "ratio": 3.813
+    },
+    {
+     "fcode": "014000",
+     "report_period": "2026Q1",
+     "bond_code": "113671",
+     "pct_nav": 0.01,
+     "implied_nav_wan": 4522400.0,
+     "median_implied_nav_wan": 2123100.0,
+     "ratio": 2.13
+    },
+    {
+     "fcode": "014001",
+     "report_period": "2026Q1",
+     "bond_code": "113671",
+     "pct_nav": 0.01,
+     "implied_nav_wan": 4522400.0,
+     "median_implied_nav_wan": 2123100.0,
+     "ratio": 2.13
+    },
+    {
+     "fcode": "014000",
+     "report_period": "2026Q1",
+     "bond_code": "123224",
+     "pct_nav": 0.01,
+     "implied_nav_wan": 4521100.0,
+     "median_implied_nav_wan": 2123100.0,
+     "ratio": 2.129
+    },
+    {
+     "fcode": "014001",
+     "report_period": "2026Q1",
+     "bond_code": "123224",
+     "pct_nav": 0.01,
+     "implied_nav_wan": 4521100.0,
+     "median_implied_nav_wan": 2123100.0,
+     "ratio": 2.129
+    },
+    {
+     "fcode": "014000",
+     "report_period": "2026Q1",
+     "bond_code": "111005",
+     "pct_nav": 0.01,
+     "implied_nav_wan": 4377400.0,
+     "median_implied_nav_wan": 2123100.0,
+     "ratio": 2.062
+    },
+    {
+     "fcode": "014001",
+     "report_period": "2026Q1",
+     "bond_code": "111005",
+     "pct_nav": 0.01,
+     "implied_nav_wan": 4377400.0,
+     "median_implied_nav_wan": 2123100.0,
+     "ratio": 2.062
+    },
+    {
+     "fcode": "018042",
+     "report_period": "2026Q2",
+     "bond_code": "113677",
+     "pct_nav": 0.01,
+     "implied_nav_wan": 597600.0,
+     "median_implied_nav_wan": 290200.0,
+     "ratio": 2.059
+    },
+    {
+     "fcode": "519030",
+     "report_period": "2026Q2",
+     "bond_code": "113677",
+     "pct_nav": 0.01,
+     "implied_nav_wan": 597600.0,
+     "median_implied_nav_wan": 290200.0,
+     "ratio": 2.059
+    },
+    {
+     "fcode": "014000",
+     "report_period": "2026Q1",
+     "bond_code": "118040",
+     "pct_nav": 0.01,
+     "implied_nav_wan": 4358300.0,
+     "median_implied_nav_wan": 2123100.0,
+     "ratio": 2.053
+    },
+    {
+     "fcode": "014001",
+     "report_period": "2026Q1",
+     "bond_code": "118040",
+     "pct_nav": 0.01,
+     "implied_nav_wan": 4358300.0,
+     "median_implied_nav_wan": 2123100.0,
+     "ratio": 2.053
+    },
+    {
+     "fcode": "018042",
+     "report_period": "2026Q2",
+     "bond_code": "113667",
+     "pct_nav": 0.01,
+     "implied_nav_wan": 594300.0,
+     "median_implied_nav_wan": 290200.0,
+     "ratio": 2.048
+    },
+    {
+     "fcode": "519030",
+     "report_period": "2026Q2",
+     "bond_code": "113667",
+     "pct_nav": 0.01,
+     "implied_nav_wan": 594300.0,
+     "median_implied_nav_wan": 290200.0,
+     "ratio": 2.048
+    },
+    {
+     "fcode": "014000",
+     "report_period": "2026Q1",
+     "bond_code": "113618",
+     "pct_nav": 0.01,
+     "implied_nav_wan": 4340800.0,
+     "median_implied_nav_wan": 2123100.0,
+     "ratio": 2.045
+    },
+    {
+     "fcode": "014001",
+     "report_period": "2026Q1",
+     "bond_code": "113618",
+     "pct_nav": 0.01,
+     "implied_nav_wan": 4340800.0,
+     "median_implied_nav_wan": 2123100.0,
+     "ratio": 2.045
+    },
+    {
+     "fcode": "014000",
+     "report_period": "2026Q1",
+     "bond_code": "113678",
+     "pct_nav": 0.01,
+     "implied_nav_wan": 4304600.0,
+     "median_implied_nav_wan": 2123100.0,
+     "ratio": 2.028
+    },
+    {
+     "fcode": "014001",
+     "report_period": "2026Q1",
+     "bond_code": "113678",
+     "pct_nav": 0.01,
+     "implied_nav_wan": 4304600.0,
+     "median_implied_nav_wan": 2123100.0,
+     "ratio": 2.028
+    },
+    {
+     "fcode": "014000",
+     "report_period": "2026Q1",
+     "bond_code": "123235",
+     "pct_nav": 0.01,
+     "implied_nav_wan": 4296900.0,
+     "median_implied_nav_wan": 2123100.0,
+     "ratio": 2.024
+    },
+    {
+     "fcode": "014001",
+     "report_period": "2026Q1",
+     "bond_code": "123235",
+     "pct_nav": 0.01,
+     "implied_nav_wan": 4296900.0,
+     "median_implied_nav_wan": 2123100.0,
+     "ratio": 2.024
+    },
+    {
+     "fcode": "018042",
+     "report_period": "2026Q2",
+     "bond_code": "113691",
+     "pct_nav": 0.01,
+     "implied_nav_wan": 584400.0,
+     "median_implied_nav_wan": 290200.0,
+     "ratio": 2.014
+    },
+    {
+     "fcode": "519030",
+     "report_period": "2026Q2",
+     "bond_code": "113691",
+     "pct_nav": 0.01,
+     "implied_nav_wan": 584400.0,
+     "median_implied_nav_wan": 290200.0,
+     "ratio": 2.014
+    },
+    {
+     "fcode": "014000",
+     "report_period": "2026Q1",
+     "bond_code": "113695",
+     "pct_nav": 0.01,
+     "implied_nav_wan": 4248700.0,
+     "median_implied_nav_wan": 2123100.0,
+     "ratio": 2.001
+    },
+    {
+     "fcode": "014001",
+     "report_period": "2026Q1",
+     "bond_code": "113695",
+     "pct_nav": 0.01,
+     "implied_nav_wan": 4248700.0,
+     "median_implied_nav_wan": 2123100.0,
+     "ratio": 2.001
+    }
+   ]
+  },
+  "weight_gt100": {
+   "n_rows": 237,
+   "by_period": {
+    "2022Q4": 14,
+    "2018Q2": 2,
+    "2018Q1": 3,
+    "2018Q3": 2,
+    "2022Q3": 9,
+    "2023Q1": 10,
+    "2023Q2": 9,
+    "2023Q3": 9,
+    "2022Q1": 10,
+    "2022Q2": 10,
+    "2021Q4": 14,
+    "2021Q1": 12,
+    "2024Q2": 6,
+    "2021Q2": 14,
+    "2020Q4": 11,
+    "2021Q3": 15,
+    "2024Q3": 7,
+    "2025Q3": 5,
+    "2026Q3": 5,
+    "2023Q4": 10,
+    "2018Q4": 1,
+    "2024Q1": 4,
+    "2020Q2": 8,
+    "2020Q3": 6,
+    "2024Q4": 3,
+    "2019Q4": 3,
+    "2019Q2": 6,
+    "2025Q1": 5,
+    "2025Q2": 3,
+    "2025Q4": 5,
+    "2026Q2": 5,
+    "2019Q1": 1,
+    "2026Q1": 7,
+    "2020Q1": 3
+   },
+   "q3_2026": [
+    {
+     "fcode": "016314",
+     "report_period": "2026Q3",
+     "bond_code": "019848",
+     "bond_name": "26国债15",
+     "pct_nav": 125.54,
+     "market_value_wan": 100.26
+    },
+    {
+     "fcode": "016315",
+     "report_period": "2026Q3",
+     "bond_code": "019848",
+     "bond_name": "26国债15",
+     "pct_nav": 125.54,
+     "market_value_wan": 100.26
+    },
+    {
+     "fcode": "008659",
+     "report_period": "2026Q3",
+     "bond_code": "220205",
+     "bond_name": "22国开05",
+     "pct_nav": 105.24,
+     "market_value_wan": 843432.38
+    },
+    {
+     "fcode": "010502",
+     "report_period": "2026Q3",
+     "bond_code": "180205",
+     "bond_name": "18国开05",
+     "pct_nav": 105.19,
+     "market_value_wan": 993063.91
+    },
+    {
+     "fcode": "020351",
+     "report_period": "2026Q3",
+     "bond_code": "2600002",
+     "bond_name": "26超长特别国债02",
+     "pct_nav": 102.2,
+     "market_value_wan": 13311.45
+    }
+   ],
+   "all": [
+    {
+     "fcode": "001086",
+     "report_period": "2022Q4",
+     "bond_code": "019688",
+     "bond_name": "22国债23",
+     "pct_nav": 362.78,
+     "market_value_wan": 289.97
+    },
+    {
+     "fcode": "001087",
+     "report_period": "2022Q4",
+     "bond_code": "019688",
+     "bond_name": "22国债23",
+     "pct_nav": 362.78,
+     "market_value_wan": 289.97
+    },
+    {
+     "fcode": "519225",
+     "report_period": "2018Q2",
+     "bond_code": "018005",
+     "bond_name": "国开1701",
+     "pct_nav": 189.79,
+     "market_value_wan": 132.3
+    },
+    {
+     "fcode": "003637",
+     "report_period": "2018Q1",
+     "bond_code": "018005",
+     "bond_name": "国开1701",
+     "pct_nav": 172.8,
+     "market_value_wan": 3110.59
+    },
+    {
+     "fcode": "003638",
+     "report_period": "2018Q1",
+     "bond_code": "018005",
+     "bond_name": "国开1701",
+     "pct_nav": 172.8,
+     "market_value_wan": 3110.59
+    },
+    {
+     "fcode": "004108",
+     "report_period": "2018Q3",
+     "bond_code": "018002",
+     "bond_name": "国开1302",
+     "pct_nav": 158.31,
+     "market_value_wan": 20.18
+    },
+    {
+     "fcode": "004109",
+     "report_period": "2018Q3",
+     "bond_code": "018002",
+     "bond_name": "国开1302",
+     "pct_nav": 158.31,
+     "market_value_wan": 20.18
+    },
+    {
+     "fcode": "008489",
+     "report_period": "2022Q3",
+     "bond_code": "180413",
+     "bond_name": "18农发13",
+     "pct_nav": 138.36,
+     "market_value_wan": 564265.55
+    },
+    {
+     "fcode": "008490",
+     "report_period": "2022Q3",
+     "bond_code": "180413",
+     "bond_name": "18农发13",
+     "pct_nav": 138.36,
+     "market_value_wan": 564265.55
+    },
+    {
+     "fcode": "008489",
+     "report_period": "2023Q1",
+     "bond_code": "180413",
+     "bond_name": "18农发13",
+     "pct_nav": 137.58,
+     "market_value_wan": 553858.83
+    },
+    {
+     "fcode": "008490",
+     "report_period": "2023Q1",
+     "bond_code": "180413",
+     "bond_name": "18农发13",
+     "pct_nav": 137.58,
+     "market_value_wan": 553858.83
+    },
+    {
+     "fcode": "008489",
+     "report_period": "2023Q2",
+     "bond_code": "180413",
+     "bond_name": "18农发13",
+     "pct_nav": 137.48,
+     "market_value_wan": 558342.71
+    },
+    {
+     "fcode": "008490",
+     "report_period": "2023Q2",
+     "bond_code": "180413",
+     "bond_name": "18农发13",
+     "pct_nav": 137.48,
+     "market_value_wan": 558342.71
+    },
+    {
+     "fcode": "008489",
+     "report_period": "2023Q3",
+     "bond_code": "180413",
+     "bond_name": "18农发13",
+     "pct_nav": 137.38,
+     "market_value_wan": 562872.95
+    },
+    {
+     "fcode": "008490",
+     "report_period": "2023Q3",
+     "bond_code": "180413",
+     "bond_name": "18农发13",
+     "pct_nav": 137.38,
+     "market_value_wan": 562872.95
+    },
+    {
+     "fcode": "008489",
+     "report_period": "2022Q1",
+     "bond_code": "180413",
+     "bond_name": "18农发13",
+     "pct_nav": 135.82,
+     "market_value_wan": 555228.66
+    },
+    {
+     "fcode": "008490",
+     "report_period": "2022Q1",
+     "bond_code": "180413",
+     "bond_name": "18农发13",
+     "pct_nav": 135.82,
+     "market_value_wan": 555228.66
+    },
+    {
+     "fcode": "008489",
+     "report_period": "2022Q2",
+     "bond_code": "180413",
+     "bond_name": "18农发13",
+     "pct_nav": 135.71,
+     "market_value_wan": 559723.82
+    },
+    {
+     "fcode": "008490",
+     "report_period": "2022Q2",
+     "bond_code": "180413",
+     "bond_name": "18农发13",
+     "pct_nav": 135.71,
+     "market_value_wan": 559723.82
+    },
+    {
+     "fcode": "008489",
+     "report_period": "2022Q4",
+     "bond_code": "180413",
+     "bond_name": "18农发13",
+     "pct_nav": 135.57,
+     "market_value_wan": 549421.42
+    },
+    {
+     "fcode": "008490",
+     "report_period": "2022Q4",
+     "bond_code": "180413",
+     "bond_name": "18农发13",
+     "pct_nav": 135.57,
+     "market_value_wan": 549421.42
+    },
+    {
+     "fcode": "008489",
+     "report_period": "2021Q4",
+     "bond_code": "180413",
+     "bond_name": "18农发13",
+     "pct_nav": 135.33,
+     "market_value_wan": 548602.91
+    },
+    {
+     "fcode": "008490",
+     "report_period": "2021Q4",
+     "bond_code": "180413",
+     "bond_name": "18农发13",
+     "pct_nav": 135.33,
+     "market_value_wan": 548602.91
+    },
+    {
+     "fcode": "008489",
+     "report_period": "2021Q1",
+     "bond_code": "180413",
+     "bond_name": "18农发13",
+     "pct_nav": 135.04,
+     "market_value_wan": 549597.52
+    },
+    {
+     "fcode": "008490",
+     "report_period": "2021Q1",
+     "bond_code": "180413",
+     "bond_name": "18农发13",
+     "pct_nav": 135.04,
+     "market_value_wan": 549597.52
+    },
+    {
+     "fcode": "002749",
+     "report_period": "2024Q2",
+     "bond_code": "240304",
+     "bond_name": "24进出04",
+     "pct_nav": 134.52,
+     "market_value_wan": 1604.3
+    },
+    {
+     "fcode": "008489",
+     "report_period": "2021Q2",
+     "bond_code": "180413",
+     "bond_name": "18农发13",
+     "pct_nav": 133.82,
+     "market_value_wan": 549271.12
+    },
+    {
+     "fcode": "008490",
+     "report_period": "2021Q2",
+     "bond_code": "180413",
+     "bond_name": "18农发13",
+     "pct_nav": 133.82,
+     "market_value_wan": 549271.12
+    },
+    {
+     "fcode": "008489",
+     "report_period": "2020Q4",
+     "bond_code": "180413",
+     "bond_name": "18农发13",
+     "pct_nav": 133.52,
+     "market_value_wan": 538853.49
+    },
+    {
+     "fcode": "008490",
+     "report_period": "2020Q4",
+     "bond_code": "180413",
+     "bond_name": "18农发13",
+     "pct_nav": 133.52,
+     "market_value_wan": 538853.49
+    },
+    {
+     "fcode": "008489",
+     "report_period": "2021Q3",
+     "bond_code": "180413",
+     "bond_name": "18农发13",
+     "pct_nav": 132.62,
+     "market_value_wan": 548938.4
+    },
+    {
+     "fcode": "008490",
+     "report_period": "2021Q3",
+     "bond_code": "180413",
+     "bond_name": "18农发13",
+     "pct_nav": 132.62,
+     "market_value_wan": 548938.4
+    },
+    {
+     "fcode": "007859",
+     "report_period": "2021Q3",
+     "bond_code": "200204",
+     "bond_name": "20国开04",
+     "pct_nav": 130.33,
+     "market_value_wan": 7107.1
+    },
+    {
+     "fcode": "007860",
+     "report_period": "2021Q3",
+     "bond_code": "200204",
+     "bond_name": "20国开04",
+     "pct_nav": 130.33,
+     "market_value_wan": 7107.1
+    },
+    {
+     "fcode": "010502",
+     "report_period": "2022Q4",
+     "bond_code": "180205",
+     "bond_name": "18国开05",
+     "pct_nav": 130.28,
+     "market_value_wan": 1047368.25
+    },
+    {
+     "fcode": "519225",
+     "report_period": "2018Q1",
+     "bond_code": "018005",
+     "bond_name": "国开1701",
+     "pct_nav": 129.18,
+     "market_value_wan": 131.56
+    },
+    {
+     "fcode": "010502",
+     "report_period": "2022Q2",
+     "bond_code": "180205",
+     "bond_name": "18国开05",
+     "pct_nav": 127.82,
+     "market_value_wan": 1029416.19
+    },
+    {
+     "fcode": "016314",
+     "report_period": "2024Q3",
+     "bond_code": "019735",
+     "bond_name": "24国债04",
+     "pct_nav": 127.58,
+     "market_value_wan": 254.07
+    },
+    {
+     "fcode": "016315",
+     "report_period": "2024Q3",
+     "bond_code": "019735",
+     "bond_name": "24国债04",
+     "pct_nav": 127.58,
+     "market_value_wan": 254.07
+    },
+    {
+     "fcode": "010502",
+     "report_period": "2022Q3",
+     "bond_code": "180205",
+     "bond_name": "18国开05",
+     "pct_nav": 127.4,
+     "market_value_wan": 1038404.08
+    }
+   ]
+  }
+ }
+}
