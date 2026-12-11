@@ -68,12 +68,24 @@ a:hover { text-decoration: underline; }
 .search-results a:hover, .search-results a.active { background: var(--accent-soft); text-decoration: none; }
 .search-results .code { font-family: var(--mono); color: var(--muted); font-size: 12px; }
 .search-results .empty { padding: 10px 12px; color: var(--muted); font-size: 12.5px; }
-nav { display: flex; gap: 2px; flex-wrap: wrap; margin-left: auto; min-width: 0; }
+/* UI-01：15 个入口分三层（普通 / 研究 / 专业）。组间细分隔线 + 组内小标题；
+   导航自身横向滚动、永不换行，因此任何宽度都不会把 topbar 撑宽。 */
+nav {
+  display: flex; align-items: center; gap: 6px; margin-left: auto; min-width: 0;
+  flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin;
+}
 nav a {
-  color: var(--muted); padding: 7px 11px; border-radius: 9px; font-size: 13.5px; white-space: nowrap;
+  color: var(--muted); padding: 6px 9px; border-radius: 9px; font-size: 13.5px; white-space: nowrap;
 }
 nav a:hover { background: var(--bg); color: var(--ink); text-decoration: none; }
 nav a.active { background: var(--accent-soft); color: var(--accent); font-weight: 650; }
+.nav-group { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.nav-group + .nav-group { border-left: 1px solid var(--line); padding-left: 7px; margin-left: 2px; }
+.nav-group-title {
+  font-size: 10.5px; letter-spacing: .08em; color: var(--muted); opacity: .8;
+  padding: 0 3px 0 1px; white-space: nowrap; user-select: none;
+}
+.nav-group a { flex: 0 0 auto; }
 
 main { max-width: 1360px; margin: 0 auto; padding: 22px 24px 56px; }
 .page-foot { max-width: 1360px; margin: 0 auto; padding: 0 24px 30px; color: var(--muted); font-size: 11.5px; }
@@ -420,4 +432,98 @@ html, body { max-width: 100%; }
   nav::-webkit-scrollbar { height: 4px; }
   nav::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 3px; }
   .table-wrap { max-width: 100%; }
+}
+
+/* ── UI-02 概览状态栏（F-84）：一条只读状态行 + 可展开数据集明细 ── */
+.status-bar {
+  border: 1px solid var(--line); background: var(--panel); border-radius: var(--radius);
+  padding: 10px 14px; margin: 0 0 16px; box-shadow: var(--shadow);
+}
+.status-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 13px; color: var(--ink); }
+.status-line .status-dot { color: var(--line-strong); }
+.status-line .status-key { color: var(--muted); font-size: 12px; }
+.status-details { margin-top: 8px; }
+.status-details > summary {
+  cursor: pointer; color: var(--accent); font-size: 12.5px; list-style: none;
+  display: inline-flex; align-items: center; gap: 5px; user-select: none;
+}
+.status-details > summary::-webkit-details-marker { display: none; }
+.status-details > summary::before { content: "▸"; font-size: 10px; color: var(--muted); }
+.status-details[open] > summary::before { content: "▾"; }
+.status-details .table-wrap { margin-top: 8px; max-height: 340px; }
+.status-details table th, .status-details table td { font-size: 12px; padding: 6px 8px; }
+.status-warn {
+  margin: 8px 0 0; padding: 8px 10px; border: 1px solid var(--warn); background: var(--warn-soft);
+  color: var(--warn); border-radius: 10px; font-size: 12px; line-height: 1.6;
+}
+.status-blocked { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.status-note { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+
+/* ── UI-03 榜单列开关：默认核心列，其余列折叠（localStorage 记忆）── */
+.table-wrap.cols-compact th.col-extra,
+.table-wrap.cols-compact td.col-extra { display: none; }
+
+/* ── UI-05 报告页：轻量安全 Markdown 渲染 + 标题导航 ── */
+.md-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 18px; align-items: start; }
+.md-toc {
+  position: sticky; top: 72px; border: 1px solid var(--line); background: var(--panel);
+  border-radius: 12px; padding: 10px 12px; max-height: 70vh; overflow: auto;
+}
+.md-toc-title { font-size: 11.5px; color: var(--muted); letter-spacing: .06em; margin-bottom: 6px; }
+.md-toc-link {
+  display: block; width: 100%; text-align: left; border: 0; background: none; padding: 3px 4px;
+  font: inherit; font-size: 12.5px; color: var(--ink); cursor: pointer; border-radius: 6px;
+}
+.md-toc-link:hover { background: var(--accent-soft); color: var(--accent); }
+.md-toc-link.lvl-2 { padding-left: 14px; color: var(--muted); }
+.md-toc-link.lvl-3 { padding-left: 24px; color: var(--muted); font-size: 12px; }
+.md-toc-empty { font-size: 12px; color: var(--muted); }
+.md-body {
+  border: 1px solid var(--line); background: var(--panel); border-radius: var(--radius);
+  padding: 14px 18px; font-size: 13.5px; line-height: 1.72; color: var(--ink);
+  overflow-wrap: anywhere; min-width: 0;
+}
+.md-body h1, .md-body h2, .md-body h3 { scroll-margin-top: 76px; display: block; }
+.md-body h1 { font-size: 19px; margin: 4px 0 10px; }
+.md-body h2 { font-size: 16px; margin: 20px 0 8px; }
+.md-body h3 { font-size: 14px; margin: 16px 0 6px; }
+.md-body p { margin: 0 0 10px; }
+.md-body ul, .md-body ol { margin: 0 0 10px 20px; padding: 0; }
+.md-body li { margin: 2px 0; }
+.md-body code {
+  font-family: var(--mono); font-size: 12.5px; background: var(--panel-2);
+  border: 1px solid var(--line); border-radius: 5px; padding: 0 4px;
+}
+.md-body pre.md-code {
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px;
+  padding: 10px 12px; overflow: auto; font-family: var(--mono); font-size: 12.5px;
+}
+.md-body table { width: 100%; border-collapse: collapse; margin: 0 0 12px; }
+.md-body th, .md-body td { border: 1px solid var(--line); padding: 6px 8px; font-size: 12.5px; text-align: left; }
+.md-body a { color: var(--accent); }
+.md-empty { color: var(--muted); font-size: 13px; }
+.md-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+@media (max-width: 900px) {
+  .md-layout { grid-template-columns: minmax(0, 1fr); }
+  .md-toc { position: static; max-height: none; }
+}
+
+.md-body hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
+.md-body pre.md-code code { background: none; border: 0; padding: 0; }
+.md-body .table-wrap { max-width: 100%; }
+
+/* ── 导航在中等宽度下收紧，保证 1440 三段一行放得下（UI-01）── */
+@media (max-width: 1200px) {
+  nav a { padding: 5px 7px; font-size: 12.5px; }
+  .nav-group-title { display: none; }
+}
+
+/* ── 移动 390：榜单首屏尽量露出数据行 ── */
+@media (max-width: 760px) {
+  h1 { font-size: 19px; }
+  .sub { font-size: 12px; margin-bottom: 10px; }
+  .toolbar { gap: 6px; margin-bottom: 8px; }
+  #rank-body .table-wrap { max-height: none; }
+  .status-bar { padding: 8px 10px; }
+  .status-line { font-size: 12px; }
 }

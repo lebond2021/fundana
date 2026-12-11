@@ -27,6 +27,8 @@ const state = {
   compareCodes: [],
   lockup: "", lockBucket: "", lockOffset: 0, dedupe: false, decisionCache: null,
   metrics: {}, metricsLoaded: false,
+  /* UI-03：榜单默认核心 12 列；开关状态记在 localStorage */
+  rankAllCols: rankColsPref(),
   sortSpec: [{ key: "rank", order: "asc" }],
 };
 
@@ -41,13 +43,15 @@ function fmtBytes(n) {
   while (v >= 1024 && i < units.length - 1) { v /= 1024; i += 1; }
   return `${v.toFixed(i === 0 ? 0 : 2)} ${units[i]}`;
 }
-const fmtInt = (n) => (n == null ? "—" : Number(n).toLocaleString("zh-CN"));
-const fmtNum = (n, d = 2) => (n == null || Number.isNaN(Number(n)) ? "—" : Number(n).toFixed(d));
-const fmtPct = (n, d = 2) => (n == null ? "—" : `${(Number(n) * 100).toFixed(d)}%`);
-const fmtPctPoint = (n, d = 2) => (n == null ? "—" : `${Number(n).toFixed(d)}%`);
+/* UI-04：null / undefined / NaN / 空串一律显示 —，绝不把缺失值渲染成 0 或 NaN。 */
+const numOk = (n) => n != null && n !== "" && !Number.isNaN(Number(n));
+const fmtInt = (n) => (numOk(n) ? Number(n).toLocaleString("zh-CN") : "—");
+const fmtNum = (n, d = 2) => (numOk(n) ? Number(n).toFixed(d) : "—");
+const fmtPct = (n, d = 2) => (numOk(n) ? `${(Number(n) * 100).toFixed(d)}%` : "—");
+const fmtPctPoint = (n, d = 2) => (numOk(n) ? `${Number(n).toFixed(d)}%` : "—");
 /* 策略指标封顶：达到 ±cap 时标星，避免把截断值当成真实值（见 docs/formula-contract.md）。 */
 function fmtCap(n, cap, d = 2) {
-  if (n == null) return "—";
+  if (!numOk(n)) return "—";
   const hit = Math.abs(Number(n)) >= cap - 1e-9;
   return `<span title="${hit ? `策略值封顶 ±${cap}` : ""}">${Number(n).toFixed(d)}${hit ? "*" : ""}</span>`;
 }
@@ -110,11 +114,106 @@ async function getCoverage() {
   return _coverageCache;
 }
 
+/* ── F-84 概览状态栏：日期只认 /coverage/status 与 /meta/datasets ──
+   禁止用 MAX(nav_date)、今日日期或榜单数据回填；两个接口都没给就显示「未发布」。
+   qualified=false 一律显示「未验证 / 不合格」，不映射成正常。 */
+var _datasetsCache;
+async function getDatasets() {
+  if (_datasetsCache !== undefined) return _datasetsCache;
+  try {
+    const res = await api("/meta/datasets");
+    _datasetsCache = (res && res.data) || null;
+  } catch (e) { _datasetsCache = null; }
+  return _datasetsCache;
+}
+
+function coverageEvidenceText(cov) {
+  if (!cov) return { text: "未验证", cls: "warn", why: "覆盖证据接口不可用" };
+  if (cov.qualified === true || cov.status === "qualified") return { text: "合格", cls: "good", why: "" };
+  if (cov.status === "unqualified") return { text: "不合格", cls: "bad", why: coverageBlockedText(cov) };
+  if (cov.status === "stale_evidence") return { text: "证据过期", cls: "warn", why: coverageBlockedText(cov) };
+  return { text: "未验证", cls: "warn", why: coverageBlockedText(cov) };
+}
+
+function frozenValueText(d) {
+  if (d.frozen_value == null) {
+    return d.frozen === true ? "已冻结（值缺失）" : (d.frozen === false ? "未冻结" : "—");
+  }
+  const v = d.frozen_value;
+  if (typeof v === "object") { try { return JSON.stringify(v); } catch (e) { return "—"; } }
+  return String(v);
+}
+
+function statusBarHtml(cov, ds) {
+  const pub = (ds && ds.publication) || {};
+  const navAsOf = pub.nav_as_of || (cov && cov.nav_as_of) || null;
+  const metricAsOf = pub.metric_as_of || null;
+  const full = cov && cov.full_88;
+  const due = cov && cov.due_97;
+  const ev = coverageEvidenceText(cov);
+  const bits = [];
+  bits.push('<span><span class="status-key">正式净值日</span> ' + esc(navAsOf || "未发布") + "</span>");
+  bits.push('<span><span class="status-key">指标日</span> ' +
+    (metricAsOf ? esc(metricAsOf) + '<span class="status-key">（发布冻结）</span>' : "未发布") + "</span>");
+  let covTxt = (full && full.pct != null) ? "覆盖 " + fmtNum(full.pct, 2) + "%" : "覆盖 未就绪";
+  const paren = [];
+  if (due && due.pct != null) paren.push("到期 " + fmtNum(due.pct, 2) + "%");
+  if (cov && cov.status) paren.push(esc(String(cov.status)));
+  if (paren.length) covTxt += "（" + paren.join("，") + "）";
+  bits.push("<span>" + covTxt + "</span>");
+  bits.push('<span class="badge ' + ev.cls + '" title="' + esc(ev.why || "") + '">证据 ' + esc(ev.text) + "</span>");
+
+  const list = (ds && ds.datasets) || [];
+  const detailRows = list.map(function (d) {
+    /* 冻结值只转义文本部分；「不一致」是本地生成的标记，不能再被 esc 掉。 */
+    const frozen = esc(frozenValueText(d)) +
+      (d.frozen_matches === false ? ' <span class="badge warn" title="冻结值与当前库内值不一致">不一致</span>' : "");
+    return "<tr><td>" + esc(d.label || d.dataset || "—") + "</td>" +
+      "<td class='small'>" + esc(d.scope || "—") + "</td>" +
+      "<td class='mono small'>" + esc(d.as_of || "—") + "</td>" +
+      "<td class='mono small'>" + esc(d.available_at || "—") + "</td>" +
+      "<td class='mono small'>" + frozen + "</td>" +
+      "<td class='small'>" + esc(d.status || "—") + "</td>" +
+      "<td class='num'>" + (d.lag_days == null ? "—" : fmtInt(d.lag_days)) + "</td></tr>";
+  }).join("");
+  let details;
+  if (!ds) {
+    details = '<p class="status-note">数据集清单接口未就绪（/api/v1/meta/datasets 不可用或 404），' +
+      "本栏只显示覆盖证据，不补造数据集日期。</p>";
+  } else if (!detailRows) {
+    details = '<p class="status-note">数据集清单为空（接口返回 0 项）。</p>';
+  } else {
+    details = '<div class="table-wrap plain"><table class="status-table"><thead><tr>' +
+      "<th>数据集</th><th>口径</th><th>as_of</th><th>落库时间</th><th>冻结值</th><th>状态</th>" +
+      "<th class='num'>滞后天数</th></tr></thead><tbody>" + detailRows + "</tbody></table></div>";
+  }
+  const warns = (ds && ds.warnings) || [];
+  const warnHtml = warns.length
+    ? '<div class="status-warn">接口告警：' + warns.map(function (w) { return esc(w); }).join("；") + "</div>" : "";
+  const blocked = (cov && cov.blocked_by) || [];
+  const blockedHtml = blocked.length
+    ? '<div class="status-blocked">' + blocked.map(function (c) {
+        return '<span class="badge warn" title="' + esc(c) + '">' + esc(COVERAGE_BLOCKED_CN[c] || c) + "</span>";
+      }).join("") + "</div>" : "";
+  const noteHtml = (cov && cov.note) ? '<p class="status-note">' + esc(cov.note) + "</p>" : "";
+  const metaBits = [];
+  if (cov && cov.generation != null) metaBits.push("generation " + cov.generation);
+  if (pub.generation != null && (!cov || cov.generation !== pub.generation)) metaBits.push("发布 generation " + pub.generation);
+  if (cov && cov.publication_id) metaBits.push("publication " + String(cov.publication_id).slice(0, 12));
+  if (pub.publication_id) metaBits.push("发布 " + String(pub.publication_id).slice(0, 12));
+  if (ds && ds.business_date) metaBits.push("业务日 " + ds.business_date);
+  return '<div class="status-bar" id="status-bar" title="' + esc(metaBits.join(" · ")) + '">' +
+    '<div class="status-line">' + bits.join('<span class="status-dot">·</span>') + "</div>" +
+    blockedHtml + noteHtml + warnHtml +
+    '<details class="status-details"><summary>数据口径明细（' +
+      (list.length ? list.length + " 个数据集" : "接口未就绪") + "）</summary>" + details + "</details></div>";
+}
+
 /* 涨跌语义：中国习惯红涨绿跌，正值加 + 号。 */
 const trendCls = (v) => (v == null || Number.isNaN(Number(v)) ? "" : (Number(v) > 0 ? "up" : (Number(v) < 0 ? "down" : "")));
-const signPctDec = (v, d = 2) => (v == null ? "—" : (Number(v) > 0 ? "+" : "") + (Number(v) * 100).toFixed(d) + "%");
-const signPctPoint = (v, d = 2) => (v == null ? "—" : (Number(v) > 0 ? "+" : "") + Number(v).toFixed(d) + "%");
-const signNum = (v, d = 2) => (v == null ? "—" : (Number(v) > 0 ? "+" : "") + Number(v).toFixed(d));
+const signPctDec = (v, d = 2) => (numOk(v) ? (Number(v) > 0 ? "+" : "") + (Number(v) * 100).toFixed(d) + "%" : "—");
+const signPctPoint = (v, d = 2) => (numOk(v) ? (Number(v) > 0 ? "+" : "") + Number(v).toFixed(d) + "%" : "—");
+const signNum = (v, d = 2) => (numOk(v) ? (Number(v) > 0 ? "+" : "") + Number(v).toFixed(d) : "—");
 
 /* 轻提示：收藏/取消收藏等操作结果，2.4 秒后自动消失。 */
 function toast(msg, tone) {
@@ -357,6 +456,13 @@ function post(path, payload) {
 
 function notice(msg, tone = "info") {
   return `<div class="notice" style="${tone === "warn" ? "color:var(--warn)" : ""}">${msg}</div>`;
+}
+
+/* UI-04：数据缺失时的统一空态——必须写明「没有此项数据」与原因，
+   不留空白、不显示 undefined/NaN、不把未知状态映射成 0 或「正常」。 */
+function noData(title, reason) {
+  return '<div class="empty-state">' + (title ? "<h2>" + esc(title) + "</h2>" : "") +
+    '<p class="muted">该基金没有此项数据：' + esc(reason || "接口未返回该字段") + "</p></div>";
 }
 
 /* ── 前瞻验证（§15）：cohort / 成熟观测 / 证据等级 ───────── */
@@ -635,10 +741,26 @@ function apiHealthBadge(health) {
     degraded: ["warn", "降级"],
     down: ["bad", "异常"],
     unknown: ["", "未验证"],
-    unregistered: ["bad", "未注册"],
+    unregistered: ["bad", "来源未登记"],
   };
   var hit = map[health] || ["", health || "—"];
   return "<span class='badge " + hit[0] + "'>" + esc(hit[1]) + "</span>";
+}
+
+/* UI-06：来源标签未知或未注册时显示「来源未登记」并保留原始 key，
+   不编造中文名；未知状态不映射成 0 / 正常 / 免费 / 低风险。 */
+function apiSourceName(s) {
+  var label = String((s && s.label) || "").trim();
+  return (label && s.health !== "unregistered") ? label : "来源未登记";
+}
+function apiSourceCell(s) {
+  var key = String((s && s.source_id) || "");
+  var known = apiSourceName(s) !== "来源未登记";
+  return "<td>" + (known
+      ? "<div><b>" + esc(apiSourceName(s)) + "</b></div>"
+      : "<div><b class='muted'>来源未登记</b></div>") +
+    (key ? "<div class='mono small muted' title='原始 source_id'>key: " + esc(key) + "</div>" : "") +
+    "</td>";
 }
 
 function apiFreshBadge(freshness) {
@@ -707,18 +829,22 @@ async function loadApiHealth() {
   }
 
   var rows = sources.map(function (s) {
-    var srCls = s.success_rate_pct >= 99 ? "good" : (s.success_rate_pct >= 90 ? "warn" : "bad");
-    var slowCls = s.slow_rate_pct > 1 ? "warn" : "";
+    /* 没有调用/没有成功率时显示 —，不加 bad 类，也不当成 0%。 */
+    var srCls = s.success_rate_pct == null ? "" :
+      (s.success_rate_pct >= 99 ? "good" : (s.success_rate_pct >= 90 ? "warn" : "bad"));
+    var srTxt = s.success_rate_pct == null ? "—" : fmtNum(s.success_rate_pct, 2) + "%";
+    var slowCls = s.slow_rate_pct == null ? "" : (s.slow_rate_pct > 1 ? "warn" : "");
+    var slowTxt = s.slow_rate_pct == null ? "—" : fmtNum(s.slow_rate_pct, 2) + "%";
     return "<tr>" +
-      "<td><div><b>" + esc(s.label) + "</b></div><div class='mono small muted'>" + esc(s.source_id) + "</div></td>" +
-      "<td class='small'>" + esc(s.role_label) + "</td>" +
+      apiSourceCell(s) +
+      "<td class='small'>" + esc(s.role_label || "—") + "</td>" +
       "<td class='mono small endpoint' title='" + esc(s.url) + "'>" + esc(s.url || "—") + "</td>" +
       "<td class='num'>" + fmtInt(s.calls) + "</td>" +
-      "<td class='num'><span class='badge " + srCls + "'>" + fmtNum(s.success_rate_pct, 2) + "%</span></td>" +
+      "<td class='num'>" + (srTxt === "—" ? "—" : "<span class='badge " + srCls + "'>" + srTxt + "</span>") + "</td>" +
       "<td class='num'>" + (s.p50_ms == null ? "—" : fmtNum(s.p50_ms, 0)) + "</td>" +
       "<td class='num' title='预算 " + fmtInt(s.latency_budget_ms) + " ms'>" +
         (s.p95_ms == null ? "—" : fmtNum(s.p95_ms, 0)) + "</td>" +
-      "<td class='num'><span class='" + slowCls + "'>" + fmtNum(s.slow_rate_pct, 2) + "%</span></td>" +
+      "<td class='num'><span class='" + slowCls + "'>" + slowTxt + "</span></td>" +
       "<td class='small dt'>" + esc(String(s.last_success_at || "—").replace("T", " ").slice(0, 16)) + "</td>" +
       "<td>" + apiFreshBadge(s.freshness) + "</td>" +
       "<td class='num'>" + (s.health === "unknown" || s.health === "unregistered" ? "—" : fmtNum(s.health_score, 1)) + "</td>" +
@@ -729,8 +855,9 @@ async function loadApiHealth() {
   var problems = sources.filter(function (s) { return s.health !== "healthy"; });
   var problemCards = problems.map(function (s) {
     var b = s.score_breakdown || {};
-    return "<div class='card tight'><div class='card-head'><h3>" + esc(s.label) +
-      " <span class='mono small muted'>" + esc(s.source_id) + "</span></h3>" + apiHealthBadge(s.health) + "</div>" +
+    return "<div class='card tight'><div class='card-head'><h3>" + esc(apiSourceName(s)) +
+      " <span class='mono small muted'>" + (s.source_id ? "key: " + esc(s.source_id) : "key 未提供") +
+      "</span></h3>" + apiHealthBadge(s.health) + "</div>" +
       "<dl class='kv'>" +
       "<dt>地址</dt><dd class='mono small endpoint'>" + esc(s.url || "—") + "</dd>" +
       "<dt>状态说明</dt><dd>" + esc(s.status_note || "—") + "</dd>" +
@@ -942,18 +1069,17 @@ async function route() {
 
 /* ── 概览 ───────────────────────────────────────────── */
 async function renderOverview() {
-  const [ovRes, stRes, pub, mkRes] = await Promise.all([
+  const [ovRes, stRes, pub, mkRes, statusCov, statusDs] = await Promise.all([
     api("/overview"),
     api("/stats/storage"),
     api("/publications/current").catch(() => ({ data: null })),
     api("/market/summary").catch(() => ({ data: null })),
+    /* F-84：概览状态栏只读这两个接口，日期不从 MAX(nav_date)/今日/榜单回填 */
+    getCoverage(),
+    getDatasets(),
   ]);
   const ov = ovRes.data;
   const nav = ov.nav || {};
-  const fresh = ov.freshness || {};
-  const metricAsOf = (fresh.metric || {}).metric_as_of;
-  /* 口径统一：只认 coverage 结构，三个日期不再打架（F-78） */
-  const covParts = coverageParts(ov.coverage || (pub.data && pub.data.meta && pub.data.meta.coverage), nav);
   const st = stRes.data;
   const mk = (mkRes && mkRes.data) || null;
   const boards = ov.boards || {};
@@ -967,11 +1093,12 @@ async function renderOverview() {
   const distMax = Math.max(1, ...dist.map((d) => d.count));
   const mkStyles = ((mk && mk.styles) || []).slice().sort((a, b) => b.n - a.n);
   $main.innerHTML =
+    statusBarHtml(statusCov, statusDs) +
     '<div class="hero"><div class="hero-main">' +
       '<div class="hero-kicker">债券型基金研究台</div>' +
       '<h1>全市场债券基金，先看横截面再看个体</h1>' +
-      '<p class="sub">候选池 ' + fmtInt(ov.funds) + ' 只 · ' + coverageHtml(covParts) +
-      (metricAsOf ? ' · 指标日 ' + esc(metricAsOf) : '') +
+      /* 日期与覆盖证据统一由顶部状态栏给出，hero 不再拼第二份，避免两处日期打架 */
+      '<p class="sub">候选池 ' + fmtInt(ov.funds) + ' 只' +
       ' · ' + esc(ov.screen_run ? ov.screen_run.run_id : "无筛选运行") + ' · ' + esc(gen) + '</p>' +
       '<div class="hero-stats">' +
         '<div><b>' + fmtInt(ov.funds) + '</b><span>债券型基金</span></div>' +
@@ -1037,7 +1164,7 @@ async function renderOverview() {
         }).join("") +
       '</tbody></table></div></div></div>' +
     '</div>' +
-    '<h2>稳健榜前 10</h2>' + rankTable(top.data || []) +
+    '<h2>稳健榜前 10</h2>' + rankTable(top.data || [], 0, false, { boardLabel: (top.meta || {}).board_label }) +
     '<p class="muted small">数据口径：复投总收益按日增长率链式复利，年化以 365.25 天为基准；' +
     '夏普 / 索提诺 / 卡玛为本项目策略口径（standard_metric_claim=false）。</p>';
 }
@@ -1103,7 +1230,8 @@ function syncSortHash() {
   } catch (e) { /* 忽略 */ }
 }
 
-function sortTh(key, label, cls) {
+/* core === false 时追加 col-extra：默认折叠，由「全部列」开关展开（UI-03）。 */
+function sortTh(key, label, cls, core) {
   var m = metricMeta(key);
   var tip = m ? m.desc + "（" + m.direction_label + "）" : "点击按此列排序";
   var sortable = state.view === "rankings" || state.view === "locked";
@@ -1113,7 +1241,7 @@ function sortTh(key, label, cls) {
   var arrow = on ? (spec[idx].order === "desc" ? " ↓" : " ↑") : "";
   /* 多列排序时标出优先级：1 是第一排序键，2 是第二… */
   var badge = on && spec.length > 1 ? "<sup>" + (idx + 1) + "</sup>" : "";
-  var cls2 = cls == null ? "num" : cls;
+  var cls2 = (cls == null ? "num" : cls) + (core === false ? " col-extra" : "");
   var hint = "点击排序；按住 Shift 点击可追加为第二/第三排序键";
   if (!sortable) {
     return '<th class="' + cls2 + '" data-col="' + key + '" title="' + esc(tip) + '">' + label + infoBtn(key) + "</th>";
@@ -1141,9 +1269,9 @@ function setSort(key, ev) {
   }
   setSortSpec(spec);
 }
-function cmpBox(code) {
+function cmpBox(code, extra) {
   var on = state.compareCodes.indexOf(code) >= 0;
-  return '<td class="num"><input type="checkbox" class="cmp" ' + (on ? "checked" : "") +
+  return '<td class="num' + (extra ? " " + extra : "") + '" data-col="cmp"><input type="checkbox" class="cmp" ' + (on ? "checked" : "") +
     ' onclick="event.stopPropagation();toggleCompare(\'' + esc(code) + '\')" title="加入对比（最多 3 只）"></td>';
 }
 
@@ -1214,91 +1342,153 @@ function riskBadge(r) {
   return '<td class="small"><span class="muted">—</span></td>';
 }
 
-function rankTable(rows, start, showRank) {
+/* UI-03：核心列默认可见，其余列折叠到「全部列」开关；不删除任何一列。
+   12 个核心列：排名 / 代码 / 名称 / 风格 / 近一年年化 / 近一年最大回撤 /
+   Sharpe / Sortino / Calmar / 费率 / 可申购 / 所在榜单。 */
+function rankColsPref() {
+  try { return localStorage.getItem("fundana.rankAllCols") === "1"; } catch (e) { return false; }
+}
+function saveRankColsPref(v) {
+  try { localStorage.setItem("fundana.rankAllCols", v ? "1" : "0"); } catch (e) { /* 隐私模式忽略 */ }
+}
+function toggleRankCols() {
+  state.rankAllCols = !state.rankAllCols;
+  saveRankColsPref(state.rankAllCols);
+  var btn = document.getElementById("col-toggle");
+  if (btn) {
+    btn.textContent = state.rankAllCols ? "核心列" : "全部列";
+    btn.title = state.rankAllCols ? "收起非常用列，只保留 12 个核心列" : "展开全部列（不删除任何列）";
+  }
+  loadRankings();
+}
+
+/* 可申购：榜单接口没有申赎状态时显示「未提供」，不猜、不映射成正常/可买。 */
+function buyableCell(r) {
+  var st = r.buyable_state || r.purchase_status;
+  if (!st) {
+    return '<td class="small" data-col="buyable" title="榜单接口未返回申赎状态；以基金详情页的当日申赎快照为准">' +
+      '<span class="muted">未提供</span></td>';
+  }
+  var cls = st === "confirmed_yes" ? "good" : (st === "confirmed_no" ? "bad" : "warn");
+  return '<td class="small" data-col="buyable"><span class="badge ' + cls + '">' +
+    esc(r.buyable_label || labelOf("buyable", st, st)) + "</span></td>";
+}
+
+function rankTable(rows, start, showRank, opts) {
   if (!rows.length) return notice("暂无数据");
   var annual = state.periodMode === "annual";
   var isLong = state.board === "bond_long";
-  /* 序号 = 当前视图里的行序（跨分页连续，永远是 1、2、3…）；
-     名次 = 本轮官方名次，同家族去重或换排序后会真实跳号，所以只在可能不一致时单列一列。 */
+  var boardLabel = (opts && opts.boardLabel) || "";
   var from = start || 0;
-  var rankHead = showRank
-    ? '<th class="num" title="本轮官方名次：同家族去重后保留真实跳号">名次</th>' : '';
-  function cell(total, ann) {
+  /* core=false 的列统一加 col-extra：默认隐藏，开关打开后显示 */
+  function th(key, label, cls, core, title) {
+    return '<th data-col="' + key + '" class="' + (cls || "") + (core ? "" : " col-extra") + '"' +
+      (title ? ' title="' + esc(title) + '"' : "") + ">" + label + "</th>";
+  }
+  function td(key, cls, inner, core, title) {
+    return '<td data-col="' + key + '" class="' + (cls || "") + (core ? "" : " col-extra") + '"' +
+      (title ? ' title="' + esc(title) + '"' : "") + ">" + inner + "</td>";
+  }
+  function cell(key, total, ann) {
     var v = annual ? (ann == null ? null : ann * 100) : total;
     var txt = annual ? (ann == null ? "—" : signPctDec(ann)) : signPctPoint(total);
-    return '<td class="num ' + trendCls(v) + '">' + txt + '</td>';
+    return td(key, "num " + trendCls(v), txt, false);
   }
-  var head = '<thead><tr><th class="num" title="当前视图行序">#</th>' + rankHead +
-    '<th class="num" title="加入对比">比</th><th></th>' +
-    sortTh("code", "代码", "") + sortTh("name", "名称", "") +
-    sortTh("nav_date", "净值日期", "") +
-    '<th class="num" title="365天指标截止日；早于有效净值日说明该基金指标还没跟上">指标日</th>' +
-    sortTh("day_pct", "日涨跌") +
-    sortTh("formal_score", "正式分") + sortTh("rank_score", "排序分") +
-    sortTh("long_score", "长期分") + sortTh("style", "风格", "") +
-    sortTh("ret_1w", "近1周") + sortTh("ret_1m", "近1月") + sortTh("ret_3m", "近3月") +
-    sortTh("ret_6m", "近6月") + sortTh("annual_1y", "近1年") +
-    sortTh("sharpe", "夏普") + sortTh("mdd", "1年回撤") +
-    sortTh("mdd_3y", "3年回撤") +
-    '<th class="num" title="3年指标实际覆盖的窗口/3年；低于 90% 不冒充完整 3 年">3年覆盖</th>' +
-    '<th class="num" title="5年指标实际覆盖的窗口/5年；低于 90% 不冒充完整 5 年">5年覆盖</th>' +
-    (isLong ? '<th class="num" title="5 年年化；为空表示 5 年窗口跨得够长但没有足够点数算出收益，不能当 5 年证据">5年年化</th>' : "") +
-    '<th title="净值曲线是否可与同类按同一把尺子排序">可比性</th>' +
-    '<th title="独立风险门：持仓集中度与压力测试；watch/unknown 只展示，block 已退出正式榜">风险</th>' +
-    sortTh("worst90", "最差90日") +
-    sortTh("scale", "家族规模(亿)") + sortTh("share_scale", "份额规模(亿)") +
-    '<th class="num" title="现任经理在本基金的最短任职天数；缺失表示没有任职记录">经理最短</th>' +
-    sortTh("fee", "成本% 1/3/5年") +
-    sortTh("lockup_days", "持有期") +
-    sortTh("confidence", "数据质量") + '</tr></thead>';
+  var rankHead = showRank
+    ? th("rank", "名次", "num", true, "本轮官方名次：同家族去重后保留真实跳号") : "";
+  var head = '<thead><tr>' +
+    th("idx", "#", "num", true, "当前视图行序") + rankHead +
+    th("cmp", "比", "num", false, "加入对比") + th("star", "", "", false) +
+    sortTh("code", "代码", "", true) + sortTh("name", "名称", "", true) +
+    sortTh("nav_date", "净值日期", "", false) +
+    th("metric_date", "指标日", "num", false, "365天指标截止日；早于有效净值日说明该基金指标还没跟上") +
+    sortTh("day_pct", "日涨跌", null, false) +
+    sortTh("formal_score", "正式分", null, false) + sortTh("rank_score", "排序分", null, false) +
+    sortTh("long_score", "长期分", null, false) +
+    sortTh("style", "风格", "", true) +
+    sortTh("ret_1w", "近1周", null, false) + sortTh("ret_1m", "近1月", null, false) +
+    sortTh("ret_3m", "近3月", null, false) + sortTh("ret_6m", "近6月", null, false) +
+    sortTh("annual_1y", "近1年年化", null, true) +
+    sortTh("mdd", "1年最大回撤", null, true) +
+    sortTh("sharpe", "Sharpe", null, true) + sortTh("sortino", "Sortino", null, true) +
+    sortTh("calmar", "Calmar", null, true) +
+    sortTh("mdd_3y", "3年回撤", null, false) +
+    th("cov3", "3年覆盖", "num", false, "3年指标实际覆盖的窗口/3年；低于 90% 不冒充完整 3 年") +
+    th("cov5", "5年覆盖", "num", false, "5年指标实际覆盖的窗口/5年；低于 90% 不冒充完整 5 年") +
+    (isLong ? th("annual_5y", "5年年化", "num", false, "5 年年化；为空表示窗口够长但点数不足，不能当 5 年证据") : "") +
+    th("cmp_metric", "可比性", "", false, "净值曲线是否可与同类按同一把尺子排序") +
+    th("risk", "风险", "", false, "独立风险门：持仓集中度与压力测试；watch/unknown 只展示，block 已退出正式榜") +
+    sortTh("worst90", "最差90日", null, false) +
+    sortTh("scale", "家族规模(亿)", null, false) + sortTh("share_scale", "份额规模(亿)", null, false) +
+    th("mgr", "经理最短", "num", false, "现任经理在本基金的最短任职天数；缺失表示没有任职记录") +
+    sortTh("fee", "费率%（1/3/5年）", null, true) +
+    th("buyable", "可申购", "", true, "当日申赎快照；榜单接口未提供时显示「未提供」") +
+    th("board", "所在榜单", "", true, "该行所属榜单（接口 meta.board_label）") +
+    sortTh("lockup_days", "持有期", null, false) +
+    sortTh("confidence", "数据质量", null, false) + "</tr></thead>";
   var body = rows.map(function (r, i) {
+    var boardCell = boardLabel
+      ? '<span class="small">' + esc(boardLabel) + "</span>"
+      : '<span class="muted small" title="接口未返回 board_label">—</span>';
+    var cov3 = r.coverage_ratio_3y == null ? "—" :
+      (r.is_full_3y ? "" : '<span class="muted">') + Math.round(r.coverage_ratio_3y * 100) + "%" +
+      (r.is_full_3y ? "" : "</span>");
+    var cov5 = r.coverage_ratio_5y == null ? "—" :
+      (r.is_full_5y ? "" : '<span class="muted">') + Math.round(r.coverage_ratio_5y * 100) + "%" +
+      (r.is_full_5y ? "" : "</span>");
+    var feeTitle = "持有1年 " + fmtNum(r.cost_1y_pct) + "%；3年 " + fmtNum(r.cost_3y_pct) +
+      "%；5年 " + fmtNum(r.cost_5y_pct) + "%；满1年赎回费 " + fmtNum(r.redemption_1y_pct) + "%";
+    var lockTxt = r.lockup_days == null ? "无锁定" : (String(r.lockup_label || "") + " " + r.lockup_days + " 天");
     return '<tr class="clickable" onclick="location.hash=\'#/fund/' + esc(r.fcode) + '\'">' +
-      '<td class="num">' + (from + i + 1) + '</td>' +
-      (showRank ? '<td class="num">' + (r.rank == null ? "—" : r.rank) + '</td>' : '') +
-      cmpBox(r.fcode) +
-      '<td>' + starBtn(r.fcode) + '</td>' +
-      '<td class="mono">' + esc(r.fcode) + '</td><td class="nm">' + esc(r.name) +
-        (r.family_members > 1 ? ' <span class="badge mini" title="同一家族本轮入榜的份额数">同家族 ' +
-          r.family_members + ' 只</span>' : '') + '</td>' +
-      '<td class="mono small dt" title="' + esc(r.nav_date || "") + '">' + esc((r.nav_date || "").slice(5) || "—") + '</td>' +
-      '<td class="mono small dt' + (r.metric_stale ? " down" : "") + '" title="' +
-        esc(r.metric_stale ? "指标截止日早于本轮有效净值日" : "365天指标截止日") + '">' +
+      td("idx", "num", from + i + 1, true) +
+      (showRank ? td("rank", "num", r.rank == null ? "—" : r.rank, true) : "") +
+      cmpBox(r.fcode, "col-extra") +
+      td("star", "", starBtn(r.fcode), false) +
+      td("code", "mono", esc(r.fcode), true) +
+      td("name", "nm", esc(r.name) + (r.family_members > 1
+        ? ' <span class="badge mini" title="同一家族本轮入榜的份额数">同家族 ' + r.family_members + " 只</span>" : ""), true) +
+      td("nav_date", "mono small dt", esc((r.nav_date || "").slice(5) || "—"), false, r.nav_date || "") +
+      td("metric_date", "mono small dt" + (r.metric_stale ? " down" : ""),
         esc((r.metric_end_date || "").slice(5) || "—") +
-        (r.metric_stale ? ' <span class="badge warn">旧</span>' : '') + '</td>' +
-      '<td class="num ' + trendCls(r.day_pct) + '">' + signPctPoint(r.day_pct) + '</td>' +
-      '<td class="num">' + fmtNum(r.formal_score) + '</td>' +
-      '<td class="num">' + fmtNum(r.rank_score) + '</td>' +
-      '<td class="num">' + fmtNum(r.long_score) + '</td>' +
-      '<td><span class="badge">' + esc(r.style_label || labelOf("styles", r.style_code)) + '</span></td>' +
-      cell(r.ret_1w_pct, r.annual_1w_dec) + cell(r.ret_1m_pct, r.annual_1m_dec) +
-      cell(r.ret_3m_pct, r.annual_3m_dec) + cell(r.ret_6m_pct, r.annual_6m_dec) +
-      cell(r.ret_1y_pct, r.annual_1y) +
-      '<td class="num">' + fmtCap(r.sharpe_1y, 5) + '</td>' +
-      '<td class="num">' + fmtPct(r.mdd_1y) + '</td>' +
-      '<td class="num">' + fmtPct(r.mdd_3y) + '</td>' +
-      '<td class="num">' + (r.coverage_ratio_3y == null ? "—" :
-        (r.is_full_3y ? "" : '<span class="muted">') + Math.round(r.coverage_ratio_3y * 100) + "%" +
-        (r.is_full_3y ? "" : "</span>")) + '</td>' +
-      '<td class="num">' + (r.coverage_ratio_5y == null ? "—" :
-        (r.is_full_5y ? "" : '<span class="muted">') + Math.round(r.coverage_ratio_5y * 100) + "%" +
-        (r.is_full_5y ? "" : "</span>")) + '</td>' +
-      (isLong ? '<td class="num">' + (r.annual_5y == null ? "—" : signPctDec(r.annual_5y)) + '</td>' : "") +
-      '<td class="small">' + (r.metric_comparable === false
+        (r.metric_stale ? ' <span class="badge warn">旧</span>' : ""), false,
+        r.metric_stale ? "指标截止日早于本轮有效净值日" : "365天指标截止日") +
+      td("day_pct", "num " + trendCls(r.day_pct), signPctPoint(r.day_pct), false) +
+      td("formal_score", "num", fmtNum(r.formal_score), false) +
+      td("rank_score", "num", fmtNum(r.rank_score), false) +
+      td("long_score", "num", fmtNum(r.long_score), false) +
+      td("style", "", '<span class="badge">' + esc(r.style_label || labelOf("styles", r.style_code)) + "</span>", true) +
+      cell("ret_1w", r.ret_1w_pct, r.annual_1w_dec) +
+      cell("ret_1m", r.ret_1m_pct, r.annual_1m_dec) +
+      cell("ret_3m", r.ret_3m_pct, r.annual_3m_dec) +
+      cell("ret_6m", r.ret_6m_pct, r.annual_6m_dec) +
+      cell("annual_1y", r.ret_1y_pct, r.annual_1y) +
+      td("mdd", "num", fmtPct(r.mdd_1y), true) +
+      td("sharpe", "num", fmtCap(r.sharpe_1y, 5), true) +
+      td("sortino", "num", fmtCap(r.sortino, 10), true) +
+      td("calmar", "num", fmtCap(r.calmar, 20), true) +
+      td("mdd_3y", "num", fmtPct(r.mdd_3y), false) +
+      td("cov3", "num", cov3, false) +
+      td("cov5", "num", cov5, false) +
+      (isLong ? td("annual_5y", "num", r.annual_5y == null ? "—" : signPctDec(r.annual_5y), false) : "") +
+      td("cmp_metric", "small", r.metric_comparable === false
         ? '<span class="badge warn" title="' + esc(metricFlagText(r.metric_flags)) + '">不可比</span>'
-        : '<span class="muted">—</span>') + '</td>' +
-      riskBadge(r) +
-      '<td class="num ' + trendCls(r.worst_rolling90d) + '">' + signPctPoint(r.worst_rolling90d) + '</td>' +
-      '<td class="num">' + fmtNum(r.asset_scale_billion) + '</td>' +
-      '<td class="num">' + fmtNum(r.share_scale_billion) + '</td>' +
-      '<td class="num">' + (r.manager_tenure_min_days == null ? "—" : fmtInt(r.manager_tenure_min_days)) + '</td>' +
-      '<td class="num" title="持有1年 ' + fmtNum(r.cost_1y_pct) + '%；3年 ' + fmtNum(r.cost_3y_pct) +
-        '%；5年 ' + fmtNum(r.cost_5y_pct) + '%；满1年赎回费 ' + fmtNum(r.redemption_1y_pct) + '%">' +
-        fmtNum(r.cost_1y_pct) + ' / ' + fmtNum(r.cost_3y_pct) + ' / ' + fmtNum(r.cost_5y_pct) + '</td>' +
-      '<td class="small">' + esc(r.lockup_days == null ? "无锁定" : (r.lockup_label + " " + r.lockup_days + " 天")) + '</td>' +
-      '<td class="num">' + fmtNum(r.confidence, 1) + '</td></tr>';
+        : '<span class="muted">—</span>', false) +
+      riskBadge(r).replace('<td class="small"', '<td class="small col-extra"') +
+      td("worst90", "num " + trendCls(r.worst_rolling90d), signPctPoint(r.worst_rolling90d), false) +
+      td("scale", "num", fmtNum(r.asset_scale_billion), false) +
+      td("share_scale", "num", fmtNum(r.share_scale_billion), false) +
+      td("mgr", "num", r.manager_tenure_min_days == null ? "—" : fmtInt(r.manager_tenure_min_days), false) +
+      td("fee", "num", fmtNum(r.cost_1y_pct) + " / " + fmtNum(r.cost_3y_pct) + " / " + fmtNum(r.cost_5y_pct), true, feeTitle) +
+      buyableCell(r) +
+      td("board", "small", boardCell, true) +
+      td("lockup_days", "small", esc(lockTxt), false) +
+      td("confidence", "num", fmtNum(r.confidence, 1), false) + "</tr>";
   }).join("");
-  return '<div class="table-wrap"><table>' + head + '<tbody>' + body + '</tbody></table></div>' +
-    '<p class="muted small">点表头可排序；# 是当前视图的行序' +
+  return '<div class="table-wrap' + (state.rankAllCols ? "" : " cols-compact") + '"><table>' +
+    head + '<tbody>' + body + '</tbody></table></div>' +
+    '<p class="muted small">默认只显示 12 个核心列（排名 / 代码 / 名称 / 风格 / 近一年年化 / 近一年最大回撤 / Sharpe / Sortino / Calmar / 费率 / 可申购 / 所在榜单），' +
+    '其余列用「全部列」展开，不会删除任何列；首列与代码列固定，其余列横向滚动。' +
+    '点表头可排序；# 是当前视图的行序' +
     (showRank ? '，名次是本轮官方排名（同家族去重后会跳号）' : '') +
     '；回撤与最差 90 日是该区间内的最大跌幅，绿字表示下跌；' +
     (isLong ? '长期核心（观察）按长期分排序，5 年覆盖 ≥60% 且 5 年年化非空；它是影子榜，不是买入建议；' : '') +
@@ -1436,6 +1626,11 @@ async function renderRankings() {
         ' onchange="setDedupe(this.checked)"> 同家族只显示一只</label>' +
       '<span class="sep"></span>' +
       (state.board === "bond_enhanced_watch" ? "" :
+        '<button class="ghost" id="col-toggle" onclick="toggleRankCols()" title="' +
+          (state.rankAllCols ? "收起非常用列，只保留 12 个核心列" : "展开全部列（不删除任何列）") +
+        '">' + (state.rankAllCols ? "核心列" : "全部列") + '</button>' +
+        '<span class="sep"></span>') +
+      (state.board === "bond_enhanced_watch" ? "" :
         '<button class="ghost" onclick="exportRankingsCsv()" title="导出当前筛选与排序下的全部行（最多 5000 行）">导出 CSV</button>') +
       '<span class="sep"></span>' +
       '<span class="muted" id="rank-meta"></span>' +
@@ -1463,10 +1658,11 @@ function decorateRankTable(body) {
   if (!wrap || !table) return;
   wrap.classList.add("scroll-x");
   const ths = Array.prototype.slice.call(table.querySelectorAll("thead th"));
+  /* UI-03：固定首列（#/名次）与代码列；折叠列宽度为 0，偏移累加时自然跳过。 */
   const idxs = [];
+  if (ths.length) idxs.push(0);
   ths.forEach(function (th, i) {
-    const k = th.getAttribute("data-col");
-    if (k === "code" || k === "name") idxs.push(i);
+    if (th.getAttribute("data-col") === "code" && i !== 0) idxs.push(i);
   });
   let left = 0;
   idxs.forEach(function (ci, n) {
@@ -1479,14 +1675,18 @@ function decorateRankTable(body) {
     });
     left += w;
   });
+  const total = ths.length;
+  const visible = ths.filter(function (th) { return !th.classList.contains("col-extra"); }).length;
   if (wrap.scrollWidth - wrap.clientWidth > 4) {
     const hint = document.createElement("p");
     hint.className = "col-hint small muted";
-    hint.textContent = "共 " + ths.length + " 列，可横向滚动" +
-      (idxs.length ? "（代码 / 名称列已固定）" : "");
+    hint.textContent = "显示 " + visible + " / 共 " + total + " 列" +
+      (visible < total ? "（可用「全部列」展开）" : "") +
+      "，可横向滚动（首列 / 代码列已固定）";
     wrap.parentNode.insertBefore(hint, wrap);
   }
 }
+
 
 async function loadRankings() {
   const body = document.getElementById("rank-body");
@@ -1519,7 +1719,7 @@ async function loadRankings() {
     }
     /* 只在"按名次排"且未去重时，序号与官方名次完全一致，不必多占一列。 */
     body.innerHTML = rankTable(res.data || [], state.offset,
-      state.sort !== "rank" || !!state.dedupe);
+      state.sort !== "rank" || !!state.dedupe, { boardLabel: meta.board_label });
     if (state.board === "bond_enhanced" && !(res.data || []).length) {
       body.innerHTML += await enhancedExplainer();
     }
@@ -1656,7 +1856,7 @@ function fundHero(d) {
   const f = d.fund || {}, p = d.profile || {}, L = d.labels || {}, n = d.latest_nav || {};
   const m1 = (d.metrics || []).filter(function (m) { return m.period_days === 365; })[0] || {};
   const pick = d.pick
-    ? '<span class="badge good">' + esc(L.board || "入选") + " #" + d.pick.rank + "</span>"
+    ? '<span class="badge good">' + esc(L.board || "入选") + " #" + (d.pick.rank == null ? "—" : d.pick.rank) + "</span>"
     : '<span class="badge">未入选</span>';
   const buyCls = (d.buyable || {}).buyable_state === "confirmed_yes" ? "good" : "warn";
   return '<div class="hero"><div class="hero-main">' +
@@ -1736,9 +1936,13 @@ function renderFundTab(name) {
     box.innerHTML = costCard(code) + feeScheduleTable(d.fee_schedule);
     setTimeout(function () { calcCost(code); }, 0);
   } else if (name === "managers") {
-    box.innerHTML = managersBlock(d.managers, d.manager_tenure) || notice("暂无经理数据。");
+    box.innerHTML = managersBlock(d.managers, d.manager_tenure) ||
+      noData("现任经理", "该基金没有经理任职记录（managers / manager_tenure 均为空）");
   } else if (name === "profile") {
     box.innerHTML = profileBlock(d);
+  } else {
+    /* 未知页签不静默留白：明确说明没有对应数据，而不是显示空白面板。 */
+    box.innerHTML = noData("未知页签", "页签「" + String(name) + "」没有对应的数据视图");
   }
 }
 
@@ -1746,6 +1950,7 @@ const PERIOD_LABELS = { 7: "近 1 周", 30: "近 1 月", 90: "近 3 月", 180: "
   730: "近 2 年", 1095: "近 3 年", 1460: "近 4 年", 1825: "近 5 年" };
 
 function overviewMetrics(metrics) {
+  if (!metrics || !metrics.length) return noData("九周期风险收益", "接口未返回该基金的周期指标（metrics 为空），可能是净值历史不足或指标尚未计算");
   const rows = (metrics || []).map(function (m) {
     return "<tr><td>" + esc(PERIOD_LABELS[m.period_days] || m.period_days + " 天") + "</td>" +
       '<td class="num ' + trendCls(m.annual_dec) + '">' + signPctDec(m.annual_dec) + "</td>" +
@@ -1762,6 +1967,7 @@ function overviewMetrics(metrics) {
 }
 
 function stageTable(metrics) {
+  if (!metrics || !metrics.length) return noData("阶段涨幅", "接口未返回该基金的周期指标（metrics 为空），可能是净值历史不足或指标尚未计算");
   const rows = (metrics || []).map(function (m) {
     return "<tr><td>" + esc(PERIOD_LABELS[m.period_days] || m.period_days + " 天") + "</td>" +
       '<td class="num ' + trendCls(m.total_return_pct) + '">' + signPctPoint(m.total_return_pct) + "</td>" +
@@ -1787,6 +1993,7 @@ function annualBarsCard() {
 
 /* 九周期风险收益全表：累计/年化/波动/回撤/夏普/索提诺/卡玛/日胜率/观测。 */
 function riskTable(metrics) {
+  if (!metrics || !metrics.length) return noData("九周期风险收益", "接口未返回该基金的周期指标（metrics 为空），可能是净值历史不足或指标尚未计算");
   const rows = (metrics || []).map(function (m) {
     const obs = (m.n_obs == null ? "—" : fmtInt(m.n_obs)) +
       (m.min_points_used == null ? "" : ' <span class="muted">/ ' + fmtInt(m.min_points_used) + "</span>");
@@ -1821,10 +2028,13 @@ function decisionBlock(d) {
   const L = d.labels || {}, dec = d.decision || {};
   const reasons = (L.reasons && L.reasons.length) ? L.reasons : [];
   const pick = d.pick;
+  if (!pick && !Object.keys(dec).length) {
+    return noData("筛选结论", "该基金没有进入筛选链路的结论记录（decision / pick 均为空）");
+  }
   return '<div class="card"><h2 style="margin-top:0">筛选结论</h2>' +
     '<dl class="kv">' +
     "<dt>结论</dt><dd>" + (pick
-      ? '<span class="badge good">' + esc(L.board || "入选") + " #" + pick.rank + "</span> 正式分 " + fmtNum(pick.formal_score) +
+      ? '<span class="badge good">' + esc(L.board || "入选") + " #" + (pick.rank == null ? "—" : pick.rank) + "</span> 正式分 " + fmtNum(pick.formal_score) +
         " · 数据质量 " + fmtNum(pick.confidence, 1)
       : '<span class="badge">未进入正式榜</span>') + "</dd>" +
     "<dt>最远通过层</dt><dd>" + esc(L.layer || "—") + (dec.passed ? " · 通过" : "") + "</dd>" +
@@ -1852,9 +2062,12 @@ function shareScale(d) {
 
 function profileBlock(d) {
   const f = d.fund || {}, p = d.profile || {}, L = d.labels || {}, b = d.buyable || {}, nb = d.nav_bounds || {};
+  if (!Object.keys(p).length && !Object.keys(b).length) {
+    return noData("基金档案", "接口未返回档案与申赎信息（profile / buyable 均为空）");
+  }
   return '<div class="card"><h2 style="margin-top:0">基金档案</h2><dl class="kv">' +
     "<dt>基金全称</dt><dd>" + esc(p.full_name || f.name || "—") + "</dd>" +
-    "<dt>基金代码</dt><dd class=\"mono\">" + esc(f.fcode) + "</dd>" +
+    "<dt>基金代码</dt><dd class=\"mono\">" + esc(f.fcode || "—") + "</dd>" +
     "<dt>类型</dt><dd>" + esc(f.type_text || "—") + "</dd>" +
     "<dt>基金公司</dt><dd>" + esc(f.company_name || "—") + "</dd>" +
     "<dt>成立日</dt><dd class=\"mono\">" + esc(f.estab_date || "—") + "</dd>" +
@@ -1911,7 +2124,7 @@ function managersBlock(rows, tenures) {
 function factorsBlock(f) {
   const head = '<h2>风格因子暴露</h2>';
   if (!f) {
-    return head + notice("这只基金还没有因子暴露（可能是指数日线尚未采集，或样本不足 60 个共同交易日）。先跑 python3 -m fundana collect --domain index，再跑 python3 -m fundana factors。");
+    return head + noData("风格因子暴露", "该基金还没有因子暴露：指数日线尚未采集，或与因子的共同交易日不足 60 个");
   }
   const betas = f.betas || {};
   const pct = f.percentiles || {};
@@ -1945,7 +2158,8 @@ function holdingsBlock(rows, summary, history) {
   const donutHtml = donut(summary);
   const historyHtml = holdingHistoryBlock(history);
   if (!rows || !rows.length) {
-    return head + (donutHtml || notice("这只基金没有采集到债券持仓明细（可能未披露或不在采集范围）。")) + historyHtml;
+    return head + (donutHtml ||
+      noData("债券持仓", "没有采集到该基金的债券持仓明细：可能未披露，或不在采集范围")) + historyHtml;
   }
   return head + (donutHtml ? '<div class="card">' + donutHtml + "</div>" : "") +
     '<div class="table-wrap"><table><thead><tr>' +
@@ -2017,7 +2231,8 @@ function feeScheduleTable(schedule) {
   const purchase = sc.purchase || [];
   const redemption = sc.redemption || [];
   if (!purchase.length && !redemption.length) {
-    return '<h2>费率阶梯</h2>' + notice("这只基金还没有采集到费率档位（jjfl 页面缺失或未在采集范围）。");
+    return '<h2>费率阶梯</h2>' +
+      noData("费率阶梯", "没有采集到费率档位：jjfl 页面缺失，或不在采集范围");
   }
   function amountRange(t) {
     const lo = t.amount_lo_cny, hi = t.amount_hi_cny;
@@ -2096,7 +2311,7 @@ async function loadDrawdown(code) {
 
 function ddSvg(d) {
   const pts = d.points || [];
-  if (pts.length < 2) return '<p class="empty">暂无回撤数据</p>';
+  if (pts.length < 2) return noData("", "近 3 年净值点不足 2 个，无法绘制回撤曲线");
   const w = 900, h = 200, padL = 48, padR = 12, padT = 12, padB = 24;
   const ys = pts.map(function (p) { return p.dd_pct; });
   const lo = Math.min.apply(null, ys.concat([0]));
@@ -2163,7 +2378,7 @@ function navCard(id) {
 
 function navSvg(d) {
   const pts = d.points || [];
-  if (pts.length < 2) return '<p class="empty">暂无净值数据</p>';
+  if (pts.length < 2) return noData("", "该区间内净值点不足 2 个，无法绘制净值曲线");
   const w = 900, h = 230, padL = 56, padR = 12, padT = 10, padB = 26;
   const ys = pts.map(function (p) { return p.unit_nav; });
   let lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys);
@@ -2345,7 +2560,8 @@ async function loadNavRows(code) {
 }
 
 function tailCard(t) {
-  if (!t) return '<h2>三年尾部风险</h2>' + notice('该基金没有可用的三年尾部指标（历史不足或净值缺口超过阈值）。');
+  if (!t) return '<h2>三年尾部风险</h2>' +
+    noData("三年尾部风险", "该基金没有可用的三年尾部指标：历史不足，或净值缺口超过阈值");
   var comp = t.completeness == null ? '—' : Math.round(t.completeness * 8) + '/8';
   var rows = [
     ['三年最大回撤', fmtPct(t.mdd_dec)],
@@ -3123,14 +3339,14 @@ async function loadCompare(codes) {
 
 function cmpChart(items) {
   const series = items.filter(function (f) { return (f.nav || []).length >= 2; });
-  if (!series.length) return '<p class="empty">暂无净值数据</p>';
+  if (!series.length) return noData("对比净值", "所选基金都没有可比较的净值序列（接口未返回）。");
   const w = 900, h = 260, padL = 48, padR = 12, padT = 12, padB = 26;
   let lo = Infinity, hi = -Infinity, n = 0;
   series.forEach(function (f) {
     f.nav.forEach(function (p) { lo = Math.min(lo, p.value); hi = Math.max(hi, p.value); });
     n = Math.max(n, f.nav.length);
   });
-  if (!isFinite(lo) || !isFinite(hi)) return '<p class="empty">暂无净值数据</p>';
+  if (!isFinite(lo) || !isFinite(hi)) return noData("对比净值", "所选基金净值区间无效（接口返回空值）。");
   if (hi - lo < 1e-6) { hi += 0.5; lo -= 0.5; }
   const span = hi - lo; lo -= span * 0.05; hi += span * 0.05;
   function Y(v) { return padT + (hi - v) * (h - padT - padB) / (hi - lo); }
@@ -3172,7 +3388,7 @@ function cmpAnnual(items) {
     });
   });
   years.sort();
-  if (!years.length) return '<p class="empty">暂无年度数据</p>';
+  if (!years.length) return noData("年度收益", "所选基金都没有年度收益数据（接口未返回）。");
   const head = '<tr><th>年度</th>' + items.map(function (f) {
     return "<th>" + esc(f.name) + "</th>";
   }).join("") + "</tr>";
@@ -3335,6 +3551,143 @@ function fileNote(path) {
   return "";
 }
 
+/* ── UI-05：summary.md 轻量安全渲染 ─────────────────────────
+   原则：先把整段 Markdown 做 HTML 转义，再做有限的语法替换，
+   任何 HTML 标签都不会进入 innerHTML，脚本无法执行。
+   支持：#/##/### 标题、无序/有序列表、**粗体**、行内 code、
+   围栏代码块、表格、分隔线、链接（仅 http/https，统一 rel="noopener noreferrer" target="_blank"）。
+   标题生成 id 并收集到 MD_TOC，供左侧标题导航点击滚动。 */
+var MD_TOC = [];
+
+function mdInline(s) {
+  var out = esc(s);
+  var codes = [];
+  /* 行内 code 先摘出来占位，避免内部的 * [ ] 被当作语法 */
+  out = out.replace(/\x60([^\x60]+)\x60/g, function (_, code) {
+    codes.push("<code>" + code + "</code>");
+    return "\u0000" + (codes.length - 1) + "\u0000";
+  });
+  out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, function (_, text, url) {
+    return '<a href="' + url + '" rel="noopener noreferrer" target="_blank">' + text + "</a>";
+  });
+  out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  out = out.replace(/\u0000(\d+)\u0000/g, function (_, idx) { return codes[Number(idx)] || ""; });
+  return out;
+}
+
+function mdSplitRow(line) {
+  var s = line.replace(/^\|/, "").replace(/\|$/, "");
+  return s.split("|").map(function (c) { return c.trim(); });
+}
+
+function renderMarkdown(md) {
+  MD_TOC = [];
+  var lines = String(md == null ? "" : md).replace(/\r\n?/g, "\n").split("\n");
+  var out = [];
+  var para = [];
+  var list = null;
+  var table = null;
+  var i = 0;
+  function flushPara() {
+    if (!para.length) return;
+    out.push("<p>" + mdInline(para.join(" ")) + "</p>");
+    para = [];
+  }
+  function flushList() {
+    if (!list) return;
+    out.push("<" + list.type + ">" + list.items.map(function (x) {
+      return "<li>" + mdInline(x) + "</li>";
+    }).join("") + "</" + list.type + ">");
+    list = null;
+  }
+  function flushTable() {
+    if (!table) return;
+    var head = table.head.length
+      ? "<thead><tr>" + table.head.map(function (c) { return "<th>" + mdInline(c) + "</th>"; }).join("") + "</tr></thead>"
+      : "";
+    var body = "<tbody>" + table.rows.map(function (r) {
+      return "<tr>" + r.map(function (c) { return "<td>" + mdInline(c) + "</td>"; }).join("") + "</tr>";
+    }).join("") + "</tbody>";
+    out.push('<div class="table-wrap" style="max-height:none"><table>' + head + body + "</table></div>");
+    table = null;
+  }
+  function flushAll() { flushPara(); flushList(); flushTable(); }
+  for (; i < lines.length; i++) {
+    var line = lines[i].trim();
+    /* 围栏代码块：内部原样转义，不解析任何语法 */
+    if (line.slice(0, 3) === "\x60\x60\x60") {
+      flushAll();
+      var buf = [];
+      i++;
+      while (i < lines.length && lines[i].trim().slice(0, 3) !== "\x60\x60\x60") { buf.push(lines[i]); i++; }
+      out.push('<pre class="md-code"><code>' + esc(buf.join("\n")) + "</code></pre>");
+      continue;
+    }
+    if (!line) { flushAll(); continue; }
+    var h = /^(#{1,3})\s+(.*)$/.exec(line);
+    if (h) {
+      flushAll();
+      var lvl = h[1].length;
+      var id = "md-h-" + MD_TOC.length;
+      var text = h[2].trim();
+      MD_TOC.push({ id: id, level: lvl, text: text });
+      out.push("<h" + lvl + ' id="' + id + '">' + mdInline(text) + "</h" + lvl + ">");
+      continue;
+    }
+    if (/^(-{3,}|\*{3,}|_{3,})$/.test(line)) { flushAll(); out.push("<hr>"); continue; }
+    /* 表格：本行含 |，且下一行是 |---|---| 形式的分隔行 */
+    if (line.indexOf("|") >= 0 && i + 1 < lines.length &&
+        /^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?$/.test(lines[i + 1].trim())) {
+      flushAll();
+      table = { head: mdSplitRow(line), rows: [] };
+      i++;
+      while (i + 1 < lines.length && lines[i + 1].trim().indexOf("|") >= 0) {
+        i++;
+        table.rows.push(mdSplitRow(lines[i].trim()));
+      }
+      flushTable();
+      continue;
+    }
+    var ul = /^[-*+]\s+(.*)$/.exec(line);
+    var ol = /^(\d+)[.)]\s+(.*)$/.exec(line);
+    if (ul || ol) {
+      flushPara(); flushTable();
+      var type = ul ? "ul" : "ol";
+      if (!list || list.type !== type) { flushList(); list = { type: type, items: [] }; }
+      list.items.push(ul ? ul[1] : ol[2]);
+      continue;
+    }
+    if (list) flushList();
+    if (table) flushTable();
+    para.push(line);
+  }
+  flushAll();
+  return out.join("\n");
+}
+
+function mdTocHtml() {
+  if (!MD_TOC.length) return "";
+  return '<aside class="md-toc"><div class="md-toc-title">标题导航</div>' +
+    MD_TOC.map(function (t) {
+      return '<button class="md-toc-link lvl-' + t.level + '" onclick="scrollToHeading(\'' + t.id + '\')">' +
+        esc(t.text) + "</button>";
+    }).join("") + "</aside>";
+}
+
+function scrollToHeading(id) {
+  var el = document.getElementById(id);
+  if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* 下载原文：后端未提供 summary.md 时（404）隐藏按钮，不留死链。 */
+function probeSummaryMd() {
+  var a = document.getElementById("md-download");
+  if (!a) return;
+  fetch("/api/v1/publications/summary.md", { method: "HEAD" }).then(function (res) {
+    if (!res.ok) a.remove();
+  }).catch(function () { a.remove(); });
+}
+
 async function renderReport() {
   const [pub, summary] = await Promise.all([
     api("/publications/current").catch((e) => ({ data: null, error: e })),
@@ -3352,8 +3705,12 @@ async function renderReport() {
       ${stat("发布时刻", esc((pub.data.committed_at || pub.data.generated_at || "").slice(0, 19)), esc(pub.data.run_id || ""))}
       ${stat("总字节", fmtBytes(files.reduce((a, f) => a + (f.size || 0), 0)), "")}
     </div>
-    <h2>summary.md</h2>
-    <div class="card"><pre class="md">${esc((summary.data || {}).summary_md || "（无 summary.md）")}</pre></div>
+    <div class="md-head">
+      <h2 style="margin:0">summary.md</h2>
+      <span class="muted small">Markdown 已先转义再渲染，脚本与 HTML 不会执行</span>
+      <a id="md-download" class="linkbtn" href="/api/v1/publications/summary.md" download>下载原文</a>
+    </div>
+    <div id="md-host"></div>
     <h2>文件清单（前 60）</h2>
     <div class="table-wrap"><table><thead><tr><th>路径</th><th>说明</th><th class="num">字节</th><th>sha256</th></tr></thead>
     <tbody>${files.slice(0, 60).map((f) => `<tr>
@@ -3362,7 +3719,19 @@ async function renderReport() {
       <td class="mono muted">${esc((f.sha256 || "").slice(0, 16))}…</td></tr>`).join("")}
     </tbody></table></div>
   `;
+  /* 安全渲染：renderMarkdown 内部先 esc 再替换有限语法，返回的 mdSafeHtml 才进 innerHTML。 */
+  const mdSrc = (summary.data || {}).summary_md || "";
+  const mdSafeHtml = mdSrc.trim() ? renderMarkdown(mdSrc) : '<p class="md-empty muted">（无 summary.md）</p>';
+  const tocHtml = mdTocHtml();
+  const host = document.getElementById("md-host");
+  if (host) {
+    host.innerHTML = tocHtml
+      ? '<div class="md-layout">' + tocHtml + '<div class="md-body">' + mdSafeHtml + "</div></div>"
+      : '<div class="md-body">' + mdSafeHtml + "</div>";
+  }
+  probeSummaryMd();
 }
+
 
 /* 启动放在文件末尾：renderResearch 依赖下面用 const 声明的 SHADOW_WINDOWS，
    在这里调用会命中暂时性死区（TDZ）。 */
