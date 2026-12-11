@@ -1,0 +1,67 @@
+{
+  "generated_at": "2026-12-11T22:01:00+08:00",
+  "scope": "§8 前瞻 append-only 修订留痕生产验证",
+  "before": {
+    "revision_rows": 0,
+    "obs_rows": 201192,
+    "revision_no_gt1": 0,
+    "last_computed_at_notnull": 0,
+    "cohorts": 24
+  },
+  "runs": [
+    {
+      "command": "forward --due-only",
+      "evaluated": 6,
+      "matured": 0,
+      "not_ready": 6,
+      "already_matured_skipped": 26862,
+      "revisions": 0,
+      "unchanged": 6
+    },
+    {
+      "command": "forward --rows（全量重算）",
+      "matured": 26862,
+      "not_ready": 197758,
+      "revisions": 1722,
+      "unchanged": 222898,
+      "trail_missing": 0
+    }
+  ],
+  "after": {
+    "revision_rows": 1722,
+    "is_initial": 0,
+    "changed": 1722,
+    "same_day_chained": 0,
+    "obs_revision_no_eq1": 1722,
+    "last_computed_at_notnull": 201192,
+    "by_reason": {
+      "cohort_freeze": 1722
+    },
+    "by_transition": {
+      "matured→matured": 1722
+    }
+  },
+  "samples": [
+    {
+      "observation_id": "20261112T073236-screen-34e360|952003|30",
+      "prev_return_pct": 0.0397068351,
+      "new_return_pct": 0.0897266885
+    },
+    {
+      "observation_id": "20261112T073236-screen-34e360|952001|30",
+      "prev_return_pct": -0.0713095723,
+      "new_return_pct": -0.0613167033
+    },
+    {
+      "observation_id": "20261112T073236-screen-34e360|700006|30",
+      "prev_return_pct": -0.7794185279,
+      "new_return_pct": -0.8091847023
+    }
+  ],
+  "findings": [
+    "留痕写入路径在生产真实生效：1,722 条修订全部 is_initial=0、带 prev/new 值与 inputs_version、computed_at、publication_id",
+    "成熟前瞻结论并不稳定：26,862 条 matured 中 1,722 条（6.4%）在重算后数值变化，最大约 5pp",
+    "变化全部为 matured→matured（结论方向未变、数值变），根因是历史值由旧指标引擎（1.0.7 前窗口/收益口径）算出，重算走新引擎",
+    "因此『matured 即终值』的旧假设不成立；报告与 API 必须同时暴露 revision_no 与 last_computed_at"
+  ]
+}

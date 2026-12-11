@@ -1,0 +1,329 @@
+{
+ "count": 13,
+ "pass": 12,
+ "fail": 1,
+ "features": [
+  {
+   "feature_id": "UI-F01",
+   "user_goal": "一屏看清当前发布用的是哪天的净值、指标、覆盖与证据",
+   "route": "overview",
+   "api": [
+    "/api/v1/healthz",
+    "/api/v1/meta/labels",
+    "/api/v1/meta/metrics",
+    "/api/v1/watchlist",
+    "/api/v1/overview",
+    "/api/v1/publications/current",
+    "/api/v1/market/summary",
+    "/api/v1/stats/storage",
+    "/api/v1/coverage/status",
+    "/api/v1/meta/datasets",
+    "/api/v1/rankings?board=bond_stable&limit=10"
+   ],
+   "action": "打开 #/overview，展开状态栏与数据集表",
+   "side_effect": "只读",
+   "reachable": true,
+   "usable": true,
+   "screenshots": [
+    "desktop_overview.png",
+    "mobile_overview.png"
+   ],
+   "assertion": {
+    "expected": "至少 3 张表，数据集状态含 unverified 原因",
+    "observed": {
+     "tables": 5
+    },
+    "pass": true
+   }
+  },
+  {
+   "feature_id": "UI-F02",
+   "user_goal": "榜单每列标题与数值严格对应，可切换核心/全部字段",
+   "route": "rankings",
+   "api": [
+    "/api/v1/rankings?board=bond_stable&limit=50&offset=0&sort=rank&order=asc"
+   ],
+   "action": "打开 #/rankings，点「全部字段」再切回核心视图",
+   "side_effect": "只读（列选择存 localStorage）",
+   "reachable": true,
+   "usable": true,
+   "screenshots": [
+    "desktop_rankings.png",
+    "journey_rankings_all_columns.png",
+    "mobile_rankings.png"
+   ],
+   "assertion": {
+    "expected": "thead 与首行单元格数量一致且逐列有值",
+    "observed": {
+     "thead": 16,
+     "cells": 16
+    },
+    "pass": true
+   }
+  },
+  {
+   "feature_id": "UI-F03",
+   "user_goal": "在九个榜单间快速切换而不离开页面",
+   "route": "rankings",
+   "api": [
+    "/api/v1/rankings?board=*"
+   ],
+   "action": "用 #board-select 逐个切换九个榜单",
+   "side_effect": "只读",
+   "reachable": true,
+   "usable": true,
+   "screenshots": [
+    "journey_board_bond_stable.png",
+    "journey_board_bond_enhanced.png",
+    "journey_board_bond_long.png",
+    "journey_board_bond_core.png",
+    "journey_board_bond_core10.png",
+    "journey_board_bond_rookie.png",
+    "journey_board_bond_watch.png",
+    "journey_board_bond_locked.png",
+    "journey_board_bond_enhanced_watch.png"
+   ],
+   "assertion": {
+    "expected": "9 个榜单均有渲染且首行存在",
+    "observed": {
+     "boards": 9,
+     "shots": 9
+    },
+    "pass": true
+   }
+  },
+  {
+   "feature_id": "UI-F04",
+   "user_goal": "移动端榜单首屏能看到基金而不是表头",
+   "route": "rankings",
+   "api": [
+    "/api/v1/rankings?board=*"
+   ],
+   "action": "390x844 打开 #/rankings",
+   "side_effect": "只读",
+   "reachable": true,
+   "usable": true,
+   "screenshots": [
+    "mobile_rankings.png"
+   ],
+   "assertion": {
+    "expected": "first_row_top < 844",
+    "observed": {
+     "first_row_top": 463,
+     "visible_columns": 10
+    },
+    "pass": true
+   }
+  },
+  {
+   "feature_id": "UI-F05",
+   "user_goal": "移动端导航 15 个入口不重叠、可直达",
+   "route": "overview",
+   "api": [],
+   "action": "点 #nav-more-btn 展开分组抽屉",
+   "side_effect": "只读",
+   "reachable": true,
+   "usable": true,
+   "screenshots": [
+    "mobile_nav_more.png",
+    "journey_nav_more_desktop.png"
+   ],
+   "assertion": {
+    "expected": "可见导航项两两不相交",
+    "observed": {
+     "n": 15,
+     "overlaps": []
+    },
+    "pass": true
+   }
+  },
+  {
+   "feature_id": "UI-F06",
+   "user_goal": "基金详情按组看收益、风险、持仓、费用、证据",
+   "route": "fund/472007",
+   "api": [
+    "/api/v1/funds/472007"
+   ],
+   "action": "打开 #/fund/472007，逐个切换标签组",
+   "side_effect": "只读",
+   "reachable": true,
+   "usable": true,
+   "screenshots": [
+    "journey_fund_472007_overview.png",
+    "journey_fund_tab_1.png",
+    "journey_fund_tab_2.png",
+    "journey_fund_tab_3.png",
+    "journey_fund_tab_4.png",
+    "journey_fund_tab_5.png"
+   ],
+   "assertion": {
+    "expected": "标签组 >= 6 且每组有表格或明确空态",
+    "observed": {
+     "tabs": 6
+    },
+    "pass": true
+   }
+  },
+  {
+   "feature_id": "UI-F07",
+   "user_goal": "区分五个日期口径，不再把 legacy 合格日当指标日",
+   "route": "quality",
+   "api": [
+    "/api/v1/quality?days=7",
+    "/api/v1/publications/current",
+    "/api/v1/survivorship?lookback_days=30&limit=20"
+   ],
+   "action": "打开 #/quality 看日期表",
+   "side_effect": "只读",
+   "reachable": true,
+   "usable": true,
+   "screenshots": [
+    "desktop_quality.png",
+    "mobile_quality.png"
+   ],
+   "assertion": {
+    "expected": "日期表存在且注明字段来源",
+    "observed": {
+     "tables": 6
+    },
+    "pass": true
+   }
+  },
+  {
+   "feature_id": "UI-F08",
+   "user_goal": "看前瞻观察的真实成熟度与修订留痕",
+   "route": "forward",
+   "api": [
+    "/api/v1/forward/summary"
+   ],
+   "action": "打开 #/forward",
+   "side_effect": "只读",
+   "reachable": true,
+   "usable": true,
+   "screenshots": [
+    "desktop_forward.png"
+   ],
+   "assertion": {
+    "expected": "至少一张表渲染",
+    "observed": {
+     "tables": 3
+    },
+    "pass": true
+   }
+  },
+  {
+   "feature_id": "UI-F09",
+   "user_goal": "API 健康里零调用显示「无调用」而不是 0.00% 成功率",
+   "route": "api-health",
+   "api": [
+    "/api/v1/api-health?days=7"
+   ],
+   "action": "打开 #/api-health",
+   "side_effect": "只读",
+   "reachable": true,
+   "usable": true,
+   "screenshots": [
+    "desktop_api-health.png"
+   ],
+   "assertion": {
+    "expected": "接口表渲染且文案含「无调用」",
+    "observed": {
+     "tables": 1,
+     "text_len": 6559
+    },
+    "pass": true
+   }
+  },
+  {
+   "feature_id": "UI-F10",
+   "user_goal": "运行页区分「成功」与「僵尸回收」",
+   "route": "runs",
+   "api": [
+    "/api/v1/runs?limit=30",
+    "/api/v1/operations/status"
+   ],
+   "action": "打开 #/runs 看状态与结束方式两列",
+   "side_effect": "只读",
+   "reachable": true,
+   "usable": true,
+   "screenshots": [
+    "desktop_runs.png"
+   ],
+   "assertion": {
+    "expected": "运行表 >= 2 张",
+    "observed": {
+     "tables": 3
+    },
+    "pass": true
+   }
+  },
+  {
+   "feature_id": "UI-F11",
+   "user_goal": "数据库页标明是容器内口径，不冒充宿主磁盘",
+   "route": "database",
+   "api": [
+    "/api/v1/stats/storage"
+   ],
+   "action": "打开 #/database",
+   "side_effect": "只读",
+   "reachable": true,
+   "usable": true,
+   "screenshots": [
+    "desktop_database.png"
+   ],
+   "assertion": {
+    "expected": "存储表渲染并标注容器内口径",
+    "observed": {
+     "tables": 1
+    },
+    "pass": true
+   }
+  },
+  {
+   "feature_id": "UI-F12",
+   "user_goal": "报告页可读当前发布的 Markdown 与文件清单",
+   "route": "report",
+   "api": [
+    "/api/v1/publications/current",
+    "/api/v1/publications/summary",
+    "/api/v1/publications/summary.md"
+   ],
+   "action": "打开 #/report",
+   "side_effect": "只读",
+   "reachable": true,
+   "usable": true,
+   "screenshots": [
+    "desktop_report.png"
+   ],
+   "assertion": {
+    "expected": "文件表与正文都存在",
+    "observed": {
+     "tables": 6,
+     "text_len": 8020
+    },
+    "pass": true
+   }
+  },
+  {
+   "feature_id": "UI-F13",
+   "user_goal": "对比页在未选基金时给出明确引导而不是空白",
+   "route": "compare",
+   "api": [],
+   "action": "打开 #/compare（未选择任何基金）",
+   "side_effect": "只读",
+   "reachable": true,
+   "usable": false,
+   "screenshots": [
+    "desktop_compare.png"
+   ],
+   "assertion": {
+    "expected": "存在空态提示元素",
+    "observed": {
+     "empty_state": false,
+     "text_len": 77
+    },
+    "pass": false
+   }
+  }
+ ]
+}

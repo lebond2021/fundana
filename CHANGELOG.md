@@ -6,6 +6,29 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；版本号遵循语义化版本。
 每条版本的"验证"只写实际执行过的检查，未执行的一律标 PENDING。
 
+## [1.0.25] - 2026-12-11
+
+### Fixed
+- **生命周期分类补成立日来源（§5.3 / F-83）**：`fundana/lifecycle_state.py::classify` 在
+  `fund.estab_date` 为空时回退到 `src_jbgk_profile` 的最新非空 `estab_date`，并在 `evidence`
+  里记 `estab_source`。此前 314 只 2026-11/12 新成立基金被判 `UNKNOWN/NOT_CHECKED`，
+  现在按真实成立日归为 `UNKNOWN/NO_VENDOR_NAV_SERIES`（有成立日、无净值序列）或
+  `NOT_EFFECTIVE`（成立日在未来），两者都不进到期分母。
+  缺 `src_jbgk_profile` 表的老库容错为不补（`except sqlite3.Error`）。
+
+### Changed
+- 无 API/契约/schema 变化；本轮无迁移。
+
+### 验证
+- `tests/test_stage614_lifecycle_estab.py` 5 例（jbgk 补缺、fund 优先、取最新、空串不覆盖、缺表容错）。
+- 宿主与镜像全量回归 1,691 tests / skipped 12 / OK。
+- 生产回填：`collect --domain profile --codes <314>` → 285/285 ok；`lifecycle-sync` →
+  NOT_CHECKED 314→72、NO_VENDOR_NAV_SERIES 40→230、NOT_EFFECTIVE 0→24。
+  证据 `audit/2026-12-api-audit/stage614/f83_lifecycle_verification.json`。
+
+### 追溯
+- 镜像 `fundana:1.0.25`；schema 0065；契约 `fundana-risk-2026.12.1`；Stage 6.14。
+
 ## [1.0.24] - 2026-12-11
 
 ### Added

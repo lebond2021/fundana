@@ -1,0 +1,123 @@
+{
+  "generated_at": "2026-12-11T22:00:00+08:00",
+  "scope": "§5.3 F-83：314 只 UNKNOWN/UNKNOWN/NOT_CHECKED 逐只核实 + jbgk 成立日回填",
+  "before": {
+    "lifecycle_distribution": {
+      "ACTIVE/NOT_DUE/AVAILABLE": 7972,
+      "UNKNOWN/UNKNOWN/AVAILABLE": 372,
+      "UNKNOWN/UNKNOWN/NOT_CHECKED": 314,
+      "UNKNOWN/UNKNOWN/NO_VENDOR_NAV_SERIES": 40,
+      "TERMINATED/NOT_DUE/AVAILABLE": 494,
+      "ACTIVE/DUE/AVAILABLE": 20
+    },
+    "estab_date_2027_in_db": 0,
+    "note": "Stage 6.10 报告称 224 只 2027-01-07 到期；fund_lifecycle_state.estab_date 与 fund.estab_date 均无任何 2027 值"
+  },
+  "vendor_sampling": {
+    "endpoint": "em_jbgk",
+    "funds": 25,
+    "http_200": 25,
+    "fields": 15,
+    "estab_values": [
+      "2026-11-30",
+      "2026-12-07"
+    ],
+    "conclusion": "这批是 2026-11/12 新成立、尚未披露净值的基金，不是 2027 到期悬崖"
+  },
+  "collection": {
+    "command": "python -m fundana collect --domain profile --mode research --codes <314>",
+    "run_id": "20261211T214640-research-4f5056",
+    "target": 285,
+    "ok": 285,
+    "fail": 0,
+    "filtered_out": 29,
+    "src_jbgk_profile_rows": 11568
+  },
+  "estab_after": {
+    "with_estab": 238,
+    "null": 47,
+    "distribution": {
+      "2026-11-30": 171,
+      "2026-12-07": 39,
+      "2027-01-01": 19,
+      "2026-12-31": 2,
+      "2026-12-15": 2,
+      "2026-12-11": 2,
+      "2026-12-09": 2,
+      "2026-12-21": 1
+    },
+    "any_2027_01_07": 0,
+    "future_estab_count": 24
+  },
+  "reclassification": {
+    "command": "lifecycle-sync（挂载工作树源码 + jbgk 兜底）",
+    "run_id": "20261211T215334-lifecycle-sync-4a2c34",
+    "after": {
+      "ACTIVE/NOT_DUE/AVAILABLE": 7972,
+      "UNKNOWN/UNKNOWN/AVAILABLE": 376,
+      "UNKNOWN/UNKNOWN/NOT_CHECKED": 72,
+      "UNKNOWN/UNKNOWN/NO_VENDOR_NAV_SERIES": 230,
+      "TERMINATED/NOT_DUE/AVAILABLE": 494,
+      "ACTIVE/DUE/AVAILABLE": 20,
+      "ACTIVE/UNKNOWN/AVAILABLE": 27,
+      "NOT_EFFECTIVE/NOT_DUE/NO_VENDOR_NAV_SERIES": 24
+    },
+    "delta": {
+      "NOT_CHECKED": -242,
+      "NO_VENDOR_NAV_SERIES": 190,
+      "NOT_EFFECTIVE_new": 24
+    }
+  },
+  "coverage_impact": {
+    "2026-12-09": {
+      "due": 7904,
+      "covered": 7774,
+      "due_pct": 98.36,
+      "qualified": true
+    },
+    "2026-12-10": {
+      "due": 7933,
+      "covered": 7721,
+      "due_pct": 97.32,
+      "qualified": true
+    },
+    "2026-12-11": {
+      "due": 8374,
+      "covered": 8020,
+      "due_pct": 95.77,
+      "qualified": false,
+      "blocked_by": [
+        "due_coverage_below_97"
+      ],
+      "by_class": {
+        "daily": {
+          "n": 7811,
+          "due": 7811,
+          "covered": 7540
+        },
+        "weekly": {
+          "n": 474,
+          "due": 465,
+          "covered": 442
+        },
+        "unknown_schedule": {
+          "n": 72,
+          "due": 72,
+          "covered": 14
+        },
+        "irregular": {
+          "n": 26,
+          "due": 26,
+          "covered": 24
+        },
+        "lifecycle_pending": {
+          "n": 359,
+          "due": 0,
+          "covered": 0
+        }
+      }
+    }
+  },
+  "verdict": "NO_2027_01_07_CLIFF; 19 只 2027-01-01 未生效小群；314 只中 242 只由 jbgk 成立日重新分类，不进到期分母",
+  "guard_note": "guard_write(kind=lifecycle-sync) 要求台账路径在容器内可见（Path.exists）；未挂载 /backups 时报 recovery_point_missing，属操作前置条件而非放行失败"
+}

@@ -1,0 +1,162 @@
+{
+ "count": 4,
+ "journeys": [
+  {
+   "journey_id": "J1",
+   "goal": "判断当前榜单能不能用：先看日期口径，再看榜单数值",
+   "steps": [
+    {
+     "step": 1,
+     "route": "overview",
+     "action": "看状态栏与数据集表",
+     "screenshot": "desktop_overview.png",
+     "expect": "正式净值日 2026-12-10 / 指标日 2026-12-10 / 覆盖 unverified 有原因"
+    },
+    {
+     "step": 2,
+     "route": "quality",
+     "action": "看五个日期口径表",
+     "screenshot": "desktop_quality.png",
+     "expect": "legacy 合格日与发布净值日分列"
+    },
+    {
+     "step": 3,
+     "route": "rankings",
+     "action": "核心视图读第一行",
+     "screenshot": "desktop_rankings.png",
+     "expect": "472007 近1年收益 +2.91%、回撤 0.15%、Sharpe 2.93、Sortino 10.00*、Calmar 19.43"
+    }
+   ]
+  },
+  {
+   "journey_id": "J2",
+   "goal": "比较九个榜单的口径与容量差异",
+   "steps": [
+    {
+     "step": 1,
+     "route": "rankings",
+     "action": "切到 bond_stable",
+     "screenshot": "journey_board_bond_stable.png",
+     "expect": "表头与首行同时渲染"
+    },
+    {
+     "step": 2,
+     "route": "rankings",
+     "action": "切到 bond_enhanced",
+     "screenshot": "journey_board_bond_enhanced.png",
+     "expect": "表头与首行同时渲染"
+    },
+    {
+     "step": 3,
+     "route": "rankings",
+     "action": "切到 bond_long",
+     "screenshot": "journey_board_bond_long.png",
+     "expect": "表头与首行同时渲染"
+    },
+    {
+     "step": 4,
+     "route": "rankings",
+     "action": "切到 bond_core",
+     "screenshot": "journey_board_bond_core.png",
+     "expect": "表头与首行同时渲染"
+    },
+    {
+     "step": 5,
+     "route": "rankings",
+     "action": "切到 bond_core10",
+     "screenshot": "journey_board_bond_core10.png",
+     "expect": "表头与首行同时渲染"
+    },
+    {
+     "step": 6,
+     "route": "rankings",
+     "action": "切到 bond_rookie",
+     "screenshot": "journey_board_bond_rookie.png",
+     "expect": "表头与首行同时渲染"
+    },
+    {
+     "step": 7,
+     "route": "rankings",
+     "action": "切到 bond_watch",
+     "screenshot": "journey_board_bond_watch.png",
+     "expect": "表头与首行同时渲染"
+    },
+    {
+     "step": 8,
+     "route": "rankings",
+     "action": "切到 bond_locked",
+     "screenshot": "journey_board_bond_locked.png",
+     "expect": "表头与首行同时渲染"
+    },
+    {
+     "step": 9,
+     "route": "rankings",
+     "action": "切到 bond_enhanced_watch",
+     "screenshot": "journey_board_bond_enhanced_watch.png",
+     "expect": "表头与首行同时渲染"
+    }
+   ]
+  },
+  {
+   "journey_id": "J3",
+   "goal": "从榜单进入单只基金，按组读完收益、风险、持仓、费用",
+   "steps": [
+    {
+     "step": 1,
+     "route": "fund/472007",
+     "action": "打开详情",
+     "screenshot": "journey_fund_472007_overview.png",
+     "expect": "hero 有净值与评分口径"
+    },
+    {
+     "step": 2,
+     "route": "fund/472007",
+     "action": "切到风险组",
+     "screenshot": "journey_fund_tab_1.png",
+     "expect": "回撤/波动/Sharpe 与榜单同源"
+    },
+    {
+     "step": 3,
+     "route": "fund/472007",
+     "action": "切到持仓组",
+     "screenshot": "journey_fund_tab_2.png",
+     "expect": "持仓表有报告期与权重"
+    },
+    {
+     "step": 4,
+     "route": "fund/472007",
+     "action": "切到费用组",
+     "screenshot": "journey_fund_tab_3.png",
+     "expect": "费率与持有期档位一致"
+    }
+   ]
+  },
+  {
+   "journey_id": "J4",
+   "goal": "移动端完成同样判断",
+   "steps": [
+    {
+     "step": 1,
+     "route": "overview",
+     "action": "390x844 打开概览",
+     "screenshot": "mobile_overview.png",
+     "expect": "状态栏不折行错位"
+    },
+    {
+     "step": 2,
+     "route": "rankings",
+     "action": "打开榜单",
+     "screenshot": "mobile_rankings.png",
+     "expect": "首行在视口内"
+    },
+    {
+     "step": 3,
+     "route": "overview",
+     "action": "展开「更多」",
+     "screenshot": "mobile_nav_more.png",
+     "expect": "15 个入口无重叠"
+    }
+   ]
+  }
+ ]
+}

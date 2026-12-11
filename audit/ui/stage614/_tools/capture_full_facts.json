@@ -1,0 +1,1508 @@
+{
+ "captured_at": "2026-12-11T13:28:29.490Z",
+ "base": "http://127.0.0.1:8091/",
+ "image": null,
+ "shots": [
+  {
+   "file": "desktop_overview.png",
+   "route": "overview",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "全市场债券基金，先看横截面再看个体",
+   "text_len": 3831,
+   "tables": 5,
+   "thead": [
+    "数据集",
+    "口径",
+    "as_of",
+    "落库时间",
+    "冻结值",
+    "状态",
+    "滞后天数"
+   ],
+   "first_row": [
+    "净值",
+    "全库 fund_nav_daily（所有来源、所",
+    "2026-12-10",
+    "—",
+    "2026-12-10",
+    "current",
+    "1"
+   ],
+   "table_top": 260,
+   "first_row_top": 292,
+   "empty_state": false,
+   "scroll_h": 3169,
+   "label": "概览"
+  },
+  {
+   "file": "desktop_rankings.png",
+   "route": "rankings",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "榜单",
+   "text_len": 3603,
+   "tables": 1,
+   "thead": [
+    "#",
+    "比",
+    "",
+    "代码",
+    "名称",
+    "净值日期i",
+    "指标日",
+    "日涨跌i",
+    "正式分i",
+    "排序分i",
+    "长期分i",
+    "风格",
+    "近1周收益i",
+    "近1月收益i",
+    "近3月收益i",
+    "近6月收益i"
+   ],
+   "first_row": [
+    "1",
+    "",
+    "☆",
+    "472007",
+    "汇添富利率债",
+    "12-10",
+    "12-10",
+    "+0.07%",
+    "78.12",
+    "84.97",
+    "77.03",
+    "信用债",
+    "+0.22%",
+    "+0.53%",
+    "+1.26%",
+    "+1.76%"
+   ],
+   "table_top": 440,
+   "first_row_top": 476,
+   "empty_state": false,
+   "scroll_h": 1252,
+   "label": "榜单"
+  },
+  {
+   "file": "desktop_tracker.png",
+   "route": "tracker",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "跟踪榜",
+   "text_len": 4014,
+   "tables": 1,
+   "thead": [
+    "当前",
+    "代码",
+    "名称",
+    "榜",
+    "出现",
+    "频率",
+    "连续",
+    "首次入榜",
+    "最近在榜",
+    "正式分",
+    "较上次",
+    "日涨跌",
+    "状态"
+   ],
+   "first_row": [
+    "2",
+    "013492",
+    "景顺长城30天滚动持有短债A",
+    "纯债稳健榜",
+    "18",
+    "100.0%",
+    "18",
+    "2026-11-01",
+    "2026-12-10",
+    "83.72",
+    "-0.61",
+    "-0.01%",
+    "在榜"
+   ],
+   "table_top": 374,
+   "first_row_top": 410,
+   "empty_state": false,
+   "scroll_h": 1100,
+   "label": "跟踪"
+  },
+  {
+   "file": "desktop_research.png",
+   "route": "research",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "研究",
+   "text_len": 10736,
+   "tables": 4,
+   "thead": [
+    "代码",
+    "名称",
+    "风格",
+    "通过",
+    "差在哪",
+    "1年年化",
+    "Sharpe",
+    "Calmar",
+    "1年回撤",
+    "日胜率"
+   ],
+   "first_row": [
+    "010053",
+    "安信聚利增强债券B",
+    "二级债基（增强）",
+    "10/11",
+    "strict_overlay",
+    "7.44%",
+    "0.96",
+    "2.69",
+    "2.00%",
+    "54.4%"
+   ],
+   "table_top": 468,
+   "first_row_top": 503,
+   "empty_state": false,
+   "scroll_h": 2837,
+   "label": "研究"
+  },
+  {
+   "file": "desktop_watchlist.png",
+   "route": "watchlist",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "收藏",
+   "text_len": 403,
+   "tables": 1,
+   "thead": [
+    "代码",
+    "名称",
+    "风格",
+    "加入时间",
+    "1年年化i",
+    "夏普i",
+    "1年回撤i",
+    "日胜率i",
+    "家族规模(亿)i",
+    "当日申购",
+    "操作"
+   ],
+   "first_row": [
+    "004401",
+    "金信民兴债券C",
+    "利率债",
+    "2026-10-31 21:44",
+    "-12.52%",
+    "-2.36",
+    "16.09%",
+    "69.8%",
+    "64.22",
+    "可申购",
+    "移除"
+   ],
+   "table_top": 256,
+   "first_row_top": 292,
+   "empty_state": false,
+   "scroll_h": 900,
+   "label": "自选"
+  },
+  {
+   "file": "desktop_compare.png",
+   "route": "compare",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "基金对比",
+   "text_len": 77,
+   "tables": 0,
+   "thead": [],
+   "first_row": [],
+   "table_top": null,
+   "first_row_top": null,
+   "empty_state": false,
+   "scroll_h": 900,
+   "label": "对比"
+  },
+  {
+   "file": "desktop_locked.png",
+   "route": "locked",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "持有期受限",
+   "text_len": 2171,
+   "tables": 1,
+   "thead": [
+    "#",
+    "代码",
+    "名称",
+    "风格",
+    "受限类型i",
+    "持有期i",
+    "开放状态",
+    "近1周i",
+    "近1月i",
+    "近3月i",
+    "近6月i",
+    "年化i",
+    "夏普i",
+    "回撤i",
+    "胜率i",
+    "规模(亿)i"
+   ],
+   "first_row": [
+    "1",
+    "006004",
+    "工银添祥一年定开债券",
+    "信用债",
+    "定期开放",
+    "365 天",
+    "开放期 11-30 起",
+    "+0.35%",
+    "+0.16%",
+    "+1.07%",
+    "+1.77%",
+    "+3.98%",
+    "3.55",
+    "0.55%",
+    "71.5%",
+    "20.57"
+   ],
+   "table_top": 606,
+   "first_row_top": 638,
+   "empty_state": false,
+   "scroll_h": 1389,
+   "label": "持有期"
+  },
+  {
+   "file": "desktop_forward.png",
+   "route": "forward",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "前瞻验证",
+   "text_len": 11047,
+   "tables": 3,
+   "thead": [
+    "cohort",
+    "决策日",
+    "来源",
+    "正式",
+    "同风格对照",
+    "风险对照",
+    "观察期(天)",
+    "观测状态"
+   ],
+   "first_row": [
+    "20261211T073802-s…",
+    "2026-12-10",
+    "live",
+    "44",
+    "2,061",
+    "122",
+    "30 / 90 / 180 / 365",
+    "not_ready 8,420"
+   ],
+   "table_top": 382,
+   "first_row_top": 418,
+   "empty_state": false,
+   "scroll_h": 2622,
+   "label": "前瞻"
+  },
+  {
+   "file": "desktop_report.png",
+   "route": "report",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "发布报告",
+   "text_len": 8020,
+   "tables": 6,
+   "thead": [
+    "排名",
+    "代码",
+    "名称",
+    "1 年年化",
+    "持有成本",
+    "净费后"
+   ],
+   "first_row": [
+    "1",
+    "472007",
+    "汇添富利率债",
+    "2.91%",
+    "0.31%",
+    "2.85%"
+   ],
+   "table_top": 951,
+   "first_row_top": 986,
+   "empty_state": false,
+   "scroll_h": 4469,
+   "label": "报告"
+  },
+  {
+   "file": "desktop_diagnostics.png",
+   "route": "diagnostics",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "诊断",
+   "text_len": 456,
+   "tables": 0,
+   "thead": [],
+   "first_row": [],
+   "table_top": null,
+   "first_row_top": null,
+   "empty_state": false,
+   "scroll_h": 900,
+   "label": "诊断"
+  },
+  {
+   "file": "desktop_quality.png",
+   "route": "quality",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "数据质量",
+   "text_len": 3076,
+   "tables": 6,
+   "thead": [
+    "口径",
+    "日期",
+    "字段来源",
+    "说明"
+   ],
+   "first_row": [
+    "已发布净值日发布冻结",
+    "2026-12-10",
+    "publication.nav_as_of",
+    "口径基准：与其他口径冲突时以这一行为准"
+   ],
+   "table_top": 450,
+   "first_row_top": 485,
+   "empty_state": false,
+   "scroll_h": 2998,
+   "label": "质量"
+  },
+  {
+   "file": "desktop_alerts.png",
+   "route": "alerts",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "产品告警",
+   "text_len": 1273,
+   "tables": 2,
+   "thead": [
+    "级别",
+    "基金",
+    "所在榜单",
+    "类型",
+    "说明"
+   ],
+   "first_row": [
+    "中",
+    "博时臻选纯债债券A003566",
+    "核心精选 50 收益精选 10 稳健榜",
+    "规模缩水",
+    "规模同比 -49.2% 低于 -30%"
+   ],
+   "table_top": 432,
+   "first_row_top": 467,
+   "empty_state": false,
+   "scroll_h": 1392,
+   "label": "告警"
+  },
+  {
+   "file": "desktop_api-health.png",
+   "route": "api-health",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "API 健康",
+   "text_len": 6559,
+   "tables": 1,
+   "thead": [
+    "接口",
+    "角色",
+    "主接口地址",
+    "调用",
+    "成功率",
+    "p50 ms",
+    "p95 ms",
+    "慢请求",
+    "最近成功",
+    "新鲜度",
+    "健康度",
+    "状态"
+   ],
+   "first_row": [
+    "东财 · 基金名录key: em_directo",
+    "主链路",
+    "https://fund.eastmoney.c",
+    "5",
+    "100.00%",
+    "294",
+    "403",
+    "0.00%",
+    "2026-12-10 08:00",
+    "过期",
+    "91.6",
+    "降级"
+   ],
+   "table_top": 432,
+   "first_row_top": 468,
+   "empty_state": false,
+   "scroll_h": 3456,
+   "label": "API健康"
+  },
+  {
+   "file": "desktop_runs.png",
+   "route": "runs",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "运行状态",
+   "text_len": 4136,
+   "tables": 3,
+   "thead": [
+    "run_id",
+    "模式",
+    "状态",
+    "结束方式",
+    "开始",
+    "结束"
+   ],
+   "first_row": [
+    "20261211T102818-lifecycl",
+    "lifecycle-sync",
+    "僵尸回收",
+    "看门狗回收（心跳停止）",
+    "2026-12-11T10:28:18+08:0",
+    "2026-12-11T10:48:07+08:0"
+   ],
+   "table_top": 464,
+   "first_row_top": 499,
+   "empty_state": false,
+   "scroll_h": 1633,
+   "label": "运行"
+  },
+  {
+   "file": "desktop_database.png",
+   "route": "database",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "数据库与存储",
+   "text_len": 561,
+   "tables": 1,
+   "thead": [
+    "部分",
+    "占用（容器内）",
+    "说明"
+   ],
+   "first_row": [
+    "数据库文件",
+    "8.12 GB",
+    "含 WAL 160.97 KB"
+   ],
+   "table_top": 436,
+   "first_row_top": 472,
+   "empty_state": false,
+   "scroll_h": 900,
+   "label": "数据库"
+  },
+  {
+   "file": "journey_board_bond_stable.png",
+   "route": "rankings",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "榜单",
+   "text_len": 3603,
+   "tables": 1,
+   "thead": [
+    "#",
+    "比",
+    "",
+    "代码",
+    "名称",
+    "净值日期i",
+    "指标日",
+    "日涨跌i",
+    "正式分i",
+    "排序分i",
+    "长期分i",
+    "风格",
+    "近1周收益i",
+    "近1月收益i",
+    "近3月收益i",
+    "近6月收益i"
+   ],
+   "first_row": [
+    "1",
+    "",
+    "☆",
+    "472007",
+    "汇添富利率债",
+    "12-10",
+    "12-10",
+    "+0.07%",
+    "78.12",
+    "84.97",
+    "77.03",
+    "信用债",
+    "+0.22%",
+    "+0.53%",
+    "+1.26%",
+    "+1.76%"
+   ],
+   "table_top": 440,
+   "first_row_top": 476,
+   "empty_state": false,
+   "scroll_h": 1252,
+   "board": "bond_stable"
+  },
+  {
+   "file": "journey_board_bond_enhanced.png",
+   "route": "rankings",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "榜单",
+   "text_len": 1666,
+   "tables": 1,
+   "thead": [
+    "#",
+    "比",
+    "",
+    "代码",
+    "名称",
+    "净值日期i",
+    "指标日",
+    "日涨跌i",
+    "正式分i",
+    "排序分i",
+    "长期分i",
+    "风格",
+    "近1周收益i",
+    "近1月收益i",
+    "近3月收益i",
+    "近6月收益i"
+   ],
+   "first_row": [
+    "1",
+    "",
+    "☆",
+    "006207",
+    "泰康裕泰债券A",
+    "12-10",
+    "12-10",
+    "+0.06%",
+    "93.00",
+    "89.31",
+    "88.09",
+    "二级债基（增强）",
+    "+0.19%",
+    "+0.32%",
+    "+1.28%",
+    "+2.15%"
+   ],
+   "table_top": 440,
+   "first_row_top": 476,
+   "empty_state": false,
+   "scroll_h": 1143,
+   "board": "bond_enhanced"
+  },
+  {
+   "file": "journey_board_bond_long.png",
+   "route": "rankings",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "榜单",
+   "text_len": 2619,
+   "tables": 1,
+   "thead": [
+    "#",
+    "比",
+    "",
+    "代码",
+    "名称",
+    "净值日期i",
+    "指标日",
+    "日涨跌i",
+    "正式分i",
+    "排序分i",
+    "长期分i",
+    "风格",
+    "近1周收益i",
+    "近1月收益i",
+    "近3月收益i",
+    "近6月收益i"
+   ],
+   "first_row": [
+    "1",
+    "",
+    "☆",
+    "011961",
+    "易方达稳鑫30天滚动持有短债A",
+    "12-10",
+    "12-10",
+    "+0.01%",
+    "79.39",
+    "82.76",
+    "82.99",
+    "中短债",
+    "+0.07%",
+    "+0.08%",
+    "+0.45%",
+    "+0.88%"
+   ],
+   "table_top": 440,
+   "first_row_top": 476,
+   "empty_state": false,
+   "scroll_h": 1252,
+   "board": "bond_long"
+  },
+  {
+   "file": "journey_board_bond_core.png",
+   "route": "rankings",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "榜单",
+   "text_len": 4658,
+   "tables": 1,
+   "thead": [
+    "#",
+    "比",
+    "",
+    "代码",
+    "名称",
+    "净值日期i",
+    "指标日",
+    "日涨跌i",
+    "正式分i",
+    "排序分i",
+    "长期分i",
+    "风格",
+    "近1周收益i",
+    "近1月收益i",
+    "近3月收益i",
+    "近6月收益i"
+   ],
+   "first_row": [
+    "1",
+    "",
+    "☆",
+    "013492",
+    "景顺长城30天滚动持有短债A",
+    "12-10",
+    "12-10",
+    "-0.01%",
+    "83.72",
+    "84.39",
+    "81.75",
+    "中短债",
+    "+0.05%",
+    "+0.15%",
+    "+0.55%",
+    "+1.04%"
+   ],
+   "table_top": 440,
+   "first_row_top": 476,
+   "empty_state": false,
+   "scroll_h": 1252,
+   "board": "bond_core"
+  },
+  {
+   "file": "journey_board_bond_core10.png",
+   "route": "rankings",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "榜单",
+   "text_len": 1670,
+   "tables": 1,
+   "thead": [
+    "#",
+    "比",
+    "",
+    "代码",
+    "名称",
+    "净值日期i",
+    "指标日",
+    "日涨跌i",
+    "正式分i",
+    "排序分i",
+    "长期分i",
+    "风格",
+    "近1周收益i",
+    "近1月收益i",
+    "近3月收益i",
+    "近6月收益i"
+   ],
+   "first_row": [
+    "1",
+    "",
+    "☆",
+    "013492",
+    "景顺长城30天滚动持有短债A",
+    "12-10",
+    "12-10",
+    "-0.01%",
+    "83.72",
+    "84.39",
+    "81.75",
+    "中短债",
+    "+0.05%",
+    "+0.15%",
+    "+0.55%",
+    "+1.04%"
+   ],
+   "table_top": 440,
+   "first_row_top": 476,
+   "empty_state": false,
+   "scroll_h": 1103,
+   "board": "bond_core10"
+  },
+  {
+   "file": "journey_board_bond_rookie.png",
+   "route": "rankings",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "榜单",
+   "text_len": 3565,
+   "tables": 1,
+   "thead": [
+    "#",
+    "比",
+    "",
+    "代码",
+    "名称",
+    "净值日期i",
+    "指标日",
+    "日涨跌i",
+    "正式分i",
+    "排序分i",
+    "长期分i",
+    "风格",
+    "近1周收益i",
+    "近1月收益i",
+    "近3月收益i",
+    "近6月收益i"
+   ],
+   "first_row": [
+    "1",
+    "",
+    "☆",
+    "020807",
+    "泰康悦享60天持有期债券A",
+    "12-10",
+    "12-10",
+    "+0.02%",
+    "38.23",
+    "37.62",
+    "0.00",
+    "纯债（综合）",
+    "+0.08%",
+    "+0.23%",
+    "+0.61%",
+    "+1.52%"
+   ],
+   "table_top": 440,
+   "first_row_top": 476,
+   "empty_state": false,
+   "scroll_h": 1252,
+   "board": "bond_rookie"
+  },
+  {
+   "file": "journey_board_bond_watch.png",
+   "route": "rankings",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "榜单",
+   "text_len": 5420,
+   "tables": 1,
+   "thead": [
+    "#",
+    "比",
+    "",
+    "代码",
+    "名称",
+    "净值日期i",
+    "指标日",
+    "日涨跌i",
+    "正式分i",
+    "排序分i",
+    "长期分i",
+    "风格",
+    "近1周收益i",
+    "近1月收益i",
+    "近3月收益i",
+    "近6月收益i"
+   ],
+   "first_row": [
+    "1",
+    "",
+    "☆",
+    "013265",
+    "鹏扬淳熙一年定开债发起式",
+    "12-10",
+    "12-10",
+    "+0.11%",
+    "93.70",
+    "93.63",
+    "89.68",
+    "可转债",
+    "+0.43%",
+    "+0.36%",
+    "+1.37%",
+    "+2.09%"
+   ],
+   "table_top": 440,
+   "first_row_top": 476,
+   "empty_state": false,
+   "scroll_h": 1252,
+   "board": "bond_watch"
+  },
+  {
+   "file": "journey_board_bond_locked.png",
+   "route": "rankings",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "榜单",
+   "text_len": 2084,
+   "tables": 1,
+   "thead": [
+    "#",
+    "比",
+    "",
+    "代码",
+    "名称",
+    "净值日期i",
+    "指标日",
+    "日涨跌i",
+    "正式分i",
+    "排序分i",
+    "长期分i",
+    "风格",
+    "近1周收益i",
+    "近1月收益i",
+    "近3月收益i",
+    "近6月收益i"
+   ],
+   "first_row": [
+    "1",
+    "",
+    "☆",
+    "006004",
+    "工银添祥一年定开债券",
+    "12-10",
+    "12-10",
+    "+0.07%",
+    "85.76",
+    "81.06",
+    "81.88",
+    "信用债",
+    "+0.35%",
+    "+0.16%",
+    "+1.07%",
+    "+1.77%"
+   ],
+   "table_top": 440,
+   "first_row_top": 476,
+   "empty_state": false,
+   "scroll_h": 1252,
+   "board": "bond_locked"
+  },
+  {
+   "file": "journey_board_bond_enhanced_watch.png",
+   "route": "rankings",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "榜单",
+   "text_len": 3094,
+   "tables": 1,
+   "thead": [
+    "代码",
+    "名称",
+    "风格",
+    "通过",
+    "差在哪",
+    "1年年化",
+    "Sharpe",
+    "Calmar",
+    "1年回撤",
+    "日胜率"
+   ],
+   "first_row": [
+    "010053",
+    "安信聚利增强债券B",
+    "二级债基（增强）",
+    "10/11",
+    "strict_overlay",
+    "7.44%",
+    "0.96",
+    "2.69",
+    "2.00%",
+    "54.4%"
+   ],
+   "table_top": 473,
+   "first_row_top": 509,
+   "empty_state": false,
+   "scroll_h": 1218,
+   "board": "bond_enhanced_watch"
+  },
+  {
+   "file": "journey_rankings_all_columns.png",
+   "route": "rankings",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "榜单",
+   "text_len": 3094,
+   "tables": 1,
+   "thead": [
+    "代码",
+    "名称",
+    "风格",
+    "通过",
+    "差在哪",
+    "1年年化",
+    "Sharpe",
+    "Calmar",
+    "1年回撤",
+    "日胜率"
+   ],
+   "first_row": [
+    "010053",
+    "安信聚利增强债券B",
+    "二级债基（增强）",
+    "10/11",
+    "strict_overlay",
+    "7.44%",
+    "0.96",
+    "2.69",
+    "2.00%",
+    "54.4%"
+   ],
+   "table_top": 473,
+   "first_row_top": 509,
+   "empty_state": false,
+   "scroll_h": 1218,
+   "toggle": "all"
+  },
+  {
+   "file": "journey_fund_472007_overview.png",
+   "route": "fund/472007",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "汇添富利率债 472007",
+   "text_len": 1355,
+   "tables": 1,
+   "thead": [
+    "窗口",
+    "年化（365 天外推）i",
+    "最大回撤i",
+    "夏普i",
+    "观测i"
+   ],
+   "first_row": [
+    "近 1 周",
+    "+12.16%",
+    "0.00%",
+    "5.00*",
+    "5"
+   ],
+   "table_top": 698,
+   "first_row_top": 734,
+   "empty_state": false,
+   "scroll_h": 1900,
+   "tab": 0
+  },
+  {
+   "file": "journey_fund_tab_1.png",
+   "route": "fund/472007",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "汇添富利率债 472007",
+   "text_len": 3574,
+   "tables": 5,
+   "thead": [
+    "分组",
+    "项目",
+    "上轮门槛",
+    "本轮门槛",
+    "门槛变化",
+    "我的数值",
+    "结果"
+   ],
+   "first_row": [
+    "动态分位门槛",
+    "1 年年化",
+    "2.39%",
+    "2.41%",
+    "+0.027 pp",
+    "2.91%",
+    "通过"
+   ],
+   "table_top": 1608,
+   "first_row_top": 1644,
+   "empty_state": false,
+   "scroll_h": 4007,
+   "tab": 1,
+   "label": "决策"
+  },
+  {
+   "file": "journey_fund_tab_2.png",
+   "route": "fund/472007",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "汇添富利率债 472007",
+   "text_len": 10727,
+   "tables": 3,
+   "thead": [
+    "区间",
+    "区间累计（未年化）i",
+    "年化（365 天外推）i",
+    "波动率i",
+    "最大回撤i",
+    "日胜率i",
+    "非负日占比i"
+   ],
+   "first_row": [
+    "近 1 周",
+    "+0.22%",
+    "+12.16%",
+    "0.37%",
+    "0.00%",
+    "100.0%",
+    "100.0%"
+   ],
+   "table_top": 698,
+   "first_row_top": 734,
+   "empty_state": false,
+   "scroll_h": 3289,
+   "tab": 2,
+   "label": "业绩与净值"
+  },
+  {
+   "file": "journey_fund_tab_3.png",
+   "route": "fund/472007",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "汇添富利率债 472007",
+   "text_len": 2177,
+   "tables": 1,
+   "thead": [
+    "窗口",
+    "区间累计（未年化）i",
+    "年化（365 天外推）i",
+    "波动率i",
+    "最大回撤i",
+    "夏普i",
+    "索提诺i",
+    "卡玛i",
+    "日胜率i",
+    "非负日占比i",
+    "观测i"
+   ],
+   "first_row": [
+    "近 1 周",
+    "+0.22%",
+    "+12.16%",
+    "0.37%",
+    "0.00%",
+    "5.00*",
+    "—",
+    "—",
+    "100.0%",
+    "100.0%",
+    "5 / 4"
+   ],
+   "table_top": 698,
+   "first_row_top": 734,
+   "empty_state": false,
+   "scroll_h": 2305,
+   "tab": 3,
+   "label": "风险与因子"
+  },
+  {
+   "file": "journey_fund_tab_4.png",
+   "route": "fund/472007",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "汇添富利率债 472007",
+   "text_len": 3029,
+   "tables": 4,
+   "thead": [
+    "债券代码",
+    "名称",
+    "类别",
+    "占净值",
+    "市值(万元)",
+    "报告期"
+   ],
+   "first_row": [
+    "170411",
+    "17农发11",
+    "利率债",
+    "52.64%",
+    "6,019.8",
+    "2020Q2"
+   ],
+   "table_top": 912,
+   "first_row_top": 948,
+   "empty_state": false,
+   "scroll_h": 2791,
+   "tab": 4,
+   "label": "持仓与费用"
+  },
+  {
+   "file": "journey_fund_tab_5.png",
+   "route": "fund/472007",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "汇添富利率债 472007",
+   "text_len": 1635,
+   "tables": 2,
+   "thead": [
+    "姓名",
+    "角色",
+    "职业年限",
+    "任期收益",
+    "东财评分",
+    "星级"
+   ],
+   "first_row": [
+    "李伟",
+    "主理",
+    "7.5 年",
+    "12.05%",
+    "84.0",
+    "5"
+   ],
+   "table_top": 693,
+   "first_row_top": 729,
+   "empty_state": false,
+   "scroll_h": 2107,
+   "tab": 5,
+   "label": "经理与档案"
+  },
+  {
+   "file": "journey_search_472007.png",
+   "route": "overview",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "全市场债券基金，先看横截面再看个体",
+   "text_len": 3831,
+   "tables": 5,
+   "thead": [
+    "数据集",
+    "口径",
+    "as_of",
+    "落库时间",
+    "冻结值",
+    "状态",
+    "滞后天数"
+   ],
+   "first_row": [
+    "净值",
+    "全库 fund_nav_daily（所有来源、所",
+    "2026-12-10",
+    "—",
+    "2026-12-10",
+    "current",
+    "1"
+   ],
+   "table_top": 260,
+   "first_row_top": 292,
+   "empty_state": false,
+   "scroll_h": 3169,
+   "search": "472007"
+  },
+  {
+   "file": "journey_nav_more_desktop.png",
+   "route": "overview",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "全市场债券基金，先看横截面再看个体",
+   "text_len": 3831,
+   "tables": 5,
+   "thead": [
+    "数据集",
+    "口径",
+    "as_of",
+    "落库时间",
+    "冻结值",
+    "状态",
+    "滞后天数"
+   ],
+   "first_row": [
+    "净值",
+    "全库 fund_nav_daily（所有来源、所",
+    "2026-12-10",
+    "—",
+    "2026-12-10",
+    "current",
+    "1"
+   ],
+   "table_top": 260,
+   "first_row_top": 292,
+   "empty_state": false,
+   "scroll_h": 3169,
+   "nav_more": true
+  },
+  {
+   "file": "mobile_overview.png",
+   "route": "overview",
+   "viewport": [
+    390,
+    844
+   ],
+   "h1": "全市场债券基金，先看横截面再看个体",
+   "text_len": 3831,
+   "tables": 5,
+   "thead": [
+    "数据集",
+    "口径",
+    "as_of",
+    "落库时间",
+    "冻结值",
+    "状态",
+    "滞后天数"
+   ],
+   "first_row": [
+    "净值",
+    "全库 fund_nav_daily（所有来源、所",
+    "2026-12-10",
+    "—",
+    "2026-12-10",
+    "current",
+    "1"
+   ],
+   "table_top": 277,
+   "first_row_top": 308,
+   "empty_state": false,
+   "scroll_h": 5935,
+   "label": "概览"
+  },
+  {
+   "file": "mobile_rankings.png",
+   "route": "rankings",
+   "viewport": [
+    390,
+    844
+   ],
+   "h1": "榜单",
+   "text_len": 2961,
+   "tables": 1,
+   "thead": [
+    "代码",
+    "名称",
+    "风格",
+    "通过",
+    "差在哪",
+    "1年年化",
+    "Sharpe",
+    "Calmar",
+    "1年回撤",
+    "日胜率"
+   ],
+   "first_row": [
+    "010053",
+    "安信聚利增强债券B",
+    "二级债基（增强）",
+    "10/11",
+    "strict_overlay",
+    "7.44%",
+    "0.96",
+    "2.69",
+    "2.00%",
+    "54.4%"
+   ],
+   "table_top": 434,
+   "first_row_top": 463,
+   "empty_state": false,
+   "scroll_h": 4111,
+   "label": "榜单"
+  },
+  {
+   "file": "mobile_fund_472007.png",
+   "route": "fund/472007",
+   "viewport": [
+    390,
+    844
+   ],
+   "h1": "汇添富利率债 472007",
+   "text_len": 1355,
+   "tables": 1,
+   "thead": [
+    "窗口",
+    "年化（365 天外推）i",
+    "最大回撤i",
+    "夏普i",
+    "观测i"
+   ],
+   "first_row": [
+    "近 1 周",
+    "+12.16%",
+    "0.00%",
+    "5.00*",
+    "5"
+   ],
+   "table_top": 910,
+   "first_row_top": 946,
+   "empty_state": false,
+   "scroll_h": 2707,
+   "label": "基金详情"
+  },
+  {
+   "file": "mobile_quality.png",
+   "route": "quality",
+   "viewport": [
+    390,
+    844
+   ],
+   "h1": "数据质量",
+   "text_len": 3076,
+   "tables": 6,
+   "thead": [
+    "口径",
+    "日期",
+    "字段来源",
+    "说明"
+   ],
+   "first_row": [
+    "已发布净值日发布冻结",
+    "2026-12-10",
+    "publication.nav_as_of",
+    "口径基准：与其他口径冲突时以这一行为准"
+   ],
+   "table_top": 847,
+   "first_row_top": 882,
+   "empty_state": false,
+   "scroll_h": 4098,
+   "label": "质量"
+  },
+  {
+   "file": "mobile_nav_more.png",
+   "route": "overview",
+   "viewport": [
+    390,
+    844
+   ],
+   "h1": "数据质量",
+   "text_len": 3076,
+   "tables": 6,
+   "thead": [
+    "口径",
+    "日期",
+    "字段来源",
+    "说明"
+   ],
+   "first_row": [
+    "已发布净值日发布冻结",
+    "2026-12-10",
+    "publication.nav_as_of",
+    "口径基准：与其他口径冲突时以这一行为准"
+   ],
+   "table_top": 847,
+   "first_row_top": 882,
+   "empty_state": false,
+   "scroll_h": 4098,
+   "nav_more": true
+  }
+ ],
+ "errors": [],
+ "title": "",
+ "boards": [
+  "bond_stable",
+  "bond_enhanced",
+  "bond_long",
+  "bond_core",
+  "bond_core10",
+  "bond_rookie",
+  "bond_watch",
+  "bond_locked",
+  "bond_enhanced_watch"
+ ],
+ "board_shots": [
+  "journey_board_bond_stable.png",
+  "journey_board_bond_enhanced.png",
+  "journey_board_bond_long.png",
+  "journey_board_bond_core.png",
+  "journey_board_bond_core10.png",
+  "journey_board_bond_rookie.png",
+  "journey_board_bond_watch.png",
+  "journey_board_bond_locked.png",
+  "journey_board_bond_enhanced_watch.png"
+ ],
+ "fund_tabs": [
+  "概览",
+  "决策",
+  "业绩与净值",
+  "风险与因子",
+  "持仓与费用",
+  "经理与档案"
+ ],
+ "search_present": true,
+ "mobile_nav_overlap": {
+  "n": 15,
+  "overlaps": []
+ },
+ "ok": true
+}

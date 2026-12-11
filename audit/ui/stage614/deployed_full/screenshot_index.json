@@ -1,0 +1,615 @@
+{
+ "base": "http://127.0.0.1:8091/",
+ "captured_at": "2026-12-11T13:28:29.490Z",
+ "count": 38,
+ "shots": [
+  {
+   "file": "desktop_overview.png",
+   "route": "overview",
+   "label": "概览",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "全市场债券基金，先看横截面再看个体",
+   "tables": 5,
+   "text_len": 3831,
+   "first_row_top": 292,
+   "extra": {},
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "desktop_rankings.png",
+   "route": "rankings",
+   "label": "榜单",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "榜单",
+   "tables": 1,
+   "text_len": 3603,
+   "first_row_top": 476,
+   "extra": {},
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "desktop_tracker.png",
+   "route": "tracker",
+   "label": "跟踪",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "跟踪榜",
+   "tables": 1,
+   "text_len": 4014,
+   "first_row_top": 410,
+   "extra": {},
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "desktop_research.png",
+   "route": "research",
+   "label": "研究",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "研究",
+   "tables": 4,
+   "text_len": 10736,
+   "first_row_top": 503,
+   "extra": {},
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "desktop_watchlist.png",
+   "route": "watchlist",
+   "label": "自选",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "收藏",
+   "tables": 1,
+   "text_len": 403,
+   "first_row_top": 292,
+   "extra": {},
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "desktop_compare.png",
+   "route": "compare",
+   "label": "对比",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "基金对比",
+   "tables": 0,
+   "text_len": 77,
+   "first_row_top": null,
+   "extra": {},
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "desktop_locked.png",
+   "route": "locked",
+   "label": "持有期",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "持有期受限",
+   "tables": 1,
+   "text_len": 2171,
+   "first_row_top": 638,
+   "extra": {},
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "desktop_forward.png",
+   "route": "forward",
+   "label": "前瞻",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "前瞻验证",
+   "tables": 3,
+   "text_len": 11047,
+   "first_row_top": 418,
+   "extra": {},
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "desktop_report.png",
+   "route": "report",
+   "label": "报告",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "发布报告",
+   "tables": 6,
+   "text_len": 8020,
+   "first_row_top": 986,
+   "extra": {},
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "desktop_diagnostics.png",
+   "route": "diagnostics",
+   "label": "诊断",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "诊断",
+   "tables": 0,
+   "text_len": 456,
+   "first_row_top": null,
+   "extra": {},
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "desktop_quality.png",
+   "route": "quality",
+   "label": "质量",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "数据质量",
+   "tables": 6,
+   "text_len": 3076,
+   "first_row_top": 485,
+   "extra": {},
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "desktop_alerts.png",
+   "route": "alerts",
+   "label": "告警",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "产品告警",
+   "tables": 2,
+   "text_len": 1273,
+   "first_row_top": 467,
+   "extra": {},
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "desktop_api-health.png",
+   "route": "api-health",
+   "label": "API健康",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "API 健康",
+   "tables": 1,
+   "text_len": 6559,
+   "first_row_top": 468,
+   "extra": {},
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "desktop_runs.png",
+   "route": "runs",
+   "label": "运行",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "运行状态",
+   "tables": 3,
+   "text_len": 4136,
+   "first_row_top": 499,
+   "extra": {},
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "desktop_database.png",
+   "route": "database",
+   "label": "数据库",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "数据库与存储",
+   "tables": 1,
+   "text_len": 561,
+   "first_row_top": 472,
+   "extra": {},
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "journey_board_bond_stable.png",
+   "route": "rankings",
+   "label": "榜单",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "榜单",
+   "tables": 1,
+   "text_len": 3603,
+   "first_row_top": 476,
+   "extra": {
+    "board": "bond_stable"
+   },
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "journey_board_bond_enhanced.png",
+   "route": "rankings",
+   "label": "榜单",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "榜单",
+   "tables": 1,
+   "text_len": 1666,
+   "first_row_top": 476,
+   "extra": {
+    "board": "bond_enhanced"
+   },
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "journey_board_bond_long.png",
+   "route": "rankings",
+   "label": "榜单",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "榜单",
+   "tables": 1,
+   "text_len": 2619,
+   "first_row_top": 476,
+   "extra": {
+    "board": "bond_long"
+   },
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "journey_board_bond_core.png",
+   "route": "rankings",
+   "label": "榜单",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "榜单",
+   "tables": 1,
+   "text_len": 4658,
+   "first_row_top": 476,
+   "extra": {
+    "board": "bond_core"
+   },
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "journey_board_bond_core10.png",
+   "route": "rankings",
+   "label": "榜单",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "榜单",
+   "tables": 1,
+   "text_len": 1670,
+   "first_row_top": 476,
+   "extra": {
+    "board": "bond_core10"
+   },
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "journey_board_bond_rookie.png",
+   "route": "rankings",
+   "label": "榜单",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "榜单",
+   "tables": 1,
+   "text_len": 3565,
+   "first_row_top": 476,
+   "extra": {
+    "board": "bond_rookie"
+   },
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "journey_board_bond_watch.png",
+   "route": "rankings",
+   "label": "榜单",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "榜单",
+   "tables": 1,
+   "text_len": 5420,
+   "first_row_top": 476,
+   "extra": {
+    "board": "bond_watch"
+   },
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "journey_board_bond_locked.png",
+   "route": "rankings",
+   "label": "榜单",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "榜单",
+   "tables": 1,
+   "text_len": 2084,
+   "first_row_top": 476,
+   "extra": {
+    "board": "bond_locked"
+   },
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "journey_board_bond_enhanced_watch.png",
+   "route": "rankings",
+   "label": "榜单",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "榜单",
+   "tables": 1,
+   "text_len": 3094,
+   "first_row_top": 509,
+   "extra": {
+    "board": "bond_enhanced_watch"
+   },
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "journey_rankings_all_columns.png",
+   "route": "rankings",
+   "label": "榜单",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "榜单",
+   "tables": 1,
+   "text_len": 3094,
+   "first_row_top": 509,
+   "extra": {
+    "toggle": "all"
+   },
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "journey_fund_472007_overview.png",
+   "route": "fund/472007",
+   "label": null,
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "汇添富利率债 472007",
+   "tables": 1,
+   "text_len": 1355,
+   "first_row_top": 734,
+   "extra": {
+    "tab": 0
+   },
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "journey_fund_tab_1.png",
+   "route": "fund/472007",
+   "label": "决策",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "汇添富利率债 472007",
+   "tables": 5,
+   "text_len": 3574,
+   "first_row_top": 1644,
+   "extra": {
+    "tab": 1
+   },
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "journey_fund_tab_2.png",
+   "route": "fund/472007",
+   "label": "业绩与净值",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "汇添富利率债 472007",
+   "tables": 3,
+   "text_len": 10727,
+   "first_row_top": 734,
+   "extra": {
+    "tab": 2
+   },
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "journey_fund_tab_3.png",
+   "route": "fund/472007",
+   "label": "风险与因子",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "汇添富利率债 472007",
+   "tables": 1,
+   "text_len": 2177,
+   "first_row_top": 734,
+   "extra": {
+    "tab": 3
+   },
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "journey_fund_tab_4.png",
+   "route": "fund/472007",
+   "label": "持仓与费用",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "汇添富利率债 472007",
+   "tables": 4,
+   "text_len": 3029,
+   "first_row_top": 948,
+   "extra": {
+    "tab": 4
+   },
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "journey_fund_tab_5.png",
+   "route": "fund/472007",
+   "label": "经理与档案",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "汇添富利率债 472007",
+   "tables": 2,
+   "text_len": 1635,
+   "first_row_top": 729,
+   "extra": {
+    "tab": 5
+   },
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "journey_search_472007.png",
+   "route": "overview",
+   "label": "概览",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "全市场债券基金，先看横截面再看个体",
+   "tables": 5,
+   "text_len": 3831,
+   "first_row_top": 292,
+   "extra": {
+    "search": "472007"
+   },
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "journey_nav_more_desktop.png",
+   "route": "overview",
+   "label": "概览",
+   "viewport": [
+    1440,
+    900
+   ],
+   "h1": "全市场债券基金，先看横截面再看个体",
+   "tables": 5,
+   "text_len": 3831,
+   "first_row_top": 292,
+   "extra": {
+    "nav_more": true
+   },
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "mobile_overview.png",
+   "route": "overview",
+   "label": "概览",
+   "viewport": [
+    390,
+    844
+   ],
+   "h1": "全市场债券基金，先看横截面再看个体",
+   "tables": 5,
+   "text_len": 3831,
+   "first_row_top": 308,
+   "extra": {},
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "mobile_rankings.png",
+   "route": "rankings",
+   "label": "榜单",
+   "viewport": [
+    390,
+    844
+   ],
+   "h1": "榜单",
+   "tables": 1,
+   "text_len": 2961,
+   "first_row_top": 463,
+   "extra": {},
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "mobile_fund_472007.png",
+   "route": "fund/472007",
+   "label": "基金详情",
+   "viewport": [
+    390,
+    844
+   ],
+   "h1": "汇添富利率债 472007",
+   "tables": 1,
+   "text_len": 1355,
+   "first_row_top": 946,
+   "extra": {},
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "mobile_quality.png",
+   "route": "quality",
+   "label": "质量",
+   "viewport": [
+    390,
+    844
+   ],
+   "h1": "数据质量",
+   "tables": 6,
+   "text_len": 3076,
+   "first_row_top": 882,
+   "extra": {},
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  },
+  {
+   "file": "mobile_nav_more.png",
+   "route": "overview",
+   "label": "概览",
+   "viewport": [
+    390,
+    844
+   ],
+   "h1": "数据质量",
+   "tables": 6,
+   "text_len": 3076,
+   "first_row_top": 882,
+   "extra": {
+    "nav_more": true
+   },
+   "captured_at": "2026-12-11T13:28:29.490Z"
+  }
+ ]
+}

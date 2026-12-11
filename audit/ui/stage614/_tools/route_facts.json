@@ -1,0 +1,296 @@
+{
+ "captured_at": "2026-12-11T13:32:51.487Z",
+ "routes": [
+  {
+   "route": "overview",
+   "api": [
+    "/api/v1/healthz",
+    "/api/v1/meta/labels",
+    "/api/v1/meta/metrics",
+    "/api/v1/watchlist",
+    "/api/v1/overview",
+    "/api/v1/publications/current",
+    "/api/v1/market/summary",
+    "/api/v1/stats/storage",
+    "/api/v1/coverage/status",
+    "/api/v1/meta/datasets",
+    "/api/v1/rankings?board=bond_stable&limit=10"
+   ],
+   "links": [],
+   "buttons": [
+    "i",
+    "☆"
+   ],
+   "inputs": [
+    "checkbox"
+   ],
+   "h1": "全市场债券基金，先看横截面再看个体",
+   "tables": 5,
+   "text_len": 3872
+  },
+  {
+   "route": "rankings",
+   "api": [
+    "/api/v1/rankings?board=bond_stable&limit=50&offset=0&sort=rank&order=asc"
+   ],
+   "links": [],
+   "buttons": [
+    "区间累计",
+    "年化",
+    "筛选",
+    "全部字段",
+    "导出 CSV（全部字段）",
+    "i",
+    "☆",
+    "上一页",
+    "下一页"
+   ],
+   "inputs": [
+    "board-select",
+    "q",
+    "style",
+    "sort",
+    "dedupe",
+    "checkbox"
+   ],
+   "h1": "榜单",
+   "tables": 1,
+   "text_len": 3603
+  },
+  {
+   "route": "tracker",
+   "api": [
+    "/api/v1/tracker?limit=200"
+   ],
+   "links": [],
+   "buttons": [],
+   "inputs": [
+    "trk-exited"
+   ],
+   "h1": "跟踪榜",
+   "tables": 1,
+   "text_len": 4015
+  },
+  {
+   "route": "research",
+   "api": [
+    "/api/v1/research/enhanced_shadow?window=1095&limit=80",
+    "/api/v1/research/enhanced_watch?limit=108",
+    "/api/v1/research/shadow_rank?limit=40",
+    "/api/v1/shadow-forward/summary",
+    "/api/v1/overview"
+   ],
+   "links": [],
+   "buttons": [
+    "重新载入"
+   ],
+   "inputs": [
+    "shadow-win"
+   ],
+   "h1": "研究",
+   "tables": 4,
+   "text_len": 10736
+  },
+  {
+   "route": "watchlist",
+   "api": [
+    "/api/v1/watchlist"
+   ],
+   "links": [],
+   "buttons": [
+    "加入收藏",
+    "i",
+    "移除"
+   ],
+   "inputs": [
+    "watch-code",
+    "watch-note"
+   ],
+   "h1": "收藏",
+   "tables": 1,
+   "text_len": 403
+  },
+  {
+   "route": "compare",
+   "api": [],
+   "links": [],
+   "buttons": [
+    "对比"
+   ],
+   "inputs": [
+    "cmp-codes"
+   ],
+   "h1": "基金对比",
+   "tables": 0,
+   "text_len": 77
+  },
+  {
+   "route": "locked",
+   "api": [
+    "/api/v1/locked?limit=200&offset=0&sort=rank&order=asc"
+   ],
+   "links": [],
+   "buttons": [
+    "全部",
+    "91–180 天",
+    "181–365 天",
+    "366–730 天",
+    "731 天以上",
+    "区间收益",
+    "年化",
+    "导出 CSV",
+    "i",
+    "上一页",
+    "下一页"
+   ],
+   "inputs": [
+    "lockup"
+   ],
+   "h1": "持有期受限",
+   "tables": 1,
+   "text_len": 2159
+  },
+  {
+   "route": "forward",
+   "api": [
+    "/api/v1/forward/summary"
+   ],
+   "links": [],
+   "buttons": [],
+   "inputs": [],
+   "h1": "前瞻验证",
+   "tables": 3,
+   "text_len": 11047
+  },
+  {
+   "route": "report",
+   "api": [
+    "/api/v1/publications/current",
+    "/api/v1/publications/summary",
+    "/api/v1/publications/summary.md"
+   ],
+   "links": [],
+   "buttons": [
+    "债券型基金筛选报告 20261211T073802-screen-2e8975",
+    "长期质量与风险观察（ADR-083）",
+    "稳健榜前十的净费后收益（按榜单顺序）",
+    "质量观察清单（前 10 条）",
+    "可信度层",
+    "榜单规模",
+    "正式入选的风格分布",
+    "稳健榜前十",
+    "增强榜前十",
+    "同家族重复入榜"
+   ],
+   "inputs": [],
+   "h1": "发布报告",
+   "tables": 6,
+   "text_len": 8020
+  },
+  {
+   "route": "diagnostics",
+   "api": [
+    "/api/v1/diagnostics"
+   ],
+   "links": [],
+   "buttons": [],
+   "inputs": [],
+   "h1": "诊断",
+   "tables": 0,
+   "text_len": 456
+  },
+  {
+   "route": "quality",
+   "api": [
+    "/api/v1/quality?days=7",
+    "/api/v1/publications/current",
+    "/api/v1/survivorship?lookback_days=30&limit=20"
+   ],
+   "links": [],
+   "buttons": [
+    "7 天",
+    "30 天",
+    "90 天"
+   ],
+   "inputs": [],
+   "h1": "数据质量",
+   "tables": 6,
+   "text_len": 3076
+  },
+  {
+   "route": "alerts",
+   "api": [
+    "/api/v1/alerts"
+   ],
+   "links": [
+    "#/fund/003566",
+    "#/fund/015350",
+    "#/fund/040040",
+    "#/fund/020060",
+    "#/fund/005531",
+    "#/fund/016628",
+    "#/fund/008688",
+    "#/fund/013068",
+    "#/fund/472007",
+    "#/fund/008875",
+    "#/fund/009615",
+    "#/fund/019479"
+   ],
+   "buttons": [
+    "全部",
+    "收益精选 10",
+    "核心精选 50",
+    "稳健榜",
+    "增强榜",
+    "刷新"
+   ],
+   "inputs": [],
+   "h1": "产品告警",
+   "tables": 2,
+   "text_len": 1273
+  },
+  {
+   "route": "api-health",
+   "api": [
+    "/api/v1/api-health?days=7"
+   ],
+   "links": [],
+   "buttons": [
+    "1 天",
+    "7 天",
+    "30 天",
+    "刷新"
+   ],
+   "inputs": [],
+   "h1": "API 健康",
+   "tables": 1,
+   "text_len": 5730
+  },
+  {
+   "route": "runs",
+   "api": [
+    "/api/v1/runs?limit=30",
+    "/api/v1/operations/status"
+   ],
+   "links": [],
+   "buttons": [],
+   "inputs": [],
+   "h1": "运行状态",
+   "tables": 3,
+   "text_len": 4137
+  },
+  {
+   "route": "database",
+   "api": [
+    "/api/v1/stats/storage"
+   ],
+   "links": [],
+   "buttons": [],
+   "inputs": [],
+   "h1": "数据库与存储",
+   "tables": 1,
+   "text_len": 559
+  }
+ ],
+ "ok": true
+}

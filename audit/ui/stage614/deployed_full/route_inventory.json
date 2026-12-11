@@ -1,0 +1,361 @@
+{
+ "count": 15,
+ "routes": [
+  {
+   "route": "overview",
+   "hash": "#/overview",
+   "label": "概览",
+   "api": [
+    "/api/v1/healthz",
+    "/api/v1/meta/labels",
+    "/api/v1/meta/metrics",
+    "/api/v1/watchlist",
+    "/api/v1/overview",
+    "/api/v1/publications/current",
+    "/api/v1/market/summary",
+    "/api/v1/stats/storage",
+    "/api/v1/coverage/status",
+    "/api/v1/meta/datasets",
+    "/api/v1/rankings?board=bond_stable&limit=10"
+   ],
+   "tables": 5,
+   "text_len": 3872,
+   "buttons": [
+    "i",
+    "☆"
+   ],
+   "inputs": [
+    "checkbox"
+   ],
+   "screenshots": [
+    "desktop_overview.png",
+    "mobile_overview.png",
+    "mobile_nav_more.png"
+   ],
+   "reachable": true,
+   "note": null
+  },
+  {
+   "route": "rankings",
+   "hash": "#/rankings",
+   "label": "榜单",
+   "api": [
+    "/api/v1/rankings?board=bond_stable&limit=50&offset=0&sort=rank&order=asc"
+   ],
+   "tables": 1,
+   "text_len": 3603,
+   "buttons": [
+    "区间累计",
+    "年化",
+    "筛选",
+    "全部字段",
+    "导出 CSV（全部字段）",
+    "i",
+    "☆",
+    "上一页",
+    "下一页"
+   ],
+   "inputs": [
+    "board-select",
+    "q",
+    "style",
+    "sort",
+    "dedupe",
+    "checkbox"
+   ],
+   "screenshots": [
+    "desktop_rankings.png",
+    "mobile_rankings.png"
+   ],
+   "reachable": true,
+   "note": null
+  },
+  {
+   "route": "tracker",
+   "hash": "#/tracker",
+   "label": "跟踪",
+   "api": [
+    "/api/v1/tracker?limit=200"
+   ],
+   "tables": 1,
+   "text_len": 4015,
+   "buttons": [],
+   "inputs": [
+    "trk-exited"
+   ],
+   "screenshots": [
+    "desktop_tracker.png"
+   ],
+   "reachable": true,
+   "note": null
+  },
+  {
+   "route": "research",
+   "hash": "#/research",
+   "label": "研究",
+   "api": [
+    "/api/v1/research/enhanced_shadow?window=1095&limit=80",
+    "/api/v1/research/enhanced_watch?limit=108",
+    "/api/v1/research/shadow_rank?limit=40",
+    "/api/v1/shadow-forward/summary",
+    "/api/v1/overview"
+   ],
+   "tables": 4,
+   "text_len": 10736,
+   "buttons": [
+    "重新载入"
+   ],
+   "inputs": [
+    "shadow-win"
+   ],
+   "screenshots": [
+    "desktop_research.png"
+   ],
+   "reachable": true,
+   "note": null
+  },
+  {
+   "route": "watchlist",
+   "hash": "#/watchlist",
+   "label": "自选",
+   "api": [
+    "/api/v1/watchlist"
+   ],
+   "tables": 1,
+   "text_len": 403,
+   "buttons": [
+    "加入收藏",
+    "i",
+    "移除"
+   ],
+   "inputs": [
+    "watch-code",
+    "watch-note"
+   ],
+   "screenshots": [
+    "desktop_watchlist.png"
+   ],
+   "reachable": true,
+   "note": null
+  },
+  {
+   "route": "compare",
+   "hash": "#/compare",
+   "label": "对比",
+   "api": [],
+   "tables": 0,
+   "text_len": 77,
+   "buttons": [
+    "对比"
+   ],
+   "inputs": [
+    "cmp-codes"
+   ],
+   "screenshots": [
+    "desktop_compare.png"
+   ],
+   "reachable": true,
+   "note": "该视图不调用任何 API，内容依赖本地选择（对比页未选基金时为空）"
+  },
+  {
+   "route": "locked",
+   "hash": "#/locked",
+   "label": "持有期",
+   "api": [
+    "/api/v1/locked?limit=200&offset=0&sort=rank&order=asc"
+   ],
+   "tables": 1,
+   "text_len": 2159,
+   "buttons": [
+    "全部",
+    "91–180 天",
+    "181–365 天",
+    "366–730 天",
+    "731 天以上",
+    "区间收益",
+    "年化",
+    "导出 CSV",
+    "i",
+    "上一页",
+    "下一页"
+   ],
+   "inputs": [
+    "lockup"
+   ],
+   "screenshots": [
+    "desktop_locked.png"
+   ],
+   "reachable": true,
+   "note": null
+  },
+  {
+   "route": "forward",
+   "hash": "#/forward",
+   "label": "前瞻",
+   "api": [
+    "/api/v1/forward/summary"
+   ],
+   "tables": 3,
+   "text_len": 11047,
+   "buttons": [],
+   "inputs": [],
+   "screenshots": [
+    "desktop_forward.png"
+   ],
+   "reachable": true,
+   "note": null
+  },
+  {
+   "route": "report",
+   "hash": "#/report",
+   "label": "报告",
+   "api": [
+    "/api/v1/publications/current",
+    "/api/v1/publications/summary",
+    "/api/v1/publications/summary.md"
+   ],
+   "tables": 6,
+   "text_len": 8020,
+   "buttons": [
+    "债券型基金筛选报告 20261211T073802-screen-2e8975",
+    "长期质量与风险观察（ADR-083）",
+    "稳健榜前十的净费后收益（按榜单顺序）",
+    "质量观察清单（前 10 条）",
+    "可信度层",
+    "榜单规模",
+    "正式入选的风格分布",
+    "稳健榜前十",
+    "增强榜前十",
+    "同家族重复入榜"
+   ],
+   "inputs": [],
+   "screenshots": [
+    "desktop_report.png"
+   ],
+   "reachable": true,
+   "note": null
+  },
+  {
+   "route": "diagnostics",
+   "hash": "#/diagnostics",
+   "label": "诊断",
+   "api": [
+    "/api/v1/diagnostics"
+   ],
+   "tables": 0,
+   "text_len": 456,
+   "buttons": [],
+   "inputs": [],
+   "screenshots": [
+    "desktop_diagnostics.png"
+   ],
+   "reachable": true,
+   "note": null
+  },
+  {
+   "route": "quality",
+   "hash": "#/quality",
+   "label": "质量",
+   "api": [
+    "/api/v1/quality?days=7",
+    "/api/v1/publications/current",
+    "/api/v1/survivorship?lookback_days=30&limit=20"
+   ],
+   "tables": 6,
+   "text_len": 3076,
+   "buttons": [
+    "7 天",
+    "30 天",
+    "90 天"
+   ],
+   "inputs": [],
+   "screenshots": [
+    "desktop_quality.png",
+    "mobile_quality.png"
+   ],
+   "reachable": true,
+   "note": null
+  },
+  {
+   "route": "alerts",
+   "hash": "#/alerts",
+   "label": "告警",
+   "api": [
+    "/api/v1/alerts"
+   ],
+   "tables": 2,
+   "text_len": 1273,
+   "buttons": [
+    "全部",
+    "收益精选 10",
+    "核心精选 50",
+    "稳健榜",
+    "增强榜",
+    "刷新"
+   ],
+   "inputs": [],
+   "screenshots": [
+    "desktop_alerts.png"
+   ],
+   "reachable": true,
+   "note": null
+  },
+  {
+   "route": "api-health",
+   "hash": "#/api-health",
+   "label": "API 健康",
+   "api": [
+    "/api/v1/api-health?days=7"
+   ],
+   "tables": 1,
+   "text_len": 5730,
+   "buttons": [
+    "1 天",
+    "7 天",
+    "30 天",
+    "刷新"
+   ],
+   "inputs": [],
+   "screenshots": [
+    "desktop_api-health.png"
+   ],
+   "reachable": true,
+   "note": null
+  },
+  {
+   "route": "runs",
+   "hash": "#/runs",
+   "label": "运行",
+   "api": [
+    "/api/v1/runs?limit=30",
+    "/api/v1/operations/status"
+   ],
+   "tables": 3,
+   "text_len": 4137,
+   "buttons": [],
+   "inputs": [],
+   "screenshots": [
+    "desktop_runs.png"
+   ],
+   "reachable": true,
+   "note": null
+  },
+  {
+   "route": "database",
+   "hash": "#/database",
+   "label": "数据库",
+   "api": [
+    "/api/v1/stats/storage"
+   ],
+   "tables": 1,
+   "text_len": 559,
+   "buttons": [],
+   "inputs": [],
+   "screenshots": [
+    "desktop_database.png"
+   ],
+   "reachable": true,
+   "note": null
+  }
+ ]
+}
