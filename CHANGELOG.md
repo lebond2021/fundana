@@ -6,6 +6,54 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；版本号遵循语义化版本。
 每条版本的"验证"只写实际执行过的检查，未执行的一律标 PENDING。
 
+## [1.0.27] - 2026-12-12
+
+### Added
+- **公司行为缺失发现队列（F-94）**：迁移 0066_corporate_action_gap.sql +
+  fundana/actiongap.py。净值序列里出现「累计净值跳升但事件表无记录」（分红）、
+  「单位净值腰斩而累计净值不动」（折算/拆分）的基金日，现在会进入
+  corporate_action_gap 工单队列，附原始值、单位、来源、可用时刻、优先级与
+  attempts；状态机 detected → confirmed_event / amount_unknown / conflict /
+  not_event / insufficient_evidence → resolved，变更 append-only 写
+  corporate_action_gap_revision。队列内金额只是核对线索，不参与正式收益。
+  CLI：fundana action-gap [--dry-run | --resolve GAP_ID --status ...]。
+- **技术健康与业务健康分离（F-96）**：fundana/health.py 四层判据
+  （success / controlled_skip / busy / failed）。门禁拦截、无新有效日、等待披露
+  不再算技术故障，但仍计入业务阻断窗口；心跳新增 last_outcome 等字段，
+  容器 healthcheck 以分层结论判死。
+- **到期风险视图（F-83）**：coverage_policy.summarize() 输出 due_risk：
+  宽限到期（first_seen+31 天）、有成立日却零净值的应披露基金、未来成立日、
+  未知披露计数。
+
+### Fixed
+- **基金详情债券持仓跨报告期相加（P0）**：server.py::_holdings_block 绑定单一
+  报告期（优先已到披露日的最新季），返回 holding_meta（报告期、披露期限、
+  是否已披露、单季合计、是否超净值、是否与发布冻结口径一致）；前端环图中心
+  显示报告期与单季合计，>100% 如实标注不截断。生产 472007 由 2021.95% 修正为
+  44.75%（2026Q3、5 条）。
+- **池日期回退最新上下文（F-84/F-92）**：datasets 的池按
+  publication.context_id 绑定，缺失即 unbound；另设 pool_candidate 标注
+  未发布候选。质量页净值年龄改用发布净值日口径，概览数据集计数不再把
+  非 ok 状态一律算异常。
+- **成立日只在供应商快照里（F-83）**：navcadence.load_meta 用
+  src_jbgk_profile 兜底并记录 estab_source；238 只基金的 90 天成立宽限
+  恢复生效，24 只未来成立日不再计入到期分母。
+
+### Changed
+- 到期分母进入日口径写死为 **first_seen+31**（first_seen+30 当天仍 pending），
+  2027-01-07 增量为 0，真实台阶是 2027-01-08（+251 只）。
+- 无 API 破坏性变化；新增迁移 0066（low，纯新增表）。
+
+### 验证
+- 宿主全量回归 1,730 tests / skipped 12 / OK（186.5s）。
+- 生产口径复算：12-11 due 8,020/8,374=95.77%；2027-01-08 due 8,724（+251）。
+- 缺口分解：354 = 采集时点 160 + 场内 ETF 源 53 + 证据规则 43 + 幻影份额 32；
+  回补采集时点即 97.68%。
+- 队列探针（生产只读、258 只候选、60 天）：46 条 acc_divergence、39 只基金。
+
+### 追溯
+- 镜像 fundana:1.0.27；schema 0066；契约 fundana-risk-2026.12.1；Stage 6.15。
+
 ## [1.0.26] - 2026-12-11
 
 ### Fixed

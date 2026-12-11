@@ -9,7 +9,7 @@
 # 构建标识：镜像必须能回答"这是哪一版、哪个 commit"（F-17）。
 # 不传也能构建，但 CI/发布必须传，否则无法追溯线上跑的是什么。
 ARG GIT_SHA=unknown
-ARG BUILD_VERSION=1.0.26
+ARG BUILD_VERSION=1.0.27
 ARG BUILD_DATE=unknown
 
 FROM python:3.12-slim AS runtime
