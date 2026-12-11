@@ -12,6 +12,7 @@
   GET  /api/v1/research/enhanced_shadow  增强债影子榜（换窗口复算，research_only）
   GET  /api/v1/overview             首页聚合（漏斗/风格/榜单规模/可申购）
   GET  /api/v1/universe/coverage    覆盖统计
+  GET  /api/v1/meta/datasets        数据集日期语义清单（F-84：as_of/available_at/冻结值）
   GET  /api/v1/rankings             榜单（board/limit/offset/q/style）
   GET  /api/v1/meta/labels          中文标签字典（前端下拉框/图例）
   GET  /api/v1/funds/<code>         单基金档案 + 九周期指标 + 风格因子暴露
@@ -288,6 +289,8 @@ class Handler(BaseHTTPRequestHandler):
             self._coverage()
         elif path == "/api/v1/coverage/status":
             self._coverage_status()
+        elif path == "/api/v1/meta/datasets":
+            self._datasets()
         elif path == "/api/v1/rankings":
             self._rankings(qs)
         elif path == "/api/v1/strategy/evidence":
@@ -679,7 +682,8 @@ class Handler(BaseHTTPRequestHandler):
             self._json(200, True, cached)
             return
         conn = db.connect(self.cfg)
-        run = conn.execute("SELECT run_id, created_at, base_pass_count FROM screen_run"
+        run = conn.execute("SELECT run_id, created_at, base_pass_count, business_date,"
+                           " nav_as_of, metric_as_of FROM screen_run"
                            " ORDER BY created_at DESC LIMIT 1").fetchone()
         data: dict = {"screen_run": dict(run) if run else None}
         if run:
@@ -709,9 +713,20 @@ class Handler(BaseHTTPRequestHandler):
         types = fundtypes.resolve(cfg=self.cfg)
         nav_cov = freshness.nav_coverage(conn, types=types)
         effective = nav_cov.get("effective_date")
+        # F-84：指标横截面的参照日必须是**发布冻结的净值日**，不是重算出来的
+        # 旧口径 effective_date。否则概览显示「指标日 12-04」而榜单按 12-10 展示，
+        # 两个日期在同一个页面上互相矛盾。
+        pub_ref = None
+        try:
+            row = conn.execute("SELECT nav_as_of FROM publication WHERE status='committed'"
+                               " ORDER BY generation DESC LIMIT 1").fetchone()
+            pub_ref = row["nav_as_of"] if row else None
+        except Exception:                                      # noqa: BLE001
+            pub_ref = None
+        metric_ref = pub_ref or effective
         metric_cov = (freshness.metric_coverage(
-            conn, effective, formula_contract=self.cfg.get("risk", "formula_contract", default=None),
-            types=types) if effective else {})
+            conn, metric_ref, formula_contract=self.cfg.get("risk", "formula_contract", default=None),
+            types=types) if metric_ref else {})
         data["nav"] = dict(conn.execute(
             "SELECT COUNT(*) AS rows, COUNT(DISTINCT fcode) AS funds, MAX(nav_date) AS max_date"
             " FROM fund_nav_daily").fetchone())
@@ -725,13 +740,22 @@ class Handler(BaseHTTPRequestHandler):
                                    and str(data["nav"]["max_date"]) > str(effective)),
         })
         data["freshness"] = {"nav": nav_cov, "metric": metric_cov,
-                             "as_of": effective, "metric_as_of": metric_cov.get("metric_as_of")}
+                             "as_of": metric_ref,
+                             "as_of_basis": ("published_nav_as_of" if pub_ref else "recomputed"),
+                             "recomputed_effective_date": effective,
+                             "metric_as_of": metric_cov.get("metric_as_of")}
         try:
             from .. import coverage_evidence
             data["coverage"] = coverage_evidence.latest_status(conn, self.cfg)
         except Exception as exc:                               # noqa: BLE001
             data["coverage"] = {"qualified": None, "status": "unverified",
                                 "note": "覆盖证据不可用：%s" % exc}
+        try:
+            from .. import datasets as datasets_mod
+            data["datasets"] = datasets_mod.inventory(
+                conn, self.cfg, business_date=(run["business_date"] if run else None))
+        except Exception as exc:                               # noqa: BLE001
+            data["datasets"] = {"datasets": [], "warnings": ["数据集清单不可用：%s" % exc]}
         data["buyable"] = {r["buyable_state"]: r["c"] for r in conn.execute(
             "SELECT buyable_state, COUNT(*) AS c FROM fund_buyable_daily"
             " WHERE business_date=(SELECT MAX(business_date) FROM fund_buyable_daily) GROUP BY 1")}
@@ -749,6 +773,16 @@ class Handler(BaseHTTPRequestHandler):
             " (SELECT COUNT(*) FROM fund_fee_tier) AS tiers").fetchone())
         cache_put(self._cache_key("overview"), data)
         self._json(200, True, data)
+
+    def _datasets(self) -> None:
+        """F-84：逐数据集列出 scope / as_of / available_at / 来源 / 版本 / 是否冻结。"""
+        from .. import datasets as datasets_mod
+        conn = db.connect(self.cfg)
+        data = datasets_mod.inventory(conn, self.cfg)
+        self._json(200, True, data,
+                   meta={"source": "datasets.inventory",
+                         "note": "frozen_value 是发布时冻结的业务日期；as_of 是库内当前可用日期；"
+                                 "available_at 是落库/计算时间，三者不可互相回填"})
 
     def _coverage_status(self) -> None:
         """F-78：正式净值日 + 覆盖证据 + 资格状态（单一来源，UI 只用这一个）。"""
