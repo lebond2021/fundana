@@ -201,8 +201,13 @@ class ScopeTest(unittest.TestCase):
         self.assertEqual(by_date["2026-12-07"]["funds"], 8)
         self.assertEqual(by_date["2026-12-07"]["coverage_pct"], 80.0)
         ctx = runcontext.build(self.conn, self.cfg, "r3", "2026-12-08", ["bond"])
-        self.assertEqual(ctx["nav_as_of"], "2026-12-04")
-        self.assertEqual(ctx["coverage_pct"], 100.0)
+        # Stage 6.12 / F-78：12-07 只有 80%，双门禁不合格 → 本轮没有可发布的有效日。
+        # 旧行为会退到 12-04（当天 100%，但没有任何与 12-04 同日的冻结证据），
+        # 等于用别的一天证明今天合格；现在只记录历史读数，不再赋予有效日。
+        self.assertIsNone(ctx["nav_as_of"])
+        self.assertIsNone(ctx["coverage_pct"])
+        self.assertFalse(ctx["coverage_policy"]["qualified"])
+        self.assertIn("coverage_evidence", ctx)
 
     def test_build_freezes_context_row(self):
         self._fund("A")

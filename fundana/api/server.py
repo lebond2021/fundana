@@ -286,6 +286,8 @@ class Handler(BaseHTTPRequestHandler):
             self._overview()
         elif path == "/api/v1/universe/coverage":
             self._coverage()
+        elif path == "/api/v1/coverage/status":
+            self._coverage_status()
         elif path == "/api/v1/rankings":
             self._rankings(qs)
         elif path == "/api/v1/strategy/evidence":
@@ -410,8 +412,10 @@ class Handler(BaseHTTPRequestHandler):
                 manifest["generation"] = state.get("generation")
                 manifest["committed_at"] = state.get("committed_at")
             conn = db.connect(self.cfg)
+            from .. import coverage_evidence
             self._json(200, True, manifest,
                        meta={"revision": str(rev),
+                             "coverage": coverage_evidence.latest_status(conn, self.cfg),
                              "strategy": strategy_evidence.snapshot(
                                  conn, formula_contract=self._contract())})
         except PublicationError as exc:
@@ -722,6 +726,12 @@ class Handler(BaseHTTPRequestHandler):
         })
         data["freshness"] = {"nav": nav_cov, "metric": metric_cov,
                              "as_of": effective, "metric_as_of": metric_cov.get("metric_as_of")}
+        try:
+            from .. import coverage_evidence
+            data["coverage"] = coverage_evidence.latest_status(conn, self.cfg)
+        except Exception as exc:                               # noqa: BLE001
+            data["coverage"] = {"qualified": None, "status": "unverified",
+                                "note": "覆盖证据不可用：%s" % exc}
         data["buyable"] = {r["buyable_state"]: r["c"] for r in conn.execute(
             "SELECT buyable_state, COUNT(*) AS c FROM fund_buyable_daily"
             " WHERE business_date=(SELECT MAX(business_date) FROM fund_buyable_daily) GROUP BY 1")}
@@ -739,6 +749,17 @@ class Handler(BaseHTTPRequestHandler):
             " (SELECT COUNT(*) FROM fund_fee_tier) AS tiers").fetchone())
         cache_put(self._cache_key("overview"), data)
         self._json(200, True, data)
+
+    def _coverage_status(self) -> None:
+        """F-78：正式净值日 + 覆盖证据 + 资格状态（单一来源，UI 只用这一个）。"""
+        from .. import coverage_evidence
+        conn = db.connect(self.cfg)
+        data = coverage_evidence.latest_status(conn, self.cfg)
+        self._json(200, True, data,
+                   meta={"source": "coverage_evidence.latest_status",
+                         "policy_version": coverage_evidence.SCHEMA_VERSION,
+                         "note": "nav_as_of 只由同一天、同一快照、同一基金池的证据证明；"
+                                 "qualified=false 表示这一天不满足发布资格"})
 
     def _coverage(self) -> None:
         conn = db.connect(self.cfg)
@@ -1583,29 +1604,29 @@ def prepare_schema(cfg) -> list[str]:
     被应用。入口已改成显式命令透传，但"serve 自己会迁移"这条仍然危险：任何
     误起服务的路径都会改 schema。
 
-    现在的规则：
+    现在的规则（Stage 6.12 / F-80 收紧）：
       - 没有待应用迁移 → 什么都不做；
-      - 有待应用迁移且 FUNDANA_AUTO_MIGRATE=1 → 迁移（仅限显式授权的开发/空库启动）；
-      - 否则 → 打印待应用清单并以 exit 3 退出，等人走维护流程。
-    迁移本身仍然是幂等的，拒绝的是"无人值守地改生产 schema"。
+      - 有待应用迁移 → 打印清单、给出风险级与所需恢复点，然后 exit 3；
+      - FUNDANA_AUTO_MIGRATE 一律拒绝：那正是 16:19 事故里被打开的阀门。
+    迁移只能走 `fundana migrate --apply`（显式、需要恢复点、带风险分级）。
     """
+    from .. import guards
+    try:
+        guards.assert_no_auto_migrate()
+    except guards.GuardBlocked as exc:
+        print("服务拒绝启动：%s: %s" % (exc.code, exc.detail), flush=True)
+        raise SystemExit(3) from None
     pending = db.pending_migrations(cfg)
     if not pending:
         return []
-    allow = str(os.environ.get("FUNDANA_AUTO_MIGRATE", "")).strip().lower()
-    if allow not in ("1", "true", "yes", "on"):
-        print("数据库有待应用的迁移，服务拒绝启动：", flush=True)
-        for name in pending:
-            print("  - %s" % name, flush=True)
-        print("  维护流程：停写 → 建立并验证恢复点 → python -m fundana migrate"
-              " → 启动 API → 启动 scheduler", flush=True)
-        print("  仅开发/空库可临时放行：FUNDANA_AUTO_MIGRATE=1", flush=True)
-        raise SystemExit(3)
-    applied = db.ensure_schema(cfg)
-    if applied:
-        print("已应用数据库迁移（FUNDANA_AUTO_MIGRATE=1）：%s" % ", ".join(applied),
-              flush=True)
-    return applied
+    risk = guards.classify_pending(pending)
+    print("数据库有待应用的迁移，服务拒绝启动：", flush=True)
+    for item in risk["items"]:
+        print("  - %s  [risk=%s]" % (item["migration"], item["risk"]), flush=True)
+    print("  维护流程：停写 → 建立并验证恢复点（backup --include-raw）→ "
+          "python -m fundana migrate --apply → 启动 API → 启动 scheduler", flush=True)
+    print("  注意：FUNDANA_AUTO_MIGRATE 已废弃，设置它只会让服务拒绝得更明确。", flush=True)
+    raise SystemExit(3)
 
 
 def serve(cfg, host: str | None = None, port: int | None = None) -> None:

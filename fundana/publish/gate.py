@@ -437,6 +437,57 @@ def coverage_policy_check(ctx: dict[str, Any] | None) -> dict[str, Any]:
                      pol.get("reason") or ",".join(pol.get("blocked_by") or [])), ev)
 
 
+def coverage_evidence_check(conn, ctx: dict[str, Any] | None,
+                             run: dict[str, Any]) -> dict[str, Any]:
+    """F-78：发布行的净值日必须由"同一天冻结的覆盖证据"证明（D-73 方案 A）。
+
+    与上面 coverage_policy 的区别：那条读的是 pools_json 里的策略段，可以事后
+    重算；这条只认 run_context_v2.coverage_evidence_json 这份冻结快照，并把
+    target_nav_date 与实际要发布的 nav_as_of 对齐。缺证据或日期不一致一律 block——
+    旧日期（例如 12-04 的 95.09%）不能拿来给新日期（12-10 的 88.88%）背书。
+    """
+    from .. import coverage_evidence as ce
+    if ctx is None:
+        return _check("coverage_evidence", "block", "not_applicable",
+                      "无本轮运行上下文（历史 run），无法证明净值日的覆盖资格", {})
+    raw = ctx.get("coverage_evidence_json")
+    if not raw:
+        return _check("coverage_evidence", "block", "block",
+                      "本轮上下文没有冻结覆盖证据（晚于 0064 的上下文才有）："
+                      "该运行只能作为历史状态，不能用于新发布", {})
+    try:
+        evidence = json.loads(raw)
+    except (TypeError, ValueError) as exc:
+        return _check("coverage_evidence", "block", "block",
+                      "覆盖证据无法解析：%s" % exc, {})
+    nav_as_of = str(run.get("nav_as_of") or "")[:10] or None
+    business_date = str(run.get("business_date") or ctx.get("business_date") or "")[:10] or None
+    res = ce.verify(evidence, nav_as_of=nav_as_of, business_date=business_date)
+    full = evidence.get("full_88") or {}
+    due = evidence.get("due_97") or {}
+    ev = {"evidence_id": evidence.get("evidence_id"),
+          "target_nav_date": evidence.get("target_nav_date"),
+          "latest_observed_date": evidence.get("latest_observed_date"),
+          "nav_as_of": nav_as_of, "business_date": business_date,
+          "mode": evidence.get("mode"),
+          "full_88": {"num": full.get("num"), "den": full.get("den"), "pct": full.get("pct")},
+          "due_97": {"num": due.get("num"), "den": due.get("den"), "pct": due.get("pct")},
+          "qualified": evidence.get("qualified"),
+          "eligible_nav_date": evidence.get("eligible_nav_date"),
+          "blocked_by": evidence.get("blocked_by"),
+          "codes": res.get("codes"), "lag_days": res.get("lag_days")}
+    if res["ok"]:
+        return _check("coverage_evidence", "block", "pass",
+                      "证据 %s 支持净值日 %s（到期 %s/%s=%.2f%%，全量 %s/%s=%.2f%%）"
+                      % (str(evidence.get("evidence_id"))[:12], nav_as_of,
+                         due.get("num"), due.get("den"), due.get("pct") or 0.0,
+                         full.get("num"), full.get("den"), full.get("pct") or 0.0), ev)
+    return _check("coverage_evidence", "block", "block",
+                  "覆盖证据与发布日不一致：%s；证据目标日 %s / 发布净值日 %s / 业务日 %s"
+                  % (res.get("detail") or ",".join(res.get("codes") or []),
+                     evidence.get("target_nav_date"), nav_as_of, business_date), ev)
+
+
 def evaluate(conn, cfg, run_id: str, built: dict[str, Any]) -> dict[str, Any]:
     gcfg = (cfg.get("gate", default={}) or {})
     mode = str(gcfg.get("mode", "strict"))
@@ -981,6 +1032,8 @@ def evaluate(conn, cfg, run_id: str, built: dict[str, Any]) -> dict[str, Any]:
                                     metric_as_of, current_pct or 0.0), evidence))
 
     checks.append(coverage_policy_check(ctx))
+    # F-78：同日证据必须能证明这一版要发布的净值日；缺证据或日期错位直接 block。
+    checks.append(coverage_evidence_check(conn, ctx, run))
 
     # 12a 指标 PIT 来源：只承认 as_of 当天的快照。历史日拿"今天重算"的数去筛，
     # 就是典型的未来函数，必须拦下；当前交易日没有快照才允许降级（此时重算

@@ -108,7 +108,7 @@ class RunContextPolicyTest(unittest.TestCase):
         self.assertIsNone(ctx["effective_basis"])
         self.assertFalse(ctx["coverage_policy"]["qualified"])
 
-    def test_legacy_path_keeps_basis_and_records_policy(self):
+    def test_legacy_path_records_policy_but_does_not_publish(self):
         conn = self._conn()
         rep = _report(effective="2026-12-04", cov=94.47,
                       by_date=[{"date": "2026-12-09", "funds": 7708, "coverage_pct": 88.17}])
@@ -117,9 +117,14 @@ class RunContextPolicyTest(unittest.TestCase):
              mock.patch.object(coverage_policy, "decide",
                                return_value={"qualified": False, "target_date": "2026-12-09"}):
             ctx = runcontext.build(conn, None, "run3", "2026-12-09", types=["bond"])
-        self.assertEqual(ctx["nav_as_of"], "2026-12-04")
-        self.assertEqual(ctx["effective_basis"], "legacy_90")
+        # Stage 6.12 / F-78：policy 明确不合格时不得再用 legacy 有效日发布。
+        # 旧 94.47%（12-04）只作为历史读数保留在证据的 source_snapshot 里。
+        self.assertIsNone(ctx["nav_as_of"])
+        self.assertIsNone(ctx["effective_basis"])
         self.assertEqual(ctx["coverage_policy"]["target_date"], "2026-12-09")
+        snap = ctx["coverage_evidence"]["source_snapshot"]
+        self.assertEqual(snap["legacy_effective_date"], "2026-12-04")
+        self.assertAlmostEqual(snap["legacy_coverage_pct"], 94.47, places=2)
 
 
 class GateReadsPolicyTest(unittest.TestCase):

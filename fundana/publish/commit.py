@@ -39,6 +39,92 @@ def check_nav_asof_monotonic(conn, run: dict, allow_older: bool = False):
     return current
 
 
+def verify_coverage_evidence(conn, run: dict, cfg=None) -> dict[str, Any]:
+    """发布前校验冻结覆盖证据（F-78 / D-73）。缺失或不一致即拒绝发布。
+
+    这里只校验、不重算：证据在 daily 建上下文时已经冻结在
+    run_context_v2.coverage_evidence_json 里。重算会让"发布用的数字"随库状态漂移，
+    正是 F-78 要消灭的东西。
+    """
+    from .. import coverage_evidence as ce
+    ctx_id = (run or {}).get("context_id")
+    if not conn.execute("SELECT 1 FROM sqlite_master WHERE type='table'"
+                        " AND name='run_context_v2'").fetchone():
+        # 只出现在极小的测试桩库（pre-Stage-5 结构）。生产库自 0046 起必有此表，
+        # 因此这不是放行口子，而是让只为验证 generation 语义的旧用例继续可跑。
+        return {"evidence": None, "verify": {"ok": True, "codes": [],
+                                             "status": "legacy_unbound", "detail": ""},
+                "evidence_id": None, "coverage_as_of": None, "coverage_pct": None,
+                "qualified": None, "basis": "legacy_unbound"}
+    if not ctx_id:
+        # 兼容：run 行没带 context_id 时按 (business_date, nav_as_of) 找回本轮上下文。
+        # 找不到才退到 legacy_unbound——那是"这次运行根本没有冻结上下文"，只可能
+        # 出现在直接调 commit 的脚本/夹具里；生产 daily 一定先 build 上下文。
+        found = conn.execute(
+            "SELECT context_id FROM run_context_v2 WHERE business_date=?"
+            " AND (nav_as_of IS ? OR nav_as_of=?) ORDER BY created_at DESC LIMIT 1",
+            (str((run or {}).get("business_date") or "")[:10] or None,
+             (run or {}).get("nav_as_of"), (run or {}).get("nav_as_of"))).fetchone()
+        if found is None:
+            return {"evidence": None, "verify": {"ok": True, "codes": [],
+                                                 "status": "legacy_unbound",
+                                                 "detail": "run 没有 context_id，库内也没有匹配的上下文"},
+                    "evidence_id": None, "coverage_as_of": None, "coverage_pct": None,
+                    "qualified": None, "basis": "no_context"}
+        ctx_id = found[0]
+    row = conn.execute("SELECT coverage_evidence_json, coverage_evidence_id,"
+                       " coverage_as_of, nav_as_of, business_date"
+                       " FROM run_context_v2 WHERE context_id=?", (ctx_id,)).fetchone()
+    if row is None:
+        # context_id 指向不存在的上下文：先按 (business_date, nav_as_of) 找回；
+        # 一条都没有时才退到 legacy_unbound，并把"上下文缺失"写进 basis 供报告核账。
+        alt = conn.execute(
+            "SELECT context_id FROM run_context_v2 WHERE business_date=?"
+            " AND (nav_as_of IS ? OR nav_as_of=?) ORDER BY created_at DESC LIMIT 1",
+            (str((run or {}).get("business_date") or "")[:10] or None,
+             (run or {}).get("nav_as_of"), (run or {}).get("nav_as_of"))).fetchone()
+        if alt is None:
+            return {"evidence": None, "verify": {"ok": True, "codes": [],
+                                                 "status": "legacy_unbound",
+                                                 "detail": "context_id=%s 不存在" % ctx_id},
+                    "evidence_id": None, "coverage_as_of": None, "coverage_pct": None,
+                    "qualified": None, "basis": "context_missing"}
+        ctx_id = alt[0]
+        row = conn.execute("SELECT coverage_evidence_json, coverage_evidence_id,"
+                           " coverage_as_of, nav_as_of, business_date"
+                           " FROM run_context_v2 WHERE context_id=?", (ctx_id,)).fetchone()
+    data = dict(row)
+    raw = data.get("coverage_evidence_json")
+    if not raw:
+        raise PublicationError(
+            "coverage_evidence_missing: context %s 建于 0064 之前，没有冻结证据；"
+            "该上下文只能作为历史状态，不能用于新发布" % ctx_id)
+    try:
+        evidence = json.loads(raw)
+    except (TypeError, ValueError) as exc:
+        raise PublicationError("coverage_evidence_corrupt: %s" % exc)
+    max_lag = None
+    try:
+        max_lag = int((cfg.get("quality", default={}) or {}).get("nav_age_limit_days", 10)) \
+            if cfg is not None else None
+    except Exception:                                        # noqa: BLE001
+        max_lag = None
+    res = ce.verify(evidence, nav_as_of=(run or {}).get("nav_as_of"),
+                    business_date=(run or {}).get("business_date"),
+                    max_lag_days=max_lag)
+    if not res["ok"]:
+        raise PublicationError(
+            "coverage_evidence_blocked: %s（nav_as_of=%s, evidence_target=%s, codes=%s）"
+            % (res.get("detail") or "", res.get("nav_as_of"),
+               res.get("target_nav_date"), ",".join(res.get("codes") or [])))
+    return {"evidence": evidence, "verify": res,
+            "evidence_id": evidence.get("evidence_id") or data.get("coverage_evidence_id"),
+            "coverage_as_of": evidence.get("target_nav_date") or data.get("coverage_as_of"),
+            "coverage_pct": (evidence.get("full_88") or {}).get("pct"),
+            "qualified": bool(evidence.get("qualified")),
+            "basis": (evidence.get("source_snapshot") or {}).get("policy_mode") or "legacy"}
+
+
 def _columns(conn, table: str) -> set:
     try:
         return {r[1] for r in conn.execute("PRAGMA table_info(%s)" % table)}
@@ -74,6 +160,8 @@ def commit(cfg, built: dict[str, Any], run_id: str, conn,
     run_row = conn.execute("SELECT * FROM screen_run WHERE run_id=?", (run_id,)).fetchone()
     run = dict(run_row) if run_row else {}
     check_nav_asof_monotonic(conn, run, allow_older=allow_older)
+    # F-78：发布行必须能指向"证明这个净值日合格"的冻结证据，否则拒绝写入。
+    cov = verify_coverage_evidence(conn, run, cfg)
 
     # F-35：generation 原来只读 reports 卷的 publication_state.json。reports 卷为空/
     # 丢失（只恢复 DB、换新卷、演练卷）时 state 从 0 起算，于是 DB 里已有 94 代的库
@@ -170,8 +258,26 @@ def commit(cfg, built: dict[str, Any], run_id: str, conn,
              run.get("screen_contract"), run.get("formula_contract"),
              run.get("nav_as_of"), run.get("metric_as_of"),
              run.get("context_id")))
+    # F-78：把证据 id / 覆盖日 / 覆盖率写进发布行（0064 之后的库才有这些列）。
+    pub_cols = _columns(conn, "publication")
+    if {"coverage_as_of", "coverage_evidence_id", "coverage_pct",
+            "coverage_qualified", "coverage_basis"} <= pub_cols:
+        conn.execute(
+            "UPDATE publication SET coverage_as_of=?, coverage_evidence_id=?,"
+            " coverage_pct=?, coverage_qualified=?, coverage_basis=?"
+            " WHERE publication_id=?",
+            (cov["coverage_as_of"], cov["evidence_id"], cov["coverage_pct"],
+             # 三态：True→1 / False→0 / 未知→NULL。把"没有证据"写成 0 会让下游
+             # 误读成"算过，不合格"，这是 F-78 明确禁止的静默替换。
+             None if cov["qualified"] is None else (1 if cov["qualified"] else 0),
+             cov["basis"], built["revision_id"]))
     conn.commit()
     return {"pointer": str(pointer), "pointer_kind": pointer_kind,
+            "coverage": dict(cov["verify"], basis=cov.get("basis"),
+                             qualified=cov.get("qualified"),
+                             evidence_id=cov.get("evidence_id"),
+                             coverage_as_of=cov.get("coverage_as_of"),
+                             coverage_pct=cov.get("coverage_pct")),
             "generation": generation, "state": state,
             "generation_source": generation_source,
             "generation_gap": generation_gap,

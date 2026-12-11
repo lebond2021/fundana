@@ -33,6 +33,8 @@ DATA_INSUFFICIENT = "data_insufficient"
 CONTEXT_INCONSISTENT = "context_inconsistent"
 CRITERIA_EMPTY = "criteria_empty"
 BOARD_ANOMALY = "board_anomaly"
+# F-78：有榜单也不能发布，如果这一版宣称的净值日没有被同一天的覆盖证据证明。
+COVERAGE_UNQUALIFIED = "coverage_unqualified"
 
 # 允许发布 / 属于正常业务空榜
 PUBLISHABLE = frozenset({OK})
@@ -108,6 +110,43 @@ def _share(hist: dict[str, int], codes: frozenset[str], total: int) -> float:
 FORMAL_BOARDS = ("bond_stable", "bond_enhanced")
 
 
+def _coverage_gate(conn, run: dict[str, Any]) -> dict[str, Any] | None:
+    """F-78：用冻结覆盖证据复核这轮宣称的净值日。
+
+    返回 None = 该库/该轮不适用（0064 之前的历史 run、没有 context_id 的老测试
+    库），保持旧行为；返回 dict = 必须按证据判定。判定放在"有榜单就 ok"之前，
+    否则非空榜单会盖掉覆盖不合格这件事——这正是 6.11 之前的状态。
+    """
+    ctx_id = str(run.get("context_id") or "")
+    if not ctx_id:
+        return None
+    try:
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(run_context_v2)")}
+    except Exception:                                          # noqa: BLE001
+        return None
+    if "coverage_evidence_json" not in cols:
+        return None
+    row = conn.execute("SELECT coverage_evidence_json FROM run_context_v2"
+                       " WHERE context_id=?", (ctx_id,)).fetchone()
+    if row is None or not row[0]:
+        return {"ok": False, "codes": ["coverage_evidence_missing"],
+                "detail": "上下文 %s 无冻结覆盖证据" % ctx_id}
+    try:
+        evidence = json.loads(row[0])
+    except (TypeError, ValueError) as exc:
+        return {"ok": False, "codes": ["coverage_evidence_corrupt"],
+                "detail": "覆盖证据解析失败：%s" % exc}
+    from .. import coverage_evidence as ce
+    res = ce.verify(evidence, nav_as_of=(run.get("nav_as_of") or None),
+                    business_date=(run.get("business_date") or None))
+    if res.get("ok"):
+        return res
+    return {"ok": False, "codes": res.get("codes"),
+            "detail": "%s（证据目标日 %s / 发布净值日 %s）"
+                      % (res.get("detail") or "", res.get("target_nav_date"),
+                         res.get("nav_as_of"))}
+
+
 def classify(conn, run_id: str, cfg=None, *, formal_only: bool = False) -> dict[str, Any]:
     """对一次 screen_run 的空榜做归因。只读，可重复调用。
 
@@ -162,6 +201,9 @@ def classify(conn, run_id: str, cfg=None, *, formal_only: bool = False) -> dict[
         out["legitimate_empty"] = cls in LEGITIMATE_EMPTY
         return out
 
+    cov = _coverage_gate(conn, run)
+    if cov is not None and not cov.get("ok"):
+        return _done(COVERAGE_UNQUALIFIED, cov.get("detail") or "覆盖证据不足")
     if gate_picks > 0:
         if formal_only:
             return _done(OK, "正式榜非空：%d 只（全部榜单 %d 只）"

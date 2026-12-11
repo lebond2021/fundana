@@ -21,7 +21,7 @@ import json
 from datetime import date, timedelta
 from typing import Any, Iterable
 
-from . import coverage_policy, db, fundtypes, universe
+from . import coverage_evidence, coverage_policy, db, fundtypes, universe
 
 DEFAULT_GRACE_DAYS = 90
 DEFAULT_MAX_STALE_DAYS = 365
@@ -240,6 +240,31 @@ def build(conn, cfg, run_id: str, business_date: str, types=None,
     elif nav_as_of is not None:
         sd["effective_basis"] = "legacy_90"
     now = db.now_iso()
+    # Stage 6.12（F-78 / D-73 方案 A）：把"正式净值日"与它自己的覆盖证据冻在一起。
+    # 证据里的 target_nav_date 必须等于这里的 nav_as_of；不一致时宁可没有有效日，
+    # 也不让旧日期（例如 legacy 选的 12-04）去证明新日期（12-10）合格。
+    evidence = coverage_evidence.build(
+        report, business_date=business_date, nav_as_of=nav_as_of,
+        universe_hash=scope["universe_hash"], context_id=ctx_id, computed_at=now)
+    if nav_as_of and evidence.get("target_nav_date") != nav_as_of:
+        evidence["qualified"] = False
+        evidence["status"] = coverage_evidence.STATUS_UNQUALIFIED
+        evidence["eligible_nav_date"] = None
+        evidence["blocked_by"] = sorted(set(list(evidence.get("blocked_by") or [])
+                                           + [coverage_evidence.BLOCK_DATE]))
+        nav_as_of = None
+        coverage_pct = None
+        covered = 0
+    evidence["evidence_id"] = coverage_evidence._evidence_id(
+        {k: v for k, v in evidence.items() if k != "computed_at"})
+    report["coverage_evidence"] = evidence
+    # 只有"policy 明确判不合格"才清空有效日（等待披露）。unbound / incomplete /
+    # inconsistent 保留现有有效日作为历史状态——它们不许发布，但不该反过来把
+    # 已经存在的日期抹掉，否则一次读数缺失就会让生产丢掉 nav_as_of。
+    if evidence.get("status") == coverage_evidence.STATUS_UNQUALIFIED:
+        # 四个字段必须一起清：只清 nav_as_of 会把旧日期的 coverage_pct /
+        # covered 留在上下文里，读起来仍像"某天覆盖 100%"。
+        nav_as_of, coverage_pct, covered, effective_basis = None, None, 0, None
     if _has_table(conn, CONTEXT_V2):
         cols = ["context_id", "run_id", "screen_run_id", "business_date", "nav_as_of",
                 "metric_as_of", "universe_size", "covered_on_as_of", "coverage_pct",
@@ -254,7 +279,13 @@ def build(conn, cfg, run_id: str, business_date: str, types=None,
                  "pending_size": scope["pending_size"],
                  "stale_size": scope["stale_size"],
                  "new_fund_backfill_pct": report["new_funds"]["backfill_pct"],
-                 "pools_json": json.dumps(report, ensure_ascii=False, sort_keys=True)}
+                 "pools_json": json.dumps(report, ensure_ascii=False, sort_keys=True),
+                 # F-78：证据本体与 id 同时落库，发布侧只做校验、不再重算
+                 "coverage_evidence_json": json.dumps(evidence, ensure_ascii=False,
+                                                      sort_keys=True),
+                 "coverage_evidence_id": evidence.get("evidence_id"),
+                 "coverage_as_of": evidence.get("target_nav_date"),
+                 "latest_observed_date": evidence.get("latest_observed_date")}
         for col, val in extra.items():
             if _has_column(conn, CONTEXT_V2, col):
                 cols.append(col)
@@ -283,6 +314,10 @@ def build(conn, cfg, run_id: str, business_date: str, types=None,
         "new_fund_backfill_pct": report["new_funds"]["backfill_pct"],
         "coverage_report": report,
         "coverage_policy": policy,
+        "coverage_evidence": evidence,
+        "coverage_evidence_id": evidence.get("evidence_id"),
+        "coverage_as_of": evidence.get("target_nav_date"),
+        "latest_observed_date": evidence.get("latest_observed_date"),
         "coverage_policy_mode": policy.get("mode"),
         "effective_basis": effective_basis,
         "coverage_conflicts": report["conflicts"],
