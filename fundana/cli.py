@@ -1177,6 +1177,40 @@ def cmd_ledger_reconcile(args: argparse.Namespace) -> int:
         conn.close()
 
 
+def cmd_assess_publications(args: argparse.Namespace) -> int:
+    """§5.1 / D-82：对历史发布做 reconstructed 评估（默认 dry-run，--apply 落台账）。"""
+    from . import db as db_mod
+    from .publish import assessment as assessment_mod
+    cfg = load_config()
+    conn = db_mod.connect(cfg)
+    try:
+        sql = ("SELECT p.*, c.universe_hash AS universe_hash, c.config_hash AS config_hash"
+               " FROM publication p LEFT JOIN run_context_v2 c ON c.context_id = p.context_id")
+        params: list = []
+        gens = [int(g) for g in (args.generations or "").replace(" ", "").split(",") if g]
+        if gens:
+            sql += " WHERE p.generation IN (%s)" % ",".join("?" * len(gens))
+            params = gens
+        sql += " ORDER BY p.generation DESC LIMIT ?"
+        params.append(int(args.limit))
+        rows = [dict(r) for r in conn.execute(sql, params)]
+        results = []
+        for row in rows:
+            item = assessment_mod.reconstruct(conn, cfg, row)
+            if args.apply:
+                item["assessment_id"] = assessment_mod.record(conn, item)
+            results.append(item)
+        out = {"apply": bool(args.apply), "assessed": len(results), "results": results}
+        if args.apply:
+            out["verdicts"] = {}
+            for it in results:
+                out["verdicts"][it["verdict"]] = out["verdicts"].get(it["verdict"], 0) + 1
+        print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
+        return 0
+    finally:
+        conn.close()
+
+
 def cmd_backup_retention(args: argparse.Namespace) -> int:
     """有限备份保留：日常 3 日 + 2 周（去重），PROTECTED 不删。默认只出计划。"""
     from . import backup as backup_mod, guards
@@ -2233,6 +2267,13 @@ def build_parser() -> argparse.ArgumentParser:
     lr.add_argument("--root", default=None, help="备份根目录（容器内如 /backups）")
     lr.add_argument("--apply", action="store_true", help="确认后写入台账")
     lr.set_defaults(func=cmd_ledger_reconcile)
+
+    ap = sub.add_parser("assess-publications",
+                        help="§5.1：对历史发布做 reconstructed 评估（默认 dry-run）")
+    ap.add_argument("--generations", default=None, help="逗号分隔的 generation 列表，缺省取最近 N 个")
+    ap.add_argument("--limit", type=int, default=5)
+    ap.add_argument("--apply", action="store_true", help="确认后写入 publication_assessment")
+    ap.set_defaults(func=cmd_assess_publications)
 
     br = sub.add_parser("backup-retention", help="F-80：备份保留计划（3 日常 + 2 周，保护包不删）")
     br.add_argument("--out", default=None, help="备份根目录")

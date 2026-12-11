@@ -416,13 +416,45 @@ class Handler(BaseHTTPRequestHandler):
                 manifest["committed_at"] = state.get("committed_at")
             conn = db.connect(self.cfg)
             from .. import coverage_evidence
+            from ..publish import assessment as assessment_mod
             self._json(200, True, manifest,
                        meta={"revision": str(rev),
                              "coverage": coverage_evidence.latest_status(conn, self.cfg),
+                             "assessment": self._assessment(conn, manifest, assessment_mod),
                              "strategy": strategy_evidence.snapshot(
                                  conn, formula_contract=self._contract())})
         except PublicationError as exc:
             self._json(503, False, error={"code": "publication_unavailable", "message": str(exc)})
+
+    def _assessment(self, conn, manifest: dict, assessment_mod) -> dict | None:
+        """§5.1：把最近一次发布评估挂到 current 上，并标明 basis。
+
+        评估行是 reconstructed 时，只能证明"当下能否复现"，不能替换冻结证据；
+        因此这里只做旁证展示，不改 manifest 里的冻结字段。
+        """
+        try:
+            row = conn.execute(
+                "SELECT publication_id FROM publication WHERE run_id=?"
+                " ORDER BY generation DESC LIMIT 1", (manifest.get("run_id"),)).fetchone()
+            if not row:
+                return None
+            latest = assessment_mod.latest(conn, row[0])
+        except Exception:                                      # noqa: BLE001
+            return None
+        if not latest:
+            return None
+        return {
+            "basis": latest.get("basis"),
+            "verdict": latest.get("verdict"),
+            "assessed_at": latest.get("assessed_at"),
+            "target_nav_date": latest.get("target_nav_date"),
+            "coverage_pct": latest.get("coverage_pct"),
+            "due_pct": latest.get("due_pct"),
+            "codes": latest.get("codes"),
+            "note": ("reconstructed 评估使用当前库内 cadence 与净值重建，"
+                     "不等于发布当时冻结的覆盖证据" if latest.get("basis") == "reconstructed"
+                     else None),
+        }
 
     def _summary(self) -> None:
         try:

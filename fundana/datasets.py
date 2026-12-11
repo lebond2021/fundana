@@ -240,27 +240,40 @@ def inventory(conn, cfg=None, *, publication: dict | None = None,
                "coverage_qualified": (publication or {}).get("coverage_qualified")}))
 
     # 7) 覆盖证据
-    cov_as_of = cov_avail = cov_status = None
+    cov_as_of = cov_avail = cov_status = cov_evidence_id = None
+    cov_extra: dict[str, Any] = {"has_evidence": False}
     if _has_table(conn, "run_context_v2") and _has_column(
             conn, "run_context_v2", "coverage_evidence_json"):
         row = conn.execute(
             "SELECT coverage_as_of, coverage_evidence_json, coverage_evidence_id"
             " FROM run_context_v2 ORDER BY created_at DESC LIMIT 1").fetchone()
         if row:
-            cov_as_of = row[0]
+            cov_as_of, cov_evidence_id = row[0], row[2]
             if row[1]:
                 try:
                     import json as _json
-                    cov_status = _json.loads(row[1]).get("status")
-                    cov_avail = _json.loads(row[1]).get("computed_at")
+                    ev = _json.loads(row[1])
+                    cov_status = ev.get("status")
+                    cov_avail = ev.get("computed_at")
+                    cov_extra["has_evidence"] = True
                 except Exception:                              # noqa: BLE001
                     cov_status = None
+    if not cov_extra["has_evidence"]:
+        # 0064 之前的上下文没有冻结证据：日期就是"没有"，不能显示成合格日期
+        cov_extra.update({
+            "status": "unverified",
+            "status_reason": "该上下文建于 0064 之前，没有冻结覆盖证据（coverage_evidence_json 为 NULL）",
+        })
     items.append(_dataset(
         "coverage",
         scope="run_context_v2.coverage_evidence_json（同日同快照）",
         as_of=cov_as_of, available_at=cov_avail, source="coverage_evidence",
         version="coverage-evidence-2026.12.2", frozen_value=cov_as_of,
-        ref_date=business_date, extra={"status": cov_status}))
+        ref_date=business_date,
+        note=("证据未冻结：as_of 为空表示没有可引用的覆盖日期，"
+              "不等于当天覆盖合格" if not cov_extra["has_evidence"] else None),
+        extra={**cov_extra, "evidence_id": cov_evidence_id,
+               "evidence_status": cov_status}))
 
     # 8) 持仓
     hold_period = hold_avail = None

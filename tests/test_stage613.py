@@ -137,9 +137,25 @@ class DatasetInventoryTest(unittest.TestCase):
         _seed(conn)
         cov = _item(datasets.inventory(conn, StubCfg()), "coverage")
         self.assertEqual(cov["as_of"], "2026-12-10")
-        self.assertEqual(cov["status"], "qualified")
+        # status 表达"数据集是否冻结/漂移"，证据合格与否是另一个字段，不得混用
+        self.assertEqual(cov["status"], "frozen")
+        self.assertEqual(cov["evidence_status"], "qualified")
+        self.assertTrue(cov["has_evidence"])
         self.assertEqual(cov["available_at"], "2026-12-11T07:41:00+08:00")
         self.assertTrue(cov["frozen"])
+
+    def test_coverage_dataset_without_evidence_is_unverified_not_qualified(self):
+        conn = _conn()
+        _seed(conn)
+        conn.execute("UPDATE run_context_v2 SET coverage_evidence_json=NULL,"
+                     " coverage_as_of=NULL, coverage_evidence_id=NULL")
+        cov = _item(datasets.inventory(conn, StubCfg()), "coverage")
+        self.assertIsNone(cov["as_of"])
+        self.assertEqual(cov["status"], "unverified")
+        self.assertFalse(cov["has_evidence"])
+        self.assertIsNone(cov["evidence_status"])
+        self.assertIn("没有冻结覆盖证据", cov["status_reason"])
+        self.assertIn("不等于当天覆盖合格", cov["note"])
 
     def test_empty_database_reports_unknown_instead_of_today(self):
         conn = sqlite3.connect(":memory:")
