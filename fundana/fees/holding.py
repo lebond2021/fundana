@@ -9,8 +9,10 @@ A 类系统性占优（002073 A=0.40% vs 002074 C=0.80%），而用户实际付�
 
 * 申购费有效值 = max_sub_fee_pct × 折扣系数；`has_discount` 为真时按 1 折（第三方平台通行），
   否则按挂牌价全额。缺 `has_discount` 数据按"无折扣"处理（保守，不美化）。
-* 赎回费按"持有满 1 年免收"处理（A/C 类通行条款）。阶梯表 `fund_fee_schedule` 已于 2026-11-02
-  落库（37,781 行），但本函数仍不下探 7 天惩罚档；`fund_fee_meta.redemption_1y_pct` **不进入筛选门槛**，
+* 赎回费**只按真实阶梯表**取（Stage 6.11 §12.3）：找到覆盖该持有天数的档位就用该档费率，没有档位覆盖
+  （含阶梯表止于 365 天、或根本没有阶梯表）一律返回 None 表示未知。旧实现把"满 1 年"当无条件免费，
+  与生产数据冲突——`fund_fee_meta` 里 **753 只基金**在 365 天档位仍收赎回费（000004 在 365–729 天 0.05%）。
+  赎回费**不进入筛选门槛**，
   只做展示/审计与 /cost 情景。门槛衡量持续持有成本，不把“是否持有满 1 年”这个行为变量混进质量分；
   页面必须写明赎回费另见费用页签。
 * 管理费/托管费/销售服务费已在每日净值中计提，本函数只做横向比较，不再从收益里二次扣除。
@@ -23,8 +25,8 @@ DISCOUNT_FACTOR = 0.1          # 第三方平台常见 1 折
 # 短持有期（30/90/180 天）用于回答"拿不久会不会被赎回费和申购费吃掉"，
 # 1/3/5 年用于长期成本比较。顺序即展示顺序。
 DEFAULT_HORIZONS = (30, 90, 180, 365, 1095, 1825)
-# 合同普遍"持有满 1 年免收赎回费"；门槛只比较持续持有成本，不把赎回费计入质量分。
-REDEMPTION_WAIVER_DAYS = 365
+# 不再假定"满一年免收"：是否免费由阶梯表本身决定（§12.3）。
+# 门槛只比较持续持有成本，不把赎回费计入质量分。
 
 
 def _col(row: Any, key: str) -> Any:
@@ -38,16 +40,14 @@ def _col(row: Any, key: str) -> Any:
 
 
 def redemption_rate(tiers: Any, horizon_days: int) -> float | None:
-    """按阶梯表取赎回费率（%）。
+    """按真实阶梯表取赎回费率（%），不做任何"满一年免收"的假定。
 
-    * h >= 365：按合同通行条款视为免收 → 0.0；
-    * h < 365：取 days_lo <= h < days_hi 的档；找不到匹配档返回 None（未知，不用 0 冒充免费）；
-    * 没有阶梯表（tiers 为 None）同样返回 None。
+    * 取 days_lo <= h < days_hi 的档；多档命中取 days_lo 最大者；
+    * 没有任何档位覆盖该天数 → None（未知，不用 0 冒充免费）；阶梯表止于 365 天同样 None；
+    * 没有阶梯表（tiers 为 None 或空）→ None。
     """
     if horizon_days <= 0 or tiers is None:
         return None
-    if horizon_days >= REDEMPTION_WAIVER_DAYS:
-        return 0.0
     best: tuple[float, float] | None = None
     for t in tiers:
         lo = _col(t, "days_lo")
@@ -55,9 +55,15 @@ def redemption_rate(tiers: Any, horizon_days: int) -> float | None:
         rate = _col(t, "rate_pct")
         if rate is None:
             continue
+        # 定期开放/封闭期基金的档位天然没有天数上下界（如"同一开放期内赎回""持有满一个封闭期"），
+        # 这类档位无法用持有天数判定 → 跳过，最终返回 None（未知），不能拿 1.5% 或 0% 冒充。
+        if lo is None and hi is None:
+            continue
         lo_f = float(lo or 0)
         hi_f = float(hi) if hi is not None else float("inf")
-        if lo_f <= horizon_days < hi_f:
+        # §12.3：与 fees.model.pick_redemption 同一档位语义（上界含）——两处口径不一致会让
+        # fund_fee_meta.redemption_1y_pct 与 /cost 展示对同一基金给出不同费率。
+        if lo_f <= horizon_days <= hi_f:
             if best is None or lo_f >= best[0]:
                 best = (lo_f, float(rate))
     return best[1] if best else None
@@ -66,12 +72,13 @@ def redemption_rate(tiers: Any, horizon_days: int) -> float | None:
 def holding_cost(recurring_pct: float | None, max_sub_fee_pct: float | None,
                  has_discount: bool | None, horizon_days: int,
                  discount_factor: float = DISCOUNT_FACTOR,
-                 redemption_pct: float | None = 0.0) -> dict[str, Any] | None:
+                 redemption_pct: float | None = None) -> dict[str, Any] | None:
     """单档持有期成本。
 
     total_pct 保持旧口径（经常性 + 申购费摊薄），不把赎回费混进质量分；赎回费只出现在
     redemption_pct / redemption_amortized_pct / total_with_redemption_pct 三个展示字段里。
-    redemption_pct 为 None 表示该档费率未知（缺阶梯表或档位不连续），不用 0 冒充免费。
+    redemption_pct 为 None（默认值）表示该档费率未知（缺阶梯表或档位不连续），不用 0 冒充免费；
+    调用方必须显式传入有证据的费率，例如 fund_fee_meta.redemption_1y_pct（§12.3）。
     """
     if recurring_pct is None or horizon_days <= 0:
         return None

@@ -419,6 +419,74 @@ def cmd_corporate_actions(args: argparse.Namespace) -> int:
     return 0 if out.get("fail") == 0 else 1
 
 
+def cmd_lifecycle_sync(args: argparse.Namespace) -> int:
+    """§7.2：写 fund_lifecycle 三态（lifecycle / disclosure / availability），不联网。"""
+    from . import lifecycle_state as lifecycle_mod
+    cfg = load_config()
+    conn = db.connect(cfg)
+    run_id = db.start_run(conn, "lifecycle-sync", cfg.config_hash, cfg.code_version,
+                          notes="as_of=%s" % (args.as_of or db.today_cn()))
+    codes = [c.strip() for c in (args.codes or "").split(",") if c.strip()]
+    out = lifecycle_mod.classify(conn, args.as_of or db.today_cn(),
+                                 codes=codes or None)
+    conn.commit()
+    summary = {k: v for k, v in out.items() if k != "detail"}
+    if args.out:
+        Path(args.out).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(json.dumps(summary, ensure_ascii=False, indent=1))
+        print("out=%s" % args.out)
+    else:
+        print(json.dumps(summary, ensure_ascii=False, indent=1))
+    db.finish_run(conn, run_id, "success")
+    print(f"run_id={run_id}")
+    return 0
+
+
+def cmd_fees_recompute(args: argparse.Namespace) -> int:
+    """§12.3：用 fund_fee_tier 重新推导 fund_fee_meta 的赎回费档位值（派生缓存修正）。
+
+    旧 `pick_redemption` 是 first-match + 上界含，遇到"定期开放/封闭期"基金那种没有天数上下界
+    的档位会命中 1.5% 惩罚档，于是 326 只基金的 redemption_1y_pct 与档位表本身矛盾。
+    本命令只做确定性重算（不抓数据、不编造），把 meta 对齐到档位表；无覆盖档位写 NULL（未知）。
+    """
+    from .fees import holding
+    cfg = load_config()
+    conn = db.connect(cfg)
+    run_id = db.start_run(conn, "fees-recompute", cfg.config_hash, cfg.code_version,
+                          notes="redemption_1y_pct/3y from fund_fee_tier")
+    changed = unchanged = unknown = 0
+    codes = [c.strip() for c in (args.codes or "").split(",") if c.strip()]
+    sql = "SELECT fcode, redemption_1y_pct, redemption_3y_pct FROM fund_fee_meta"
+    params: tuple = ()
+    if codes:
+        sql += " WHERE fcode IN (%s)" % ",".join("?" * len(codes))
+        params = tuple(codes)
+    for fc, old_1y, old_3y in list(conn.execute(sql, params)):
+        tiers = [dict(r) for r in conn.execute(
+            "SELECT days_lo, days_hi, rate_pct FROM fund_fee_tier"
+            " WHERE fcode=? AND kind='redemption' ORDER BY tier_no", (fc,))]
+        new_1y = holding.redemption_rate(tiers or None, 365)
+        new_3y = holding.redemption_rate(tiers or None, 1095)
+        if new_1y is None:
+            unknown += 1
+        if (new_1y, new_3y) == (old_1y, old_3y):
+            unchanged += 1
+            continue
+        changed += 1
+        if args.dry_run:
+            continue
+        conn.execute("UPDATE fund_fee_meta SET redemption_1y_pct=?, redemption_3y_pct=?"
+                     " WHERE fcode=?", (new_1y, new_3y, fc))
+    if not args.dry_run:
+        conn.commit()
+    out = {"funds": changed + unchanged, "changed": changed, "unchanged": unchanged,
+           "unknown_365": unknown, "dry_run": bool(args.dry_run)}
+    print(json.dumps(out, ensure_ascii=False, indent=2))
+    db.finish_run(conn, run_id, "success")
+    print(f"run_id={run_id}")
+    return 0
+
+
 def cmd_holdings_repair(args: argparse.Namespace) -> int:
     """F-72：重采季报债券持仓并重写 canonical（只走真实采集，不编造数据）。"""
     from . import holdings_repair
@@ -1846,6 +1914,17 @@ def build_parser() -> argparse.ArgumentParser:
     ca.add_argument("--dry-run", action="store_true")
     ca.add_argument("--no-net", action="store_true", help="只用已落盘 raw，不联网")
     ca.set_defaults(func=cmd_corporate_actions)
+
+    lc = sub.add_parser("lifecycle-sync", help="§7.2：生命周期/披露义务/数据可用性三态")
+    lc.add_argument("--as-of", default=None)
+    lc.add_argument("--codes", default=None)
+    lc.add_argument("--out", default=None)
+    lc.set_defaults(func=cmd_lifecycle_sync)
+
+    fr = sub.add_parser("fees-recompute", help="§12.3：用档位表重算 fund_fee_meta 赎回费")
+    fr.add_argument("--codes", default=None, help="逗号分隔基金代码；省略时全表")
+    fr.add_argument("--dry-run", action="store_true")
+    fr.set_defaults(func=cmd_fees_recompute)
 
     hr = sub.add_parser("holdings-repair", help="F-72：重采债券持仓并重写 canonical")
     hr.add_argument("--codes", default=None, help="逗号分隔基金代码；省略时自动选受污染基金")

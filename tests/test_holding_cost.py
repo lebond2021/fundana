@@ -59,8 +59,20 @@ class TestHoldingCost(unittest.TestCase):
                  {"days_lo": 7, "days_hi": 365, "rate_pct": 0.5}]
         self.assertAlmostEqual(holding.redemption_rate(tiers, 3), 1.5)
         self.assertAlmostEqual(holding.redemption_rate(tiers, 30), 0.5)
-        # 满一年通常免赎回费；无档位表时不得用 0 冒充"免费"
-        self.assertEqual(holding.redemption_rate(tiers, 400), 0.0)
+        # §12.3：阶梯表止于 365 天 → 400 天没有档位覆盖，必须返回 None 而不是 0；
+        # 只有表里明确存在"到期免费"档（days_hi=None 且 rate_pct=0）才能判 0。
+        self.assertIsNone(holding.redemption_rate(tiers, 400))
+        open_ended = tiers + [{"days_lo": 365, "days_hi": None, "rate_pct": 0.0}]
+        self.assertEqual(holding.redemption_rate(open_ended, 400), 0.0)
+        # 真实反例 000004：365–729 天仍收 0.05%，730 天起才免费
+        real = [{"days_lo": 0, "days_hi": 6, "rate_pct": 1.5},
+                {"days_lo": 7, "days_hi": 29, "rate_pct": 0.75},
+                {"days_lo": 30, "days_hi": 364, "rate_pct": 0.1},
+                {"days_lo": 365, "days_hi": 729, "rate_pct": 0.05},
+                {"days_lo": 730, "days_hi": None, "rate_pct": 0.0}]
+        self.assertAlmostEqual(holding.redemption_rate(real, 365), 0.05)
+        self.assertAlmostEqual(holding.redemption_rate(real, 400), 0.05)
+        self.assertEqual(holding.redemption_rate(real, 1825), 0.0)
         self.assertIsNone(holding.redemption_rate(None, 30))
         self.assertIsNone(holding.redemption_rate([], 30))
 
@@ -79,7 +91,8 @@ class TestHoldingCost(unittest.TestCase):
                                    redemption_tiers=[{"days_lo": 0, "days_hi": 7,
                                                       "rate_pct": 1.5}])
         self.assertIsNone(prof[30]["redemption_pct"])      # 30 天落在档位表外 → 未知
-        self.assertAlmostEqual(prof[1095]["redemption_pct"], 0.0)
+        self.assertIsNone(prof[1095]["redemption_pct"])    # 表止于 7 天，1 年同样未知（不再默认 0）
+        self.assertIsNone(prof[1095]["total_with_redemption_pct"])
 
     def test_five_year_amortization(self):
         row = holding.holding_cost(0.40, 0.80, False, 1825)

@@ -448,7 +448,9 @@ def _explain_row(conn, fcode: str, run_id: str, dec, pick, raw_scores: dict) -> 
     cov = raw_scores.get("coverage") or {}
     cost = holding_cost(prof["recurring_fee_pct"] if prof else None,
                         prof["max_sub_fee_pct"] if prof else None,
-                        fee["has_discount"] if fee else None, 365)
+                        fee["has_discount"] if fee else None, 365,
+                        redemption_pct=(fee["redemption_1y_pct"] if fee is not None
+                                         and "redemption_1y_pct" in fee.keys() else None))
     return {
         "board": pick["board"] if pick else None,
         "formal_score": pick["formal_score"] if pick else None,

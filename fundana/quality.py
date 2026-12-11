@@ -286,9 +286,17 @@ def profile(conn, cfg, fcode: str, *, as_of: str | None = None) -> dict[str, Any
     max_sub = prof_row["max_sub_fee_pct"] if prof_row else None
     has_discount = meta["has_discount"] if meta else None
     cost_1y = None
+    cost_1y_with_redemption = None
     if recurring is not None:
-        hc = holding_cost(recurring, max_sub, has_discount, 365)
+        # §12.3：赎回费用真实阶梯表（fund_fee_meta.redemption_1y_pct 由 fund_fee_tier 推出），
+        # 缺失即 None，不用 0 冒充免费；但门槛仍只按持续持有成本 total_pct，不掺赎回行为变量。
+        try:
+            red_1y = meta["redemption_1y_pct"] if meta is not None else None
+        except (IndexError, KeyError):
+            red_1y = None
+        hc = holding_cost(recurring, max_sub, has_discount, 365, redemption_pct=red_1y)
         cost_1y = None if hc is None else hc["total_pct"]
+        cost_1y_with_redemption = None if hc is None else hc["total_with_redemption_pct"]
     mrar_row = latest_mrar(conn, fcode, as_of)
     mrar_val = mrar_row["mrar_pct"] if mrar_row else None
     mrar_peer = mrar_row["peer_pct"] if mrar_row else None
@@ -386,6 +394,7 @@ def profile(conn, cfg, fcode: str, *, as_of: str | None = None) -> dict[str, Any
                  "top10_bond_pct": None if top10 is None else round(top10, 2),
                  "manager_tenure_days": tenure, "scale_billion": scale,
                  "scale_change_1y_pct": scale_change, "cost_1y_pct": cost_1y,
+        "cost_1y_with_redemption_pct": cost_1y_with_redemption,
                  "recurring_fee_pct": recurring, "fee_peer_pct": fee_peer,
                  "fee_peer_n": fee_n, "holding_period": hold_period},
         "flags": flags,

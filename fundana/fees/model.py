@@ -73,10 +73,19 @@ def pick_purchase(tiers: Sequence[Tier], amount_cny: float) -> Tier | None:
 
 
 def pick_redemption(tiers: Sequence[Tier], holding_days: int) -> Tier | None:
+    """取覆盖该天数的档位；多档命中时取 days_lo 最大者（最具体的一档）。
+
+    旧实现是"第一个命中"，结果依赖 tier_no 顺序：档位表若把 0–∞ 的免费档排在前面，
+    365 天就会命中免费档，掩盖了 365–729 天仍收 0.05% 的真实合同条款
+    （Stage 6.11 §12.3：fund_fee_meta 记 753 只 >0，逐档核对只有 540 只）。
+    """
+    best: Tier | None = None
     for t in tiers:
-        if _in_days(t, holding_days):
-            return t
-    return None
+        if not _in_days(t, holding_days):
+            continue
+        if best is None or (t.days_lo or 0) > (best.days_lo or 0):
+            best = t
+    return best
 
 
 def net_return_decimal(nav_return_pct: float, f_in_pct: float, f_out_pct: float, *,
