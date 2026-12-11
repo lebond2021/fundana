@@ -64,7 +64,8 @@ class EventsFromTextTest(unittest.TestCase):
         acc = [[D1, 1.2000], [D2, 1.2000]]
         evs = corporate.events_from_text(pzd_text(points, acc))
         self.assertEqual(evs[0]["event_type"], "split")
-        self.assertAlmostEqual(evs[0]["split_factor"], 0.5, places=6)
+        # 净值 1.0 → 0.5 是"每份分拆 2 份"，factor 记**份额倍数** 2.0（不是净值倍数 0.5）
+        self.assertAlmostEqual(evs[0]["split_factor"], 2.0, places=6)
         self.assertEqual(evs[0]["verification_status"], "VENDOR_DECLARED")
 
     def test_arithmetic_split_without_marker_is_derived(self):
@@ -73,6 +74,7 @@ class EventsFromTextTest(unittest.TestCase):
         evs = corporate.events_from_text(pzd_text(points, acc))
         self.assertEqual(evs[0]["event_type"], "split")
         self.assertEqual(evs[0]["verification_status"], "DERIVED_SERIES")
+        self.assertAlmostEqual(evs[0]["split_factor"], 5.0, places=6)
 
     def test_no_marker_no_event(self):
         points = [{"x": D1, "y": 1.0000}, {"x": D2, "y": 1.0005}]

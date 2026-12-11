@@ -953,10 +953,27 @@ def pzd_corporate_actions(rows: list[dict]) -> list[dict[str, Any]]:
                         "cash_per_unit": cash, "split_factor": None,
                         "unit_basis": "post_split", "verification_status": status,
                         "note": row.get("unit_money")})
-        elif tag in ("split", "convert"):
+        elif tag is None and prev is not None and None not in (nav, acc, prev_nav, prev_acc):
+            # 无标记但有净值/累计净值恒等式证据：acc_nav 是"单位净值 + 累计现金分红"口径，
+            # 于是 D = Δacc − Δnav。周更/低频基金（如 008012 每季折算分红）在 pingzhongdata
+            # 里经常没有 unitMoney 标记，只靠标记会漏掉全部分红，导致总收益被低估约 3–4pp。
+            pn, pa = float(prev_nav), float(prev_acc)
+            d_nav, d_acc = float(nav) - pn, float(acc) - pa
+            cash = round(d_acc - d_nav, 6)
+            if pn > 0 and pa > 0 and cash >= 0.0002 and d_nav <= 0.005 \
+                    and abs(d_acc) <= 0.05 * pa and cash <= 0.2 * pn:
+                out.append({"event_type": "dividend", "ex_date": row["nav_date"],
+                            "cash_per_unit": cash, "split_factor": None,
+                            "unit_basis": "post_split",
+                            "verification_status": "DERIVED_SERIES",
+                            "note": "acc-nav identity d_acc=%.6f d_nav=%.6f" % (d_acc, d_nav)})
+        if tag in ("split", "convert"):
             factor = None
-            if None not in (nav, prev_nav) and float(prev_nav) > 0:
-                factor = round(float(nav) / float(prev_nav), 6)
+            if None not in (nav, prev_nav) and float(nav) > 0:
+                # split_factor 的口径是**份额倍数**（1 份 → factor 份），与净值倍数相反：
+                # 折算后净值跌一半，份额翻倍 → factor=2.0。Stage 6.11 首版存的是净值倍数
+                # （0.5），参考实现用 (nav·factor) 就把折算当成了 −50% 的收益。
+                factor = round(float(prev_nav) / float(nav), 6)
             out.append({"event_type": tag, "ex_date": row["nav_date"],
                         "cash_per_unit": None, "split_factor": factor,
                         "unit_basis": "pre_split", "verification_status": "VENDOR_DECLARED",
@@ -968,7 +985,7 @@ def pzd_corporate_actions(rows: list[dict]) -> list[dict[str, Any]]:
                 ratio = float(nav) / pn
                 if abs(d_acc) <= 0.02 * pa and (ratio > 1.05 or ratio < 0.95):
                     out.append({"event_type": "split", "ex_date": row["nav_date"],
-                                "cash_per_unit": None, "split_factor": round(ratio, 6),
+                                "cash_per_unit": None, "split_factor": round(1.0 / ratio, 6),
                                 "unit_basis": "pre_split",
                                 "verification_status": "DERIVED_SERIES",
                                 "note": "unit_nav jump %.4f with acc flat" % ratio})
