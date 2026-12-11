@@ -6,20 +6,39 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；版本号遵循语义化版本。
 每条版本的"验证"只写实际执行过的检查，未执行的一律标 PENDING。
 
-## [Unreleased]
+## [1.0.22] - 2026-12-11
+
+### Changed
+- **版本号单一来源（F-87）**：`config/app.yaml:code_version`、`fundana.__version__`、Dockerfile `BUILD_VERSION`、README 徽章与 CHANGELOG 顶部版本由 `tests/test_release_version.py` 交叉校验；镜像标签、Git tag 与 `/api/v1/healthz` 返回的 `code_version` 不再各说一套。
+
+### Fixed
+- `/api/v1/healthz` 长期返回 `code_version: 0.1.0`，与镜像 `fundana:1.0.x` 脱节。
+
+### 版本追溯
+- tag `v1.0.22` · 镜像 `fundana:1.0.22` · schema 0064（无迁移）· 公式契约 `fundana-risk-2026.12.1`
+- 本次只改版本声明与测试，不含业务逻辑变更；升级不需要维护窗口。
+
+## [1.0.21] - 2026-12-11
 
 ### Added
 - `GET /api/v1/meta/datasets`：数据集日期语义清单（F-84）。逐数据集给出 scope / as_of / available_at / 来源 / 版本 / 是否冻结 / 冻结值，冻结值与当前横截面不一致时标 `drift` 并写 warning。
 - `fundana/datasets.py`：上述清单的只读实现，概览接口复用同一份数据，禁止用 `MAX(nav_date)` 或今日日期回填。
 - `fundana guards guard-check`：一次输出变更风险、待迁移项、恢复点台账、自动迁移开关状态。
+- 榜单行内的可申购状态：按 `fund_buyable_daily` 最新 `business_date` 批量补齐 `buyable_state` / `buyable_label` / `buyable_as_of`，缺失保持"未提供"，旧日期不冒充今天。
 
 ### Changed
 - 概览的"指标日"改为以**已发布净值日**为参照（此前取旧 90% 覆盖路径的 effective_date，导致概览显示 12-04、榜单显示 12-10 的口径分裂）。
 - `guards.points()` 改为按 `cursor.description` 组行，修复无 Row 工厂的连接下"台账里查不到恢复点"的误判。
+- 前端信息架构：导航按"普通 / 研究 / 专业"三组排列（15 个入口全保留），概览顶部改为单行可信状态栏 + 可展开的十数据集明细，榜单默认 12 个核心列（其余 24 列可切换），基金详情空态统一为"该基金没有此项数据"，报告页改为安全 Markdown 渲染 + 标题导航 + 原文下载。
 
 ### Fixed
 - 概览与榜单的净值/指标日期不一致（F-84）。
 - 无 Row 工厂的连接下恢复点查询静默失败（守卫误判为"没有备份"）。
+- 榜单"可申购"列 33 行全部显示"未提供"，而同一时刻基金详情页显示"可申购"——接口没 join 可申购表（F-86）。
+
+### 版本追溯
+- tag `v1.0.21` · 镜像 `fundana:1.0.21` · schema 0064 · 公式契约 `fundana-risk-2026.12.1`
+- `fundana:1.0.20` 是未打 tag 的中间镜像（同一批 UI 改造的首次部署），已被 1.0.21 取代，不再单独记录。
 
 ## [1.0.19] - 2026-12-11
 
