@@ -14,30 +14,40 @@
       <input id="global-search" type="search" placeholder="搜索基金代码或名称，如 000032 / 易方达信用债" autocomplete="off" aria-label="搜索基金">
       <div id="search-results" class="search-results" hidden></div>
     </div>
+    <!-- 一级入口收敛为 5 个任务入口（概览/榜单/跟踪/研究/更多）；其余视图收进「更多」分组菜单。
+         全部 15 个 data-view 深链接保持原样，hash 路由不变，桌面端「更多」内联展开、可直达。 -->
     <nav id="nav" aria-label="主导航">
-      <div class="nav-group" role="group" aria-label="普通用户">
-        <span class="nav-group-title">普通</span>
+      <div class="nav-group nav-primary" role="group" aria-label="常用任务">
+        <span class="nav-group-title">常用</span>
         <a href="#/overview" data-view="overview">概览</a>
         <a href="#/rankings" data-view="rankings">榜单</a>
         <a href="#/tracker" data-view="tracker">跟踪</a>
-        <a href="#/watchlist" data-view="watchlist">自选</a>
-        <a href="#/compare" data-view="compare">对比</a>
-        <a href="#/locked" data-view="locked">持有期</a>
-      </div>
-      <div class="nav-group" role="group" aria-label="研究">
-        <span class="nav-group-title">研究</span>
         <a href="#/research" data-view="research">研究</a>
-        <a href="#/forward" data-view="forward">前瞻</a>
-        <a href="#/report" data-view="report">报告</a>
       </div>
-      <div class="nav-group" role="group" aria-label="专业">
-        <span class="nav-group-title">专业</span>
-        <a href="#/diagnostics" data-view="diagnostics">诊断</a>
-        <a href="#/quality" data-view="quality">质量</a>
-        <a href="#/alerts" data-view="alerts">告警</a>
-        <a href="#/api-health" data-view="api-health">API健康</a>
-        <a href="#/runs" data-view="runs">运行</a>
-        <a href="#/database" data-view="database">数据库</a>
+      <button id="nav-more-btn" class="nav-more-btn" type="button" aria-expanded="false"
+              aria-controls="nav-more" aria-haspopup="true" aria-label="更多视图（自选、对比、持有期、前瞻、报告、诊断、质量、告警、API健康、运行、数据库）"
+              onclick="toggleNavMore(event)">更多<span class="nav-more-caret" aria-hidden="true">▾</span></button>
+      <div id="nav-more" class="nav-more">
+        <div class="nav-group" role="group" aria-label="我的基金">
+          <span class="nav-group-title">我的</span>
+          <a href="#/watchlist" data-view="watchlist">自选</a>
+          <a href="#/compare" data-view="compare">对比</a>
+          <a href="#/locked" data-view="locked">持有期</a>
+        </div>
+        <div class="nav-group" role="group" aria-label="研究输出">
+          <span class="nav-group-title">研究输出</span>
+          <a href="#/forward" data-view="forward">前瞻</a>
+          <a href="#/report" data-view="report">报告</a>
+        </div>
+        <div class="nav-group" role="group" aria-label="专业">
+          <span class="nav-group-title">专业</span>
+          <a href="#/diagnostics" data-view="diagnostics">诊断</a>
+          <a href="#/quality" data-view="quality">质量</a>
+          <a href="#/alerts" data-view="alerts">告警</a>
+          <a href="#/api-health" data-view="api-health">API健康</a>
+          <a href="#/runs" data-view="runs">运行</a>
+          <a href="#/database" data-view="database">数据库</a>
+        </div>
       </div>
     </nav>
   </div>

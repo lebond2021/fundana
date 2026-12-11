@@ -143,11 +143,18 @@ async function checkMode(name, compact, width, height, apiQs, showRank, prep) {
      可见 = CORE（同样去掉「名次」）。 */
   const expectedAll = ALL.filter((k) => k !== "rank" || showRank);
   const expectedCore = CORE.filter((k) => k !== "rank" || showRank);
+  /* 窄屏（Stage 6.14 §9.5）只渲染 RANK_CORE_KEYS 前 8 个（去掉「名次」后 7 列），
+     列集合由页面自己的核心清单派生，这里按同一契约核对，不再写死 12 列。 */
+  const mobileKeys = CORE.slice(0, 8).filter((k) => k !== "rank" || showRank);
+  const wantAll = compact ? mobileKeys : expectedAll;
+  const wantVisible = compact ? mobileKeys : expectedAll;
   const mismatches = [];
-  if (JSON.stringify(dom.headerKeys) !== JSON.stringify(expectedAll)) {
-    mismatches.push({ kind: "header_order", got: dom.headerKeys, want: expectedAll });
+  if (compact && (wantVisible.length < 7 || wantVisible.length > 9)) {
+    mismatches.push({ kind: "mobile_column_count", got: wantVisible.length });
   }
-  const wantVisible = compact ? expectedCore : expectedAll;
+  if (JSON.stringify(dom.headerKeys) !== JSON.stringify(wantAll)) {
+    mismatches.push({ kind: "header_order", got: dom.headerKeys, want: wantAll });
+  }
   if (JSON.stringify(dom.headerVisible) !== JSON.stringify(wantVisible)) {
     mismatches.push({ kind: "header_visible_order", got: dom.headerVisible, want: wantVisible });
   }
