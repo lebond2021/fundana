@@ -4,12 +4,13 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import sys
 import time
 from pathlib import Path
 
 from . import collect as collect_mod
-from . import db, db_maint, fundtypes, maintenance
+from . import db, db_maint, fundtypes, guards, maintenance
 from .config import load_config
 from .fetch import parsers
 from .fetch.http import Fetcher
@@ -25,7 +26,7 @@ def cmd_bootstrap(args: argparse.Namespace) -> int:
         for sid, spec in cfg.sources.items():
             print(f"  source {sid:22s} domain={spec.domain:9s} ttl={spec.ttl_days}d qps={spec.rate_qps} parser={spec.parser}")
     conn = db.connect(cfg)
-    applied = db.migrate(conn)
+    applied = guards.ensure_schema(conn)
     print(f"迁移: {applied or '无新增'}")
     rows = conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchall()
     print(f"表数量: {len(rows)}")
@@ -35,7 +36,7 @@ def cmd_bootstrap(args: argparse.Namespace) -> int:
 def cmd_probe(args: argparse.Namespace) -> int:
     cfg = load_config()
     conn = db.connect(cfg)
-    db.migrate(conn)
+    guards.ensure_schema(conn)
     run_id = db.start_run(conn, "probe", cfg.config_hash, cfg.code_version)
     fetcher = Fetcher(cfg, conn, run_id)
     samples = {"em_jbgk": "000032", "em_pzd": "000032", "em_zqcc": "000032",
@@ -152,7 +153,7 @@ def _count_groups(rows: list[dict]) -> dict[str, int]:
 def cmd_collect(args: argparse.Namespace) -> int:
     cfg = load_config()
     conn = db.connect(cfg)
-    db.migrate(conn)
+    guards.ensure_schema(conn)
     args.types = ",".join(fundtypes.resolve(args.types, cfg))
     run_id = db.start_run(conn, args.mode, cfg.config_hash, cfg.code_version,
                           notes=f"domain={args.domain} types={args.types}")
@@ -320,7 +321,7 @@ def cmd_fuse(args: argparse.Namespace) -> int:
     from .fuse import coverage as coverage_mod
     cfg = load_config()
     conn = db.connect(cfg)
-    db.migrate(conn)
+    guards.ensure_schema(conn)
     business_date = args.business_date or db.today_cn()
     run_id = db.start_run(conn, "fuse", cfg.config_hash, cfg.code_version,
                           notes=f"business_date={business_date}")
@@ -511,7 +512,7 @@ def cmd_metrics(args: argparse.Namespace) -> int:
     from .metrics import engine as metrics_engine
     cfg = load_config()
     conn = db.connect(cfg)
-    db.migrate(conn)
+    guards.ensure_schema(conn)
     from .metrics import contract as metric_contract
     formula = args.formula or cfg.get("risk", "formula_contract", default=metric_contract.FORMULA_CONTRACT)
     # 契约即公式定义：配置与代码里的契约版本必须一致，否则会把新公式写成旧版本号（gen12 的真实事故）。
@@ -566,7 +567,7 @@ def cmd_snapshot_metrics(args: argparse.Namespace) -> int:
     from .audit import metric_snapshot
     cfg = load_config()
     conn = db.connect(cfg)
-    db.migrate(conn)
+    guards.ensure_schema(conn)
     as_of = args.as_of or db.today_cn()
     if args.quarters:
         out = metric_snapshot.snapshot_quarters(conn, cfg, as_of, args.quarters,
@@ -585,7 +586,7 @@ def cmd_comparability(args: argparse.Namespace) -> int:
     from .metrics import engine as metrics_engine
     cfg = load_config()
     conn = db.connect(cfg)
-    db.migrate(conn)
+    guards.ensure_schema(conn)
     formula = args.formula or cfg.get("risk", "formula_contract", default=metric_contract.FORMULA_CONTRACT)
     as_of = args.as_of or metrics_engine.market_as_of(conn, types=fundtypes.resolve(cfg=cfg)) \
         or db.today_cn()
@@ -599,7 +600,7 @@ def cmd_tail(args: argparse.Namespace) -> int:
     from .metrics import tail as tail_mod
     cfg = load_config()
     conn = db.connect(cfg)
-    db.migrate(conn)
+    guards.ensure_schema(conn)
     clause, tparams = fundtypes.where(cfg=cfg, column="f.type_group")
     as_of = args.as_of or metrics_engine.market_as_of(conn, types=fundtypes.resolve(cfg=cfg)) \
         or db.today_cn()
@@ -661,7 +662,7 @@ def cmd_prune_contracts(args: argparse.Namespace) -> int:
     from .metrics import tail as tail_mod
     cfg = load_config()
     conn = db.connect(cfg)
-    db.migrate(conn)
+    guards.ensure_schema(conn)
     risk = cfg.get("risk", "formula_contract", default=metric_contract.FORMULA_CONTRACT)
     keep = {"fund_metric": risk, "fund_tail_metric": tail_mod.TAIL_CONTRACT}
     report: dict = {}
@@ -705,7 +706,7 @@ def cmd_lifecycle_import(args: argparse.Namespace) -> int:
     from . import lifecycle
     cfg = load_config()
     conn = db.connect(cfg)
-    db.migrate(conn)
+    guards.ensure_schema(conn)
     out = lifecycle.import_csv(conn, args.path)
     print(json.dumps(out, ensure_ascii=False, indent=2))
     return 0 if not out["errors"] else 1
@@ -716,7 +717,7 @@ def cmd_lifecycle_collect(args: argparse.Namespace) -> int:
     from . import lifecycle_csrc
     cfg = load_config()
     conn = db.connect(cfg)
-    db.migrate(conn)
+    guards.ensure_schema(conn)
     run_id = db.start_run(conn, "lifecycle", cfg.config_hash, cfg.code_version,
                           notes=f"csrc_eid {args.start}~{args.end or 'today'}")
     fetcher = Fetcher(cfg, conn, run_id)
@@ -738,7 +739,7 @@ def cmd_lifecycle_status(args: argparse.Namespace) -> int:
     from . import lifecycle
     cfg = load_config()
     conn = db.connect(cfg)
-    db.migrate(conn)
+    guards.ensure_schema(conn)
     as_of = args.as_of or db.today_cn()
     out = {"fcode": args.fcode, "as_of": as_of,
            "status": lifecycle.status_as_of(conn, args.fcode, as_of),
@@ -752,7 +753,7 @@ def cmd_screen(args: argparse.Namespace) -> int:
     from .screen import engine as screen_engine
     cfg = load_config()
     conn = db.connect(cfg)
-    db.migrate(conn)
+    guards.ensure_schema(conn)
     formula = cfg.get("risk", "formula_contract", default="fundana-risk-2026.11.1")
     business_date = args.business_date or db.today_cn()
     run_id = db.start_run(conn, "screen", cfg.config_hash, cfg.code_version,
@@ -771,7 +772,7 @@ def cmd_shadow(args: argparse.Namespace) -> int:
     from .screen import shadow
     cfg = load_config()
     conn = db.connect(cfg)
-    db.migrate(conn)
+    guards.ensure_schema(conn)
     formula = cfg.get("risk", "formula_contract", default="fundana-risk-2026.11.1")
     out = shadow.run_shadow(conn, cfg, formula, window_days=args.window, limit=args.limit)
     print(json.dumps(out["meta"], ensure_ascii=False, indent=2))
@@ -784,7 +785,7 @@ def cmd_shadow_screen(args: argparse.Namespace) -> int:
     from .screen import style_shadow
     cfg = load_config()
     conn = db.connect(cfg)
-    db.migrate(conn)
+    guards.ensure_schema(conn)
     run_id = args.run_id
     if not run_id:
         row = conn.execute(
@@ -808,7 +809,7 @@ def cmd_shadow_rank(args: argparse.Namespace) -> int:
     from .screen import shadow_rank
     cfg = load_config()
     conn = db.connect(cfg)
-    db.migrate(conn)
+    guards.ensure_schema(conn)
     out = shadow_rank.run(conn, cfg, args.run_id)
     meta = out["meta"]
     print(json.dumps({k: meta[k] for k in ("run_id", "business_date", "core10", "core50")},
@@ -823,7 +824,7 @@ def cmd_shadow_forward(args: argparse.Namespace) -> int:
     from .screen import shadow_rank
     cfg = load_config()
     conn = db.connect(cfg)
-    db.migrate(conn)
+    guards.ensure_schema(conn)
     out: dict = {}
     cohort_id = args.cohort
     if not cohort_id:
@@ -1056,6 +1057,125 @@ def cmd_verify(args: argparse.Namespace) -> int:
     return 0 if res["ok"] else 1
 
 
+def cmd_migrate(args: argparse.Namespace) -> int:
+    """显式迁移入口（F-80）：默认只评估，--apply 才真迁。"""
+    from . import db as db_mod, guards
+    cfg = load_config()
+    conn = db_mod.connect(cfg)
+    try:
+        if args.backfill_ledger:
+            root = args.backup_root or os.environ.get("FUNDANA_BACKUP_DIR")
+            if not root:
+                print("[FAIL] --backfill-ledger 需要 --backup-root 或 FUNDANA_BACKUP_DIR")
+                return 2
+            if not guards.ledger_available(conn):
+                print("[FAIL] 库内没有 %s 台账，先在本库应用架构迁移" % guards.LEDGER)
+                return 2
+            res = guards.backfill_ledger(conn, root)
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+            return 0
+        pending = db_mod.pending_migrations(cfg)
+        info = guards.assess(conn, pending)
+        info["db_path"] = str(cfg.db_path)
+        if not args.apply:
+            print(json.dumps(info, ensure_ascii=False, indent=2, default=str))
+            return 0 if info["ok"] else 4
+        root = args.backup_root or os.environ.get("FUNDANA_BACKUP_DIR")
+        try:
+            gate = guards.require(conn, pending)
+        except guards.GuardBlocked as exc:
+            # 0064 之前建的库还没有 recovery_point 台账，而"建台账"本身就是这次迁移。
+            # 此时只允许用磁盘上已验证的 manifest 认领恢复点（basis 会写进输出）。
+            if exc.code != guards.BLOCK_LEDGER_UNAVAILABLE or not root:
+                raise
+            risk = guards.classify_pending(pending)["risk"]
+            cand = guards.recovery_point_from_disk(root, risk)
+            if cand is None:
+                raise
+            gate = {"risk": risk, "recovery_point": cand, "bootstrap": True}
+        applied = db_mod.migrate(conn)
+        out = {"risk": gate["risk"], "recovery_point": gate["recovery_point"],
+               "applied": applied, "pending_before": pending}
+        if gate.get("bootstrap"):
+            out["bootstrap"] = "ledger_created_by_this_migration"
+        if root and guards.ledger_available(conn):
+            out["ledger_backfill"] = guards.backfill_ledger(conn, root)
+        print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
+        return 0
+    except guards.GuardBlocked as exc:
+        print(json.dumps({"blocked": exc.code, "detail": exc.detail,
+                          "extra": exc.extra}, ensure_ascii=False, indent=2, default=str))
+        return 4
+    finally:
+        conn.close()
+
+
+def cmd_guard_check(args: argparse.Namespace) -> int:
+    """只读：当前变更风险 / 恢复点是否满足 / 自动迁移开关状态。"""
+    from . import db as db_mod, guards
+    cfg = load_config()
+    conn = db_mod.connect(cfg)
+    try:
+        pending = db_mod.pending_migrations(cfg)
+        out = guards.assess(conn, pending)
+        out["auto_migrate_env"] = str(os.environ.get("FUNDANA_AUTO_MIGRATE", "")) or None
+        try:
+            guards.assert_no_auto_migrate()
+            out["auto_migrate_ok"] = True
+        except guards.GuardBlocked as exc:
+            out["auto_migrate_ok"] = False
+            out["auto_migrate_code"] = exc.code
+        out["points"] = guards.points(conn, include_unverified=True)[:20]
+        print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
+        return 0
+    finally:
+        conn.close()
+
+
+def cmd_backup_retention(args: argparse.Namespace) -> int:
+    """有限备份保留：日常 3 日 + 2 周（去重），PROTECTED 不删。默认只出计划。"""
+    from . import backup as backup_mod, guards
+    out_root = args.out or os.environ.get("FUNDANA_BACKUP_DIR")
+    if not out_root:
+        print("[FAIL] 需要 --out 或 FUNDANA_BACKUP_DIR")
+        return 2
+    items = []
+    for path in sorted(Path(out_root).glob("*")):
+        mpath = path / backup_mod.MANIFEST
+        if not mpath.is_file():
+            continue
+        try:
+            manifest = json.loads(mpath.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        items.append({"path": str(path), "created_at": manifest.get("created_at"),
+                      "generation": (manifest.get("db") or {}).get("generation"),
+                      "protected": bool(manifest.get("protected")),
+                      "valid": manifest.get("valid") is not False})
+    plan = guards.retention_plan(items, keep_daily=args.keep_daily,
+                                 keep_weekly=args.keep_weekly)
+    plan["mode"] = "dry_run" if not args.apply else "applied"
+    if args.apply:
+        removed = []
+        for path in plan["prune"]:
+            # 只删本项目 backups 目录下的整包目录，逐条确认归属后再删
+            target = Path(path)
+            if target.parent.resolve() != Path(out_root).resolve():
+                plan.setdefault("skipped", []).append(
+                    {"path": path, "reason": "not_direct_child"})
+                continue
+            marker = target / backup_mod.MANIFEST
+            if not marker.is_file():
+                plan.setdefault("skipped", []).append(
+                    {"path": path, "reason": "no_manifest"})
+                continue
+            shutil.rmtree(target, ignore_errors=True)
+            removed.append(path)
+        plan["removed"] = removed
+    print(json.dumps(plan, ensure_ascii=False, indent=2, default=str))
+    return 0
+
+
 def cmd_backup(args: argparse.Namespace) -> int:
     """备份/校验/恢复三合一入口（F-09）。"""
     from . import backup as backup_mod
@@ -1105,6 +1225,19 @@ def cmd_backup(args: argparse.Namespace) -> int:
     if not res.get("valid", True):
         print("[FAIL] 已保留失败现场但标记为无效恢复点：%s" % res["paths"]["out"])
         return 1
+    # F-80：成功的包立刻登记成恢复点，否则"有备份"只是文件系统里的一堆字节，
+    # 守卫无从判断它是否 verified、是否含 raw。
+    try:
+        from . import guards as guards_mod
+        conn = db.connect(cfg)
+        try:
+            reg = guards_mod.record(conn, res["paths"]["out"], res,
+                                    kind="protected" if res.get("protected") else "daily")
+            print(json.dumps({"recovery_point": reg}, ensure_ascii=False))
+        finally:
+            conn.close()
+    except Exception as exc:                                   # noqa: BLE001
+        print("[WARN] 恢复点登记失败（不影响备份本体）：%s" % exc)
     print("[OK] %s" % res["paths"]["out"])
     return 0
 
@@ -1136,7 +1269,7 @@ def cmd_nav_fuse(args: argparse.Namespace) -> int:
 
     cfg = load_config()
     conn = db.connect(cfg)
-    db.migrate(conn)
+    guards.ensure_schema(conn)
     as_of = args.as_of or db.today_cn()
     codes = [c.strip() for c in (args.codes or "").split(",") if c.strip()]
     if not codes:
@@ -1187,7 +1320,7 @@ def cmd_nav_retract(args: argparse.Namespace) -> int:
 
     cfg = load_config()
     conn = db.connect(cfg)
-    db.migrate(conn)
+    guards.ensure_schema(conn)
     res = navfusion.retract_source(conn, cfg, source=args.source, reason=args.reason,
                                    as_of=args.as_of, sweep=not args.no_sweep)
     print(json.dumps(res, ensure_ascii=False, indent=2, default=str))
@@ -1252,7 +1385,7 @@ def cmd_daily(args: argparse.Namespace) -> int:
     from . import daily as daily_mod
     cfg = load_config()
     conn = db.connect(cfg)
-    db.migrate(conn)
+    guards.ensure_schema(conn)
     out = daily_mod.run(cfg, conn, types=args.types, force=args.force,
                         skip_publish=args.skip_publish, verbose=not args.quiet,
                         source=getattr(args, "source", "manual"),
@@ -1275,7 +1408,7 @@ def cmd_notify(args: argparse.Namespace) -> int:
 def cmd_maintenance(args: argparse.Namespace) -> int:
     cfg = load_config()
     conn = db.connect(cfg)
-    db.migrate(conn)
+    guards.ensure_schema(conn)
     tasks = [t.strip() for t in (args.tasks or "").split(",") if t.strip()] or None
     out = maintenance.run(cfg, conn, tasks=tasks, force=args.force, limit=args.limit,
                           run_id=args.run_id)
@@ -1311,7 +1444,7 @@ def cmd_tracker(args: argparse.Namespace) -> int:
     from . import tracker as tracker_mod
     cfg = load_config()
     conn = db.connect(cfg)
-    db.migrate(conn)
+    guards.ensure_schema(conn)
     if args.rebuild_from_picks:
         # 从历史 screen_run 重建（仅用于把已有发布补记进跟踪榜；仍然按 publication_id 去重）
         rows = conn.execute(
@@ -1349,7 +1482,7 @@ def cmd_validate(args: argparse.Namespace) -> int:
     from .validate import cross as cross_mod
     cfg = load_config()
     conn = db.connect(cfg)
-    db.migrate(conn)
+    guards.ensure_schema(conn)
     if not args.cross:
         print("validate 目前只实现 --cross（跨源核对）", file=sys.stderr)
         return 2
@@ -1452,7 +1585,7 @@ def cmd_turnover(args: argparse.Namespace) -> int:
     from .audit import turnover as turnover_mod
     cfg = load_config()
     conn = db.connect(cfg)
-    db.migrate(conn)
+    guards.ensure_schema(conn)
     if args.history:
         result = turnover_mod.history(conn, limit=args.limit)
     else:
@@ -1489,7 +1622,7 @@ def cmd_exposure(args: argparse.Namespace) -> int:
     from .audit import exposure as exposure_mod
     cfg = load_config()
     conn = db.connect(cfg)
-    db.migrate(conn)
+    guards.ensure_schema(conn)
     run_id = args.run_id
     if not run_id:
         row = conn.execute("SELECT run_id FROM screen_run WHERE formal_count>0"
@@ -1513,7 +1646,7 @@ def cmd_forward(args: argparse.Namespace) -> int:
     from . import forward as fwd
     cfg = load_config()
     conn = db.connect(cfg)
-    db.migrate(conn)
+    guards.ensure_schema(conn)
     out: dict = {}
     if args.create:
         row = conn.execute("SELECT run_id FROM screen_run ORDER BY created_at DESC, rowid DESC"
@@ -1539,7 +1672,7 @@ def cmd_fees(args: argparse.Namespace) -> int:
     from .fees import rebuild
     cfg = load_config()
     conn = db.connect(cfg)
-    db.migrate(conn)
+    guards.ensure_schema(conn)
     out = rebuild.rebuild_from_raw(conn, cfg, limit=args.limit)
     print(json.dumps(out, ensure_ascii=False, indent=2))
     return 0 if out["fail"] == 0 else 1
@@ -1550,7 +1683,7 @@ def cmd_quality(args: argparse.Namespace) -> int:
     from .api import quality
     cfg = load_config()
     conn = db.connect(cfg)
-    db.migrate(conn)
+    guards.ensure_schema(conn)
     print(json.dumps(quality.build(conn, cfg, days=args.days), ensure_ascii=False, indent=2))
     return 0
 
@@ -1560,7 +1693,7 @@ def cmd_survivorship(args: argparse.Namespace) -> int:
     from . import survivorship
     cfg = load_config()
     conn = db.connect(cfg)
-    db.migrate(conn)
+    guards.ensure_schema(conn)
     out = survivorship.summary(conn, lookback_days=args.lookback_days, limit=args.limit)
     print(json.dumps(out, ensure_ascii=False, indent=2))
     return 0
@@ -1571,7 +1704,7 @@ def cmd_oos(args: argparse.Namespace) -> int:
     from .screen import oos
     cfg = load_config()
     conn = db.connect(cfg)
-    db.migrate(conn)
+    guards.ensure_schema(conn)
     out = oos.run(conn, cfg, contract=args.contract, test_quarters=args.test_quarters)
     if args.out:
         path = Path(args.out)
@@ -1587,7 +1720,7 @@ def cmd_capacity(args: argparse.Namespace) -> int:
     from . import capacity
     cfg = load_config()
     conn = db.connect(cfg)
-    db.migrate(conn)
+    guards.ensure_schema(conn)
     out = capacity.summary(conn, cfg, as_of=args.as_of)
     if args.out:
         path = Path(args.out)
@@ -1603,7 +1736,7 @@ def cmd_factors(args: argparse.Namespace) -> int:
     from . import factors as factors_mod
     cfg = load_config()
     conn = db.connect(cfg)
-    db.migrate(conn)
+    guards.ensure_schema(conn)
     out = factors_mod.compute(conn, cfg, as_of=args.as_of, types=args.types,
                               window_days=args.window_days, min_obs=args.min_obs)
     print(json.dumps(out, ensure_ascii=False, indent=2))
@@ -1615,7 +1748,7 @@ def cmd_mrar(args: argparse.Namespace) -> int:
     from . import quality as quality_mod
     cfg = load_config()
     conn = db.connect(cfg)
-    db.migrate(conn)
+    guards.ensure_schema(conn)
     out = quality_mod.compute_mrar(conn, cfg, as_of=args.as_of, types=args.types)
     print(json.dumps(out, ensure_ascii=False, indent=2))
     return 0
@@ -2033,6 +2166,23 @@ def build_parser() -> argparse.ArgumentParser:
     vf.add_argument("--db", action="store_true",
                     help="同时做 DB/publication/指针/state 四方联合校验")
     vf.set_defaults(func=cmd_verify)
+
+    mg = sub.add_parser("migrate", help="F-80：显式数据库迁移（默认只评估风险与恢复点）")
+    mg.add_argument("--apply", action="store_true", help="确认后真正应用迁移")
+    mg.add_argument("--backfill-ledger", action="store_true",
+                    help="把磁盘上的历史备份登记进 recovery_point 台账")
+    mg.add_argument("--backup-root", default=None, help="历史备份根目录（配合 --backfill-ledger）")
+    mg.set_defaults(func=cmd_migrate)
+
+    gc = sub.add_parser("guard-check", help="F-80：只读检查变更风险、恢复点与自动迁移开关")
+    gc.set_defaults(func=cmd_guard_check)
+
+    br = sub.add_parser("backup-retention", help="F-80：备份保留计划（3 日常 + 2 周，保护包不删）")
+    br.add_argument("--out", default=None, help="备份根目录")
+    br.add_argument("--keep-daily", type=int, default=3)
+    br.add_argument("--keep-weekly", type=int, default=2)
+    br.add_argument("--apply", action="store_true", help="按计划执行删除（默认 dry-run）")
+    br.set_defaults(func=cmd_backup_retention)
 
     bk = sub.add_parser("backup", help="卷外一致性备份 / 校验 / 恢复（F-09）")
     bk.add_argument("--out", default=None, help="备份根目录（宿主路径，默认取 FUNDANA_BACKUP_DIR）")

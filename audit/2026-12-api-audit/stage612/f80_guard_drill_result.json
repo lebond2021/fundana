@@ -1,0 +1,86 @@
+{
+  "started_at": "2026-12-11T12:50:29+08:00",
+  "steps": [
+    {
+      "step": "build_0063_db",
+      "applied": 63,
+      "last": "0063_fund_lifecycle.sql"
+    },
+    {
+      "step": "pending_after_0063",
+      "pending": [
+        "0064_coverage_evidence_and_guard.sql"
+      ]
+    },
+    {
+      "step": "serve_refuses",
+      "ok": true,
+      "exit_code": 3
+    },
+    {
+      "step": "cli_refuses",
+      "ok": true,
+      "code": "implicit_migration_forbidden",
+      "rows_before": 63,
+      "rows_after": 63
+    },
+    {
+      "step": "backup_does_not_touch_schema",
+      "ok": true,
+      "guard_check_readonly": true
+    },
+    {
+      "step": "assess_without_ledger",
+      "risk": "high",
+      "ledger_available": false,
+      "assess_ok": false
+    },
+    {
+      "step": "daily_scheduler_refuses",
+      "ok": true,
+      "code": "implicit_migration_forbidden"
+    },
+    {
+      "step": "migrate_without_recovery_point",
+      "ok": true,
+      "code": "recovery_ledger_unavailable"
+    },
+    {
+      "step": "daily_only_is_not_enough_for_critical",
+      "ok": true
+    },
+    {
+      "step": "disk_manifest_recovery_point",
+      "ok": true,
+      "path": "C:\\Users\\nick\\AppData\\Local\\Temp\\f80drill-nl9ejfm8\\backups\\protected-0063",
+      "includes_raw": true
+    },
+    {
+      "step": "explicit_apply",
+      "applied": [
+        "0064_coverage_evidence_and_guard.sql"
+      ],
+      "ledger_available": true
+    },
+    {
+      "step": "backfill_ledger",
+      "recorded": 2,
+      "points": 2,
+      "protected_points": 1
+    },
+    {
+      "step": "require_after_apply",
+      "risk": "none"
+    },
+    {
+      "step": "serve_after_migrate",
+      "ok": true
+    },
+    {
+      "step": "cli_after_migrate",
+      "ok": true
+    }
+  ],
+  "ok": true,
+  "finished_at": "2026-12-11T12:50:30+08:00"
+}

@@ -1100,5 +1100,9 @@ def main(cfg=None, conn=None, **kw) -> dict[str, Any]:
     from . import config as config_mod
     cfg = cfg or config_mod.load_config()
     conn = conn or db.connect(cfg)
-    db.migrate(conn)
+    # F-80：日更/定时任务不做隐式迁移。有新迁移就停下来，等维护窗口显式执行；
+    # 自动迁移在 2026-12-10 16:19 已经把 0056–0058 迁到过没有备份的生产库上。
+    from . import guards
+    guards.assert_no_auto_migrate()
+    guards.assert_migrations_applied(conn, cfg)
     return run(cfg, conn, **kw)

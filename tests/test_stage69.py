@@ -15,7 +15,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from fundana import backup, coverage_policy
+from fundana import backup, coverage_policy, db
 from fundana.api import server as server_mod
 
 
@@ -180,20 +180,31 @@ class ServeMigrationGuardTest(unittest.TestCase):
         conn.close()
         self.assertEqual(applied, 0)          # 一行都没迁移
 
-    def test_explicit_opt_in_migrates(self):
+    def test_auto_migrate_env_is_refused(self):
+        # Stage 6.12 / F-80：FUNDANA_AUTO_MIGRATE=1 正是 16:19 事故里被打开的阀门，
+        # 现在它只会让服务拒绝启动得更明确，不再触发迁移。
         with mock.patch.dict(os.environ, {"FUNDANA_AUTO_MIGRATE": "1"}, clear=False):
-            applied = server_mod.prepare_schema(self.cfg)
-        self.assertTrue(applied)
+            with self.assertRaises(SystemExit) as ctx:
+                server_mod.prepare_schema(self.cfg)
+        self.assertEqual(ctx.exception.code, 3)
         conn = sqlite3.connect(self.cfg.db_path)
         n = conn.execute("SELECT COUNT(*) FROM schema_migration").fetchone()[0]
         conn.close()
-        self.assertEqual(n, len(applied))
+        self.assertEqual(n, 0)
 
     def test_up_to_date_schema_is_noop(self):
-        with mock.patch.dict(os.environ, {"FUNDANA_AUTO_MIGRATE": "1"}, clear=False):
-            server_mod.prepare_schema(self.cfg)
-            again = server_mod.prepare_schema(self.cfg)
-        self.assertEqual(again, [])
+        # 显式迁移到位后，serve 只做只读检查。
+        conn = sqlite3.connect(self.cfg.db_path)
+        conn.row_factory = sqlite3.Row
+        try:
+            db.migrate(conn)
+            conn.commit()
+        finally:
+            conn.close()
+        env = {k: v for k, v in os.environ.items() if k != "FUNDANA_AUTO_MIGRATE"}
+        with mock.patch.dict(os.environ, env, clear=True):
+            self.assertEqual(server_mod.prepare_schema(self.cfg), [])
+            self.assertEqual(server_mod.prepare_schema(self.cfg), [])
 
 
 class StrategyEvidenceProvenanceTest(unittest.TestCase):

@@ -53,14 +53,16 @@ def connect(cfg) -> sqlite3.Connection:
 
 
 def ensure_schema(cfg) -> list[str]:
-    """打开库、跑完所有未应用的迁移、关库；返回本次新应用的版本列表。
+    """打开库、在全新库上建表、关库；返回本次新应用的版本列表。
 
-    存在的理由：镜像/代码更新了、数据卷还是老的 schema，是常驻服务最典型的
-    "新代码 + 旧库"错位。启动时补一次迁移，幂等且便宜，比每个新列各自 500 强。
+    Stage 6.12 / F-80：本函数不再"补迁"。已有 schema_migration 的库若存在未应用
+    迁移，会抛 guards.GuardBlocked——迁移必须走 python -m fundana migrate --apply。
+    保留入口是为了 bootstrap（空库建表）与历史调用方的兼容。
     """
     conn = connect(cfg)
     try:
-        return migrate(conn)
+        from . import guards
+        return guards.ensure_schema(conn, cfg)
     finally:
         conn.close()
 
