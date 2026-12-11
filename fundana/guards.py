@@ -72,9 +72,62 @@ MUTATING = ("UPDATE ", "DELETE ", "INSERT INTO", "DROP TABLE", "DROP COLUMN",
             "RENAME TO", "RENAME COLUMN", "TRUNCATE")
 
 
+def _strip_sql_comments(text: str) -> str:
+    """去掉 SQL 注释，只留下会真正执行的语句。
+
+    评级必须看"会执行什么"，不是"注释里提到了什么"。0065 的注释里出现了
+    publication / schema_migration 这两个关键表名，旧实现按整段文本匹配，
+    于是一个纯 CREATE TABLE + ADD COLUMN 的迁移被判成 high；同类问题此前
+    还让注释里的大写 UPDATE 把迁移推成 critical。注释不是语句，这里按
+    字符扫描剔除 -- 行注释与 /* */ 块注释，并跳过单引号字符串里的内容。
+    """
+    out: list[str] = []
+    i, n = 0, len(text)
+    quote = False
+    while i < n:
+        ch = text[i]
+        if quote:
+            out.append(ch)
+            if ch == "'":
+                if i + 1 < n and text[i + 1] == "'":      # '' 转义
+                    out.append("'")
+                    i += 2
+                    continue
+                quote = False
+            i += 1
+            continue
+        if ch == "'":
+            quote = True
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "-" and text[i:i + 2] == "--":
+            while i < n and text[i] != "\n":
+                i += 1
+            out.append("\n")
+            continue
+        if ch == "/" and text[i:i + 2] == "/*":
+            i += 2
+            while i < n and text[i:i + 2] != "*/":
+                i += 1
+            i += 2
+            out.append(" ")
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def _mentions_identifier(sql_upper: str, name: str) -> bool:
+    """表名按标识符边界匹配，避免 publication_id 命中 publication。"""
+    import re as _re
+    return bool(_re.search(r"(?<![A-Z0-9_])%s(?![A-Z0-9_])" % _re.escape(name.upper()),
+                           sql_upper))
+
+
 def _sql_risk(text: str) -> tuple[str, dict[str, Any]]:
     """区分"只加结构"和"改数据"两类迁移。返回 (risk, signals)。"""
-    up = text.upper()
+    up = _strip_sql_comments(text).upper()
     mutating = [m for m in MUTATING if m in up]
     rebuilt = "CREATE TABLE " in up and ("__new" in up or "new_" in up)
     signals = {"mutating": mutating, "rebuild": rebuilt,
@@ -104,15 +157,17 @@ def classify_pending(pending: Iterable[str], migrations_dir: Path | None = None)
             worst = max(worst, RISK_MEDIUM, key=lambda r: ORDER[r])
             continue
         risk, signals = _sql_risk(text)
-        up = text.upper()
-        touched = [t for t in CRITICAL_TABLES if t.upper() in up]
+        up = _strip_sql_comments(text).upper()
+        # 按标识符边界匹配：publication_id 是列名，不是 publication 表
+        touched = [t for t in CRITICAL_TABLES if _mentions_identifier(up, t)]
         if touched:
             # 只加列/建表 = high；动数据或重建 = critical
             risk = RISK_HIGH if signals["additive"] else RISK_CRITICAL
         items.append({"migration": name, "risk": risk,
                       "critical_tables": touched,
                       "mutating": signals["mutating"], "rebuild": signals["rebuild"],
-                      "statements": len([s for s in text.split(";") if s.strip()])})
+                      "statements": len([s for s in _strip_sql_comments(text).split(";")
+                                         if s.strip()])})
         worst = max(worst, risk, key=lambda r: ORDER[r])
     return {"risk": worst, "pending": pending, "items": items}
 
