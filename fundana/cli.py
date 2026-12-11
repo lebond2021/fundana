@@ -340,6 +340,26 @@ def cmd_fuse(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_holdings_repair(args: argparse.Namespace) -> int:
+    """F-72：重采季报债券持仓并重写 canonical（只走真实采集，不编造数据）。"""
+    from . import holdings_repair
+    cfg = load_config()
+    conn = db.connect(cfg)
+    run_id = db.start_run(conn, "holdings-repair", cfg.config_hash, cfg.code_version,
+                          notes=f"year={args.year} dry_run={bool(args.dry_run)}")
+    codes = [c.strip() for c in (args.codes or "").split(",") if c.strip()]
+    if not codes:
+        codes = holdings_repair.contaminated_codes(conn, period=args.period, limit=args.limit)
+    out = holdings_repair.repair_codes(cfg, conn, codes, year=args.year,
+                                       dry_run=bool(args.dry_run), rewrite=not args.no_canonical)
+    out["period"] = args.period
+    print(json.dumps(out, ensure_ascii=False, indent=2))
+    ok = bool(out.get("fail") == 0)
+    db.finish_run(conn, run_id, "success" if ok else "partial")
+    print(f"run_id={run_id}")
+    return 0 if ok else 1
+
+
 def cmd_metrics(args: argparse.Namespace) -> int:
     from .metrics import engine as metrics_engine
     cfg = load_config()
@@ -1732,6 +1752,15 @@ def build_parser() -> argparse.ArgumentParser:
 
     ty = sub.add_parser("types", help="基金类型插件注册表（能跑哪些类型/还差什么）")
     ty.set_defaults(func=cmd_types)
+
+    hr = sub.add_parser("holdings-repair", help="F-72：重采债券持仓并重写 canonical")
+    hr.add_argument("--codes", default=None, help="逗号分隔基金代码；省略时自动选受污染基金")
+    hr.add_argument("--period", default="2026Q3", help="用于挑选受污染基金的当期报告期")
+    hr.add_argument("--year", type=int, default=2026, help="重采哪一年的四个季度")
+    hr.add_argument("--limit", type=int, default=None)
+    hr.add_argument("--dry-run", action="store_true", help="只列基金，不发请求")
+    hr.add_argument("--no-canonical", action="store_true", help="只修 src，不重写 fund_holding_bond")
+    hr.set_defaults(func=cmd_holdings_repair)
 
     fz = sub.add_parser("fuse", help="L2 融合：身份/份额/画像/费率/持有期/可购/风格/覆盖")
     fz.add_argument("--business-date", default=None)

@@ -415,7 +415,33 @@ def collect_jbgk_one(fetcher: Fetcher, code: str, business_date: str) -> dict[st
 
 
 # ── C2 债券持仓 ─────────────────────────────────────────────
+def _write_zqcc_blocks(conn, code: str, blocks: list[dict[str, Any]], observed: str,
+                        raw_sha256: str, *, replace: bool = False) -> int:
+    """按「一季一块」写入 src_zqcc_holding；replace=True 时先清掉该季旧行。"""
+    payload = []
+    for block in blocks:
+        period = block.get("period") or "unknown"
+        if replace:
+            conn.execute("DELETE FROM src_zqcc_holding WHERE code=? AND report_period=?",
+                         (code, period))
+        for r in block.get("rows") or []:
+            payload.append((code, period, observed, r["bond_code"], r["bond_name"],
+                            r["pct_nav"], r["market_value_wan"], raw_sha256))
+    if payload:
+        conn.executemany(
+            "INSERT INTO src_zqcc_holding(code, report_period, observed_at, bond_code, bond_name,"
+            " pct_nav, market_value_wan, raw_sha256) VALUES(?,?,?,?,?,?,?,?)"
+            " ON CONFLICT(code, report_period, bond_code) DO UPDATE SET pct_nav=excluded.pct_nav,"
+            " market_value_wan=excluded.market_value_wan, raw_sha256=excluded.raw_sha256", payload)
+    return len(payload)
+
+
 def collect_zqcc_one(fetcher: Fetcher, code: str) -> dict[str, Any]:
+    """采集 em_zqcc（不带 year）：一次返回最近若干季度。
+
+    F-72：旧实现把整段 content 的行全写成第一个块的报告期，Q1/Q2 的行被记成 Q3，
+    直接污染 pct_nav 合计与 L8R 集中度。现在按块写入，每块用自己的报告期。
+    """
     res = fetcher.get("em_zqcc", key=code)
     if not res.business_ok:
         return {"ok": False, "status": res.status, "code": code, "rows": 0}
@@ -424,22 +450,16 @@ def collect_zqcc_one(fetcher: Fetcher, code: str) -> dict[str, Any]:
     except parsers.ParseError as exc:
         fetcher.mark_business_failure(res, "parse_failed", str(exc))
         return {"ok": False, "status": "parse_failed", "code": code, "rows": 0}
-    period = parsed["period"] or "unknown"
-    observed = _now()
-    payload = [(code, period, observed, r["bond_code"], r["bond_name"], r["pct_nav"],
-                r["market_value_wan"], res.raw_sha256) for r in parsed["rows"]]
-    if payload:
-        fetcher.conn.executemany(
-            "INSERT INTO src_zqcc_holding(code, report_period, observed_at, bond_code, bond_name,"
-            " pct_nav, market_value_wan, raw_sha256) VALUES(?,?,?,?,?,?,?,?)"
-            " ON CONFLICT(code, report_period, bond_code) DO UPDATE SET pct_nav=excluded.pct_nav,"
-            " market_value_wan=excluded.market_value_wan, raw_sha256=excluded.raw_sha256", payload)
+    blocks = parsed.get("blocks") or []
+    rows = _write_zqcc_blocks(fetcher.conn, code, blocks, _now(), res.raw_sha256)
+    if rows:
         fetcher.conn.commit()
-    return {"ok": True, "status": "ok", "code": code, "rows": len(payload), "period": period}
+    return {"ok": True, "status": "ok", "code": code, "rows": rows,
+            "periods": len(blocks), "period": parsed.get("period")}
 
 
 def collect_zqcc_year(fetcher: Fetcher, code: str, year: int, *,
-                       force: bool = False) -> dict[str, Any]:
+                       force: bool = False, replace: bool = False) -> dict[str, Any]:
     """采集某一年的四个季度债券持仓。
 
     东财 type=zqcc&year=YYYY 一次返回该年 Q1–Q4；缓存键带年份，
@@ -454,21 +474,12 @@ def collect_zqcc_year(fetcher: Fetcher, code: str, year: int, *,
     except parsers.ParseError as exc:
         fetcher.mark_business_failure(res, "parse_failed", str(exc))
         return {"ok": False, "status": "parse_failed", "code": code, "periods": 0, "rows": 0}
-    observed = _now()
-    payload = []
-    for block in parsed["blocks"]:
-        for r in block["rows"]:
-            payload.append((code, block["period"], observed, r["bond_code"], r["bond_name"],
-                            r["pct_nav"], r["market_value_wan"], res.raw_sha256))
-    if payload:
-        fetcher.conn.executemany(
-            "INSERT INTO src_zqcc_holding(code, report_period, observed_at, bond_code, bond_name,"
-            " pct_nav, market_value_wan, raw_sha256) VALUES(?,?,?,?,?,?,?,?)"
-            " ON CONFLICT(code, report_period, bond_code) DO UPDATE SET pct_nav=excluded.pct_nav,"
-            " market_value_wan=excluded.market_value_wan, raw_sha256=excluded.raw_sha256", payload)
+    rows = _write_zqcc_blocks(fetcher.conn, code, parsed["blocks"], _now(),
+                               res.raw_sha256, replace=replace)
+    if rows:
         fetcher.conn.commit()
     return {"ok": True, "status": "ok", "code": code, "periods": len(parsed["blocks"]),
-            "rows": len(payload), "year": year}
+            "rows": rows, "year": year}
 
 
 # ── A4 费率阶梯 ─────────────────────────────────────────────

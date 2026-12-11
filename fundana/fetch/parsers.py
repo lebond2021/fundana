@@ -408,6 +408,28 @@ def _zqcc_rows(block: str) -> list[dict[str, Any]]:
     return rows
 
 
+def _zqcc_blocks(content: str) -> list[dict[str, Any]]:
+    """把 content 按 <div class='boxitem'> 切成「一季一块」，每块带自己的报告期。
+
+    东财 type=zqcc（不带 year）一次返回最近若干季度；旧 parse_zqcc 把整段
+    content 的行全算成第一个块的报告期，导致 Q1/Q2 的行被记成 Q3（F-72）。
+    """
+    starts = [mm.start() for mm in re.finditer(r"<div class=['\"]boxitem", content)]
+    if not starts:
+        period = _zqcc_period(content)
+        rows = _zqcc_rows(content)
+        return [{"period": period, "rows": rows}] if (period and rows) else []
+    blocks = []
+    for i, start in enumerate(starts):
+        end = starts[i + 1] if i + 1 < len(starts) else len(content)
+        block = content[start:end]
+        period = _zqcc_period(block)
+        rows = _zqcc_rows(block)
+        if period and rows:
+            blocks.append({"period": period, "rows": rows})
+    return blocks
+
+
 def parse_zqcc(text: str) -> dict[str, Any]:
     m = re.search(r'content:"(.*?)",\s*arryear:', text, re.S)
     if not m:
@@ -415,8 +437,12 @@ def parse_zqcc(text: str) -> dict[str, Any]:
     content = m.group(1).replace("\\'", "'").replace('\\"', '"')
     arryear_lit = re.search(r"arryear:\s*(\[[^\]]*\])", text)
     years = lenient_json(arryear_lit.group(1)) if arryear_lit else []
-    return {"rows": _zqcc_rows(content), "period": _zqcc_period(content),
-            "years": years, "content_len": len(content)}
+    blocks = _zqcc_blocks(content)
+    # rows/period 只代表第一块（最新一季），保证单独使用时期间自洽；
+    # 需要全部季度请用 blocks。
+    first = blocks[0] if blocks else {"period": None, "rows": []}
+    return {"rows": first["rows"], "period": first["period"], "blocks": blocks,
+            "years": years, "content_len": len(content), "n_blocks": len(blocks)}
 
 
 def parse_zqcc_year(text: str) -> dict[str, Any]:
@@ -429,16 +455,7 @@ def parse_zqcc_year(text: str) -> dict[str, Any]:
     if not m:
         raise ParseError("未找到 apidata.content")
     content = m.group(1).replace("\\'", "'").replace('\\"', '"')
-    starts = [mm.start() for mm in re.finditer(r"<div class=['\"]boxitem", content)]
-    blocks = []
-    for i, start in enumerate(starts):
-        end = starts[i + 1] if i + 1 < len(starts) else len(content)
-        block = content[start:end]
-        period = _zqcc_period(block)
-        rows = _zqcc_rows(block)
-        if period and rows:
-            blocks.append({"period": period, "rows": rows})
-    return {"blocks": blocks, "content_len": len(content)}
+    return {"blocks": _zqcc_blocks(content), "content_len": len(content)}
 
 # ── A4 费率页（jjfl）────────────────────────────────────────
 def _amount_range(text: str) -> tuple[float | None, float | None]:
