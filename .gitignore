@@ -50,3 +50,4 @@ audit/ui/**/*.zip
 # 第三方依赖副本与下载缓存：不进 git
 audit/**/_libs/
 audit/**/pdf_cache/
+audit/**/_profile/
