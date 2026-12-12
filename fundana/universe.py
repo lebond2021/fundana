@@ -106,8 +106,10 @@ def candidates(conn, business_date: str, types=None) -> list[dict[str, Any]]:
         return "f.%s" % name if _has_column(conn, "fund", name) else "NULL"
 
     sql = (
-        "SELECT f.fcode, %s AS estab_date, %s AS fund_status, %s AS first_seen_date," % (
-            col("estab_date"), col("fund_status"), col("first_seen_date")) +
+        "SELECT f.fcode, %s AS estab_date, %s AS fund_status, %s AS first_seen_date,"
+        " %s AS estab_verified_at, %s AS estab_source," % (
+            col("estab_date"), col("fund_status"), col("first_seen_date"),
+            col("estab_verified_at"), col("estab_source")) +
         " (SELECT nav_date FROM fund_nav_daily n WHERE n.fcode=f.fcode"
         "   ORDER BY nav_date LIMIT 1) AS first_nav,"
         " (SELECT nav_date FROM fund_nav_daily n WHERE n.fcode=f.fcode"
@@ -116,6 +118,19 @@ def candidates(conn, business_date: str, types=None) -> list[dict[str, Any]]:
         "   AND n.nav_date=?" + unit + ") AS nav_on_date"
         " FROM fund f WHERE " + clause + " ORDER BY f.fcode")
     return [dict(r) for r in conn.execute(sql, (business_date, *params))]
+
+
+def _estab_verified(row: dict[str, Any]) -> bool:
+    """成立日是否已被官方证据核验（fund.estab_verified_at / estab_source）。
+
+    两种记号任一成立即算核验：写入了核验时刻，或来源被标成 official/announcement。
+    缺省（NULL）一律算未核验——元数据存在不等于事实确认。
+    """
+    if str(row.get("estab_verified_at") or "").strip():
+        return True
+    src = str(row.get("estab_source") or "").strip().lower()
+    # estab-verify 把出处写成 "<kind>:<evidence>"，取前缀判种类
+    return src.split(":", 1)[0] in ("official", "announcement", "verified")
 
 
 def classify(row: dict[str, Any], business_date: str, grace_days: int = DEFAULT_GRACE_DAYS,
@@ -141,7 +156,13 @@ def classify(row: dict[str, Any], business_date: str, grace_days: int = DEFAULT_
     if status in ("liquidated", "merged"):
         return out(False, "lifecycle_" + status, POOL_LIFECYCLE, "no", status)
     if estab and bd and estab > bd:
-        return out(False, "not_yet_effective", POOL_MONITOR, "no", "not_yet_effective")
+        # F-83/F-103（D-105 B）：未来成立日只有在**核验过官方证据**时才能把基金移出
+        # 义务池。未核验的未来日期（尤其 2027-01-01 这类占位值）按"生命周期未知"
+        # 保守计入分母——否则一个没核对过的日期就能把覆盖率悄悄做上去。
+        if _estab_verified(row):
+            return out(False, "not_yet_effective", POOL_MONITOR, "no", "not_yet_effective")
+        return out(True, "estab_future_unverified", POOL_UNKNOWN, "unknown",
+                   "unknown_lifecycle")
     if seen and bd and seen >= bd:
         # 本轮才发现的基金：下一轮才进池。只用它做"分母稳定"的一天缓冲，
         # 不用它推断成立日、应披露日或真实状态。

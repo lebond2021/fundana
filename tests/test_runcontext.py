@@ -44,9 +44,21 @@ class ClassifyTest(unittest.TestCase):
                          (False, "lifecycle_merged"))
 
     def test_not_yet_effective(self):
+        """未来成立日只有核验过才能排除（D-105 B）。
+
+        未核验的成立日多是供应商占位（例如 2027-01-01 一批 19 只），
+        拿它排除等于用没核实的日期抬高覆盖率，所以先进池并标 unknown_lifecycle；
+        有出处（官方公告/核验记录）才按 not_yet_effective 移出分母。
+        """
         self.assertEqual(runcontext.classify(row(estab_date="2026-12-20"),
                                              "2026-12-08", 90, 365),
-                         (False, "not_yet_effective"))
+                         (True, "estab_future_unverified"))
+        self.assertEqual(runcontext.classify(
+            row(estab_date="2026-12-20", estab_source="official:2026-12-05 发行公告"),
+            "2026-12-08", 90, 365), (False, "not_yet_effective"))
+        self.assertEqual(runcontext.classify(
+            row(estab_date="2026-12-20", estab_verified_at="2026-12-06T10:00:00+08:00"),
+            "2026-12-08", 90, 365), (False, "not_yet_effective"))
 
     def test_discovered_today_excluded_but_next_day_included(self):
         # 本轮新入库的基金不能当场改变分母：fuse 写库发生在 metrics 之后、

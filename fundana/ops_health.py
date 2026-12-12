@@ -715,6 +715,48 @@ def _run_block(conn, now: datetime, minutes: int) -> dict[str, Any]:
     return data
 
 
+
+def _pool_drift(conn, ctx, scope: dict) -> dict:
+    """F-100：发布时冻结的成员名单 vs 现在重算的成员名单。
+
+    universe_scope_v2 在 build 上下文时逐只落库（included/reason），这才是
+    发布当时的权威名单；健康页原来只比两个百分数，24 只成员漂移（0.26pp）
+    被 0.5pp 容差吞掉。现在逐只列出进出，并带上各自的原因码。
+    """
+    out = {"basis": "no_context", "frozen": None,
+           "current": scope.get("should_disclose_size"),
+           "added": [], "removed": [], "added_n": 0, "removed_n": 0,
+           "reason_counts": {}}
+    ctx_id = (ctx or {}).get("context_id")
+    if not ctx_id:
+        return out
+    try:
+        rows = conn.execute(
+            "SELECT fcode, included, reason FROM universe_scope_v2 WHERE context_id=?",
+            (ctx_id,)).fetchall()
+    except Exception:                             # noqa: BLE001 - 老库无该表
+        out["basis"] = "scope_table_missing"
+        return out
+    if not rows:
+        out["basis"] = "frozen_members_missing"
+        return out
+    frozen = {r["fcode"] for r in rows if r["included"]}
+    current = set(scope.get("included") or [])
+    cur_reason = {m.get("fcode"): m.get("reason") for m in (scope.get("members") or [])}
+    added = sorted(current - frozen)
+    removed = sorted(frozen - current)
+    counts = {}
+    for code in added:
+        key = "added:%s" % (cur_reason.get(code) or "included")
+        counts[key] = counts.get(key, 0) + 1
+    for code in removed:
+        key = "removed:%s" % (cur_reason.get(code) or "excluded")
+        counts[key] = counts.get(key, 0) + 1
+    out.update(basis="universe_scope_v2", frozen=len(frozen), added=added,
+               removed=removed, added_n=len(added), removed_n=len(removed),
+               reason_counts=counts)
+    return out
+
 def _nav_block(conn, cfg, now: datetime) -> dict[str, Any]:
     """净值健康：三口径同时给出，主口径 = 应披露池（F-04 / F-16）。
 
@@ -741,7 +783,11 @@ def _nav_block(conn, cfg, now: datetime) -> dict[str, Any]:
             business_date = None
     business_date = str(business_date or _last_weekday(now.date()).isoformat())[:10]
     try:
-        report = universe_mod.coverage_report(conn, cfg, business_date, types)
+        # 池只算一次：coverage_report 接受 pools 入参，健康页再用同一份算成员漂移，
+        # 免得同一请求里两套分母（F-100 的一半根因就是两处各算一套）。
+        scope = universe_mod.build_pools(conn, cfg, business_date, types)
+        report = universe_mod.coverage_report(conn, cfg, business_date, types,
+                                              pools=scope)
     except Exception as exc:                      # noqa: BLE001 - 健康页不能因口径异常 500
         return {"status": "unknown", "detail": "净值覆盖率计算失败: %s" % exc}
     expected = _last_weekday(now.date())
@@ -773,16 +819,32 @@ def _nav_block(conn, cfg, now: datetime) -> dict[str, Any]:
         sd.get("size") or 0, "%.2f" % cov_pct if cov_pct is not None else "-",
         report["screening"]["size"], report["excluded"]["unknown_lifecycle"])
     conflicts = list(report.get("conflicts") or [])
-    if ctx and ctx.get("coverage_pct") is not None and cov_pct is not None \
-            and abs(float(ctx["coverage_pct"]) - float(cov_pct)) > 0.5:
+    # F-100：发布口径与当前候选口径必须**同时**出现在健康页，且成员漂移要逐只可见。
+    # 旧实现只在两个百分数差 > 0.5pp 时才记冲突，24 只成员进出（0.26pp）被容差吞掉，
+    # 于是"发布用的池"和"现在重算的池"长期对不上而没人看见。
+    drift = _pool_drift(conn, ctx, scope)
+    pub_pct = (float(ctx["coverage_pct"])
+               if ctx and ctx.get("coverage_pct") is not None else None)
+    delta_pp = (round(pub_pct - float(cov_pct), 4)
+                if pub_pct is not None and cov_pct is not None else None)
+    drift_n = int(drift.get("added_n") or 0) + int(drift.get("removed_n") or 0)
+    drift_warn = int(cfg.get("ops", "member_drift_warn", default=50) or 50)
+    if ctx and pub_pct is not None and cov_pct is not None \
+            and (drift_n or abs(pub_pct - float(cov_pct)) > 0.05):
         conflicts.append(
-            "ctx_vs_recomputed: 发布快照 %.2f%%（分母 %s）与当前重算 %.2f%%（分母 %s）不一致"
-            % (float(ctx["coverage_pct"]), ctx.get("universe_size"), float(cov_pct),
-               sd.get("size")))
-    # 只有"两个口径互相打架"才升级状态；分母差异/未知生命周期属于要展示的信息，
-    # 由 conflicts 字段和缺口队列各自跟进，不把健康页刷成常年 warn。
-    if any(str(c).startswith("ctx_vs_recomputed") for c in conflicts) and status == "ok":
+            "published_vs_current_candidate: 发布口径 %.2f%%（分母 %s）vs 当前候选"
+            " %.2f%%（分母 %s）；成员漂移 +%d/-%d（逐只见 coverage.drift）"
+            % (pub_pct, ctx.get("universe_size"), float(cov_pct), sd.get("size"),
+               int(drift.get("added_n") or 0), int(drift.get("removed_n") or 0)))
+    # 成员漂移或百分数差超过阈值才升级状态：口径差异本身是要展示的信息，
+    # 但差得离谱（或成员大批进出）必须冒头，不能只写在 conflicts 里。
+    if drift_n >= drift_warn and status == "ok":
         status = "warn"
+        detail += "；成员漂移 %d 只（阈值 %d）" % (drift_n, drift_warn)
+    delta_warn = float(cfg.get("ops", "coverage_delta_warn_pp", default=1.0) or 1.0)
+    if delta_pp is not None and abs(delta_pp) >= delta_warn and status == "ok":
+        status = "warn"
+        detail += "；发布与重算口径差 %.2fpp（阈值 %.2f）" % (delta_pp, delta_warn)
     if conflicts and status == "ok":
         detail += "；口径冲突 %d 项" % len(conflicts)
     backfill = report["new_funds"]
@@ -811,6 +873,25 @@ def _nav_block(conn, cfg, now: datetime) -> dict[str, Any]:
         },
         "excluded": report["excluded"],
         "new_funds": backfill,
+        "coverage": {
+            "published": {
+                "basis": "frozen_context",
+                "coverage_pct": pub_pct,
+                "universe": (ctx or {}).get("universe_size"),
+                "business_date": (ctx or {}).get("business_date"),
+                "nav_as_of": (ctx or {}).get("nav_as_of"),
+                "evidence_id": (ctx or {}).get("coverage_evidence_id"),
+            },
+            "current_candidate": {
+                "basis": "recomputed_at_business_date",
+                "coverage_pct": cov_pct,
+                "universe": sd.get("size"),
+                "covered": sd.get("covered"),
+                "business_date": business_date,
+            },
+            "delta_pp": delta_pp,
+            "drift": drift,
+        },
         "conflicts": conflicts,
         "by_date": (sd.get("by_date") or [])[:7],
         "recomputed": {

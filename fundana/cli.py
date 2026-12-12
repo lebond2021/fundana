@@ -1211,6 +1211,77 @@ def cmd_assess_publications(args: argparse.Namespace) -> int:
         conn.close()
 
 
+def cmd_backup_sweep(args: argparse.Namespace) -> int:
+    """F-102：扫备份根目录，给无 manifest 的残留目录定性（补标或清理 0 字节目录）。"""
+    from . import backup as backup_mod
+    out = args.out or os.environ.get("FUNDANA_BACKUP_DIR")
+    if not out:
+        print("[FAIL] 需要 --out 或 FUNDANA_BACKUP_DIR")
+        return 2
+    res = backup_mod.sweep(out, dry_run=args.dry_run, min_age_s=args.min_age)
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_coverage_project(args: argparse.Namespace) -> int:
+    """F-99：把冻结的覆盖证据投影回 screen_run（新发布自动写，历史 run 受控派生补齐）。"""
+    from .publish import commit as commit_mod
+    cfg = load_config()
+    conn = db.connect(cfg)
+    try:
+        run_ids = [x.strip() for x in (args.run_id or "").split(",") if x.strip()] or None
+        res = commit_mod.backfill_coverage_projection(conn, run_ids, dry_run=args.dry_run)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0 if not res.get("failed") else 1
+    finally:
+        conn.close()
+
+
+def cmd_estab_verify(args: argparse.Namespace) -> int:
+    """F-83/F-103：成立日核验登记。未核验的未来成立日不得被当成"不存在"移出义务分母。"""
+    cfg = load_config()
+    conn = db.connect(cfg)
+    try:
+        if args.list:
+            today = args.as_of or db.now_iso()[:10]
+            rows = conn.execute(
+                "SELECT fcode, name, estab_date, estab_source FROM fund "
+                "WHERE estab_date > ? AND COALESCE(estab_verified_at,'') = '' "
+                "ORDER BY estab_date, fcode", (today,)).fetchall()
+            items = [dict(r) for r in rows]
+            by_date: dict[str, int] = {}
+            for it in items:
+                by_date[it["estab_date"]] = by_date.get(it["estab_date"], 0) + 1
+            print(json.dumps({"as_of": today, "count": len(items),
+                              "by_estab_date": by_date, "items": items},
+                             ensure_ascii=False, indent=2))
+            return 0
+        if not args.code:
+            print("[FAIL] 需要 --code，或用 --list 看未核验清单")
+            return 2
+        if not args.evidence:
+            print("[FAIL] 需要 --evidence（官方页面/公告的出处），无出处的核验等于没核验")
+            return 3
+        row = conn.execute("SELECT fcode, name, estab_date, estab_source, estab_verified_at "
+                           "FROM fund WHERE fcode = ?", (args.code,)).fetchone()
+        if row is None:
+            print(json.dumps({"error": "fund_not_found", "fcode": args.code}, ensure_ascii=False))
+            return 1
+        before = dict(row)
+        estab = args.estab or before["estab_date"]
+        source = "%s:%s" % (args.source, args.evidence)
+        conn.execute("UPDATE fund SET estab_date = ?, estab_verified_at = ?, estab_source = ? "
+                     "WHERE fcode = ?", (estab, db.now_iso(), source, args.code))
+        conn.commit()
+        print(json.dumps({"fcode": args.code, "name": before["name"],
+                          "estab_before": before["estab_date"], "estab_after": estab,
+                          "source": source, "note": args.note},
+                         ensure_ascii=False))
+        return 0
+    finally:
+        conn.close()
+
+
 def cmd_backup_retention(args: argparse.Namespace) -> int:
     """有限备份保留：日常 3 日 + 2 周（去重），PROTECTED 不删。默认只出计划。"""
     from . import backup as backup_mod, guards
@@ -1286,12 +1357,16 @@ def cmd_backup(args: argparse.Namespace) -> int:
     # 重打一次通常就干净了。重试仍不一致则保留失败现场并返回非零，绝不"标记成成功"。
     res = None
     for attempt in (1, 2):
-        res = backup_mod.create(cfg, out, keep_daily=args.keep_daily,
+        try:
+            res = backup_mod.create(cfg, out, keep_daily=args.keep_daily,
                                 keep_weekly=args.keep_weekly,
                                 include_raw=args.include_raw,
                                 include_reports=not args.no_reports,
-                                include_state=not args.no_state,
-                                label=args.label, prune=not args.no_prune)
+                                    include_state=not args.no_state,
+                                    label=args.label, prune=not args.no_prune)
+        except RuntimeError as exc:            # F-102：已有一个备份在跑
+            print(json.dumps({"error": str(exc), "out": str(out)}, ensure_ascii=False))
+            return 4
         if res.get("valid", True):
             break
         print("[WARN] 备份不一致（attempt %d）：%s"
@@ -2583,6 +2658,28 @@ def build_parser() -> argparse.ArgumentParser:
     ag.add_argument("--actor", default=None)
     ag.add_argument("--note", default=None)
     ag.set_defaults(func=cmd_action_gap)
+
+    bs = sub.add_parser("backup-sweep", help="F-102：备份残留目录定性/清理（默认 dry-run）")
+    bs.add_argument("--out", default=None, help="备份根目录")
+    bs.add_argument("--dry-run", action="store_true")
+    bs.add_argument("--min-age", type=int, default=600, help="小于该秒数的目录先不判")
+    bs.set_defaults(func=cmd_backup_sweep)
+
+    cp = sub.add_parser("coverage-project", help="F-99：覆盖证据投影回 screen_run")
+    cp.add_argument("--run-id", default=None, help="逗号分隔；默认补所有缺失的 run")
+    cp.add_argument("--dry-run", action="store_true")
+    cp.set_defaults(func=cmd_coverage_project)
+
+    ev = sub.add_parser("estab-verify", help="F-83/F-103：成立日核验登记")
+    ev.add_argument("--list", action="store_true", help="列出未来成立但未核验的基金")
+    ev.add_argument("--code", default=None)
+    ev.add_argument("--estab", default=None, help="核验后的成立日 YYYY-MM-DD")
+    ev.add_argument("--source", default="official",
+                    choices=("official", "announcement", "verified"))
+    ev.add_argument("--evidence", default=None, help="出处（URL 或公告编号）")
+    ev.add_argument("--note", default=None)
+    ev.add_argument("--as-of", default=None, help="--list 的基准日")
+    ev.set_defaults(func=cmd_estab_verify)
 
     nf = sub.add_parser("nav-fuse", help="受控多源净值融合：只填空档、逐行写证据")
     nf.add_argument("--source", default="tx_nav", choices=("tx_nav", "dj_nav"))

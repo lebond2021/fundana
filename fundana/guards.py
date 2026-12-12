@@ -239,6 +239,99 @@ def manifest_from_disk(path) -> dict[str, Any]:
     return {"manifest": m, "error": None}
 
 
+
+def _alias_available(conn) -> bool:
+    try:
+        return bool(conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='recovery_point_alias'"
+        ).fetchone())
+    except Exception:                                        # noqa: BLE001
+        return False
+
+
+def _legacy_point_id(path: str) -> str:
+    """F-101 之前的身份：目录字符串的 sha256。仅用于识别历史重复记录。"""
+    import hashlib as _hashlib
+    return _hashlib.sha256(path.encode("utf-8")).hexdigest()[:32]
+
+
+def manifest_identity(truth: dict[str, Any] | None) -> str | None:
+    """F-101：恢复点身份以**包内容**为准，而不是目录字符串。
+
+    同一份包被重新登记（换路径、重建目录、容器视角不同）时，路径哈希会生出
+    第二个 point_id，于是"同一份备份两条台账"（12-12 生产实测）。这里用
+    created_at + 每个产物(name,bytes,sha256) + 库的 generation/schema 做指纹，
+    内容不同则身份不同，路径变化不影响身份。
+    manifest 不完整（没有 created_at 或产物清单）时返回 None，调用方退回路径哈希
+    并在 notes 里标 identity_basis=path——不假装有内容身份。
+    """
+    if not truth:
+        return None
+    created = str(truth.get("created_at") or "").strip()
+    artifacts = truth.get("artifacts") or []
+    if not created or not artifacts:
+        return None
+    import hashlib as _hashlib
+    parts = ["created_at=" + created]
+    for a in sorted(artifacts, key=lambda x: str(x.get("name") or "")):
+        parts.append("%s|%s|%s" % (a.get("name"), a.get("bytes"), a.get("sha256")))
+    db = truth.get("db") or {}
+    parts.append("generation=%s" % db.get("generation"))
+    parts.append("schema=%s" % db.get("schema_version"))
+    return _hashlib.sha256("|".join(parts).encode("utf-8")).hexdigest()[:32]
+
+
+def _alias_rows(conn, point_id: str) -> list[dict[str, Any]]:
+    if not _alias_available(conn):
+        return []
+    try:
+        cur = conn.execute(
+            "SELECT alias_id, point_id, path, reason, created_at"
+            " FROM recovery_point_alias WHERE point_id=?", (point_id,))
+        cols = [c[0] for c in cur.description]
+        return [dict(zip(cols, r)) for r in cur.fetchall()]
+    except Exception:                                        # noqa: BLE001
+        return []
+
+
+def _alias_id(reason: str, path: str) -> str:
+    """别名键按 (原因, 路径) 生成：同一份包的两个路径各占一行，不会互相覆盖。
+
+    早期实现用 legacy 路径哈希当 alias_id，结果 legacy_path_identity 与
+    same_package_other_path 抢同一个主键，后写的前者被覆盖掉。
+    """
+    import hashlib as _hashlib
+    return _hashlib.sha256(("%s|%s" % (reason, path)).encode("utf-8")).hexdigest()[:32]
+
+
+def _write_alias(conn, alias_id: str, point_id: str, path: str, reason: str) -> None:
+    if not _alias_available(conn) or alias_id == point_id:
+        return
+    conn.execute(
+        "INSERT INTO recovery_point_alias(alias_id, point_id, path, reason, created_at)"
+        " VALUES(?,?,?,?,?) ON CONFLICT(alias_id) DO UPDATE SET point_id=excluded.point_id,"
+        " path=excluded.path, reason=excluded.reason",
+        (alias_id, point_id, path, reason,
+         datetime.now().astimezone().isoformat(timespec="seconds")))
+
+
+def point_paths(conn, row: dict[str, Any]) -> list[str]:
+    """一个恢复点的全部已知路径：台账主路径 + 同包异路径别名。
+
+    只读挂载、容器视角变化会让"台账里那条路径"在本进程看不见，但同一份包
+    往往在另一个路径可见（宿主路径 / 别名的备份根）。判定恢复点是否存在、
+    以及返回给调用方去恢复时，两个都要看。
+    """
+    paths = [str(row.get("path") or "")]
+    for alias in _alias_rows(conn, str(row.get("point_id") or "")):
+        if alias.get("reason") == "same_package_other_path" and alias.get("path"):
+            paths.append(str(alias["path"]))
+    seen: list[str] = []
+    for p in paths:
+        if p and p not in seen:
+            seen.append(p)
+    return seen
+
 def record(conn, path, manifest: dict[str, Any] | None = None, *, kind: str = "manual",
            verified: bool | None = None, prefer_disk: bool = True) -> dict[str, Any]:
     """把一份备份登记成恢复点。已存在则更新（同一路径不重复计数）。
@@ -260,8 +353,11 @@ def record(conn, path, manifest: dict[str, Any] | None = None, *, kind: str = "m
     if verified is None:
         verified = truth.get("valid") is not False and not truth.get("failure")
     total = truth.get("total_bytes") or 0
-    import hashlib as _hashlib
-    point_id = _hashlib.sha256(path.encode("utf-8")).hexdigest()[:32]
+    # F-101：身份优先取包内容指纹；manifest 不完整才退回路径哈希，并如实标注。
+    point_id = manifest_identity(truth)
+    identity_basis = "manifest" if point_id else "path"
+    if not point_id:
+        point_id = _legacy_point_id(path)
     facts = manifest_facts(truth, path)
     created = truth.get("created_at") or ""
     payload = {"point_id": point_id,
@@ -275,9 +371,19 @@ def record(conn, path, manifest: dict[str, Any] | None = None, *, kind: str = "m
                "notes": json.dumps({"sha_ok": truth.get("valid") is not False,
                                     "source": source,
                                     "status": "reconciled" if source == "disk" else "memory_only",
+                                    "identity_basis": identity_basis,
                                     "manifest_created_at": created,
                                     "manifest_error": disk.get("error")},
                                    ensure_ascii=False)}
+    # F-101：同一份包换路径重新登记时，不新增第二条"恢复点"，只追加别名映射；
+    # 老库里按路径哈希登记的行保留原样，用 alias（legacy_path_identity）指到
+    # 新的内容身份，历史记录不删、不改写。
+    legacy = _legacy_point_id(path)
+    if identity_basis == "manifest" and legacy != point_id:
+        _write_alias(conn, _alias_id("legacy_path_identity", path), point_id, path,
+                     "legacy_path_identity")
+    _write_alias(conn, _alias_id("same_package_other_path", path), point_id, path,
+                 "same_package_other_path")
     conn.execute(
         "INSERT INTO %s(point_id, kind, path, created_at, total_bytes, schema_version, generation,"
         " verified, verified_at, protected, includes_raw, notes)"
@@ -336,13 +442,18 @@ def select_recovery_point(conn, risk: str, *, now: datetime | None = None,
             continue
         if req["need_protected"] and not row.get("protected"):
             continue
-        if require_existing and not Path(str(row.get("path") or "")).exists():
-            continue
+        if require_existing:
+            # F-101：主路径在台账里，但本进程可能只看得见别名路径（只读挂载、
+            # 容器视角、备份根换过）。任一已知路径存在即算这个恢复点在场。
+            found = next((q for q in point_paths(conn, row) if Path(q).exists()), None)
+            if not found:
+                continue
+            row = dict(row, resolved_path=found)
         best = dict(row, age_hours=round(age, 2) if age is not None else None)
         break
     if best is None:
         return None
-    return {"risk": risk, "required": req, "path": best["path"],
+    return {"risk": risk, "required": req, "path": best.get("resolved_path") or best["path"],
             "created_at": best.get("created_at"), "age_hours": best.get("age_hours"),
             "includes_raw": bool(best.get("includes_raw")),
             "protected": bool(best.get("protected")),

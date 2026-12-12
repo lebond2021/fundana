@@ -275,7 +275,12 @@ class HealthPoolTest(unittest.TestCase):
         self.conn.commit()
         block = ops_health._nav_block(self.conn, self.cfg, _now())
         self.assertEqual(block["source"], "run_context")
-        self.assertTrue(any("ctx_vs_recomputed" in c for c in block["conflicts"]))
+        # F-100：冲突改名并且两个口径同时暴露；10pp 的差必须升级为 warn。
+        self.assertTrue(any("published_vs_current_candidate" in c
+                            for c in block["conflicts"]))
+        self.assertEqual(block["coverage"]["published"]["coverage_pct"], 100.0)
+        self.assertEqual(block["coverage"]["current_candidate"]["coverage_pct"], 90.0)
+        self.assertEqual(block["coverage"]["delta_pp"], 10.0)
         self.assertEqual(block["status"], "warn")
 
 

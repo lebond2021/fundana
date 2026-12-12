@@ -34,6 +34,12 @@ STATE_TAR = "state.tar.gz"
 RAW_TAR = "raw.tar.gz"
 PROTECT_MARKER = "PROTECTED"
 FAILED_MARKER = "FAILED"
+# F-102：在途标记与锁。备份跑 20 分钟，期间目录里有半套产物；没有在途标记时
+# 它长得跟"0 字节空目录"和"完整包"都只差一个文件，事后只能靠猜。
+IN_FLIGHT = "IN_FLIGHT.json"
+INTERRUPTED = "INTERRUPTED"
+LOCK_NAME = ".backup.lock"
+STALE_INFLIGHT_S = 6 * 3600
 # label 前缀命中即自动加保护：迁移前、里程碑必须留在保留策略之外。
 PRE_PROTECT_PREFIXES = ("pre-", "milestone")
 CONFIG_FILES = ("app.yaml", "source_registry.yaml", "field_policy.yaml")
@@ -77,6 +83,173 @@ def _same_gen(a, b) -> bool:
     except (TypeError, ValueError):
         return str(a) == str(b)
 
+
+
+def _atomic_json(path: Path, payload: dict) -> None:
+    """原子写 JSON：写 .tmp + fsync + os.replace。manifest 半截就是废包。"""
+    path = Path(path)
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as fh:
+        fh.write(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(tmp, path)
+
+
+def _age_seconds(value) -> float | None:
+    ts = db_mod.parse_ts(value)
+    if ts is None:
+        return None
+    now = datetime.now(ts.tzinfo) if ts.tzinfo else datetime.now()
+    return (now - ts).total_seconds()
+
+
+class InFlight:
+    """F-102：一个备份包的在途状态（running / phase / heartbeat / artifacts）。
+
+    目录里先有标记再放产物：进程被打断时，目录不会只剩"半套文件 + 无说明"。
+    heartbeat 每次 phase 刷新，中断判定靠它，不靠人记得住上次跑到哪。
+    """
+
+    def __init__(self, target, name: str):
+        self.target = Path(target)
+        self.path = self.target / IN_FLIGHT
+        self.data = {"name": name, "state": "running", "phase": "start",
+                     "pid": os.getpid(), "host": os.environ.get("HOSTNAME", ""),
+                     "started_at": db_mod.now_iso(),
+                     "heartbeat_at": db_mod.now_iso(),
+                     "artifacts": [], "bytes_done": 0}
+        _atomic_json(self.path, self.data)
+
+    def phase(self, phase: str, artifacts=None, bytes_done=None) -> None:
+        self.data["phase"] = phase
+        self.data["heartbeat_at"] = db_mod.now_iso()
+        if artifacts is not None:
+            self.data["artifacts"] = list(artifacts)
+        if bytes_done is not None:
+            self.data["bytes_done"] = int(bytes_done)
+        _atomic_json(self.path, self.data)
+
+    def complete(self) -> None:
+        self.data["state"] = "complete"
+        try:
+            self.path.unlink()
+        except FileNotFoundError:
+            pass
+
+
+def state_of(path) -> str:
+    """F-102：恢复点目录的状态机。
+
+    complete / invalid（有 manifest 但 valid=false）/ failed（FAILED 标记）
+    / in_flight（心跳新鲜）/ interrupted（心跳过期或已标 INTERRUPTED）
+    / partial（有产物无任何标记）/ empty（0 文件）/ missing。
+    """
+    p = Path(path)
+    if not p.is_dir():
+        return "missing"
+    if (p / MANIFEST).exists():
+        try:
+            m = json.loads((p / MANIFEST).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return "invalid"
+        ok = m.get("valid") is not False and not m.get("failure")
+        return "complete" if ok else "invalid"
+    if (p / FAILED_MARKER).exists():
+        return "failed"
+    if (p / INTERRUPTED).exists():
+        return "interrupted"
+    files = [x for x in p.rglob("*") if x.is_file()]
+    if not files:
+        return "empty"
+    if (p / IN_FLIGHT).exists():
+        try:
+            info = json.loads((p / IN_FLIGHT).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            info = {}
+        age = _age_seconds(info.get("heartbeat_at") or info.get("started_at"))
+        if age is not None and age > STALE_INFLIGHT_S:
+            return "interrupted"
+        return "in_flight"
+    return "partial"
+
+
+def acquire_lock(out_root, *, stale_s: int = STALE_INFLIGHT_S) -> dict:
+    """F-102：同一 out_root 同时只允许一个备份进程（跨容器用文件锁）。"""
+    out_root = Path(out_root)
+    out_root.mkdir(parents=True, exist_ok=True)
+    lock = out_root / LOCK_NAME
+    payload = {"pid": os.getpid(), "host": os.environ.get("HOSTNAME", ""),
+               "started_at": db_mod.now_iso()}
+    for attempt in (0, 1):
+        try:
+            fd = os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            try:
+                info = json.loads(lock.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                info = {}
+            age = _age_seconds(info.get("started_at"))
+            if age is None or age < stale_s or attempt:
+                return {"acquired": False, "holder": info, "lock": str(lock)}
+            lock.unlink(missing_ok=True)
+            continue
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps(payload, ensure_ascii=False) + "\n")
+        return {"acquired": True, "lock": str(lock), "payload": payload}
+    return {"acquired": False, "lock": str(lock)}
+
+
+def release_lock(out_root) -> None:
+    lock = Path(out_root) / LOCK_NAME
+    try:
+        info = json.loads(lock.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        info = {}
+    if int(info.get("pid") or 0) == os.getpid():
+        lock.unlink(missing_ok=True)
+
+
+def sweep(out_root, *, dry_run: bool = False, min_age_s: int = 600) -> dict:
+    """F-102：清理没有 manifest 的残留目录，并给"有产物没标记"的目录补标。
+
+    只做三件事：0 文件目录（且够老）直接删并用返回值记账；有产物但没有任何
+    标记的写 INTERRUPTED.json；在途/中断目录一律保留现场，等人工判断。
+    有 manifest 的目录（含 valid=false）不碰——那是失败现场，prune 才有权处置。
+    """
+    out_root = Path(out_root)
+    res = {"scanned": 0, "cleaned": [], "marked": [], "skipped": []}
+    if not out_root.is_dir():
+        return res
+    for child in sorted(out_root.iterdir()):
+        if not child.is_dir() or child.name.startswith("."):
+            continue
+        res["scanned"] += 1
+        st = state_of(child)
+        if st in ("complete", "invalid", "failed"):
+            res["skipped"].append({"path": str(child), "state": st})
+            continue
+        files = [x for x in child.rglob("*") if x.is_file()]
+        size = sum(x.stat().st_size for x in files)
+        age = _age_seconds(datetime.fromtimestamp(child.stat().st_mtime).isoformat())
+        if age is not None and age < min_age_s:
+            res["skipped"].append({"path": str(child), "state": st,
+                                    "reason": "too_young"})
+            continue
+        if not files or size == 0:
+            rec = {"path": str(child), "state": st, "bytes": size}
+            if not dry_run:
+                shutil.rmtree(child, ignore_errors=True)
+            res["cleaned"].append(rec)
+            continue
+        payload = {"state": st, "detected_at": db_mod.now_iso(),
+                   "files": len(files), "bytes": size,
+                   "reason": ("no_manifest_no_inflight" if st == "partial"
+                              else "stale_in_flight")}
+        if not dry_run:
+            _atomic_json(child / INTERRUPTED, payload)
+        res["marked"].append({"path": str(child), "state": st, "bytes": size})
+    return res
 
 def _reports_facts(report_root) -> dict[str, Any]:
     """reports 侧的发布点：指针指向哪个 revision、那一代的 generation/publication_id。
@@ -150,6 +323,27 @@ def create(cfg, out_root, *, keep_daily: int = KEEP_DAILY, keep_weekly: int = KE
            include_state: bool = True,
            label: str | None = None, now: datetime | None = None,
            prune: bool = True) -> dict[str, Any]:
+    """打一份一致性备份（F-102：同一 out_root 加互斥锁，包内落在途标记）。"""
+    out_root = Path(out_root)
+    lock = acquire_lock(out_root)
+    if not lock.get("acquired"):
+        raise RuntimeError("backup_already_running: %s（持有者 %r）"
+                           % (lock.get("lock"), lock.get("holder")))
+    try:
+        return _create_impl(cfg, out_root, keep_daily=keep_daily,
+                            keep_weekly=keep_weekly, include_raw=include_raw,
+                            include_reports=include_reports,
+                            include_state=include_state, label=label, now=now,
+                            prune=prune)
+    finally:
+        release_lock(out_root)
+
+
+def _create_impl(cfg, out_root, *, keep_daily: int = KEEP_DAILY, keep_weekly: int = KEEP_WEEKLY,
+           include_raw: bool = False, include_reports: bool = True,
+           include_state: bool = True,
+           label: str | None = None, now: datetime | None = None,
+           prune: bool = True) -> dict[str, Any]:
     """打一份一致性备份到 out_root/<stamp>/，返回 manifest。
 
     include_raw 默认 False：raw 目录是缓存，可重取，且体积远大于库；需要
@@ -167,6 +361,9 @@ def create(cfg, out_root, *, keep_daily: int = KEEP_DAILY, keep_weekly: int = KE
     if target.exists():
         raise FileExistsError("备份目录已存在: %s" % target)
     target.mkdir(parents=True)
+    # F-102：先落在途标记再放产物；phase 每推进一步刷一次心跳。
+    flight = InFlight(target, name)
+    flight.phase("db")
 
     artifacts: list[dict[str, Any]] = []
 
@@ -182,6 +379,7 @@ def create(cfg, out_root, *, keep_daily: int = KEEP_DAILY, keep_weekly: int = KE
     check = _copy_db(cfg.db_path, dst_path)
     artifacts.append({"name": DB_NAME, "bytes": dst_path.stat().st_size,
                       "sha256": _sha256(dst_path), "quick_check": check})
+    flight.phase("reports" if reports_on else "config", artifacts)
 
     # 2) reports：产物 + 指针 + 发布状态一起进 tar，避免"库对了、产物没了"
     rfacts: dict[str, Any] | None = None
@@ -227,6 +425,7 @@ def create(cfg, out_root, *, keep_daily: int = KEEP_DAILY, keep_weekly: int = KE
             artifacts.append({"name": STATE_TAR, "bytes": state_tar.stat().st_size,
                               "sha256": _sha256(state_tar)})
 
+    flight.phase("state", artifacts)
     # 4) raw（可选）
     if include_raw and Path(cfg.raw_dir).is_dir():
         raw_tar = target / "raw.tar.gz"
@@ -235,6 +434,8 @@ def create(cfg, out_root, *, keep_daily: int = KEEP_DAILY, keep_weekly: int = KE
         artifacts.append({"name": "raw.tar.gz", "bytes": raw_tar.stat().st_size,
                           "sha256": _sha256(raw_tar)})
 
+    flight.phase("raw" if any(a["name"] == RAW_TAR for a in artifacts) else "facts",
+                 artifacts)
     # 5) 版本与数据点：恢复后要能回答"这是哪一版、数据到哪天"
     #    必须读**备份副本**，不能读活库：备份要跑 20 分钟，期间活库可能被迁移或
     #    刚写完新一轮，读活库会写出一份"manifest 说 0050、副本里是 0043"的错账。
@@ -298,8 +499,11 @@ def create(cfg, out_root, *, keep_daily: int = KEEP_DAILY, keep_weekly: int = KE
     if prune:
         manifest["pruned"] = prune_old(out_root, keep_daily=keep_daily,
                                        keep_weekly=keep_weekly, keep=name)
-    (target / MANIFEST).write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    # F-102：manifest 原子落地，然后才撤在途标记。反过来的话，崩溃会留下
+    # "无 manifest 但有产物"的目录，只能靠 sweep 事后补标。
+    _atomic_json(target / MANIFEST, manifest)
+    flight.phase("complete", artifacts, manifest.get("total_bytes"))
+    flight.complete()
     return manifest
 
 

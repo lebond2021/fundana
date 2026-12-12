@@ -132,6 +132,178 @@ def _columns(conn, table: str) -> set:
         return set()
 
 
+def projection_checks(run: dict, cov: dict) -> dict[str, Any]:
+    """§4.1 / F-99：写投影前的四项一致性校验。
+
+    投影是**冗余读模型**：权威永远是从 run_context_v2 冻结证据推导出来的
+    publication 行。因此校验只做"能不能安全地把同一组数字抄过去"，不重算、
+    不修正——抄过去的值必须与发布行逐字相同，否则下游会看到两套真相。
+    """
+    problems: list[str] = []
+    ev = (cov or {}).get("evidence") or {}
+    ctx_id = (run or {}).get("context_id")
+    if not (cov or {}).get("evidence_id"):
+        problems.append("evidence_id_missing")
+    if not ctx_id:
+        problems.append("context_id_missing")
+    snap = ev.get("source_snapshot") or {}
+    snap_ctx = snap.get("context_id")
+    if snap_ctx and ctx_id and snap_ctx != ctx_id:
+        problems.append("context_mismatch")
+    cov_as_of = (cov or {}).get("coverage_as_of")
+    nav_as_of = (run or {}).get("nav_as_of")
+    if cov_as_of and nav_as_of and cov_as_of != nav_as_of:
+        problems.append("nav_as_of_mismatch")
+    if (cov or {}).get("coverage_pct") is None:
+        problems.append("coverage_pct_missing")
+    if ev:
+        if ev.get("denominator_sums_ok") is False:
+            problems.append("denominator_sums_mismatch")
+        den = ((ev.get("full_88") or {}).get("den") or 0) or (ev.get("pool_size") or 0)
+        if not den:
+            problems.append("denominator_empty")
+    return {"ok": not problems, "problems": problems,
+            "context_id": ctx_id, "nav_as_of": nav_as_of,
+            "coverage_as_of": cov_as_of}
+
+
+def write_coverage_projection(conn, run: dict, cov: dict, *, source: str,
+                              provenance: dict | None = None) -> dict[str, Any]:
+    """把覆盖证据投影进 screen_run，并在投影台账留一行 provenance（F-99）。
+
+    必须在调用方的事务里执行：投影与 publication 行同生共死，避免出现
+    "发布行有证据、screen_run 空着"或反过来的半态。校验不过时**不写**
+    screen_run（宁缺勿错），但仍落台账并把问题清单写进 provenance。
+    """
+    run_id = (run or {}).get("run_id") or (provenance or {}).get("run_id")
+    checks = projection_checks(run, cov)
+    cols = _columns(conn, "screen_run")
+    has_cols = {"coverage_as_of", "coverage_evidence_id", "coverage_pct"} <= cols
+    written = False
+    if checks["ok"] and has_cols and run_id:
+        conn.execute(
+            "UPDATE screen_run SET coverage_as_of=?, coverage_evidence_id=?, coverage_pct=?"
+            " WHERE run_id=?",
+            (cov.get("coverage_as_of"), cov.get("evidence_id"),
+             cov.get("coverage_pct"), run_id))
+        written = True
+    qual = (cov or {}).get("qualified")
+    row = {"run_id": run_id, "context_id": checks["context_id"],
+           "coverage_as_of": (cov or {}).get("coverage_as_of"),
+           "coverage_evidence_id": (cov or {}).get("evidence_id"),
+           "coverage_pct": (cov or {}).get("coverage_pct"),
+           "coverage_qualified": None if qual is None else (1 if qual else 0),
+           "coverage_basis": (cov or {}).get("basis"),
+           "source": source,
+           "provenance_json": json.dumps(
+               dict(provenance or {}, checks=checks, written=written),
+               ensure_ascii=False, sort_keys=True),
+           "written_at": db.now_iso()}
+    if run_id and conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table'"
+            " AND name='screen_run_coverage_projection'").fetchone():
+        conn.execute(
+            "INSERT INTO screen_run_coverage_projection(run_id, context_id, coverage_as_of,"
+            " coverage_evidence_id, coverage_pct, coverage_qualified, coverage_basis,"
+            " source, provenance_json, written_at)"
+            " VALUES(:run_id, :context_id, :coverage_as_of, :coverage_evidence_id,"
+            " :coverage_pct, :coverage_qualified, :coverage_basis, :source,"
+            " :provenance_json, :written_at)"
+            " ON CONFLICT(run_id) DO UPDATE SET context_id=excluded.context_id,"
+            " coverage_as_of=excluded.coverage_as_of,"
+            " coverage_evidence_id=excluded.coverage_evidence_id,"
+            " coverage_pct=excluded.coverage_pct,"
+            " coverage_qualified=excluded.coverage_qualified,"
+            " coverage_basis=excluded.coverage_basis, source=excluded.source,"
+            " provenance_json=excluded.provenance_json, written_at=excluded.written_at",
+            row)
+    return {"written": written, "checks": checks, "source": source,
+            "columns_present": has_cols}
+
+
+def backfill_coverage_projection(conn, run_ids: list[str] | None = None,
+                                 *, dry_run: bool = False) -> dict[str, Any]:
+    """D-106：对历史已发布轮次做**受控派生**投影补齐（gen101 遗留）。
+
+    只补 screen_run 里 coverage_* 仍为 NULL 的行；数值取自 run_context_v2
+    冻结的 coverage_evidence_json，并校验 evidence_id 重算一致。写下的
+    source='derived_backfill'，不冒充当时由 commit() 写入的投影。
+    """
+    from .. import coverage_evidence as ce
+    sql = ("SELECT r.run_id, r.context_id, r.business_date, r.nav_as_of,"
+           " c.coverage_evidence_json, c.coverage_evidence_id, c.coverage_as_of"
+           " FROM screen_run r LEFT JOIN run_context_v2 c ON c.context_id=r.context_id"
+           " WHERE (r.coverage_pct IS NULL OR r.coverage_evidence_id IS NULL)")
+    params: list[Any] = []
+    if run_ids:
+        sql += " AND r.run_id IN (%s)" % ",".join("?" for _ in run_ids)
+        params = list(run_ids)
+    rows = [dict(r) for r in conn.execute(sql, params).fetchall()]
+    out: list[dict[str, Any]] = []
+    for row in rows:
+        raw = row.get("coverage_evidence_json")
+        rec = {"run_id": row["run_id"], "context_id": row.get("context_id"),
+               "written": False, "reason": None}
+        if not raw:
+            rec["reason"] = "context_evidence_missing"
+            out.append(rec)
+            continue
+        try:
+            evidence = json.loads(raw)
+        except (TypeError, ValueError):
+            rec["reason"] = "context_evidence_corrupt"
+            out.append(rec)
+            continue
+        want = evidence.get("evidence_id")
+        try:
+            # build() 的 id 是对"不含 computed_at、也不含 evidence_id"的载荷算的，
+            # 重算时必须剔掉这两个键，否则每一行都会被判成 id 不一致。
+            got = ce._evidence_id({k: v for k, v in evidence.items()
+                                   if k not in ("computed_at", "evidence_id")})
+        except Exception:                                    # noqa: BLE001
+            got = None
+        if want and got and want != got:
+            rec["reason"] = "evidence_id_mismatch"
+            rec["expected"] = want
+            rec["recomputed"] = got
+            out.append(rec)
+            continue
+        cov = {"evidence": evidence, "verify": {"ok": True, "status": "derived_not_reverified"},
+               "evidence_id": want or row.get("coverage_evidence_id"),
+               "coverage_as_of": evidence.get("target_nav_date") or row.get("coverage_as_of"),
+               "coverage_pct": (evidence.get("full_88") or {}).get("pct"),
+               "qualified": bool(evidence.get("qualified")),
+               "basis": (evidence.get("source_snapshot") or {}).get("policy_mode")}
+        if dry_run:
+            checks = projection_checks(dict(row, run_id=row["run_id"]), cov)
+            rec.update(written=False, reason="dry_run", checks=checks)
+            out.append(rec)
+            continue
+        # 单轮一个 savepoint：一轮失败不拖累其它轮
+        conn.execute("SAVEPOINT proj_backfill")
+        try:
+            res = write_coverage_projection(
+                conn, dict(row, run_id=row["run_id"]), cov, source="derived_backfill",
+                provenance={"derived": True, "reverified": False,
+                            "run_id": row["run_id"],
+                            "note": "D-106 受控派生补齐，数值来自冻结证据；未重跑校验"})
+        except Exception as exc:                             # noqa: BLE001
+            conn.execute("ROLLBACK TO proj_backfill")
+            conn.execute("RELEASE proj_backfill")
+            rec.update(reason="error", error=str(exc)[:200])
+            out.append(rec)
+            continue
+        conn.execute("RELEASE proj_backfill")
+        rec.update(res, reason=None if res["written"] else "checks_failed")
+        out.append(rec)
+    if not dry_run:
+        conn.commit()
+    return {"scanned": len(rows),
+            "written": sum(1 for r in out if r.get("written")),
+            "skipped": sum(1 for r in out if not r.get("written")),
+            "dry_run": dry_run, "rows": out}
+
+
 def commit(cfg, built: dict[str, Any], run_id: str, conn,
            allow_older: bool = False, guard=None,
            revision: dict | None = None) -> dict[str, Any]:
@@ -271,6 +443,12 @@ def commit(cfg, built: dict[str, Any], run_id: str, conn,
              # 误读成"算过，不合格"，这是 F-78 明确禁止的静默替换。
              None if cov["qualified"] is None else (1 if cov["qualified"] else 0),
              cov["basis"], built["revision_id"]))
+    # F-99：screen_run 的 coverage_* 五个字段此前从未被写过——publication 有证据、
+    # 筛选投影空着，健康页与 API 就会拿两条不同来路的数字互相顶牛。同一事务内投影。
+    projection = write_coverage_projection(
+        conn, dict(run, run_id=run_id), cov, source="commit",
+        provenance={"publication_id": built["revision_id"], "run_id": run_id,
+                    "generation": generation})
     conn.commit()
     return {"pointer": str(pointer), "pointer_kind": pointer_kind,
             "coverage": dict(cov["verify"], basis=cov.get("basis"),
@@ -278,6 +456,7 @@ def commit(cfg, built: dict[str, Any], run_id: str, conn,
                              evidence_id=cov.get("evidence_id"),
                              coverage_as_of=cov.get("coverage_as_of"),
                              coverage_pct=cov.get("coverage_pct")),
+            "coverage_projection": projection,
             "generation": generation, "state": state,
             "generation_source": generation_source,
             "generation_gap": generation_gap,
