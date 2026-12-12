@@ -1,0 +1,30 @@
+snapshot fetched_at 2026-12-11T21:30:15+08:00 raw_size 4792583 rows 25772 unit_null 2021
+comp {
+"weekly|provider_null|periodic_open": 12,
+"unknown_schedule|not_listed|phantom_backend": 31,
+"weekly|row_unproven|periodic_open": 5,
+"daily|row_unproven|other": 14,
+"daily|provider_null|other": 106,
+"daily|row_unproven|periodic_open": 22,
+"unknown_schedule|provider_null|other": 10,
+"weekly|not_listed|periodic_open": 6,
+"daily|provider_null|periodic_open": 62,
+"unknown_schedule|provider_null|periodic_open": 2,
+"daily|not_listed|other": 17,
+"daily|not_listed|periodic_open": 7,
+"unknown_schedule|not_listed|other": 8,
+"unknown_schedule|not_listed|periodic_open": 5,
+"irregular|provider_null|periodic_open": 2,
+"unknown_schedule|row_unproven|periodic_open": 2,
+"daily|not_listed|exchange_traded": 41,
+"daily|not_listed|phantom_backend": 1,
+"daily|provider_null|exchange_traded": 1
+}
+x 000064 2026-12-11 now_disclosed
+x 003868 2017-03-08 no_disclosure
+x 006922 None unknown
+x 012168 2026-07-28 no_disclosure
+x 018684 2026-10-28 no_disclosure
+x 006150 2026-12-04 no_disclosure
+x 551000 2026-12-11 now_disclosed
+x 551520 2026-12-11 now_disclosed

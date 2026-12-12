@@ -1,0 +1,120 @@
+{
+  "as_of": "2026-12-12",
+  "detected": 15,
+  "dry_run": false,
+  "signals": {
+    "acc_divergence": 15,
+    "split_jump": 0,
+    "unit_only_drop": 0,
+    "weekly_gap": 0
+  },
+  "recorded": {
+    "inserted": 15,
+    "repeated": 0,
+    "skipped_final": 0
+  },
+  "queue": {
+    "total": 15,
+    "by_status": {
+      "detected": 15
+    },
+    "by_signal": {
+      "acc_divergence": 15
+    },
+    "amount_unknown": 0,
+    "oldest_detected": "2026-10-19",
+    "note": "队列中的金额只作核对线索，不参与任何正式收益计算"
+  },
+  "samples": [
+    {
+      "gap_id": "2dc3c4dd21adef354f51",
+      "fcode": "008411",
+      "date": "2026-11-24",
+      "signal": "acc_divergence",
+      "raw_value": 0.005,
+      "implied_amount": 0.005,
+      "priority": 3
+    },
+    {
+      "gap_id": "012830badda9a96d1680",
+      "fcode": "020083",
+      "date": "2026-10-19",
+      "signal": "acc_divergence",
+      "raw_value": 0.007,
+      "implied_amount": 0.007,
+      "priority": 3
+    },
+    {
+      "gap_id": "cccf7a08865a9985a892",
+      "fcode": "007616",
+      "date": "2026-11-18",
+      "signal": "acc_divergence",
+      "raw_value": 0.006,
+      "implied_amount": 0.006,
+      "priority": 3
+    },
+    {
+      "gap_id": "bde3bbba4e62fde5806c",
+      "fcode": "015771",
+      "date": "2026-11-12",
+      "signal": "acc_divergence",
+      "raw_value": 0.02,
+      "implied_amount": 0.02,
+      "priority": 3
+    },
+    {
+      "gap_id": "de3337401315cb306d2e",
+      "fcode": "000402",
+      "date": "2026-11-27",
+      "signal": "acc_divergence",
+      "raw_value": 0.0297,
+      "implied_amount": 0.0297,
+      "priority": 3
+    },
+    {
+      "gap_id": "3c174426e2278a95b31a",
+      "fcode": "021808",
+      "date": "2026-11-03",
+      "signal": "acc_divergence",
+      "raw_value": 0.0094,
+      "implied_amount": 0.0094,
+      "priority": 3
+    },
+    {
+      "gap_id": "f29d15b9a1dd470596aa",
+      "fcode": "021430",
+      "date": "2026-11-18",
+      "signal": "acc_divergence",
+      "raw_value": 0.006,
+      "implied_amount": 0.006,
+      "priority": 3
+    },
+    {
+      "gap_id": "ae5d0e5f38a797c7186f",
+      "fcode": "020569",
+      "date": "2026-10-21",
+      "signal": "acc_divergence",
+      "raw_value": 0.0032,
+      "implied_amount": 0.0032,
+      "priority": 3
+    },
+    {
+      "gap_id": "33e70c8b3abd7036df7c",
+      "fcode": "022413",
+      "date": "2026-10-30",
+      "signal": "acc_divergence",
+      "raw_value": 0.03,
+      "implied_amount": 0.03,
+      "priority": 3
+    },
+    {
+      "gap_id": "d409c798c6ff51de25a6",
+      "fcode": "021220",
+      "date": "2026-11-27",
+      "signal": "acc_divergence",
+      "raw_value": 0.0336,
+      "implied_amount": 0.0336,
+      "priority": 3
+    }
+  ]
+}

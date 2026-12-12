@@ -1,0 +1,1027 @@
+{
+  "meta": {
+    "task": "Fundana Stage 6.15 §4.2（F-83）生命周期/到期分母语义取证",
+    "generated_at": "2026-12-12",
+    "repo": "C:/Users/nick/Documents/fund/fund",
+    "mode": "生产只读探针（docker exec -i fundana-api python -，sqlite3 file:...?mode=ro）+ 仓库代码静态取证",
+    "production_facts": {
+      "fls_total_rows": 9215,
+      "fund_total_rows": 9215,
+      "cross_tab": [
+        {
+          "lifecycle": "ACTIVE",
+          "availability": "AVAILABLE",
+          "disclosure": "NOT_DUE",
+          "n": 7972
+        },
+        {
+          "lifecycle": "TERMINATED",
+          "availability": "AVAILABLE",
+          "disclosure": "NOT_DUE",
+          "n": 494
+        },
+        {
+          "lifecycle": "UNKNOWN",
+          "availability": "AVAILABLE",
+          "disclosure": "UNKNOWN",
+          "n": 376
+        },
+        {
+          "lifecycle": "UNKNOWN",
+          "availability": "NO_VENDOR_NAV_SERIES",
+          "disclosure": "UNKNOWN",
+          "n": 230
+        },
+        {
+          "lifecycle": "UNKNOWN",
+          "availability": "NOT_CHECKED",
+          "disclosure": "UNKNOWN",
+          "n": 72
+        },
+        {
+          "lifecycle": "ACTIVE",
+          "availability": "AVAILABLE",
+          "disclosure": "UNKNOWN",
+          "n": 27
+        },
+        {
+          "lifecycle": "NOT_EFFECTIVE",
+          "availability": "NO_VENDOR_NAV_SERIES",
+          "disclosure": "NOT_DUE",
+          "n": 24
+        },
+        {
+          "lifecycle": "ACTIVE",
+          "availability": "AVAILABLE",
+          "disclosure": "DUE",
+          "n": 20
+        }
+      ]
+    },
+    "read_only_guarantee": "全部 SQL 均为 SELECT；连接串 mode=ro；未写库、未改代码、未建容器/卷"
+  },
+  "q1_code_semantics": {
+    "question": "not_before / 30 天宽限期在代码里的位置与语义：成立日，还是入到期分母的最早时间？",
+    "not_before": {
+      "verdict": "与基金成立日无关；它是『本轮候选有效净值日的下界』（PIT 防回退），不参与到期分母",
+      "locations": [
+        "fundana/universe.py:260-282 _effective(..., not_before) 逐日过滤 str(r['date']) < not_before",
+        "fundana/universe.py:284-329 _coverage_effective 调用三处（should/screen/monitor）",
+        "fundana/runcontext.py:185-208 build(..., not_before=...) 注释：候选有效净值日的下界（当前已发布 nav_as_of）",
+        "fundana/daily.py:289-295、528-534 not_before 来自已发布 nav_as_of，兜底断言拒绝旧日期"
+      ],
+      "meaning": "not_before = 当前已发布 publication 的 nav_as_of；作用是禁止本轮拿更早的净值日充当『今日有效覆盖』，属发布口径 PIT 保护。"
+    },
+    "grace_30d": {
+      "verdict": "30 天 = 入到期分母的最早时间（first_seen+30 当天仍 pending，第 31 天才进分母）；不是成立日",
+      "location": "fundana/navcadence.py:126-127",
+      "code": "elif seen_d and (as_of_d - seen_d).days <= new_fund_days(30): class=LIFECYCLE_PENDING, reason=newly_discovered",
+      "effect": "LIFECYCLE_PENDING 属 coverage_policy.py:178-179 的 NOT_DUE_CLASSES → 不进到期分母；用 <= 故 first_seen+30 当日仍 pending",
+      "proof": "实测 first_seen=2026-12-08 批在 2027-01-07 到期增量 0、2027-01-08 增量 +251（probe_i_615.py）",
+      "explicit_non_establishment": "fundana/universe.py:145-148 注释：只用 first_seen 做分母稳定的一天缓冲，不用它推断成立日/应披露日/真实状态"
+    },
+    "grace_90d": {
+      "verdict": "90 天 = 成立后入到期分母的最早时间（estab+90），语义是宽限而非成立日",
+      "location": "fundana/navcadence.py:121-125",
+      "code": "if estab_d and (as_of_d - estab_d).days <= grace_days(90): class=LIFECYCLE_PENDING, reason=within_grace",
+      "pool_side": "fundana/universe.py:155-158 同一 grace_days：estab 在宽限内 → 仍 included（reason=grace_new_fund，pool=POOL_PENDING）"
+    },
+    "estab_source": {
+      "verdict": "estab_source 只是『这个成立日从哪张表来』的溯源标记，不改变任何判定",
+      "location": "fundana/lifecycle_state.py:75-79、86",
+      "code": "estab = fund.estab_date or jbgk_estab.get(fcode)；为空取 jbgk 时 estab_source=src_jbgk_profile，否则 fund.estab_date",
+      "db_distribution": [
+        {
+          "source": "fund.estab_date",
+          "n": 8529
+        },
+        {
+          "source": "src_jbgk_profile",
+          "n": 238
+        }
+      ],
+      "note": "库内不存在 pingzhong（品中）来源；238 与 314∩fls.estab 完全一致"
+    },
+    "establishment_date_real_semantics": {
+      "verdict": "真正把成立日当成立日用的只有两处，且都只读 fund.estab_date",
+      "locations": [
+        "fundana/lifecycle_state.py:96-97 estab > as_of → NOT_EFFECTIVE（disclosure=NOT_DUE）",
+        "fundana/universe.py:143-144 estab > business_date → 排除出池（reason=not_yet_effective, pool=POOL_MONITOR）"
+      ],
+      "consequence": "fls 里那 238 个（含 24 个未来日）成立日对池与分母都不生效，因为两条路径读的是 fund.estab_date，而 fund 表这 238 只全为 NULL"
+    },
+    "due_from_field": {
+      "verdict": "evidence.due_from 不是『最早入分母日』，而是『下一次应披露日』= last_nav + obs_freq_days",
+      "location": "fundana/lifecycle_state.py:126-129",
+      "db_distribution_top": [
+        [
+          "2026-12-12",
+          7178
+        ],
+        [
+          "null",
+          1223
+        ],
+        [
+          "2026-12-13",
+          176
+        ],
+        [
+          "2026-12-11",
+          138
+        ],
+        [
+          "2026-12-16",
+          121
+        ],
+        [
+          "2026-12-17",
+          104
+        ],
+        [
+          "2026-12-15",
+          65
+        ],
+        [
+          "2026-12-18",
+          61
+        ],
+        [
+          "2026-12-10",
+          58
+        ],
+        [
+          "2026-12-14",
+          47
+        ],
+        [
+          "2026-12-09",
+          16
+        ]
+      ],
+      "note": "2026-12-12 的 7178 只 = last_nav 2026-12-11 + 1 天，即『下一披露日』；24 只未来成立日 due_from 全为 null"
+    }
+  },
+  "q2_d70": {
+    "question": "『有成立日但无净值 → UNKNOWN + NO_VENDOR_NAV_SERIES 不进到期分母』是否违反『渠道空数据不是无需披露的证据』",
+    "state_definition": "fundana/lifecycle_state.py:105-117（estab 有、first_nav 无 → lifecycle=UNKNOWN，note=established_without_any_nav，availability=NO_VENDOR_NAV_SERIES）",
+    "consumers": {
+      "writer": "fundana/lifecycle_state.py:133-143 INSERT/ON CONFLICT fund_lifecycle_state",
+      "readers": [
+        "fundana/lifecycle_state.py:151-157 maturing_unknown（注释明写『不自动改分母』）"
+      ],
+      "non_readers": "fundana/coverage_policy.py、fundana/universe.py、fundana/navcadence.py 全仓 grep 无 fund_lifecycle_state 引用",
+      "consequence": "该状态对到期分母零影响；分母只由 universe.classify + navcadence.classify 决定，两者读 fund.estab_date / first_seen_date（navcadence.py:315-328 load_meta 只 SELECT fund.estab_date/first_seen_date/fund_status/type_text）"
+    },
+    "actual_denominator_behavior": {
+      "verdict": "不违反 D-70：这 230 只并没有被排除出分母，30 天后无条件进分母",
+      "evidence": [
+        "2026-12-11：S230 全部 in_pool 254/254（含 24 只 NOT_EFFECTIVE），其中 due 39（均为 unknown_schedule 保守计入）、214 newly_discovered、1 grace_window",
+        "2027-01-08：S230 due = 230/230（100%）",
+        "S24（NOT_EFFECTIVE）：2026-12-11 due 0，2027-01-08 due 24/24"
+      ]
+    },
+    "real_risk_inverse": {
+      "verdict": "真实缺陷方向相反：238 只的成立日只存在于 fls，从未进入 classify，90 天成立宽限对它们完全失效",
+      "evidence": [
+        "S238 到期轨迹：12-10 0、12-11 0、12-31 2、01-01 5、01-06/01-07 47、01-08 238 → 一天之内全部到期，零宽限",
+        "反事实（把 fls.estab 喂给 navcadence.classify）：01-08 due 8726→8488（−238），悬崖推后到 2027-03-01（estab 2026-12-08+90）"
+      ]
+    },
+    "other_inverse_error": {
+      "verdict": "同时存在『应排除而未排除』：24 只未来成立日（NOT_EFFECTIVE）仍在池内并在 01-08 计入到期",
+      "evidence": [
+        "24/24 in_pool（fund.estab_date 为 NULL，universe.py:143-144 未触发）",
+        "01-08 S24 due 24/24"
+      ],
+      "fix_points": [
+        "fundana/universe.py:143-144（池排除）",
+        "fundana/navcadence.py:121-125（宽限）"
+      ],
+      "note": "只接一处会得到半套语义：只接 universe 则它们出池但不再被统计；只接 navcadence 则它们留在池内但当期不计到期"
+    }
+  },
+  "q3_sets": {
+    "sets": [
+      {
+        "id": "S314",
+        "def": "stage614 _codes314.txt（本轮 bond 类型 unknown 全集）",
+        "n": 314,
+        "note": "全部 ⊆ select_codes(bond)@2026-12-11"
+      },
+      {
+        "id": "S285",
+        "def": "S314 ∩ src_jbgk_profile@business_date=2026-12-11",
+        "n": 285
+      },
+      {
+        "id": "S29",
+        "def": "S314 − S285（该快照未采到 profile）",
+        "n": 29
+      },
+      {
+        "id": "S238",
+        "def": "S314 ∩ fund_lifecycle_state.estab_date 非空",
+        "n": 238,
+        "note": "= S285 中 238，全部 estab_source=src_jbgk_profile"
+      },
+      {
+        "id": "S47",
+        "def": "S285 − S238（采到 profile 但未解析出成立日）",
+        "n": 47
+      },
+      {
+        "id": "S72",
+        "def": "fls lifecycle=UNKNOWN 且 availability=NOT_CHECKED",
+        "n": 72,
+        "note": "= 47 + 25"
+      },
+      {
+        "id": "S230",
+        "def": "fls lifecycle=UNKNOWN 且 availability=NO_VENDOR_NAV_SERIES",
+        "n": 230,
+        "note": "另有 24 只 NOT_EFFECTIVE+NO_VENDOR，NO_VENDOR 合计 254"
+      },
+      {
+        "id": "S24",
+        "def": "fls lifecycle=NOT_EFFECTIVE",
+        "n": 24
+      },
+      {
+        "id": "S221",
+        "def": "S314 ∩ 2026-12-10 前从无净值（PIT）",
+        "n": 221,
+        "note": "= stage613 的 221；按 12-11 净值则为 195"
+      },
+      {
+        "id": "S326",
+        "def": "全库从未有净值（zero_nav）",
+        "n": 326
+      },
+      {
+        "id": "S224",
+        "def": "stage68 投影值（319 unknown 中 224 只 30 天缓冲 2027-01-07 到期）",
+        "n": 224,
+        "note": "库内不可复现，见 q5"
+      }
+    ],
+    "pairwise": [
+      [
+        "S314",
+        "S285",
+        285
+      ],
+      [
+        "S314",
+        "S29",
+        29
+      ],
+      [
+        "S314",
+        "S238",
+        238
+      ],
+      [
+        "S314",
+        "S72",
+        72
+      ],
+      [
+        "S314",
+        "S230",
+        190
+      ],
+      [
+        "S314",
+        "S24",
+        24
+      ],
+      [
+        "S285",
+        "S72",
+        47
+      ],
+      [
+        "S29",
+        "S72",
+        25
+      ],
+      [
+        "S238",
+        "S230",
+        190
+      ],
+      [
+        "S238",
+        "S24",
+        24
+      ],
+      [
+        "S230",
+        "S24",
+        0
+      ],
+      [
+        "S72",
+        "S230",
+        0
+      ],
+      [
+        "S72",
+        "S24",
+        0
+      ],
+      [
+        "S314",
+        "S221",
+        221
+      ],
+      [
+        "S29",
+        "S326",
+        25
+      ],
+      [
+        "S314",
+        "S326",
+        286
+      ]
+    ],
+    "identity_checks": [
+      "238 + 47 = 285 = 314 − 29",
+      "47 + 25 = 72（S72 的两段来源：有 profile 无成立日 47、无 profile 25）",
+      "190 + 24 = 214（S238 在 230/24 两个无净值状态内的部分）；238 − 214 = 24 只有成立日且已有净值",
+      "S29 = 25 只从无净值 + 4 只有净值",
+      "S314 − S326(286) = 28 只已转为有净值状态"
+    ],
+    "s29_characterization": {
+      "count": 29,
+      "share_suffix": {
+        "T": 26,
+        "A": 1,
+        "C": 1,
+        "H": 1
+      },
+      "first_seen": {
+        "2026-12-08": 26,
+        "2026-12-02": 2,
+        "2026-10-31": 1
+      },
+      "zero_nav": 25,
+      "estab": "fund.estab_date 与 fls.estab_date 双双为空 → 落入 NOT_CHECKED",
+      "jbgk_history": "28/29 从未在任何 jbgk 快照出现；仅 960034 在更早日期出现过一次",
+      "filtered_by": "不是类型过滤（314 全在 bond 选择集内），不是生命周期过滤；是 src_jbgk_profile@2026-12-11 快照 join 未命中",
+      "verdict": "记为采集缺口，不是有效过滤",
+      "why_it_matters": [
+        "这 29 只正是最需要成立日的新 T 份额（26 只 first_seen 12-08）",
+        "缺口使『有成立日』的统计上限被压到 285，238 不是真实可得上限",
+        "分母侧它们仍以 unknown_lifecycle 进池（universe.py:149-154），不会抬高门槛，但会让 90 天宽限接线后仍有 29 只无宽限可用"
+      ],
+      "list": [
+        "032220 鹏扬利泽债券T",
+        "032224 平安利率债T",
+        "032227 华泰柏瑞稳健收益债券T",
+        "032228 鹏扬添利增强债券T",
+        "032234 鹏扬稳利债券T",
+        "032241 博时稳定价值债券T",
+        "032242 中信建投景和中短债T",
+        "032244 鹏扬中证同业存单AAA指数7天持有T",
+        "032251 鹏扬永利90天持有债券T",
+        "032281 上银中债1-3年农发行债券指数T",
+        "032282 上银慧添利债券T",
+        "032321 平安惠铭纯债T",
+        "032325 上银慧安添益债券A",
+        "032326 上银慧安添益债券C",
+        "032347 中银添利债券发起T",
+        "032354 东方臻裕债券T",
+        "032355 中银中高等级债券T",
+        "032373 中银信用增利债券(LOF)T",
+        "032374 中银纯债债券T",
+        "032376 上银中债5-10年国开行债券指数T",
+        "032387 海富通利率债债券T",
+        "032402 中信建投稳祥T",
+        "032417 华泰柏瑞稳本增利债券T",
+        "032418 海富通稳固收益债券T",
+        "032429 平安中短债债券T",
+        "032430 东方臻宝纯债债券T",
+        "032437 海富通瑞丰债券T",
+        "032444 海富通纯债债券T",
+        "960034 国投瑞银稳定增利债券H"
+      ]
+    },
+    "old_vs_new_reconciliation": {
+      "old": {
+        "221": "12-10 前零净值（stage613 口径）",
+        "224": "stage68 投影，非实测",
+        "314": "本轮 bond unknown 全集"
+      },
+      "neu": {
+        "29": "未采到 profile",
+        "47": "采到 profile 无成立日",
+        "238": "有成立日",
+        "285": "采到 jbgk profile"
+      },
+      "relation": "285 = 238 + 47；314 = 285 + 29；221 与 285/238/47 不是同一维度（净值 vs 元数据），不可相减"
+    }
+  },
+  "q4_future_estab": {
+    "question": "estab_date > 2026-12-12 的全部基金",
+    "counts": {
+      "fls": 24,
+      "src_jbgk_profile": 24,
+      "fund_estab_date": 0,
+      "by_date": {
+        "2026-12-15": 2,
+        "2026-12-21": 1,
+        "2026-12-31": 2,
+        "2027-01-01": 19
+      }
+    },
+    "all_nav_rows": 0,
+    "all_fund_estab_null": true,
+    "all_first_seen": "2026-12-08",
+    "all_due_from_null": true,
+    "jbgk_snapshot_rows": "每只仅 1 行，business_date 全为 2026-12-11 → 无法跨期验证稳定性",
+    "items": [
+      {
+        "code": "031819",
+        "name": "海富通瑞合纯债T",
+        "estab_date": "2026-12-15",
+        "estab_source": "src_jbgk_profile",
+        "fund_estab_date": null,
+        "first_seen_date": "2026-12-08",
+        "lifecycle_state": "NOT_EFFECTIVE",
+        "availability_state": "NO_VENDOR_NAV_SERIES",
+        "due_from": null,
+        "nav_rows": 0,
+        "jbgk_business_date": "2026-12-11",
+        "share_suffix": "T",
+        "judgement": "possible_real_future_effective",
+        "reason": "工作日生效，且该日与份额类型一致（新 T 份额待成立），但仅一期快照，无法跨期确认"
+      },
+      {
+        "code": "032212",
+        "name": "海富通中短债T",
+        "estab_date": "2026-12-15",
+        "estab_source": "src_jbgk_profile",
+        "fund_estab_date": null,
+        "first_seen_date": "2026-12-08",
+        "lifecycle_state": "NOT_EFFECTIVE",
+        "availability_state": "NO_VENDOR_NAV_SERIES",
+        "due_from": null,
+        "nav_rows": 0,
+        "jbgk_business_date": "2026-12-11",
+        "share_suffix": "T",
+        "judgement": "possible_real_future_effective",
+        "reason": "工作日生效，且该日与份额类型一致（新 T 份额待成立），但仅一期快照，无法跨期确认"
+      },
+      {
+        "code": "031940",
+        "name": "安信聚利增强债券T",
+        "estab_date": "2026-12-21",
+        "estab_source": "src_jbgk_profile",
+        "fund_estab_date": null,
+        "first_seen_date": "2026-12-08",
+        "lifecycle_state": "NOT_EFFECTIVE",
+        "availability_state": "NO_VENDOR_NAV_SERIES",
+        "due_from": null,
+        "nav_rows": 0,
+        "jbgk_business_date": "2026-12-11",
+        "share_suffix": "T",
+        "judgement": "possible_real_future_effective",
+        "reason": "工作日生效，且该日与份额类型一致（新 T 份额待成立），但仅一期快照，无法跨期确认"
+      },
+      {
+        "code": "031407",
+        "name": "博道和祥多元稳健债券T",
+        "estab_date": "2026-12-31",
+        "estab_source": "src_jbgk_profile",
+        "fund_estab_date": null,
+        "first_seen_date": "2026-12-08",
+        "lifecycle_state": "NOT_EFFECTIVE",
+        "availability_state": "NO_VENDOR_NAV_SERIES",
+        "due_from": null,
+        "nav_rows": 0,
+        "jbgk_business_date": "2026-12-11",
+        "share_suffix": "T",
+        "judgement": "possible_real_future_effective",
+        "reason": "工作日生效，且该日与份额类型一致（新 T 份额待成立），但仅一期快照，无法跨期确认"
+      },
+      {
+        "code": "031846",
+        "name": "国金惠盈纯债T",
+        "estab_date": "2026-12-31",
+        "estab_source": "src_jbgk_profile",
+        "fund_estab_date": null,
+        "first_seen_date": "2026-12-08",
+        "lifecycle_state": "NOT_EFFECTIVE",
+        "availability_state": "NO_VENDOR_NAV_SERIES",
+        "due_from": null,
+        "nav_rows": 0,
+        "jbgk_business_date": "2026-12-11",
+        "share_suffix": "T",
+        "judgement": "possible_real_future_effective",
+        "reason": "工作日生效，且该日与份额类型一致（新 T 份额待成立），但仅一期快照，无法跨期确认"
+      },
+      {
+        "code": "031128",
+        "name": "大摩优质信价纯债T",
+        "estab_date": "2027-01-01",
+        "estab_source": "src_jbgk_profile",
+        "fund_estab_date": null,
+        "first_seen_date": "2026-12-08",
+        "lifecycle_state": "NOT_EFFECTIVE",
+        "availability_state": "NO_VENDOR_NAV_SERIES",
+        "due_from": null,
+        "nav_rows": 0,
+        "jbgk_business_date": "2026-12-11",
+        "share_suffix": "T",
+        "judgement": "suspected_vendor_placeholder",
+        "reason": "2027-01-01 为元旦法定假日（非交易日），19 只跨 7 家管理人同日、全为 T 份额、无任何净值与第二期档案，疑为供应商占位值"
+      },
+      {
+        "code": "031215",
+        "name": "金鹰元丰债券T",
+        "estab_date": "2027-01-01",
+        "estab_source": "src_jbgk_profile",
+        "fund_estab_date": null,
+        "first_seen_date": "2026-12-08",
+        "lifecycle_state": "NOT_EFFECTIVE",
+        "availability_state": "NO_VENDOR_NAV_SERIES",
+        "due_from": null,
+        "nav_rows": 0,
+        "jbgk_business_date": "2026-12-11",
+        "share_suffix": "T",
+        "judgement": "suspected_vendor_placeholder",
+        "reason": "2027-01-01 为元旦法定假日（非交易日），19 只跨 7 家管理人同日、全为 T 份额、无任何净值与第二期档案，疑为供应商占位值"
+      },
+      {
+        "code": "031234",
+        "name": "东海祥苏短债T",
+        "estab_date": "2027-01-01",
+        "estab_source": "src_jbgk_profile",
+        "fund_estab_date": null,
+        "first_seen_date": "2026-12-08",
+        "lifecycle_state": "NOT_EFFECTIVE",
+        "availability_state": "NO_VENDOR_NAV_SERIES",
+        "due_from": null,
+        "nav_rows": 0,
+        "jbgk_business_date": "2026-12-11",
+        "share_suffix": "T",
+        "judgement": "suspected_vendor_placeholder",
+        "reason": "2027-01-01 为元旦法定假日（非交易日），19 只跨 7 家管理人同日、全为 T 份额、无任何净值与第二期档案，疑为供应商占位值"
+      },
+      {
+        "code": "031238",
+        "name": "大摩灵动优选债券T",
+        "estab_date": "2027-01-01",
+        "estab_source": "src_jbgk_profile",
+        "fund_estab_date": null,
+        "first_seen_date": "2026-12-08",
+        "lifecycle_state": "NOT_EFFECTIVE",
+        "availability_state": "NO_VENDOR_NAV_SERIES",
+        "due_from": null,
+        "nav_rows": 0,
+        "jbgk_business_date": "2026-12-11",
+        "share_suffix": "T",
+        "judgement": "suspected_vendor_placeholder",
+        "reason": "2027-01-01 为元旦法定假日（非交易日），19 只跨 7 家管理人同日、全为 T 份额、无任何净值与第二期档案，疑为供应商占位值"
+      },
+      {
+        "code": "031279",
+        "name": "金鹰添瑞中短债T",
+        "estab_date": "2027-01-01",
+        "estab_source": "src_jbgk_profile",
+        "fund_estab_date": null,
+        "first_seen_date": "2026-12-08",
+        "lifecycle_state": "NOT_EFFECTIVE",
+        "availability_state": "NO_VENDOR_NAV_SERIES",
+        "due_from": null,
+        "nav_rows": 0,
+        "jbgk_business_date": "2026-12-11",
+        "share_suffix": "T",
+        "judgement": "suspected_vendor_placeholder",
+        "reason": "2027-01-01 为元旦法定假日（非交易日），19 只跨 7 家管理人同日、全为 T 份额、无任何净值与第二期档案，疑为供应商占位值"
+      },
+      {
+        "code": "031391",
+        "name": "金鹰恒润债券发起式T",
+        "estab_date": "2027-01-01",
+        "estab_source": "src_jbgk_profile",
+        "fund_estab_date": null,
+        "first_seen_date": "2026-12-08",
+        "lifecycle_state": "NOT_EFFECTIVE",
+        "availability_state": "NO_VENDOR_NAV_SERIES",
+        "due_from": null,
+        "nav_rows": 0,
+        "jbgk_business_date": "2026-12-11",
+        "share_suffix": "T",
+        "judgement": "suspected_vendor_placeholder",
+        "reason": "2027-01-01 为元旦法定假日（非交易日），19 只跨 7 家管理人同日、全为 T 份额、无任何净值与第二期档案，疑为供应商占位值"
+      },
+      {
+        "code": "031402",
+        "name": "大摩添悦债券T",
+        "estab_date": "2027-01-01",
+        "estab_source": "src_jbgk_profile",
+        "fund_estab_date": null,
+        "first_seen_date": "2026-12-08",
+        "lifecycle_state": "NOT_EFFECTIVE",
+        "availability_state": "NO_VENDOR_NAV_SERIES",
+        "due_from": null,
+        "nav_rows": 0,
+        "jbgk_business_date": "2026-12-11",
+        "share_suffix": "T",
+        "judgement": "suspected_vendor_placeholder",
+        "reason": "2027-01-01 为元旦法定假日（非交易日），19 只跨 7 家管理人同日、全为 T 份额、无任何净值与第二期档案，疑为供应商占位值"
+      },
+      {
+        "code": "031449",
+        "name": "金鹰添祥中短债T",
+        "estab_date": "2027-01-01",
+        "estab_source": "src_jbgk_profile",
+        "fund_estab_date": null,
+        "first_seen_date": "2026-12-08",
+        "lifecycle_state": "NOT_EFFECTIVE",
+        "availability_state": "NO_VENDOR_NAV_SERIES",
+        "due_from": null,
+        "nav_rows": 0,
+        "jbgk_business_date": "2026-12-11",
+        "share_suffix": "T",
+        "judgement": "suspected_vendor_placeholder",
+        "reason": "2027-01-01 为元旦法定假日（非交易日），19 只跨 7 家管理人同日、全为 T 份额、无任何净值与第二期档案，疑为供应商占位值"
+      },
+      {
+        "code": "031748",
+        "name": "安信尊享纯债T",
+        "estab_date": "2027-01-01",
+        "estab_source": "src_jbgk_profile",
+        "fund_estab_date": null,
+        "first_seen_date": "2026-12-08",
+        "lifecycle_state": "NOT_EFFECTIVE",
+        "availability_state": "NO_VENDOR_NAV_SERIES",
+        "due_from": null,
+        "nav_rows": 0,
+        "jbgk_business_date": "2026-12-11",
+        "share_suffix": "T",
+        "judgement": "suspected_vendor_placeholder",
+        "reason": "2027-01-01 为元旦法定假日（非交易日），19 只跨 7 家管理人同日、全为 T 份额、无任何净值与第二期档案，疑为供应商占位值"
+      },
+      {
+        "code": "031759",
+        "name": "安信尊享添益债券T",
+        "estab_date": "2027-01-01",
+        "estab_source": "src_jbgk_profile",
+        "fund_estab_date": null,
+        "first_seen_date": "2026-12-08",
+        "lifecycle_state": "NOT_EFFECTIVE",
+        "availability_state": "NO_VENDOR_NAV_SERIES",
+        "due_from": null,
+        "nav_rows": 0,
+        "jbgk_business_date": "2026-12-11",
+        "share_suffix": "T",
+        "judgement": "suspected_vendor_placeholder",
+        "reason": "2027-01-01 为元旦法定假日（非交易日），19 只跨 7 家管理人同日、全为 T 份额、无任何净值与第二期档案，疑为供应商占位值"
+      },
+      {
+        "code": "031770",
+        "name": "安信鑫日享中短债T",
+        "estab_date": "2027-01-01",
+        "estab_source": "src_jbgk_profile",
+        "fund_estab_date": null,
+        "first_seen_date": "2026-12-08",
+        "lifecycle_state": "NOT_EFFECTIVE",
+        "availability_state": "NO_VENDOR_NAV_SERIES",
+        "due_from": null,
+        "nav_rows": 0,
+        "jbgk_business_date": "2026-12-11",
+        "share_suffix": "T",
+        "judgement": "suspected_vendor_placeholder",
+        "reason": "2027-01-01 为元旦法定假日（非交易日），19 只跨 7 家管理人同日、全为 T 份额、无任何净值与第二期档案，疑为供应商占位值"
+      },
+      {
+        "code": "031780",
+        "name": "安信恒鑫增强债券T",
+        "estab_date": "2027-01-01",
+        "estab_source": "src_jbgk_profile",
+        "fund_estab_date": null,
+        "first_seen_date": "2026-12-08",
+        "lifecycle_state": "NOT_EFFECTIVE",
+        "availability_state": "NO_VENDOR_NAV_SERIES",
+        "due_from": null,
+        "nav_rows": 0,
+        "jbgk_business_date": "2026-12-11",
+        "share_suffix": "T",
+        "judgement": "suspected_vendor_placeholder",
+        "reason": "2027-01-01 为元旦法定假日（非交易日），19 只跨 7 家管理人同日、全为 T 份额、无任何净值与第二期档案，疑为供应商占位值"
+      },
+      {
+        "code": "031820",
+        "name": "安信目标收益债券T",
+        "estab_date": "2027-01-01",
+        "estab_source": "src_jbgk_profile",
+        "fund_estab_date": null,
+        "first_seen_date": "2026-12-08",
+        "lifecycle_state": "NOT_EFFECTIVE",
+        "availability_state": "NO_VENDOR_NAV_SERIES",
+        "due_from": null,
+        "nav_rows": 0,
+        "jbgk_business_date": "2026-12-11",
+        "share_suffix": "T",
+        "judgement": "suspected_vendor_placeholder",
+        "reason": "2027-01-01 为元旦法定假日（非交易日），19 只跨 7 家管理人同日、全为 T 份额、无任何净值与第二期档案，疑为供应商占位值"
+      },
+      {
+        "code": "031887",
+        "name": "安信长鑫增强债券T",
+        "estab_date": "2027-01-01",
+        "estab_source": "src_jbgk_profile",
+        "fund_estab_date": null,
+        "first_seen_date": "2026-12-08",
+        "lifecycle_state": "NOT_EFFECTIVE",
+        "availability_state": "NO_VENDOR_NAV_SERIES",
+        "due_from": null,
+        "nav_rows": 0,
+        "jbgk_business_date": "2026-12-11",
+        "share_suffix": "T",
+        "judgement": "suspected_vendor_placeholder",
+        "reason": "2027-01-01 为元旦法定假日（非交易日），19 只跨 7 家管理人同日、全为 T 份额、无任何净值与第二期档案，疑为供应商占位值"
+      },
+      {
+        "code": "031928",
+        "name": "安信永鑫增强债券T",
+        "estab_date": "2027-01-01",
+        "estab_source": "src_jbgk_profile",
+        "fund_estab_date": null,
+        "first_seen_date": "2026-12-08",
+        "lifecycle_state": "NOT_EFFECTIVE",
+        "availability_state": "NO_VENDOR_NAV_SERIES",
+        "due_from": null,
+        "nav_rows": 0,
+        "jbgk_business_date": "2026-12-11",
+        "share_suffix": "T",
+        "judgement": "suspected_vendor_placeholder",
+        "reason": "2027-01-01 为元旦法定假日（非交易日），19 只跨 7 家管理人同日、全为 T 份额、无任何净值与第二期档案，疑为供应商占位值"
+      },
+      {
+        "code": "031952",
+        "name": "安信尊享添利利率债T",
+        "estab_date": "2027-01-01",
+        "estab_source": "src_jbgk_profile",
+        "fund_estab_date": null,
+        "first_seen_date": "2026-12-08",
+        "lifecycle_state": "NOT_EFFECTIVE",
+        "availability_state": "NO_VENDOR_NAV_SERIES",
+        "due_from": null,
+        "nav_rows": 0,
+        "jbgk_business_date": "2026-12-11",
+        "share_suffix": "T",
+        "judgement": "suspected_vendor_placeholder",
+        "reason": "2027-01-01 为元旦法定假日（非交易日），19 只跨 7 家管理人同日、全为 T 份额、无任何净值与第二期档案，疑为供应商占位值"
+      },
+      {
+        "code": "031972",
+        "name": "安信中证同业存单AAA指数7天持有T",
+        "estab_date": "2027-01-01",
+        "estab_source": "src_jbgk_profile",
+        "fund_estab_date": null,
+        "first_seen_date": "2026-12-08",
+        "lifecycle_state": "NOT_EFFECTIVE",
+        "availability_state": "NO_VENDOR_NAV_SERIES",
+        "due_from": null,
+        "nav_rows": 0,
+        "jbgk_business_date": "2026-12-11",
+        "share_suffix": "T",
+        "judgement": "suspected_vendor_placeholder",
+        "reason": "2027-01-01 为元旦法定假日（非交易日），19 只跨 7 家管理人同日、全为 T 份额、无任何净值与第二期档案，疑为供应商占位值"
+      },
+      {
+        "code": "031992",
+        "name": "安信宝利债券(LOF)T",
+        "estab_date": "2027-01-01",
+        "estab_source": "src_jbgk_profile",
+        "fund_estab_date": null,
+        "first_seen_date": "2026-12-08",
+        "lifecycle_state": "NOT_EFFECTIVE",
+        "availability_state": "NO_VENDOR_NAV_SERIES",
+        "due_from": null,
+        "nav_rows": 0,
+        "jbgk_business_date": "2026-12-11",
+        "share_suffix": "T",
+        "judgement": "suspected_vendor_placeholder",
+        "reason": "2027-01-01 为元旦法定假日（非交易日），19 只跨 7 家管理人同日、全为 T 份额、无任何净值与第二期档案，疑为供应商占位值"
+      },
+      {
+        "code": "032168",
+        "name": "中信建投景荣债券T",
+        "estab_date": "2027-01-01",
+        "estab_source": "src_jbgk_profile",
+        "fund_estab_date": null,
+        "first_seen_date": "2026-12-08",
+        "lifecycle_state": "NOT_EFFECTIVE",
+        "availability_state": "NO_VENDOR_NAV_SERIES",
+        "due_from": null,
+        "nav_rows": 0,
+        "jbgk_business_date": "2026-12-11",
+        "share_suffix": "T",
+        "judgement": "suspected_vendor_placeholder",
+        "reason": "2027-01-01 为元旦法定假日（非交易日），19 只跨 7 家管理人同日、全为 T 份额、无任何净值与第二期档案，疑为供应商占位值"
+      }
+    ],
+    "verdict": {
+      "real_likely": 5,
+      "placeholder_suspected": 19,
+      "statement": "5 只（12-15/12-21/12-31）落在工作日、与『新 T 份额待成立』一致，可暂按真实未来生效处理；19 只 2027-01-01 高度疑似供应商占位值（元旦非交易日、跨 7 家管理人同日、全 T 份额、零净值、无第二期档案），在拿到第二期 jbgk 快照前标 unknown，不得当作真实生效日使用",
+      "impact": "无论真伪，这 24 只当前都在池内并将在 2027-01-08 计入到期分母（实测 24/24 due），因为它们只存在于 fls 而 pool 读 fund.estab_date"
+    }
+  },
+  "q5_cliff": {
+    "question": "2027-01-07 悬崖重算（同一冻结集合口径，生产函数逐日 build_pools(d)+as_of=d）",
+    "method": "每日 build_pools(conn,cfg,d) + classify_funds(...,as_of=d)，即生产口径；不是冻结池只移 as_of（后者会让 nav_on_date 固定在 business_date，分子失真）",
+    "table": [
+      {
+        "as_of": "2026-12-10",
+        "pool": 8742,
+        "due": 7933,
+        "due_cov": 7721,
+        "due_pct": 97.33,
+        "full_pct": 88.88,
+        "unknown_sched": 83,
+        "delta_due": 0,
+        "delta_attr": "—",
+        "blocked": []
+      },
+      {
+        "as_of": "2026-12-11",
+        "pool": 8742,
+        "due": 8374,
+        "due_cov": 8020,
+        "due_pct": 95.77,
+        "full_pct": 92.78,
+        "unknown_sched": 72,
+        "delta_due": 441,
+        "delta_attr": "first_seen 2026-10-31 全部（周五周更）",
+        "blocked": [
+          "due_coverage_below_97"
+        ]
+      },
+      {
+        "as_of": "2026-12-31",
+        "pool": 8742,
+        "due": 8414,
+        "due_cov": null,
+        "due_pct": null,
+        "full_pct": null,
+        "unknown_sched": null,
+        "delta_due": 40,
+        "delta_attr": "多批混合（10-31/11-16/11-17/11-20/11-23/11-24/11-26/11-27），观测点数跨 min_obs 翻转",
+        "blocked": null
+      },
+      {
+        "as_of": "2027-01-01",
+        "pool": 8742,
+        "due": 8429,
+        "due_cov": null,
+        "due_pct": null,
+        "full_pct": null,
+        "unknown_sched": null,
+        "delta_due": 15,
+        "delta_attr": "first_seen 2026-12-01",
+        "blocked": null
+      },
+      {
+        "as_of": "2027-01-06",
+        "pool": 8742,
+        "due": 8473,
+        "due_cov": null,
+        "due_pct": null,
+        "full_pct": null,
+        "unknown_sched": null,
+        "delta_due": 44,
+        "delta_attr": "first_seen 2026-12-02",
+        "blocked": null
+      },
+      {
+        "as_of": "2027-01-07",
+        "pool": 8742,
+        "due": 8473,
+        "due_cov": null,
+        "due_pct": null,
+        "full_pct": null,
+        "unknown_sched": null,
+        "delta_due": 0,
+        "delta_attr": "无（first_seen+30 当日仍 pending）",
+        "blocked": null
+      },
+      {
+        "as_of": "2027-01-08",
+        "pool": 8742,
+        "due": 8724,
+        "due_cov": null,
+        "due_pct": null,
+        "full_pct": null,
+        "unknown_sched": null,
+        "delta_due": 251,
+        "delta_attr": "first_seen 2026-12-08 全部",
+        "blocked": null
+      },
+      {
+        "as_of": "2027-03-01",
+        "pool": 8742,
+        "due": 8723,
+        "due_cov": null,
+        "due_pct": null,
+        "full_pct": null,
+        "unknown_sched": null,
+        "delta_due": -1,
+        "delta_attr": "1 只出池/终止（未逐只核实）",
+        "blocked": null
+      }
+    ],
+    "verdict_224": {
+      "refuted": true,
+      "date": "2027-01-08（不是 01-07）",
+      "size": 251,
+      "evidence": [
+        "probe_i_615.py：01-07 增量 0、01-08 增量 +251，增量成员 first_seen 全为 2026-12-08",
+        "navcadence.py:126-127 用 (as_of - first_seen).days <= 30 → 12-08+30=2027-01-07 当天仍 pending，第 31 天（01-08）才进分母",
+        "224 的出处是 stage68/coverage_policy_evidence.md:11,154 的算术投影（319 只 unknown 中 224 只缓冲在 01-07 到期 → 7774/8214=94.64%），stage613/f83_cliff.md:111 与 stage612/lifecycle_intersect.md:32 均已注明它是投影/历史时点值",
+        "库内无任何字段能筛出 224：全库零净值 326、S29∩zero 25、|S29∪zero| 330，均不等 224"
+      ],
+      "survived": "『2027 年 1 月上旬存在到期分母台阶』这一结论成立，且规模比 224 更大（+251，占 8724 的 2.9%），只是日期后移一天、数量更大"
+    },
+    "coverage_consequence": {
+      "measured_1211": "due_cov 8020/8374 = 95.77% < 97% → 12-11 当日已不达标（blocked_by=due_coverage_below_97）",
+      "weekly_effect": "12-04(Fri) 8099/8021=99.04% 通过；12-11(Fri) weekly_due 465、weekly_due_cov 442 → 分母被周更抬高约 460 而分子未同步，属周历效应而非生命周期",
+      "scenario_0108": "情景推算（非实测）：若 251 只仍无净值、其余分子不变，8111/8724 = 92.97%，低于 97% 门槛约 4pp",
+      "caveat": "未来日无法实测分子（当天净值尚不存在），任何 01-08 覆盖率数字都是情景推算"
+    }
+  },
+  "verdicts": [
+    {
+      "id": "V1",
+      "claim": "not_before 是成立日语义",
+      "verdict": "否",
+      "basis": "universe.py:260-282 / runcontext.py:185-208：已发布 nav_as_of 的 PIT 下界"
+    },
+    {
+      "id": "V2",
+      "claim": "30 天宽限 = 入到期分母最早时间",
+      "verdict": "是",
+      "basis": "navcadence.py:126-127，<= 语义，第 31 天进分母；universe.py:145-148 明示不用 first_seen 推断成立日"
+    },
+    {
+      "id": "V3",
+      "claim": "UNKNOWN+NO_VENDOR 被排除出到期分母（违反 D-70）",
+      "verdict": "否（该状态不参与分母；30 天后无条件计入）",
+      "basis": "fls 无消费者 + S230 01-08 due 230/230"
+    },
+    {
+      "id": "V4",
+      "claim": "新逻辑会让 238 只享受 90 天成立宽限",
+      "verdict": "否（当前完全未接线）",
+      "basis": "S238 12-11 due 0 → 01-08 due 238"
+    },
+    {
+      "id": "V5",
+      "claim": "2027-01-07 悬崖 = 224 只",
+      "verdict": "否（01-08，251 只）",
+      "basis": "probe_i_615.py 逐日增量"
+    },
+    {
+      "id": "V6",
+      "claim": "29 只是被类型/状态过滤",
+      "verdict": "否（jbgk 快照未命中，28/29 从未出现）",
+      "basis": "probe_29_d_615.py + src_jbgk_profile 全历史"
+    },
+    {
+      "id": "V7",
+      "claim": "未来成立日 19 只是真实生效",
+      "verdict": "unknown（19 只疑占位，5 只可能真实）",
+      "basis": "2027-01-01 非交易日 + 单期快照 + 零净值"
+    }
+  ],
+  "unknowns": [
+    "19 只 2027-01-01 的真实性：jbgk 只有 2026-12-11 一期快照，无法跨期验证；需第二期快照或基金公司公告",
+    "2027-03-01 due 8723（比 01-08 少 1）的成员与原因未逐只核实",
+    "01-08 的 due_cov 无法实测（未来净值不存在），92.97% 为情景推算",
+    "12-31 +40 的 first_seen 归因来自冻结池口径（probe_h_615.py），与生产口径 due 差 1 只（8414 vs 8415）"
+  ],
+  "evidence_files": [
+    "audit/2026-12-api-audit/stage615/lifecycle_due_evidence.md",
+    "audit/2026-12-api-audit/stage615/probe_sets_a_615.py",
+    "audit/2026-12-api-audit/stage615/probe_314_split_615.py",
+    "audit/2026-12-api-audit/stage615/probe_cliff_b_615.py",
+    "audit/2026-12-api-audit/stage615/probe_future_c_615.py",
+    "audit/2026-12-api-audit/stage615/probe_29_d_615.py",
+    "audit/2026-12-api-audit/stage615/probe_flip_e_615.py",
+    "audit/2026-12-api-audit/stage615/probe_f_615.py",
+    "audit/2026-12-api-audit/stage615/probe_h_615.py",
+    "audit/2026-12-api-audit/stage615/probe_i_615.py",
+    "audit/2026-12-api-audit/stage615/probe_j_615.py",
+    "audit/2026-12-api-audit/stage615/probe_k_615.py",
+    "audit/2026-12-api-audit/stage615/probe_l_615.py",
+    "audit/2026-12-api-audit/stage615/probe_m_615.py",
+    "audit/2026-12-api-audit/stage615/_raw_l.json"
+  ]
+}

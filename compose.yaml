@@ -35,6 +35,12 @@ services:
     <<: *fundana
     container_name: fundana-api
     restart: unless-stopped
+    volumes:
+      # 写守卫（F-80）要在台账路径上确认恢复点真实存在：api 以只读方式挂上备份目录，
+      # 否则台账记录的是 backup 容器内的 /backup，api 看不见就被判 recovery_point_missing。
+      - fundana-var:/app/var
+      - fundana-reports:/app/reports
+      - ./backups:/backup:ro
     ports:
       # 默认只绑本机回环；要局域网访问改成 FUNDANA_BIND=0.0.0.0
       - "${FUNDANA_BIND:-127.0.0.1}:${FUNDANA_PORT:-8091}:8091"

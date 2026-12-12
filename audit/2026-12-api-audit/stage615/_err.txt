@@ -1,0 +1,11 @@
+stored due 8374 cov 8020
+pools universe_hash 3d110c0b54117d887e0cad130ae789b7f1455626 stored 3d110c0b54117d887e0cad130ae789b7f1455626 match True
+pools sizes 9215 8742 8111
+reproduced due 8374 cov 8020
+DIFF {}
+snapshot showday ['2026-12-11', '2026-12-10'] rows 25772 declared 25772
+tx batch codes 2453 pzd codes 140
+gap rows 354
+by_class_counts {"daily": {"n": 271, "cause": {"provider_null_value": 169, "not_listed_in_snapshot": 66, "has_nav_row_but_unproven_date": 36}, "evidence_level": {"verified_absent": 209, "unverified_disclosed": 36, "inferred_schedule": 26}, "due_basis": {"calendar": 271}}, "weekly": {"n": 23, "cause": {"provider_null_value": 12, "not_listed_in_snapshot": 6, "has_nav_row_but_unproven_date": 5}, "evidence_level": {"verified_absent": 10, "inferred_schedule": 8, "unverified_disclosed": 5}, "due_basis": {"calendar": 23}}, "irregular": {"n": 2, "cause": {"provider_null_value": 2}, "evidence_level": {"inferred_schedule": 2}, "due_basis": {"conservative_class": 2}}, "unknown_schedule": {"n": 58, "cause": {"not_listed_in_snapshot": 44, "provider_null_value": 12, "has_nav_row_but_unproven_date": 2}, "evidence_level": {"unknown_schedule": 58}, "due_basis": {"conservative_class": 58}}, "lifecycle_pending": {"n": 0, "cause": {}, "evidence_level": {}, "due_basis": {}}}
+weekly_not_due 9 daily_not_due 0 pending 359
+math {"due_den": 8374, "due_num": 8020, "due_pct": 95.7726, "need_97": 8123, "short_of_97": 103, "need_97_if_den_excl_weekly": 7672, "num_if_weekly_filled": 8043, "pct_if_weekly_filled": 96.0473, "den_excl_weekly": 7909, "num_excl_weekly": 7578, "pct_excl_weekly": 95.8149, "pct_if_all_354_filled": 100.0, "pct_if_daily271_filled_only": 99.0088, "full_den": 8742, "full_num": 8111, "full_pct": 92.782, "full_need_88": 7693, "full_short_88": -418, "pending_plus_due": 8733, "full_minus_pending_plus_due": 9, "pct_due_den_plus_pending": 91.8356, "pct_due_if_num_plus_pending_covered": 95.7726, "classes_sum_check": {"daily": 7811, "weekly": 474, "unknown_schedule": 72, "irregular": 26, "lifecycle_pending": 359}, "classes_sum_total": 8742, "due_sum_check": 8374, "due_covered_sum_check": 8020, "unknown_sum_check": 354}

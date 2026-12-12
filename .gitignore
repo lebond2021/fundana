@@ -51,3 +51,6 @@ audit/ui/**/*.zip
 audit/**/_libs/
 audit/**/pdf_cache/
 audit/**/_profile/
+
+# 浏览器 profile（CDP 会话状态，勿入库）
+audit/ui/**/profile*/

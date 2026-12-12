@@ -1,0 +1,162 @@
+{
+ "extra_rows_by_horizon": [
+  {
+   "horizon_days": 30,
+   "join_rows": 56155,
+   "distinct_pairs": 50298
+  },
+  {
+   "horizon_days": 90,
+   "join_rows": 56155,
+   "distinct_pairs": 50298
+  },
+  {
+   "horizon_days": 180,
+   "join_rows": 56155,
+   "distinct_pairs": 50298
+  },
+  {
+   "horizon_days": 365,
+   "join_rows": 56155,
+   "distinct_pairs": 50298
+  }
+ ],
+ "mult_dist": [
+  {
+   "mult": 2,
+   "pairs": 3333,
+   "extra": 3333
+  },
+  {
+   "mult": 3,
+   "pairs": 424,
+   "extra": 848
+  },
+  {
+   "mult": 4,
+   "pairs": 86,
+   "extra": 258
+  },
+  {
+   "mult": 5,
+   "pairs": 45,
+   "extra": 180
+  },
+  {
+   "mult": 6,
+   "pairs": 29,
+   "extra": 145
+  },
+  {
+   "mult": 7,
+   "pairs": 25,
+   "extra": 150
+  },
+  {
+   "mult": 8,
+   "pairs": 13,
+   "extra": 91
+  },
+  {
+   "mult": 9,
+   "pairs": 4,
+   "extra": 32
+  },
+  {
+   "mult": 10,
+   "pairs": 3,
+   "extra": 27
+  },
+  {
+   "mult": 11,
+   "pairs": 8,
+   "extra": 80
+  },
+  {
+   "mult": 12,
+   "pairs": 3,
+   "extra": 33
+  },
+  {
+   "mult": 13,
+   "pairs": 8,
+   "extra": 96
+  },
+  {
+   "mult": 14,
+   "pairs": 1,
+   "extra": 13
+  },
+  {
+   "mult": 15,
+   "pairs": 4,
+   "extra": 56
+  },
+  {
+   "mult": 16,
+   "pairs": 3,
+   "extra": 45
+  },
+  {
+   "mult": 19,
+   "pairs": 2,
+   "extra": 36
+  },
+  {
+   "mult": 21,
+   "pairs": 2,
+   "extra": 40
+  },
+  {
+   "mult": 23,
+   "pairs": 6,
+   "extra": 132
+  },
+  {
+   "mult": 28,
+   "pairs": 2,
+   "extra": 54
+  },
+  {
+   "mult": 29,
+   "pairs": 2,
+   "extra": 56
+  },
+  {
+   "mult": 39,
+   "pairs": 4,
+   "extra": 152
+  }
+ ],
+ "dup_pairs_by_30d_status": [
+  {
+   "st": "matured",
+   "pairs": 2476,
+   "extra_pairs": 3959
+  },
+  {
+   "st": "not_ready",
+   "pairs": 1531,
+   "extra_pairs": 1898
+  }
+ ],
+ "dup_role_combos": [
+  {
+   "role": "control_risk",
+   "rows": 5857,
+   "pairs": 4007
+  },
+  {
+   "role": "control_style",
+   "rows": 4007,
+   "pairs": 4007
+  }
+ ],
+ "formal_pairs_total": 2042,
+ "matured_pairs_formal": 1360,
+ "check": {
+  "224620-1722": 222898,
+  "3959+19469": 23428,
+  "1898+3*5857": 19469
+ }
+}
