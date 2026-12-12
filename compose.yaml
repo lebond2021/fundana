@@ -17,14 +17,14 @@ x-fundana: &fundana
   build:
     context: .
     dockerfile: deploy/docker/Dockerfile
-  image: ${FUNDANA_IMAGE:-fundana:1.0.3}
+  image: ${FUNDANA_IMAGE:-fundana:1.0.28}
   environment:
     TZ: Asia/Shanghai
     FUNDANA_ROOT: /app
     FUNDANA_PORT: "8091"
     # 备份 manifest 需要记录「这份状态包出自哪个镜像」（m08764 §二.3）
     # 部署时在 .env 里 export FUNDANA_IMAGE_ID=$(docker image inspect -f '{{.Id}}' fundana:1.0.2.1)
-    FUNDANA_IMAGE: ${FUNDANA_IMAGE:-fundana:1.0.3}
+    FUNDANA_IMAGE: ${FUNDANA_IMAGE:-fundana:1.0.28}
     FUNDANA_IMAGE_ID: ${FUNDANA_IMAGE_ID:-unknown}
   volumes:
     - fundana-var:/app/var
@@ -123,7 +123,7 @@ services:
       FUNDANA_DAILY_AT: "${FUNDANA_DAILY_AT:-07:30,22:50}"
       FUNDANA_CATCHUP_HOURS: "${FUNDANA_CATCHUP_HOURS:-12}"
       FUNDANA_BACKUP_DIR: /backup
-      FUNDANA_IMAGE: ${FUNDANA_IMAGE:-fundana:1.0.3}
+      FUNDANA_IMAGE: ${FUNDANA_IMAGE:-fundana:1.0.28}
       FUNDANA_IMAGE_ID: ${FUNDANA_IMAGE_ID:-unknown}
     entrypoint: ["python", "-u", "deploy/docker/scheduler.py"]
     healthcheck:

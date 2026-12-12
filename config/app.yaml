@@ -1,6 +1,6 @@
 app:
   timezone: Asia/Shanghai
-  code_version: "1.0.27"
+  code_version: "1.0.28"
 db:
   path: var/db/fundana.db
   wal: true

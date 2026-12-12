@@ -6,6 +6,40 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；版本号遵循语义化版本。
 每条版本的"验证"只写实际执行过的检查，未执行的一律标 PENDING。
 
+## [1.0.28] - 2026-12-12
+
+### Added
+- **覆盖率证据投影（F-99）**：迁移 0067_projection_and_identity.sql 新增
+  `screen_run_coverage_projection` 台账。publish/commit.py 在写 publication 的同一事务里
+  把 coverage_as_of / coverage_evidence_id / coverage_pct 投影回 screen_run，写之前先做
+  七项一致性校验（证据 id、上下文一致、nav_as_of 一致、百分比非空、分母求和一致、分母非空）。
+  校验失败不写三列但**一定**记台账（含 provenance），因此「screen_run 三列 NULL」不会再无声无息。
+  历史空行用 `coverage-project` 受控补齐：只补 NULL、按冻结 evidence 重算 id 比对，标 derived_backfill。
+- **发布口径与当前候选口径并列（F-100）**：/api/v1/health 的 nav 段新增 coverage 块，
+  同时给出 published（冻结上下文）与 current_candidate（按发布业务日重算）两个百分比与分母，
+  并逐只列出成员 added/removed 及原因。旧的 0.5pp 容差判断已删除：成员漂移 >=50 只或
+  百分数差 >=1pp 直接升级 warn。
+- **成立日核验（F-83/F-103，D-105 方案 B）**：未来成立日必须有出处（`estab_source`/`estab_verified_at`）
+  才移出应披露池，否则先进池并标 `estab_future_unverified` / unknown_lifecycle，
+  避免供应商占位成立日（例如 2027-01-01 一批 19 只）抬高覆盖率。
+  CLI：`estab-verify --list | --code 代码 --evidence "公告出处" [--source official|announcement|verified]`。
+- **恢复点内容身份（F-101）**：point_id 改为包内容指纹（manifest 产物 name|bytes|sha256 + generation
+  + schema），路径哈希降级为 legacy 别名；同包异路径写 `recovery_point_alias`，不再产生重复点，
+  也不删除任何历史台账行。
+- **备份在途保护（F-102）**：`IN_FLIGHT.json` 标记 + 心跳 + 原子 manifest + 互斥锁
+  （`.backup.lock`）+ `backup.sweep`。中断包可被标 `INTERRUPTED`，`state_of()` 区分
+  missing/complete/invalid/failed/interrupted/in_flight/partial/empty 八态；
+  同一输出根目录并发备份直接拒绝（exit 4）而不是互相覆盖。
+
+### Verification
+- 宿主全量：`PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m unittest discover -s tests -t .`
+  → **1,766 tests OK（skipped 12）/ 192.7s**；`python -m compileall -q fundana` 与
+  `scripts/check_ui_contract.py` 全通过。
+- 镜像内全量与生产验证：PENDING（本条目在构建与部署前写入，交付时补记）。
+
+### Traceability
+- Stage 6.16 P0 工作包（F-99/F-100/F-83/F-101/F-102）；对应报告
+  `audit/reports/current/audit_report.md` 第 25 节。
 ## [1.0.27] - 2026-12-12
 
 ### Added
