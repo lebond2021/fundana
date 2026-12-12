@@ -255,8 +255,11 @@ def build(conn, cfg, run_id: str, business_date: str, types=None,
         nav_as_of = None
         coverage_pct = None
         covered = 0
+    # id 必须是**内容**哈希：既剔 computed_at（每次构建都变），也剔上一版
+    # evidence_id（否则 H 吃到的是上一次的 id，历史 id 变成双哈希链，无法
+    # 用内容复算校验。F-99 派生补齐时就是这样发现 ≤1.0.28 的链式 id）。
     evidence["evidence_id"] = coverage_evidence._evidence_id(
-        {k: v for k, v in evidence.items() if k != "computed_at"})
+        {k: v for k, v in evidence.items() if k not in ("computed_at", "evidence_id")})
     report["coverage_evidence"] = evidence
     # 只有"policy 明确判不合格"才清空有效日（等待披露）。unbound / incomplete /
     # inconsistent 保留现有有效日作为历史状态——它们不许发布，但不该反过来把

@@ -183,6 +183,24 @@ class BackfillTest(unittest.TestCase):
         prov = json.loads(led["provenance_json"])
         self.assertTrue(prov["derived"])
         self.assertFalse(prov["reverified"])
+        self.assertEqual(prov["id_scheme"], "content")
+
+    def test_backfill_accepts_legacy_chained_id(self):
+        # ≤1.0.28 的 runcontext 重算 id 时把上一版 evidence_id 一起喂进哈希，
+        # 形成 H(payload + H(payload)) 的双哈希链。历史证据仍然完整，必须能补投影。
+        conn = _proj_conn()
+        ev = _evidence()
+        base = {k: v for k, v in ev.items() if k not in ("computed_at", "evidence_id")}
+        inner = ce._evidence_id(base)
+        ev["evidence_id"] = ce._evidence_id(dict(base, evidence_id=inner))
+        self.assertNotEqual(ev["evidence_id"], inner)
+        self._seed(conn, evidence=ev)
+        res = commit_mod.backfill_coverage_projection(conn)
+        self.assertEqual(res["written"], 1)
+        led = conn.execute("SELECT * FROM screen_run_coverage_projection").fetchone()
+        prov = json.loads(led["provenance_json"])
+        self.assertEqual(prov["id_scheme"], "chained_double_hash")
+        self.assertEqual(led["coverage_evidence_id"], ev["evidence_id"])
 
     def test_backfill_rejects_tampered_evidence(self):
         conn = _proj_conn()

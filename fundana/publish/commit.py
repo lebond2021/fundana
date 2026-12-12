@@ -243,7 +243,7 @@ def backfill_coverage_projection(conn, run_ids: list[str] | None = None,
     for row in rows:
         raw = row.get("coverage_evidence_json")
         rec = {"run_id": row["run_id"], "context_id": row.get("context_id"),
-               "written": False, "reason": None}
+               "written": False, "reason": None, "id_scheme": None}
         if not raw:
             rec["reason"] = "context_evidence_missing"
             out.append(rec)
@@ -255,11 +255,26 @@ def backfill_coverage_projection(conn, run_ids: list[str] | None = None,
             out.append(rec)
             continue
         want = evidence.get("evidence_id")
+        base = {k: v for k, v in evidence.items()
+                if k not in ("computed_at", "evidence_id")}
+        scheme = None
         try:
-            # build() 的 id 是对"不含 computed_at、也不含 evidence_id"的载荷算的，
-            # 重算时必须剔掉这两个键，否则每一行都会被判成 id 不一致。
-            got = ce._evidence_id({k: v for k, v in evidence.items()
-                                   if k not in ("computed_at", "evidence_id")})
+            # 方案一（1.0.29 起）：id = H(不含 computed_at / evidence_id 的载荷)。
+            content_id = ce._evidence_id(base)
+            if want and content_id == want:
+                scheme, got = "content", content_id
+            elif want:
+                # 方案二（≤1.0.28 的历史行）：runcontext 重算 id 时把上一次的
+                # evidence_id 也喂进了哈希，形成双哈希链。历史证据仍是完整可信的，
+                # 只是 id 不是纯内容哈希——按第二种方案验证并记下 scheme，
+                # 不把全部历史判成不一致。
+                chained = ce._evidence_id(dict(base, evidence_id=content_id))
+                if chained == want:
+                    scheme, got = "chained_double_hash", chained
+                else:
+                    got = content_id
+            else:
+                got = content_id
         except Exception:                                    # noqa: BLE001
             got = None
         if want and got and want != got:
@@ -274,6 +289,7 @@ def backfill_coverage_projection(conn, run_ids: list[str] | None = None,
                "coverage_pct": (evidence.get("full_88") or {}).get("pct"),
                "qualified": bool(evidence.get("qualified")),
                "basis": (evidence.get("source_snapshot") or {}).get("policy_mode")}
+        rec["id_scheme"] = scheme
         if dry_run:
             checks = projection_checks(dict(row, run_id=row["run_id"]), cov)
             rec.update(written=False, reason="dry_run", checks=checks)
@@ -285,7 +301,7 @@ def backfill_coverage_projection(conn, run_ids: list[str] | None = None,
             res = write_coverage_projection(
                 conn, dict(row, run_id=row["run_id"]), cov, source="derived_backfill",
                 provenance={"derived": True, "reverified": False,
-                            "run_id": row["run_id"],
+                            "run_id": row["run_id"], "id_scheme": scheme,
                             "note": "D-106 受控派生补齐，数值来自冻结证据；未重跑校验"})
         except Exception as exc:                             # noqa: BLE001
             conn.execute("ROLLBACK TO proj_backfill")
