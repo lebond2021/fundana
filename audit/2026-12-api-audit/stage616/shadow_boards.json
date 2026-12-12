@@ -1,0 +1,20 @@
+{
+ "run_id": "20261212T225733-screen-d8fcf4",
+ "boards_funds": 221,
+ "collapsed": [
+  {
+   "fcode": "007429",
+   "period": "2026Q3",
+   "n": 5,
+   "prev_n": 40,
+   "now_status": "ok",
+   "now_blocked": [],
+   "prev_period_status": "ok",
+   "prev_period_blocked": [],
+   "boards": [
+    "bond_watch"
+   ]
+  }
+ ],
+ "flips": []
+}

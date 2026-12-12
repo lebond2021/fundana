@@ -1,0 +1,84 @@
+{
+ "screen_run_null": 136,
+ "screen_run_total": 138,
+ "filled": [
+  {
+   "run_id": "20261212T130215-screen-5606b7",
+   "context_id": "fb1f4b9a9d294d31010faafceec68d6b",
+   "coverage_as_of": "2026-12-11",
+   "coverage_evidence_id": "42a461ef528b6d4ca0af919b26f42f0b",
+   "coverage_pct": 94.8524
+  },
+  {
+   "run_id": "20261212T225733-screen-d8fcf4",
+   "context_id": "0b52fa3767a4f30ace88b1caea24aaae",
+   "coverage_as_of": "2026-12-11",
+   "coverage_evidence_id": "9aff911ee2e55893c5cecc891e1a8d98",
+   "coverage_pct": 95.7559
+  }
+ ],
+ "proj": [
+  {
+   "run_id": "20261212T130215-screen-5606b7",
+   "context_id": "fb1f4b9a9d294d31010faafceec68d6b",
+   "coverage_as_of": "2026-12-11",
+   "coverage_evidence_id": "42a461ef528b6d4ca0af919b26f42f0b",
+   "coverage_pct": 94.8524,
+   "coverage_qualified": 1,
+   "coverage_basis": "active_pilot",
+   "source": "derived_backfill",
+   "written_at": "2026-12-13T00:51:48+08:00"
+  },
+  {
+   "run_id": "20261212T225733-screen-d8fcf4",
+   "context_id": "0b52fa3767a4f30ace88b1caea24aaae",
+   "coverage_as_of": "2026-12-11",
+   "coverage_evidence_id": "9aff911ee2e55893c5cecc891e1a8d98",
+   "coverage_pct": 95.7559,
+   "coverage_qualified": 1,
+   "coverage_basis": "active_pilot",
+   "source": "derived_backfill",
+   "written_at": "2026-12-13T00:51:48+08:00"
+  }
+ ],
+ "provenance": [
+  {
+   "run_id": "20261212T130215-screen-5606b7",
+   "provenance": {
+    "checks": {
+     "context_id": "fb1f4b9a9d294d31010faafceec68d6b",
+     "coverage_as_of": "2026-12-11",
+     "nav_as_of": "2026-12-11",
+     "ok": true,
+     "problems": []
+    },
+    "derived": true,
+    "id_scheme": "chained_double_hash",
+    "note": "D-106 受控派生补齐，数值来自冻结证据；未重跑校验",
+    "reverified": false,
+    "run_id": "20261212T130215-screen-5606b7",
+    "written": true
+   }
+  },
+  {
+   "run_id": "20261212T225733-screen-d8fcf4",
+   "provenance": {
+    "checks": {
+     "context_id": "0b52fa3767a4f30ace88b1caea24aaae",
+     "coverage_as_of": "2026-12-11",
+     "nav_as_of": "2026-12-11",
+     "ok": true,
+     "problems": []
+    },
+    "derived": true,
+    "id_scheme": "chained_double_hash",
+    "note": "D-106 受控派生补齐，数值来自冻结证据；未重跑校验",
+    "reverified": false,
+    "run_id": "20261212T225733-screen-d8fcf4",
+    "written": true
+   }
+  }
+ ],
+ "alias": [],
+ "tables": 89
+}

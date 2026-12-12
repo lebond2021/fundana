@@ -985,3 +985,24 @@ rc13 **没有** F-37 的 eligible 分母修正：12-09 当日覆盖 7,710 / 8,74
 | 受控写（action-gap） | 通过（15 条入队） |
 | 自然窗口 | **0/3**（12-12 周六不计；最早 12-14 计首日） |
 | 回滚可用性 | 1.0.26 在场；本轮未演练回滚（无实际需求） |
+
+## 29. Stage 6.16 验收记录（2026-12-13）
+
+| 项 | 记录 |
+| --- | --- |
+| 维护窗口 | 12-12 23:44 停 scheduler → 23:48 起 pre-1.0.28 状态包 → 00:41 健康双口径验证 → 01:0x 回填完成；窗口约 90 分钟 |
+| 状态包 | backups/20261212T234803-pre-1.0.28：valid、PROTECTED、point_id 300aeb0bc8ead6ec866620b240afd19b、9,467,729,628B、elapsed 1677.1s、schema 0066、generation 102、publication 414f6da3…、nav 2026-12-11、funds 9,219、nav_rows 10,468,775、quick_check ok、reports_vs_db true |
+| 迁移 | 0067 应用（89 表）。**第一次 migrate --apply 打印 {"scanned":0,"recorded":0} 但未落库**，重跑才 applied；已回读 schema_migration + pragma table_info 验证 |
+| 镜像 | fundana:1.0.28 sha256:6a7888ff0788…（GIT_SHA ceb476c）；三次构建，前两次弃用原因见 audit_report §25.1 |
+| 容器 | fundana-api + fundana-scheduler 均 1.0.28 healthy；healthz tables 87（bootstrap 口径）、code_version 1.0.28 |
+| F-99 生产生效 | coverage-project 回填：written 2（gen101 94.8524 / gen102 95.7559，id_scheme chained_double_hash），context_evidence_missing 136 |
+| F-100 生产生效 | checks.nav 双口径：published 95.76%（8,718）/ current 95.49%（8,742），delta 0.27，drift +24（estab_future_unverified） |
+| F-83 生产生效 | D-105 B：24 只未核验未来成立日重新计入义务分母；92 只 estab 缺失仍计入并告警 |
+| 发布基线 | gen102 414f6da3…，nav 2026-12-11，coverage qualified，supersedes gen101（revision_reason nav_revision） |
+| 22:50 窗口 | 20261212T225000-daily-00111d 22:50:00 → 22:58:33 success；**周六轮次，不计自然交易日** |
+| 自然窗口 | **0/3**（12-14 起算） |
+| 备份 dry-run | 13 目录：cleaned 0 / marked 5 / skipped 8；13:04 目录已 4.65GB，需标 INTERRUPTED（未落标记，/backup 为只读挂载） |
+| UI | ui_screenshots_stage616.zip 1,546,274B / 20 entries / testzip ok；浏览器下载未落盘（服务端 CSV 37 行已取） |
+| 回归 | 宿主 1,770 OK / skip 12 / 184.2s；镜像 1,770 OK / skip 12 / 208.4s |
+| 回滚可用性 | fundana:1.0.27 / 1.0.26 在场；0067 为加表加列，1.0.27 可读（未演练回滚，无实际需求） |
+| 资源 | 宿主可用 426GB/953GB；backups 105GB；本轮未 prune |

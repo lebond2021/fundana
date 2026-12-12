@@ -1,0 +1,3169 @@
+{
+  "generated_at": "2026-12-12T23:14:22+08:00",
+  "source": {
+    "queue": "生产库 corporate_action_gap（docker exec fundana-api，sqlite3 mode=ro）",
+    "nav": "fund_nav_daily / raw_object（生产库只读，sha 已校验）",
+    "announcements": "eastmoney JJGG API + pdf.dfcfw.com PDF 原文（13 个唯一公告，本轮新取）",
+    "prior_evidence": "audit/2026-12-api-audit/stage613/dividend_evidence_v2.json + stage615/action_gap_record.json",
+    "code": "fundana/actiongap.py, fundana/corporate.py, fundana/collect.py:377-382, fundana/fetch/parsers.py:928-989, fundana/cli.py:1350-1385, fundana/migrations/0066_corporate_action_gap.sql",
+    "schema": "0066",
+    "publication_generation": 101,
+    "publication_id": "fa61297bca14475db0201776d3327dfa",
+    "nav_as_of": "2026-12-11",
+    "snapshot_at": "2026-12-12T23:07:48+08:00"
+  },
+  "queue_rows": [
+    {
+      "gap_id": "de3337401315cb306d2e",
+      "fund_code": "000402",
+      "fund_name": "工银纯债债券A",
+      "fund_meta": {
+        "type_text": "债券型-长债",
+        "type_group": "bond",
+        "company_name": "工银瑞信基金",
+        "fund_status": "active",
+        "estab_date": "2014-05-16"
+      },
+      "share": {
+        "family_id": "工银瑞信基金::工银纯债债券",
+        "class_letter": "A",
+        "is_primary": 1,
+        "siblings": [
+          {
+            "fcode": "000403",
+            "class_letter": "B",
+            "in_queue": false
+          },
+          {
+            "fcode": "021220",
+            "class_letter": "D",
+            "in_queue": true
+          },
+          {
+            "fcode": "031789",
+            "class_letter": "T",
+            "in_queue": false
+          }
+        ],
+        "same_fund_multi_share_in_queue": true
+      },
+      "prev_nav_date": "2026-11-26",
+      "nav_date": "2026-11-27",
+      "prev_nav": {
+        "unit": 1.2081,
+        "acc": 1.625,
+        "nav_source": "em_b1"
+      },
+      "nav": {
+        "unit": 1.1781,
+        "acc": 1.6247,
+        "nav_source": "em_b1"
+      },
+      "vendor_growth_pct": -0.02,
+      "vendor_growth_basis": "acc_nav_derived_2dp",
+      "unit_return_pct": -2.4832,
+      "acc_return_pct": -0.0185,
+      "vendor_growth_vs_acc_return_pp": -0.0015,
+      "delta_unit": -0.03,
+      "delta_acc": -0.0003,
+      "implied_amount_per_share": 0.0297,
+      "queue": {
+        "signal": "acc_divergence",
+        "status": "detected",
+        "amount_unknown_flag": 0,
+        "priority": 3,
+        "attempts": 0,
+        "revision": 1,
+        "source": "em_b1",
+        "raw_sha256": null,
+        "candidate_ex_date": "2026-11-27",
+        "candidate_ex_date_is_true_ex_date": true,
+        "observed_at": "2026-12-12T13:16:35+08:00",
+        "available_at": "2026-12-12",
+        "created_at": "2026-12-12T13:16:35+08:00",
+        "updated_at": "2026-12-12T13:16:35+08:00",
+        "event_id": null,
+        "note": null
+      },
+      "delta_check": {
+        "nav_change_db": -0.03,
+        "nav_change_recomputed": -0.03,
+        "acc_change_db": -0.0003,
+        "acc_change_recomputed": -0.0003,
+        "implied_db": 0.0297,
+        "implied_recomputed": 0.0297,
+        "consistent": true
+      },
+      "registered_event": null,
+      "registered_event_note": "fund_corporate_action 中无该 fcode 的任何事件行；fund_corporate_action_state 亦无该 fcode 行。无事件 ≠ 无分红。",
+      "raw_evidence": {
+        "nav_row_sha256": {
+          "prev": "03e5c6ec2dd6adec4e741e4da5bce20928caf8f83f9bd9c933c5ea781b8a8a78",
+          "current": "ddd7ce931e534cafeaa6a9cb794250b47eadf31b1a3928c554300611ff6f5f87"
+        },
+        "queue_row_raw_sha256": null,
+        "raw_object": {
+          "url": "https://fund.eastmoney.com/Data/Fund_JJJZ_Data.aspx?t=1&lx=1&page=1,50000&onlySale=0&js=reData&sort=fcode,asc",
+          "fetched_at": "2026-11-30T07:30:10+08:00",
+          "raw_size": 4566655,
+          "http_status": 200,
+          "content_type": "text/html; charset=utf-8",
+          "origin": "original"
+        },
+        "sha256_raw_verified": true,
+        "host_raw_file": null,
+        "storage": "raw_object(生产库 gz blob)；宿主 var/raw/sha256 未保留该 sha"
+      },
+      "announcement": {
+        "ann_id": "AN202611251832008991",
+        "title": "工银瑞信纯债债券型证券投资基金2026年第一次分红公告",
+        "publish_date": "2026-11-25",
+        "pdf_path": "audit/2026-12-api-audit/stage613/pdf_cache/AN202611251832008991.pdf",
+        "pdf_sha256": "f286092ccd673d06b38c9713b3714029067e760f3f53915a84edfd89401f4dfb",
+        "pdf_bytes": 91557,
+        "value_per_10": 0.297,
+        "value_per_share": 0.0297,
+        "amount_basis": "CNY_per_10_shares",
+        "share_basis_raw": "每10份基金份额",
+        "amounts_seen": [
+          0.297,
+          0.213,
+          0.336
+        ],
+        "codes_seen": [
+          "000402",
+          "000403",
+          "021220"
+        ],
+        "class_groups": [
+          "A",
+          "B",
+          "D"
+        ],
+        "record_date": "2026-11-27",
+        "ex_date": "2026-11-27",
+        "pay_date": "2026-11-30",
+        "parse_method": "code_index",
+        "raw_text": "本次下属分级基金分红方案（单位：元/10 份基金份额） 0.297 0.213 0.336",
+        "manual_quote": null,
+        "manual_note": null,
+        "residual_per_share": 0.0,
+        "match_exact": true,
+        "shared_with_queue_codes": [
+          "021220"
+        ]
+      },
+      "amount_known": true,
+      "amount_known_basis": "公告原文逐份金额 0.029700 元/份，与净值推导值 0.029700 元/份残差 0.0",
+      "economic_semantics": "real_dividend",
+      "evidence_strength": "high",
+      "date_alignment": "exact",
+      "flags": [
+        "same_fund_multi_share_in_queue"
+      ],
+      "metric_context": {
+        "return_basis": "daily_growth_pct",
+        "total_return_pct_365d": 3.528869099381571,
+        "end_date": "2026-12-11"
+      }
+    },
+    {
+      "gap_id": "d409c798c6ff51de25a6",
+      "fund_code": "021220",
+      "fund_name": "工银纯债债券D",
+      "fund_meta": {
+        "type_text": "债券型-长债",
+        "type_group": "bond",
+        "company_name": "工银瑞信基金",
+        "fund_status": "active",
+        "estab_date": "2024-04-15"
+      },
+      "share": {
+        "family_id": "工银瑞信基金::工银纯债债券",
+        "class_letter": "D",
+        "is_primary": 0,
+        "siblings": [
+          {
+            "fcode": "000402",
+            "class_letter": "A",
+            "in_queue": true
+          },
+          {
+            "fcode": "000403",
+            "class_letter": "B",
+            "in_queue": false
+          },
+          {
+            "fcode": "031789",
+            "class_letter": "T",
+            "in_queue": false
+          }
+        ],
+        "same_fund_multi_share_in_queue": true
+      },
+      "prev_nav_date": "2026-11-26",
+      "nav_date": "2026-11-27",
+      "prev_nav": {
+        "unit": 1.208,
+        "acc": 1.2662,
+        "nav_source": "em_b1"
+      },
+      "nav": {
+        "unit": 1.1741,
+        "acc": 1.2659,
+        "nav_source": "em_b1"
+      },
+      "vendor_growth_pct": -0.02,
+      "vendor_growth_basis": "acc_nav_derived_2dp",
+      "unit_return_pct": -2.8063,
+      "acc_return_pct": -0.0237,
+      "vendor_growth_vs_acc_return_pp": 0.0037,
+      "delta_unit": -0.0339,
+      "delta_acc": -0.0003,
+      "implied_amount_per_share": 0.0336,
+      "queue": {
+        "signal": "acc_divergence",
+        "status": "detected",
+        "amount_unknown_flag": 0,
+        "priority": 3,
+        "attempts": 0,
+        "revision": 1,
+        "source": "em_b1",
+        "raw_sha256": null,
+        "candidate_ex_date": "2026-11-27",
+        "candidate_ex_date_is_true_ex_date": true,
+        "observed_at": "2026-12-12T13:16:35+08:00",
+        "available_at": "2026-12-12",
+        "created_at": "2026-12-12T13:16:35+08:00",
+        "updated_at": "2026-12-12T13:16:35+08:00",
+        "event_id": null,
+        "note": null
+      },
+      "delta_check": {
+        "nav_change_db": -0.0339,
+        "nav_change_recomputed": -0.0339,
+        "acc_change_db": -0.0003,
+        "acc_change_recomputed": -0.0003,
+        "implied_db": 0.0336,
+        "implied_recomputed": 0.0336,
+        "consistent": true
+      },
+      "registered_event": null,
+      "registered_event_note": "fund_corporate_action 中无该 fcode 的任何事件行；fund_corporate_action_state 亦无该 fcode 行。无事件 ≠ 无分红。",
+      "raw_evidence": {
+        "nav_row_sha256": {
+          "prev": "03e5c6ec2dd6adec4e741e4da5bce20928caf8f83f9bd9c933c5ea781b8a8a78",
+          "current": "ddd7ce931e534cafeaa6a9cb794250b47eadf31b1a3928c554300611ff6f5f87"
+        },
+        "queue_row_raw_sha256": null,
+        "raw_object": {
+          "url": "https://fund.eastmoney.com/Data/Fund_JJJZ_Data.aspx?t=1&lx=1&page=1,50000&onlySale=0&js=reData&sort=fcode,asc",
+          "fetched_at": "2026-11-30T07:30:10+08:00",
+          "raw_size": 4566655,
+          "http_status": 200,
+          "content_type": "text/html; charset=utf-8",
+          "origin": "original"
+        },
+        "sha256_raw_verified": true,
+        "host_raw_file": null,
+        "storage": "raw_object(生产库 gz blob)；宿主 var/raw/sha256 未保留该 sha"
+      },
+      "announcement": {
+        "ann_id": "AN202611251832008991",
+        "title": "工银瑞信纯债债券型证券投资基金2026年第一次分红公告",
+        "publish_date": "2026-11-25",
+        "pdf_path": "audit/2026-12-api-audit/stage613/pdf_cache/AN202611251832008991.pdf",
+        "pdf_sha256": "f286092ccd673d06b38c9713b3714029067e760f3f53915a84edfd89401f4dfb",
+        "pdf_bytes": 91557,
+        "value_per_10": 0.336,
+        "value_per_share": 0.0336,
+        "amount_basis": "CNY_per_10_shares",
+        "share_basis_raw": "每10份基金份额",
+        "amounts_seen": [
+          0.297,
+          0.213,
+          0.336
+        ],
+        "codes_seen": [
+          "000402",
+          "000403",
+          "021220"
+        ],
+        "class_groups": [
+          "A",
+          "B",
+          "D"
+        ],
+        "record_date": "2026-11-27",
+        "ex_date": "2026-11-27",
+        "pay_date": "2026-11-30",
+        "parse_method": "code_index",
+        "raw_text": "本次下属分级基金分红方案（单位：元/10 份基金份额） 0.297 0.213 0.336",
+        "manual_quote": null,
+        "manual_note": null,
+        "residual_per_share": 0.0,
+        "match_exact": true,
+        "shared_with_queue_codes": [
+          "000402"
+        ]
+      },
+      "amount_known": true,
+      "amount_known_basis": "公告原文逐份金额 0.033600 元/份，与净值推导值 0.033600 元/份残差 0.0",
+      "economic_semantics": "real_dividend",
+      "evidence_strength": "high",
+      "date_alignment": "exact",
+      "flags": [
+        "same_fund_multi_share_in_queue"
+      ],
+      "metric_context": {
+        "return_basis": "daily_growth_pct",
+        "total_return_pct_365d": 3.5293702406655525,
+        "end_date": "2026-12-11"
+      }
+    },
+    {
+      "gap_id": "2dc3c4dd21adef354f51",
+      "fund_code": "008411",
+      "fund_name": "博时富信纯债债券A",
+      "fund_meta": {
+        "type_text": "债券型-长债",
+        "type_group": "bond",
+        "company_name": "博时基金",
+        "fund_status": "active",
+        "estab_date": "2020-03-05"
+      },
+      "share": {
+        "family_id": "博时基金::博时富信纯债债券",
+        "class_letter": "A",
+        "is_primary": 0,
+        "siblings": [
+          {
+            "fcode": "019977",
+            "class_letter": "C",
+            "in_queue": false
+          },
+          {
+            "fcode": "030230",
+            "class_letter": "T",
+            "in_queue": false
+          }
+        ],
+        "same_fund_multi_share_in_queue": false
+      },
+      "prev_nav_date": "2026-11-23",
+      "nav_date": "2026-11-24",
+      "prev_nav": {
+        "unit": 1.1127,
+        "acc": 1.2187,
+        "nav_source": "em_b1"
+      },
+      "nav": {
+        "unit": 1.108,
+        "acc": 1.219,
+        "nav_source": "em_b1"
+      },
+      "vendor_growth_pct": 0.03,
+      "vendor_growth_basis": "acc_nav_derived_2dp",
+      "unit_return_pct": -0.4224,
+      "acc_return_pct": 0.0246,
+      "vendor_growth_vs_acc_return_pp": 0.0054,
+      "delta_unit": -0.0047,
+      "delta_acc": 0.0003,
+      "implied_amount_per_share": 0.005,
+      "queue": {
+        "signal": "acc_divergence",
+        "status": "detected",
+        "amount_unknown_flag": 0,
+        "priority": 3,
+        "attempts": 0,
+        "revision": 1,
+        "source": "em_b1",
+        "raw_sha256": null,
+        "candidate_ex_date": "2026-11-24",
+        "candidate_ex_date_is_true_ex_date": true,
+        "observed_at": "2026-12-12T13:16:35+08:00",
+        "available_at": "2026-12-12",
+        "created_at": "2026-12-12T13:16:35+08:00",
+        "updated_at": "2026-12-12T13:16:35+08:00",
+        "event_id": null,
+        "note": null
+      },
+      "delta_check": {
+        "nav_change_db": -0.0047,
+        "nav_change_recomputed": -0.0047,
+        "acc_change_db": 0.0003,
+        "acc_change_recomputed": 0.0003,
+        "implied_db": 0.005,
+        "implied_recomputed": 0.005,
+        "consistent": true
+      },
+      "registered_event": null,
+      "registered_event_note": "fund_corporate_action 中无该 fcode 的任何事件行；fund_corporate_action_state 亦无该 fcode 行。无事件 ≠ 无分红。",
+      "raw_evidence": {
+        "nav_row_sha256": {
+          "prev": "e7fc13cb77b42208ff62b3814a37c2ceef55301b14f92e69e416dddfd2d5d2f5",
+          "current": "fdee2450cfe2408f607815b0c0980aa768c7a18a9a3a8a97a4fd77fb72e99f05"
+        },
+        "queue_row_raw_sha256": null,
+        "raw_object": {
+          "url": "https://fund.eastmoney.com/Data/Fund_JJJZ_Data.aspx?t=1&lx=1&page=1,50000&onlySale=0&js=reData&sort=fcode,asc",
+          "fetched_at": "2026-11-25T07:30:05+08:00",
+          "raw_size": 4561054,
+          "http_status": 200,
+          "content_type": "text/html; charset=utf-8",
+          "origin": "original"
+        },
+        "sha256_raw_verified": true,
+        "host_raw_file": null,
+        "storage": "raw_object(生产库 gz blob)；宿主 var/raw/sha256 未保留该 sha"
+      },
+      "announcement": {
+        "ann_id": "AN202611201831877315",
+        "title": "博时富信纯债债券型证券投资基金分红公告",
+        "publish_date": "2026-11-20",
+        "pdf_path": "audit/2026-12-api-audit/stage613/pdf_cache/AN202611201831877315.pdf",
+        "pdf_sha256": "6e6218a65a8c8633667431f7c5c96742f8e7dbd369936275b8dc07831cf0b719",
+        "pdf_bytes": 87138,
+        "value_per_10": 0.05,
+        "value_per_share": 0.005,
+        "amount_basis": "CNY_per_10_shares",
+        "share_basis_raw": "每10份基金份额",
+        "amounts_seen": [
+          0.05,
+          0.05
+        ],
+        "codes_seen": [
+          "008411",
+          "019977"
+        ],
+        "class_groups": [
+          "A",
+          "C"
+        ],
+        "record_date": "2026-11-24",
+        "ex_date": "2026-11-24",
+        "pay_date": "2026-11-26",
+        "parse_method": "code_index",
+        "raw_text": "本次下属基金份额分红方案\n（单位：元/10 份基金份额） 0.0500 0.0500",
+        "manual_quote": null,
+        "manual_note": null,
+        "residual_per_share": 0.0,
+        "match_exact": true,
+        "shared_with_queue_codes": []
+      },
+      "amount_known": true,
+      "amount_known_basis": "公告原文逐份金额 0.005000 元/份，与净值推导值 0.005000 元/份残差 0.0",
+      "economic_semantics": "real_dividend",
+      "evidence_strength": "high",
+      "date_alignment": "exact",
+      "flags": [],
+      "metric_context": {
+        "return_basis": "daily_growth_pct",
+        "total_return_pct_365d": 3.3848963791957454,
+        "end_date": "2026-12-11"
+      }
+    },
+    {
+      "gap_id": "b08350a4c951eb68d7ca",
+      "fund_code": "014721",
+      "fund_name": "富国碳中和一年定开债发起式",
+      "fund_meta": {
+        "type_text": "债券型-长债",
+        "type_group": "bond",
+        "company_name": "富国基金",
+        "fund_status": "active",
+        "estab_date": "2022-06-21"
+      },
+      "share": {
+        "family_id": "富国基金::富国碳中和一年定开债发起式",
+        "class_letter": null,
+        "is_primary": 1,
+        "siblings": [],
+        "same_fund_multi_share_in_queue": false
+      },
+      "prev_nav_date": "2026-11-23",
+      "nav_date": "2026-11-24",
+      "prev_nav": {
+        "unit": 1.0232,
+        "acc": 1.1254,
+        "nav_source": "em_b1"
+      },
+      "nav": {
+        "unit": 1.0147,
+        "acc": 1.1252,
+        "nav_source": "em_b1"
+      },
+      "vendor_growth_pct": -0.02,
+      "vendor_growth_basis": "acc_nav_derived_2dp",
+      "unit_return_pct": -0.8307,
+      "acc_return_pct": -0.0178,
+      "vendor_growth_vs_acc_return_pp": -0.0022,
+      "delta_unit": -0.0085,
+      "delta_acc": -0.0002,
+      "implied_amount_per_share": 0.0083,
+      "queue": {
+        "signal": "acc_divergence",
+        "status": "detected",
+        "amount_unknown_flag": 0,
+        "priority": 3,
+        "attempts": 0,
+        "revision": 1,
+        "source": "em_b1",
+        "raw_sha256": null,
+        "candidate_ex_date": "2026-11-24",
+        "candidate_ex_date_is_true_ex_date": true,
+        "observed_at": "2026-12-12T13:16:35+08:00",
+        "available_at": "2026-12-12",
+        "created_at": "2026-12-12T13:16:35+08:00",
+        "updated_at": "2026-12-12T13:16:35+08:00",
+        "event_id": null,
+        "note": null
+      },
+      "delta_check": {
+        "nav_change_db": -0.0085,
+        "nav_change_recomputed": -0.0085,
+        "acc_change_db": -0.0002,
+        "acc_change_recomputed": -0.0002,
+        "implied_db": 0.0083,
+        "implied_recomputed": 0.0083,
+        "consistent": true
+      },
+      "registered_event": null,
+      "registered_event_note": "fund_corporate_action 中无该 fcode 的任何事件行；fund_corporate_action_state 亦无该 fcode 行。无事件 ≠ 无分红。",
+      "raw_evidence": {
+        "nav_row_sha256": {
+          "prev": "e7fc13cb77b42208ff62b3814a37c2ceef55301b14f92e69e416dddfd2d5d2f5",
+          "current": "fdee2450cfe2408f607815b0c0980aa768c7a18a9a3a8a97a4fd77fb72e99f05"
+        },
+        "queue_row_raw_sha256": null,
+        "raw_object": {
+          "url": "https://fund.eastmoney.com/Data/Fund_JJJZ_Data.aspx?t=1&lx=1&page=1,50000&onlySale=0&js=reData&sort=fcode,asc",
+          "fetched_at": "2026-11-25T07:30:05+08:00",
+          "raw_size": 4561054,
+          "http_status": 200,
+          "content_type": "text/html; charset=utf-8",
+          "origin": "original"
+        },
+        "sha256_raw_verified": true,
+        "host_raw_file": null,
+        "storage": "raw_object(生产库 gz blob)；宿主 var/raw/sha256 未保留该 sha"
+      },
+      "announcement": {
+        "ann_id": "AN202611211831916303",
+        "title": "富国碳中和一年定期开放债券型发起式证券投资基金2026年第二次收益分配公告",
+        "publish_date": "2026-11-21",
+        "pdf_path": "audit/2026-12-api-audit/stage613/pdf_cache/AN202611211831916303.pdf",
+        "pdf_sha256": "89d1efe41e06d2f20322f297b7b145a048b2249c6be842a47924407bcb6699cd",
+        "pdf_bytes": 262213,
+        "value_per_10": 0.083,
+        "value_per_share": 0.0083,
+        "amount_basis": "CNY_per_10_shares",
+        "share_basis_raw": "每10份基金份额",
+        "amounts_seen": [
+          0.083
+        ],
+        "codes_seen": [],
+        "class_groups": [],
+        "record_date": "2026-11-24",
+        "ex_date": "2026-11-24",
+        "pay_date": "2026-11-26",
+        "parse_method": "single_class",
+        "raw_text": "本次分红方案（单位：元/10 份基金份额） 0.083",
+        "manual_quote": null,
+        "manual_note": null,
+        "residual_per_share": 0.0,
+        "match_exact": true,
+        "shared_with_queue_codes": []
+      },
+      "amount_known": true,
+      "amount_known_basis": "公告原文逐份金额 0.008300 元/份，与净值推导值 0.008300 元/份残差 0.0",
+      "economic_semantics": "real_dividend",
+      "evidence_strength": "high",
+      "date_alignment": "exact",
+      "flags": [],
+      "metric_context": {
+        "return_basis": "daily_growth_pct",
+        "total_return_pct_365d": 2.7316678295047137,
+        "end_date": "2026-12-11"
+      }
+    },
+    {
+      "gap_id": "83626c1c8f5ad53dadec",
+      "fund_code": "022142",
+      "fund_name": "鹏华金利债券D",
+      "fund_meta": {
+        "type_text": "债券型-长债",
+        "type_group": "bond",
+        "company_name": "鹏华基金",
+        "fund_status": "active",
+        "estab_date": "2024-09-09"
+      },
+      "share": {
+        "family_id": "鹏华基金::鹏华金利债券",
+        "class_letter": "D",
+        "is_primary": 0,
+        "siblings": [
+          {
+            "fcode": "007321",
+            "class_letter": "A",
+            "in_queue": false
+          }
+        ],
+        "same_fund_multi_share_in_queue": false
+      },
+      "prev_nav_date": "2026-11-20",
+      "nav_date": "2026-11-23",
+      "prev_nav": {
+        "unit": 1.0406,
+        "acc": 1.0593,
+        "nav_source": "em_b1"
+      },
+      "nav": {
+        "unit": 1.0366,
+        "acc": 1.0594,
+        "nav_source": "em_b1"
+      },
+      "vendor_growth_pct": 0.01,
+      "vendor_growth_basis": "acc_nav_derived_2dp",
+      "unit_return_pct": -0.3844,
+      "acc_return_pct": 0.0094,
+      "vendor_growth_vs_acc_return_pp": 0.0006,
+      "delta_unit": -0.004,
+      "delta_acc": 0.0001,
+      "implied_amount_per_share": 0.0041,
+      "queue": {
+        "signal": "acc_divergence",
+        "status": "detected",
+        "amount_unknown_flag": 0,
+        "priority": 3,
+        "attempts": 0,
+        "revision": 1,
+        "source": "em_b1",
+        "raw_sha256": null,
+        "candidate_ex_date": "2026-11-23",
+        "candidate_ex_date_is_true_ex_date": true,
+        "observed_at": "2026-12-12T13:16:35+08:00",
+        "available_at": "2026-12-12",
+        "created_at": "2026-12-12T13:16:35+08:00",
+        "updated_at": "2026-12-12T13:16:35+08:00",
+        "event_id": null,
+        "note": null
+      },
+      "delta_check": {
+        "nav_change_db": -0.004,
+        "nav_change_recomputed": -0.004,
+        "acc_change_db": 0.0001,
+        "acc_change_recomputed": 0.0001,
+        "implied_db": 0.0041,
+        "implied_recomputed": 0.0041,
+        "consistent": true
+      },
+      "registered_event": null,
+      "registered_event_note": "fund_corporate_action 中无该 fcode 的任何事件行；fund_corporate_action_state 亦无该 fcode 行。无事件 ≠ 无分红。",
+      "raw_evidence": {
+        "nav_row_sha256": {
+          "prev": "570fd41ba5673f4bf97a2b7321b39581472ef57b1e9b89f99c9d3f7ff27a48f6",
+          "current": "e7fc13cb77b42208ff62b3814a37c2ceef55301b14f92e69e416dddfd2d5d2f5"
+        },
+        "queue_row_raw_sha256": null,
+        "raw_object": {
+          "url": "https://fund.eastmoney.com/Data/Fund_JJJZ_Data.aspx?t=1&lx=1&page=1,50000&onlySale=0&js=reData&sort=fcode,asc",
+          "fetched_at": "2026-11-24T07:30:10+08:00",
+          "raw_size": 4560475,
+          "http_status": 200,
+          "content_type": "text/html; charset=utf-8",
+          "origin": "original"
+        },
+        "sha256_raw_verified": true,
+        "host_raw_file": null,
+        "storage": "raw_object(生产库 gz blob)；宿主 var/raw/sha256 未保留该 sha"
+      },
+      "announcement": {
+        "ann_id": "AN202611191831843814",
+        "title": "鹏华基金管理有限公司关于鹏华金利债券型证券投资基金2026年第4次分红公告",
+        "publish_date": "2026-11-19",
+        "pdf_path": "audit/2026-12-api-audit/stage613/pdf_cache/AN202611191831843814.pdf",
+        "pdf_sha256": "a2459d4eac5c6b4bae156ba743f7ec77c3c6c8bf2e96602b65d97a66d08904fe",
+        "pdf_bytes": 113387,
+        "value_per_10": 0.041,
+        "value_per_share": 0.0041,
+        "amount_basis": "CNY_per_10_shares",
+        "share_basis_raw": "每10份基金份额",
+        "amounts_seen": [
+          0.055,
+          0.041
+        ],
+        "codes_seen": [
+          "007321",
+          "022142"
+        ],
+        "class_groups": [
+          "A",
+          "D"
+        ],
+        "record_date": "2026-11-23",
+        "ex_date": "2026-11-23",
+        "pay_date": "2026-11-25",
+        "parse_method": "code_index",
+        "raw_text": "本次下属分级基金分红方案（单位：元/10 份基金份额） 0.055 0.041",
+        "manual_quote": null,
+        "manual_note": null,
+        "residual_per_share": 0.0,
+        "match_exact": true,
+        "shared_with_queue_codes": []
+      },
+      "amount_known": true,
+      "amount_known_basis": "公告原文逐份金额 0.004100 元/份，与净值推导值 0.004100 元/份残差 0.0",
+      "economic_semantics": "real_dividend",
+      "evidence_strength": "high",
+      "date_alignment": "exact",
+      "flags": [],
+      "metric_context": {
+        "return_basis": "daily_growth_pct",
+        "total_return_pct_365d": 3.1241158323175977,
+        "end_date": "2026-12-11"
+      }
+    },
+    {
+      "gap_id": "270338da0ebea2ec9864",
+      "fund_code": "003039",
+      "fund_name": "广发集富纯债A",
+      "fund_meta": {
+        "type_text": "债券型-利率债",
+        "type_group": "bond",
+        "company_name": "广发基金",
+        "fund_status": "active",
+        "estab_date": "2017-01-13"
+      },
+      "share": {
+        "family_id": "广发基金::广发集富纯债",
+        "class_letter": "A",
+        "is_primary": 1,
+        "siblings": [
+          {
+            "fcode": "003040",
+            "class_letter": "C",
+            "in_queue": false
+          }
+        ],
+        "same_fund_multi_share_in_queue": false
+      },
+      "prev_nav_date": "2026-11-19",
+      "nav_date": "2026-11-20",
+      "prev_nav": {
+        "unit": 1.039,
+        "acc": 1.511,
+        "nav_source": "em_b1"
+      },
+      "nav": {
+        "unit": 1.03,
+        "acc": 1.511,
+        "nav_source": "em_b1"
+      },
+      "vendor_growth_pct": 0.0,
+      "vendor_growth_basis": "acc_nav_derived_2dp",
+      "unit_return_pct": -0.8662,
+      "acc_return_pct": 0.0,
+      "vendor_growth_vs_acc_return_pp": 0.0,
+      "delta_unit": -0.009,
+      "delta_acc": 0.0,
+      "implied_amount_per_share": 0.009,
+      "queue": {
+        "signal": "acc_divergence",
+        "status": "detected",
+        "amount_unknown_flag": 0,
+        "priority": 3,
+        "attempts": 0,
+        "revision": 1,
+        "source": "em_b1",
+        "raw_sha256": null,
+        "candidate_ex_date": "2026-11-20",
+        "candidate_ex_date_is_true_ex_date": true,
+        "observed_at": "2026-12-12T13:16:35+08:00",
+        "available_at": "2026-12-12",
+        "created_at": "2026-12-12T13:16:35+08:00",
+        "updated_at": "2026-12-12T13:16:35+08:00",
+        "event_id": null,
+        "note": null
+      },
+      "delta_check": {
+        "nav_change_db": -0.009,
+        "nav_change_recomputed": -0.009,
+        "acc_change_db": 0.0,
+        "acc_change_recomputed": 0.0,
+        "implied_db": 0.009,
+        "implied_recomputed": 0.009,
+        "consistent": true
+      },
+      "registered_event": null,
+      "registered_event_note": "fund_corporate_action 中无该 fcode 的任何事件行；fund_corporate_action_state 亦无该 fcode 行。无事件 ≠ 无分红。",
+      "raw_evidence": {
+        "nav_row_sha256": {
+          "prev": "12a470ba5f3144ec6f56e4efcb97e8e0575a631f5bef8383a2a41c54e4a4abb8",
+          "current": "570fd41ba5673f4bf97a2b7321b39581472ef57b1e9b89f99c9d3f7ff27a48f6"
+        },
+        "queue_row_raw_sha256": null,
+        "raw_object": {
+          "url": "https://fund.eastmoney.com/Data/Fund_JJJZ_Data.aspx?t=1&lx=1&page=1,50000&onlySale=0&js=reData&sort=fcode,asc",
+          "fetched_at": "2026-11-23T07:30:24+08:00",
+          "raw_size": 4579505,
+          "http_status": 200,
+          "content_type": "text/html; charset=utf-8",
+          "origin": "original"
+        },
+        "sha256_raw_verified": true,
+        "host_raw_file": null,
+        "storage": "raw_object(生产库 gz blob)；宿主 var/raw/sha256 未保留该 sha"
+      },
+      "announcement": {
+        "ann_id": "AN202611191831843654",
+        "title": "广发集富纯债债券型证券投资基金分红公告",
+        "publish_date": "2026-11-19",
+        "pdf_path": "audit/2026-12-api-audit/stage613/pdf_cache/AN202611191831843654.pdf",
+        "pdf_sha256": "c2352b3b35958ef4caa1508341307ec1d2ba513ab3a5fe9248ded9145717f7e5",
+        "pdf_bytes": 122153,
+        "value_per_10": 0.09,
+        "value_per_share": 0.009,
+        "amount_basis": "CNY_per_10_shares",
+        "share_basis_raw": "每10份基金份额",
+        "amounts_seen": [
+          0.09,
+          0.08
+        ],
+        "codes_seen": [
+          "003039",
+          "003040"
+        ],
+        "class_groups": [
+          "A",
+          "C"
+        ],
+        "record_date": "2026-11-20",
+        "ex_date": "2026-11-20",
+        "pay_date": "2026-11-23",
+        "parse_method": "code_index",
+        "raw_text": "本次下属分级基金分红方案（单位：元/10\n份基金份额） 0.090 0.080",
+        "manual_quote": null,
+        "manual_note": null,
+        "residual_per_share": 0.0,
+        "match_exact": true,
+        "shared_with_queue_codes": []
+      },
+      "amount_known": true,
+      "amount_known_basis": "公告原文逐份金额 0.009000 元/份，与净值推导值 0.009000 元/份残差 0.0",
+      "economic_semantics": "real_dividend",
+      "evidence_strength": "high",
+      "date_alignment": "exact",
+      "flags": [],
+      "metric_context": {
+        "return_basis": "daily_growth_pct",
+        "total_return_pct_365d": 4.560242766197753,
+        "end_date": "2026-12-11"
+      }
+    },
+    {
+      "gap_id": "cccf7a08865a9985a892",
+      "fund_code": "007616",
+      "fund_name": "富国投资级信用债债券型A",
+      "fund_meta": {
+        "type_text": "债券型-长债",
+        "type_group": "bond",
+        "company_name": "富国基金",
+        "fund_status": "active",
+        "estab_date": "2019-09-26"
+      },
+      "share": {
+        "family_id": "富国基金::富国投资级信用债债券型",
+        "class_letter": "A",
+        "is_primary": 1,
+        "siblings": [
+          {
+            "fcode": "007617",
+            "class_letter": "C",
+            "in_queue": false
+          },
+          {
+            "fcode": "007618",
+            "class_letter": "D",
+            "in_queue": false
+          },
+          {
+            "fcode": "021430",
+            "class_letter": "E",
+            "in_queue": true
+          }
+        ],
+        "same_fund_multi_share_in_queue": true
+      },
+      "prev_nav_date": "2026-11-16",
+      "nav_date": "2026-11-18",
+      "prev_nav": {
+        "unit": 1.09,
+        "acc": 1.251,
+        "nav_source": "em_b1"
+      },
+      "nav": {
+        "unit": 1.0852,
+        "acc": 1.2522,
+        "nav_source": "em_b1_prev"
+      },
+      "vendor_growth_pct": null,
+      "vendor_growth_basis": null,
+      "unit_return_pct": -0.4404,
+      "acc_return_pct": 0.0959,
+      "vendor_growth_vs_acc_return_pp": null,
+      "delta_unit": -0.0048,
+      "delta_acc": 0.0012,
+      "implied_amount_per_share": 0.006,
+      "queue": {
+        "signal": "acc_divergence",
+        "status": "detected",
+        "amount_unknown_flag": 0,
+        "priority": 3,
+        "attempts": 0,
+        "revision": 1,
+        "source": "em_b1",
+        "raw_sha256": null,
+        "candidate_ex_date": "2026-11-18",
+        "candidate_ex_date_is_true_ex_date": false,
+        "observed_at": "2026-12-12T13:16:35+08:00",
+        "available_at": "2026-12-12",
+        "created_at": "2026-12-12T13:16:35+08:00",
+        "updated_at": "2026-12-12T13:16:35+08:00",
+        "event_id": null,
+        "note": null
+      },
+      "delta_check": {
+        "nav_change_db": -0.0048,
+        "nav_change_recomputed": -0.0048,
+        "acc_change_db": 0.0012,
+        "acc_change_recomputed": 0.0012,
+        "implied_db": 0.006,
+        "implied_recomputed": 0.006,
+        "consistent": true
+      },
+      "registered_event": null,
+      "registered_event_note": "fund_corporate_action 中无该 fcode 的任何事件行；fund_corporate_action_state 亦无该 fcode 行。无事件 ≠ 无分红。",
+      "raw_evidence": {
+        "nav_row_sha256": {
+          "prev": "317c40fae712b924f2652d31bc73daffc5a1778212eb4b3e05ae0b1bcb9e7586",
+          "current": "12a470ba5f3144ec6f56e4efcb97e8e0575a631f5bef8383a2a41c54e4a4abb8"
+        },
+        "queue_row_raw_sha256": null,
+        "raw_object": {
+          "url": "https://fund.eastmoney.com/Data/Fund_JJJZ_Data.aspx?t=1&lx=1&page=1,50000&onlySale=0&js=reData&sort=fcode,asc",
+          "fetched_at": "2026-11-20T11:05:02+08:00",
+          "raw_size": 4558330,
+          "http_status": 200,
+          "content_type": "text/html; charset=utf-8",
+          "origin": "original"
+        },
+        "sha256_raw_verified": true,
+        "host_raw_file": null,
+        "storage": "raw_object(生产库 gz blob)；宿主 var/raw/sha256 未保留该 sha"
+      },
+      "announcement": {
+        "ann_id": "AN202611141831711612",
+        "title": "富国投资级信用债债券型证券投资基金2026年第四次收益分配公告",
+        "publish_date": "2026-11-14",
+        "pdf_path": "audit/2026-12-api-audit/stage613/pdf_cache/AN202611141831711612.pdf",
+        "pdf_sha256": "a25dadcb18bdfb6f9fe7ee619d66b7a46b388fd6fa22d169adede093544173fb",
+        "pdf_bytes": 269674,
+        "value_per_10": 0.06,
+        "value_per_share": 0.006,
+        "amount_basis": "CNY_per_10_shares",
+        "share_basis_raw": "每10份基金份额",
+        "amounts_seen": [
+          0.06,
+          0.06,
+          0.06,
+          0.06
+        ],
+        "codes_seen": [
+          "007616",
+          "007617",
+          "007618",
+          "021430"
+        ],
+        "class_groups": [
+          "A",
+          "C",
+          "D",
+          "E"
+        ],
+        "record_date": "2026-11-17",
+        "ex_date": "2026-11-17",
+        "pay_date": "2026-11-19",
+        "parse_method": "code_index",
+        "raw_text": "本次下属分级基金分红方案（单位：\n元/10 份基金份额） 0.060 0.060 0.060 0.060",
+        "manual_quote": null,
+        "manual_note": null,
+        "residual_per_share": 0.0,
+        "match_exact": true,
+        "shared_with_queue_codes": [
+          "021430"
+        ]
+      },
+      "amount_known": true,
+      "amount_known_basis": "公告原文逐份金额 0.006000 元/份，与净值推导值 0.006000 元/份残差 0.0",
+      "economic_semantics": "real_dividend",
+      "evidence_strength": "high",
+      "date_alignment": "offset",
+      "flags": [
+        "ex_date_offset_2026-11-17_vs_2026-11-18",
+        "vendor_growth_null",
+        "same_fund_multi_share_in_queue",
+        "queue_source_label_mismatch"
+      ],
+      "metric_context": {
+        "return_basis": "daily_growth_pct",
+        "total_return_pct_365d": 3.365638794286152,
+        "end_date": "2026-12-11"
+      }
+    },
+    {
+      "gap_id": "f29d15b9a1dd470596aa",
+      "fund_code": "021430",
+      "fund_name": "富国投资级信用债债券型E",
+      "fund_meta": {
+        "type_text": "债券型-长债",
+        "type_group": "bond",
+        "company_name": "富国基金",
+        "fund_status": "active",
+        "estab_date": "2024-05-13"
+      },
+      "share": {
+        "family_id": "富国基金::富国投资级信用债债券型",
+        "class_letter": "E",
+        "is_primary": 0,
+        "siblings": [
+          {
+            "fcode": "007616",
+            "class_letter": "A",
+            "in_queue": true
+          },
+          {
+            "fcode": "007617",
+            "class_letter": "C",
+            "in_queue": false
+          },
+          {
+            "fcode": "007618",
+            "class_letter": "D",
+            "in_queue": false
+          }
+        ],
+        "same_fund_multi_share_in_queue": true
+      },
+      "prev_nav_date": "2026-11-16",
+      "nav_date": "2026-11-18",
+      "prev_nav": {
+        "unit": 1.0886,
+        "acc": 1.1346,
+        "nav_source": "em_b1"
+      },
+      "nav": {
+        "unit": 1.0838,
+        "acc": 1.1358,
+        "nav_source": "em_b1_prev"
+      },
+      "vendor_growth_pct": null,
+      "vendor_growth_basis": null,
+      "unit_return_pct": -0.4409,
+      "acc_return_pct": 0.1058,
+      "vendor_growth_vs_acc_return_pp": null,
+      "delta_unit": -0.0048,
+      "delta_acc": 0.0012,
+      "implied_amount_per_share": 0.006,
+      "queue": {
+        "signal": "acc_divergence",
+        "status": "detected",
+        "amount_unknown_flag": 0,
+        "priority": 3,
+        "attempts": 0,
+        "revision": 1,
+        "source": "em_b1",
+        "raw_sha256": null,
+        "candidate_ex_date": "2026-11-18",
+        "candidate_ex_date_is_true_ex_date": false,
+        "observed_at": "2026-12-12T13:16:35+08:00",
+        "available_at": "2026-12-12",
+        "created_at": "2026-12-12T13:16:35+08:00",
+        "updated_at": "2026-12-12T13:16:35+08:00",
+        "event_id": null,
+        "note": null
+      },
+      "delta_check": {
+        "nav_change_db": -0.0048,
+        "nav_change_recomputed": -0.0048,
+        "acc_change_db": 0.0012,
+        "acc_change_recomputed": 0.0012,
+        "implied_db": 0.006,
+        "implied_recomputed": 0.006,
+        "consistent": true
+      },
+      "registered_event": null,
+      "registered_event_note": "fund_corporate_action 中无该 fcode 的任何事件行；fund_corporate_action_state 亦无该 fcode 行。无事件 ≠ 无分红。",
+      "raw_evidence": {
+        "nav_row_sha256": {
+          "prev": "317c40fae712b924f2652d31bc73daffc5a1778212eb4b3e05ae0b1bcb9e7586",
+          "current": "12a470ba5f3144ec6f56e4efcb97e8e0575a631f5bef8383a2a41c54e4a4abb8"
+        },
+        "queue_row_raw_sha256": null,
+        "raw_object": {
+          "url": "https://fund.eastmoney.com/Data/Fund_JJJZ_Data.aspx?t=1&lx=1&page=1,50000&onlySale=0&js=reData&sort=fcode,asc",
+          "fetched_at": "2026-11-20T11:05:02+08:00",
+          "raw_size": 4558330,
+          "http_status": 200,
+          "content_type": "text/html; charset=utf-8",
+          "origin": "original"
+        },
+        "sha256_raw_verified": true,
+        "host_raw_file": null,
+        "storage": "raw_object(生产库 gz blob)；宿主 var/raw/sha256 未保留该 sha"
+      },
+      "announcement": {
+        "ann_id": "AN202611141831711612",
+        "title": "富国投资级信用债债券型证券投资基金2026年第四次收益分配公告",
+        "publish_date": "2026-11-14",
+        "pdf_path": "audit/2026-12-api-audit/stage613/pdf_cache/AN202611141831711612.pdf",
+        "pdf_sha256": "a25dadcb18bdfb6f9fe7ee619d66b7a46b388fd6fa22d169adede093544173fb",
+        "pdf_bytes": 269674,
+        "value_per_10": 0.06,
+        "value_per_share": 0.006,
+        "amount_basis": "CNY_per_10_shares",
+        "share_basis_raw": "每10份基金份额",
+        "amounts_seen": [
+          0.06,
+          0.06,
+          0.06,
+          0.06
+        ],
+        "codes_seen": [
+          "007616",
+          "007617",
+          "007618",
+          "021430"
+        ],
+        "class_groups": [
+          "A",
+          "C",
+          "D",
+          "E"
+        ],
+        "record_date": "2026-11-17",
+        "ex_date": "2026-11-17",
+        "pay_date": "2026-11-19",
+        "parse_method": "code_index",
+        "raw_text": "本次下属分级基金分红方案（单位：\n元/10 份基金份额） 0.060 0.060 0.060 0.060",
+        "manual_quote": null,
+        "manual_note": null,
+        "residual_per_share": 0.0,
+        "match_exact": true,
+        "shared_with_queue_codes": [
+          "007616"
+        ]
+      },
+      "amount_known": true,
+      "amount_known_basis": "公告原文逐份金额 0.006000 元/份，与净值推导值 0.006000 元/份残差 0.0",
+      "economic_semantics": "real_dividend",
+      "evidence_strength": "high",
+      "date_alignment": "offset",
+      "flags": [
+        "ex_date_offset_2026-11-17_vs_2026-11-18",
+        "vendor_growth_null",
+        "same_fund_multi_share_in_queue",
+        "queue_source_label_mismatch"
+      ],
+      "metric_context": {
+        "return_basis": "daily_growth_pct",
+        "total_return_pct_365d": 3.345079236915427,
+        "end_date": "2026-12-11"
+      }
+    },
+    {
+      "gap_id": "bde3bbba4e62fde5806c",
+      "fund_code": "015771",
+      "fund_name": "银华绿色低碳债券",
+      "fund_meta": {
+        "type_text": "债券型-长债",
+        "type_group": "bond",
+        "company_name": "银华基金",
+        "fund_status": "active",
+        "estab_date": "2022-09-08"
+      },
+      "share": {
+        "family_id": "银华基金::银华绿色低碳债券",
+        "class_letter": null,
+        "is_primary": 1,
+        "siblings": [],
+        "same_fund_multi_share_in_queue": false
+      },
+      "prev_nav_date": "2026-11-11",
+      "nav_date": "2026-11-12",
+      "prev_nav": {
+        "unit": 1.0622,
+        "acc": 1.0988,
+        "nav_source": "em_b1"
+      },
+      "nav": {
+        "unit": 1.0412,
+        "acc": 1.0978,
+        "nav_source": "em_b1"
+      },
+      "vendor_growth_pct": -0.09,
+      "vendor_growth_basis": "acc_nav_derived_2dp",
+      "unit_return_pct": -1.977,
+      "acc_return_pct": -0.091,
+      "vendor_growth_vs_acc_return_pp": 0.001,
+      "delta_unit": -0.021,
+      "delta_acc": -0.001,
+      "implied_amount_per_share": 0.02,
+      "queue": {
+        "signal": "acc_divergence",
+        "status": "detected",
+        "amount_unknown_flag": 0,
+        "priority": 3,
+        "attempts": 0,
+        "revision": 1,
+        "source": "em_b1",
+        "raw_sha256": null,
+        "candidate_ex_date": "2026-11-12",
+        "candidate_ex_date_is_true_ex_date": true,
+        "observed_at": "2026-12-12T13:16:35+08:00",
+        "available_at": "2026-12-12",
+        "created_at": "2026-12-12T13:16:35+08:00",
+        "updated_at": "2026-12-12T13:16:35+08:00",
+        "event_id": null,
+        "note": null
+      },
+      "delta_check": {
+        "nav_change_db": -0.021,
+        "nav_change_recomputed": -0.021,
+        "acc_change_db": -0.001,
+        "acc_change_recomputed": -0.001,
+        "implied_db": 0.02,
+        "implied_recomputed": 0.02,
+        "consistent": true
+      },
+      "registered_event": null,
+      "registered_event_note": "fund_corporate_action 中无该 fcode 的任何事件行；fund_corporate_action_state 亦无该 fcode 行。无事件 ≠ 无分红。",
+      "raw_evidence": {
+        "nav_row_sha256": {
+          "prev": "534cf754cdde511771120e215c0684664426370180da45b6c1cdac76355b8a6f",
+          "current": "84048469cf1c383a534a9dfb9f711d7b7d6019fe4696be0ec18f8fc8b26c8912"
+        },
+        "queue_row_raw_sha256": null,
+        "raw_object": {
+          "url": "https://fund.eastmoney.com/Data/Fund_JJJZ_Data.aspx?t=1&lx=1&page=1,50000&onlySale=0&js=reData&sort=fcode,asc",
+          "fetched_at": "2026-11-13T07:30:04+08:00",
+          "raw_size": 4565392,
+          "http_status": 200,
+          "content_type": "text/html; charset=utf-8",
+          "origin": "original"
+        },
+        "sha256_raw_verified": true,
+        "host_raw_file": null,
+        "storage": "raw_object(生产库 gz blob)；宿主 var/raw/sha256 未保留该 sha"
+      },
+      "announcement": {
+        "ann_id": "AN202611111831605911",
+        "title": "银华绿色低碳债券型证券投资基金分红公告",
+        "publish_date": "2026-11-11",
+        "pdf_path": "audit/2026-12-api-audit/stage613/pdf_cache/AN202611111831605911.pdf",
+        "pdf_sha256": "ce370d25018379119487f3d26b32626545eca317609030ec389bba4b598617af",
+        "pdf_bytes": 553536,
+        "value_per_10": 0.2,
+        "value_per_share": 0.02,
+        "amount_basis": "CNY_per_10_shares",
+        "share_basis_raw": "每10份基金份额",
+        "amounts_seen": [],
+        "codes_seen": [],
+        "class_groups": [],
+        "record_date": "2026-11-12",
+        "ex_date": "2026-11-12",
+        "pay_date": "2026-11-13",
+        "parse_method": "manual_label_order_pypdf",
+        "raw_text": "本次分红方案（单位：元/10份基金份额） ",
+        "manual_quote": "收益分配基准日 2026年11月4日 / 基准日基金份额净值 1.0617 / 基准日基金可供分配利润 66,463,564.02 / 应分配金额 - / 本次分红方案 0.200",
+        "manual_note": "公告为竖排两栏版式，自动解析器返回 unmapped（amounts_seen 为空）；金额由人工按标签顺序从 PDF 文本块读出：0.200 元/10 份 = 0.02 元/份。",
+        "residual_per_share": 0.0,
+        "match_exact": true,
+        "shared_with_queue_codes": []
+      },
+      "amount_known": true,
+      "amount_known_basis": "公告原文逐份金额 0.020000 元/份，与净值推导值 0.020000 元/份残差 0.0",
+      "economic_semantics": "real_dividend",
+      "evidence_strength": "high",
+      "date_alignment": "exact",
+      "flags": [
+        "announcement_parse_manual"
+      ],
+      "metric_context": {
+        "return_basis": "daily_growth_pct",
+        "total_return_pct_365d": 2.537523170883027,
+        "end_date": "2026-12-11"
+      }
+    },
+    {
+      "gap_id": "b4fa60f7472e08a41827",
+      "fund_code": "005019",
+      "fund_name": "国投瑞银和泰6个月债券",
+      "fund_meta": {
+        "type_text": "债券型-混合二级",
+        "type_group": "bond",
+        "company_name": "国投瑞银基金",
+        "fund_status": "active",
+        "estab_date": "2017-11-24"
+      },
+      "share": {
+        "family_id": "国投瑞银基金::国投瑞银和泰6个月债券",
+        "class_letter": null,
+        "is_primary": 1,
+        "siblings": [],
+        "same_fund_multi_share_in_queue": false
+      },
+      "prev_nav_date": "2026-11-03",
+      "nav_date": "2026-11-04",
+      "prev_nav": {
+        "unit": 1.0496,
+        "acc": 1.3179,
+        "nav_source": "em_pzd"
+      },
+      "nav": {
+        "unit": 1.0243,
+        "acc": 1.3186,
+        "nav_source": "em_pzd"
+      },
+      "vendor_growth_pct": 0.07,
+      "vendor_growth_basis": "acc_nav_derived_2dp",
+      "unit_return_pct": -2.4104,
+      "acc_return_pct": 0.0531,
+      "vendor_growth_vs_acc_return_pp": 0.0169,
+      "delta_unit": -0.0253,
+      "delta_acc": 0.0007,
+      "implied_amount_per_share": 0.026,
+      "queue": {
+        "signal": "acc_divergence",
+        "status": "detected",
+        "amount_unknown_flag": 0,
+        "priority": 3,
+        "attempts": 0,
+        "revision": 1,
+        "source": "em_b1",
+        "raw_sha256": null,
+        "candidate_ex_date": "2026-11-04",
+        "candidate_ex_date_is_true_ex_date": true,
+        "observed_at": "2026-12-12T13:16:35+08:00",
+        "available_at": "2026-12-12",
+        "created_at": "2026-12-12T13:16:35+08:00",
+        "updated_at": "2026-12-12T13:16:35+08:00",
+        "event_id": null,
+        "note": null
+      },
+      "delta_check": {
+        "nav_change_db": -0.0253,
+        "nav_change_recomputed": -0.0253,
+        "acc_change_db": 0.0007,
+        "acc_change_recomputed": 0.0007,
+        "implied_db": 0.026,
+        "implied_recomputed": 0.026,
+        "consistent": true
+      },
+      "registered_event": null,
+      "registered_event_note": "fund_corporate_action 中无该 fcode 的任何事件行；fund_corporate_action_state 亦无该 fcode 行。无事件 ≠ 无分红。",
+      "raw_evidence": {
+        "nav_row_sha256": {
+          "prev": "c8519e24e145b21cb8fd95f7e149519136adb94ac0403173f57f2f514a9bc8ff",
+          "current": "c8519e24e145b21cb8fd95f7e149519136adb94ac0403173f57f2f514a9bc8ff"
+        },
+        "queue_row_raw_sha256": null,
+        "raw_object": {
+          "url": "https://fund.eastmoney.com/pingzhongdata/005019.js",
+          "fetched_at": "2026-11-20T11:06:14+08:00",
+          "raw_size": 283284,
+          "http_status": 200,
+          "content_type": "application/javascript",
+          "origin": "original"
+        },
+        "sha256_raw_verified": true,
+        "host_raw_file": null,
+        "storage": "raw_object(生产库 gz blob)；宿主 var/raw/sha256 未保留该 sha"
+      },
+      "announcement": {
+        "ann_id": "AN202611021831302149",
+        "title": "国投瑞银和泰6个月定期开放债券型发起式证券投资基金分红公告",
+        "publish_date": "2026-11-02",
+        "pdf_path": "audit/2026-12-api-audit/stage613/pdf_cache/AN202611021831302149.pdf",
+        "pdf_sha256": "c9a560c850610842b319dd3b2a9f52a21e8fd03f14aa7ce3d1dc5c05393ebcb5",
+        "pdf_bytes": 87856,
+        "value_per_10": 0.26,
+        "value_per_share": 0.026,
+        "amount_basis": "CNY_per_10_shares",
+        "share_basis_raw": "每10份基金份额",
+        "amounts_seen": [
+          0.26
+        ],
+        "codes_seen": [],
+        "class_groups": [],
+        "record_date": "2026-11-04",
+        "ex_date": "2026-11-04",
+        "pay_date": "2026-11-06",
+        "parse_method": "single_class",
+        "raw_text": "本次分红方案(单位：元/10 份基金份额) 0.2600",
+        "manual_quote": null,
+        "manual_note": null,
+        "residual_per_share": 0.0,
+        "match_exact": true,
+        "shared_with_queue_codes": []
+      },
+      "amount_known": true,
+      "amount_known_basis": "公告原文逐份金额 0.026000 元/份，与净值推导值 0.026000 元/份残差 0.0",
+      "economic_semantics": "real_dividend",
+      "evidence_strength": "high",
+      "date_alignment": "exact",
+      "flags": [
+        "nav_source_em_pzd_but_queue_label_em_b1",
+        "queue_source_label_mismatch",
+        "vendor_growth_inconsistent_with_acc"
+      ],
+      "metric_context": {
+        "return_basis": "daily_growth_pct",
+        "total_return_pct_365d": 2.427307915874821,
+        "end_date": "2026-12-11"
+      }
+    },
+    {
+      "gap_id": "3c174426e2278a95b31a",
+      "fund_code": "021808",
+      "fund_name": "国泰聚享纯债债券C",
+      "fund_meta": {
+        "type_text": "债券型-长债",
+        "type_group": "bond",
+        "company_name": "国泰基金",
+        "fund_status": "active",
+        "estab_date": "2024-07-08"
+      },
+      "share": {
+        "family_id": "国泰基金::国泰聚享纯债债券",
+        "class_letter": "C",
+        "is_primary": 0,
+        "siblings": [
+          {
+            "fcode": "006762",
+            "class_letter": "A",
+            "in_queue": false
+          }
+        ],
+        "same_fund_multi_share_in_queue": false
+      },
+      "prev_nav_date": "2026-11-02",
+      "nav_date": "2026-11-03",
+      "prev_nav": {
+        "unit": 1.0393,
+        "acc": 1.0823,
+        "nav_source": "em_b1_prev"
+      },
+      "nav": {
+        "unit": 1.0305,
+        "acc": 1.0829,
+        "nav_source": "em_b1"
+      },
+      "vendor_growth_pct": 0.06,
+      "vendor_growth_basis": "acc_nav_derived_2dp",
+      "unit_return_pct": -0.8467,
+      "acc_return_pct": 0.0554,
+      "vendor_growth_vs_acc_return_pp": 0.0046,
+      "delta_unit": -0.0088,
+      "delta_acc": 0.0006,
+      "implied_amount_per_share": 0.0094,
+      "queue": {
+        "signal": "acc_divergence",
+        "status": "detected",
+        "amount_unknown_flag": 0,
+        "priority": 3,
+        "attempts": 0,
+        "revision": 1,
+        "source": "em_b1",
+        "raw_sha256": null,
+        "candidate_ex_date": "2026-11-03",
+        "candidate_ex_date_is_true_ex_date": true,
+        "observed_at": "2026-12-12T13:16:35+08:00",
+        "available_at": "2026-12-12",
+        "created_at": "2026-12-12T13:16:35+08:00",
+        "updated_at": "2026-12-12T13:16:35+08:00",
+        "event_id": null,
+        "note": null
+      },
+      "delta_check": {
+        "nav_change_db": -0.0088,
+        "nav_change_recomputed": -0.0088,
+        "acc_change_db": 0.0006,
+        "acc_change_recomputed": 0.0006,
+        "implied_db": 0.0094,
+        "implied_recomputed": 0.0094,
+        "consistent": true
+      },
+      "registered_event": null,
+      "registered_event_note": "fund_corporate_action 中无该 fcode 的任何事件行；fund_corporate_action_state 亦无该 fcode 行。无事件 ≠ 无分红。",
+      "raw_evidence": {
+        "nav_row_sha256": {
+          "prev": "f35559a76f73475382662add67f225b12b985ca04033d9e62793e61b3b02d7de",
+          "current": "d6dea579d778043836433f02daa2bab5a0cd43632ed3c0a5a3b14f339be4c6d3"
+        },
+        "queue_row_raw_sha256": null,
+        "raw_object": {
+          "url": "https://fund.eastmoney.com/Data/Fund_JJJZ_Data.aspx?t=1&lx=1&page=1,50000&onlySale=0&js=reData&sort=fcode,asc",
+          "fetched_at": "2026-11-04T07:30:04+08:00",
+          "raw_size": 4541268,
+          "http_status": 200,
+          "content_type": "text/html; charset=utf-8",
+          "origin": "original"
+        },
+        "sha256_raw_verified": true,
+        "host_raw_file": null,
+        "storage": "raw_object(生产库 gz blob)；宿主 var/raw/sha256 未保留该 sha"
+      },
+      "announcement": {
+        "ann_id": "AN202611021831302150",
+        "title": "国泰聚享纯债债券型证券投资基金分红公告",
+        "publish_date": "2026-11-02",
+        "pdf_path": "audit/2026-12-api-audit/stage613/pdf_cache/AN202611021831302150.pdf",
+        "pdf_sha256": "1642683930d043002c45c03d6428d50ef688c388c049c75e46d716d01dc23b0d",
+        "pdf_bytes": 111006,
+        "value_per_10": 0.094,
+        "value_per_share": 0.0094,
+        "amount_basis": "CNY_per_10_shares",
+        "share_basis_raw": "每10份基金份额",
+        "amounts_seen": [
+          0.163,
+          0.094
+        ],
+        "codes_seen": [
+          "006762",
+          "021808"
+        ],
+        "class_groups": [
+          "A",
+          "C"
+        ],
+        "record_date": "2026-11-03",
+        "ex_date": "2026-11-03",
+        "pay_date": "2026-11-04",
+        "parse_method": "code_index",
+        "raw_text": "本次下属分级基金分红方案（单位：元/10 份基金份额） 0.163 0.094",
+        "manual_quote": null,
+        "manual_note": null,
+        "residual_per_share": 0.0,
+        "match_exact": true,
+        "shared_with_queue_codes": []
+      },
+      "amount_known": true,
+      "amount_known_basis": "公告原文逐份金额 0.009400 元/份，与净值推导值 0.009400 元/份残差 0.0",
+      "economic_semantics": "real_dividend",
+      "evidence_strength": "high",
+      "date_alignment": "exact",
+      "flags": [],
+      "metric_context": {
+        "return_basis": "daily_growth_pct",
+        "total_return_pct_365d": 5.088198946324285,
+        "end_date": "2026-12-11"
+      }
+    },
+    {
+      "gap_id": "33e70c8b3abd7036df7c",
+      "fund_code": "022413",
+      "fund_name": "诺德短债D",
+      "fund_meta": {
+        "type_text": "债券型-中短债",
+        "type_group": "bond",
+        "company_name": "诺德基金",
+        "fund_status": "active",
+        "estab_date": "2024-11-06"
+      },
+      "share": {
+        "family_id": "诺德基金::诺德短债",
+        "class_letter": "D",
+        "is_primary": 0,
+        "siblings": [
+          {
+            "fcode": "005350",
+            "class_letter": "A",
+            "in_queue": false
+          },
+          {
+            "fcode": "007920",
+            "class_letter": "C",
+            "in_queue": false
+          }
+        ],
+        "same_fund_multi_share_in_queue": false
+      },
+      "prev_nav_date": "2026-10-29",
+      "nav_date": "2026-10-30",
+      "prev_nav": {
+        "unit": 1.1787,
+        "acc": 1.1787,
+        "nav_source": "em_pzd"
+      },
+      "nav": {
+        "unit": 1.148,
+        "acc": 1.178,
+        "nav_source": "em_b1"
+      },
+      "vendor_growth_pct": -0.06,
+      "vendor_growth_basis": "acc_nav_derived_2dp",
+      "unit_return_pct": -2.6046,
+      "acc_return_pct": -0.0594,
+      "vendor_growth_vs_acc_return_pp": -0.0006,
+      "delta_unit": -0.0307,
+      "delta_acc": -0.0007,
+      "implied_amount_per_share": 0.03,
+      "queue": {
+        "signal": "acc_divergence",
+        "status": "detected",
+        "amount_unknown_flag": 0,
+        "priority": 3,
+        "attempts": 0,
+        "revision": 1,
+        "source": "em_b1",
+        "raw_sha256": null,
+        "candidate_ex_date": "2026-10-30",
+        "candidate_ex_date_is_true_ex_date": true,
+        "observed_at": "2026-12-12T13:16:35+08:00",
+        "available_at": "2026-12-12",
+        "created_at": "2026-12-12T13:16:35+08:00",
+        "updated_at": "2026-12-12T13:16:35+08:00",
+        "event_id": null,
+        "note": null
+      },
+      "delta_check": {
+        "nav_change_db": -0.0307,
+        "nav_change_recomputed": -0.0307,
+        "acc_change_db": -0.0007,
+        "acc_change_recomputed": -0.0007,
+        "implied_db": 0.03,
+        "implied_recomputed": 0.03,
+        "consistent": true
+      },
+      "registered_event": null,
+      "registered_event_note": "fund_corporate_action 中无该 fcode 的任何事件行；fund_corporate_action_state 亦无该 fcode 行。无事件 ≠ 无分红。",
+      "raw_evidence": {
+        "nav_row_sha256": {
+          "prev": "97f0c1ace03295184e6fae49d7ba1d00be047af2c3fad7d9153bceeb19ee8b4b",
+          "current": "6eabf210e5f46fe7071471b028b714194e0f2dd779be664630c9390b240e10d5"
+        },
+        "queue_row_raw_sha256": null,
+        "raw_object": {
+          "url": "https://fund.eastmoney.com/Data/Fund_JJJZ_Data.aspx?t=1&lx=1&page=1,50000&onlySale=0&js=reData&sort=fcode,asc",
+          "fetched_at": "2026-11-02T10:04:12+08:00",
+          "raw_size": 4566929,
+          "http_status": 200,
+          "content_type": "text/html; charset=utf-8",
+          "origin": "original"
+        },
+        "sha256_raw_verified": true,
+        "host_raw_file": null,
+        "storage": "raw_object(生产库 gz blob)；宿主 var/raw/sha256 未保留该 sha"
+      },
+      "announcement": {
+        "ann_id": "AN202610281831118762",
+        "title": "诺德短债债券型证券投资基金分红公告",
+        "publish_date": "2026-10-29",
+        "pdf_path": "audit/2026-12-api-audit/stage613/pdf_cache/AN202610281831118762.pdf",
+        "pdf_sha256": "41307f540b7440da23ce6da803e81ceed179cd5e27cea682e89dda69909a2d04",
+        "pdf_bytes": 232526,
+        "value_per_10": 0.3,
+        "value_per_share": 0.03,
+        "amount_basis": "CNY_per_10_shares",
+        "share_basis_raw": "每10份基金份额",
+        "amounts_seen": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "codes_seen": [
+          "005350",
+          "007920",
+          "022413"
+        ],
+        "class_groups": [
+          "A",
+          "C",
+          "D"
+        ],
+        "record_date": "2026-10-30",
+        "ex_date": "2026-10-30",
+        "pay_date": "2026-11-02",
+        "parse_method": "code_index",
+        "raw_text": "本次下属分级基金分红方案（单位：元/10 份基金份额） 0.3000 0.3000 0.3000 \n2.",
+        "manual_quote": null,
+        "manual_note": null,
+        "residual_per_share": 0.0,
+        "match_exact": true,
+        "shared_with_queue_codes": []
+      },
+      "amount_known": true,
+      "amount_known_basis": "公告原文逐份金额 0.030000 元/份，与净值推导值 0.030000 元/份残差 0.0",
+      "economic_semantics": "real_dividend",
+      "evidence_strength": "high",
+      "date_alignment": "exact",
+      "flags": [],
+      "metric_context": {
+        "return_basis": "daily_growth_pct",
+        "total_return_pct_365d": 2.1561276841774113,
+        "end_date": "2026-12-11"
+      }
+    },
+    {
+      "gap_id": "35a627bcd3781142ea60",
+      "fund_code": "016210",
+      "fund_name": "摩根瑞享纯债债券A",
+      "fund_meta": {
+        "type_text": "债券型-长债",
+        "type_group": "bond",
+        "company_name": "摩根基金(中国)",
+        "fund_status": "active",
+        "estab_date": "2022-10-24"
+      },
+      "share": {
+        "family_id": "摩根基金(中国)::摩根瑞享纯债债券",
+        "class_letter": "A",
+        "is_primary": 0,
+        "siblings": [
+          {
+            "fcode": "016211",
+            "class_letter": "C",
+            "in_queue": false
+          },
+          {
+            "fcode": "030483",
+            "class_letter": "T",
+            "in_queue": false
+          }
+        ],
+        "same_fund_multi_share_in_queue": false
+      },
+      "prev_nav_date": "2026-10-22",
+      "nav_date": "2026-10-23",
+      "prev_nav": {
+        "unit": 1.1177,
+        "acc": 1.1549,
+        "nav_source": "em_pzd"
+      },
+      "nav": {
+        "unit": 1.0956,
+        "acc": 1.1551,
+        "nav_source": "em_pzd"
+      },
+      "vendor_growth_pct": 0.02,
+      "vendor_growth_basis": "acc_nav_derived_2dp",
+      "unit_return_pct": -1.9773,
+      "acc_return_pct": 0.0173,
+      "vendor_growth_vs_acc_return_pp": 0.0027,
+      "delta_unit": -0.0221,
+      "delta_acc": 0.0002,
+      "implied_amount_per_share": 0.0223,
+      "queue": {
+        "signal": "acc_divergence",
+        "status": "detected",
+        "amount_unknown_flag": 0,
+        "priority": 3,
+        "attempts": 0,
+        "revision": 1,
+        "source": "em_b1",
+        "raw_sha256": null,
+        "candidate_ex_date": "2026-10-23",
+        "candidate_ex_date_is_true_ex_date": true,
+        "observed_at": "2026-12-12T13:16:35+08:00",
+        "available_at": "2026-12-12",
+        "created_at": "2026-12-12T13:16:35+08:00",
+        "updated_at": "2026-12-12T13:16:35+08:00",
+        "event_id": null,
+        "note": null
+      },
+      "delta_check": {
+        "nav_change_db": -0.0221,
+        "nav_change_recomputed": -0.0221,
+        "acc_change_db": 0.0002,
+        "acc_change_recomputed": 0.0002,
+        "implied_db": 0.0223,
+        "implied_recomputed": 0.0223,
+        "consistent": true
+      },
+      "registered_event": null,
+      "registered_event_note": "fund_corporate_action 中无该 fcode 的任何事件行；fund_corporate_action_state 亦无该 fcode 行。无事件 ≠ 无分红。",
+      "raw_evidence": {
+        "nav_row_sha256": {
+          "prev": "04f8f6d09b2c8be3ec582e3bb237f0bfb7ceb4816b5a8b33046d855f14c25feb",
+          "current": "04f8f6d09b2c8be3ec582e3bb237f0bfb7ceb4816b5a8b33046d855f14c25feb"
+        },
+        "queue_row_raw_sha256": null,
+        "raw_object": {
+          "url": "https://fund.eastmoney.com/pingzhongdata/016210.js",
+          "fetched_at": "2026-10-31T12:58:10+08:00",
+          "raw_size": 157970,
+          "http_status": 200,
+          "content_type": "application/javascript",
+          "origin": "original"
+        },
+        "sha256_raw_verified": true,
+        "host_raw_file": null,
+        "storage": "raw_object(生产库 gz blob)；宿主 var/raw/sha256 未保留该 sha"
+      },
+      "announcement": {
+        "ann_id": "AN202610221830779578",
+        "title": "摩根瑞享纯债债券型证券投资基金分红公告",
+        "publish_date": "2026-10-22",
+        "pdf_path": "audit/2026-12-api-audit/stage613/pdf_cache/AN202610221830779578.pdf",
+        "pdf_sha256": "05fcf08e9fc1482b71634b1cb95d4cefd8a02e2a1087e6cd9a657a06b02abebf",
+        "pdf_bytes": 153293,
+        "value_per_10": 0.223,
+        "value_per_share": 0.0223,
+        "amount_basis": "CNY_per_10_shares",
+        "share_basis_raw": "每10份基金份额",
+        "amounts_seen": [
+          0.223,
+          0.223
+        ],
+        "codes_seen": [
+          "016210",
+          "016211"
+        ],
+        "class_groups": [
+          "A",
+          "C"
+        ],
+        "record_date": "2026-10-23",
+        "ex_date": "2026-10-23",
+        "pay_date": "2026-10-26",
+        "parse_method": "code_index",
+        "raw_text": "本次下属分级基金分红方案（单位：元/10 份基金份额） 0.2230 0.2230 \n2.",
+        "manual_quote": null,
+        "manual_note": null,
+        "residual_per_share": 0.0,
+        "match_exact": true,
+        "shared_with_queue_codes": []
+      },
+      "amount_known": true,
+      "amount_known_basis": "公告原文逐份金额 0.022300 元/份，与净值推导值 0.022300 元/份残差 0.0",
+      "economic_semantics": "real_dividend",
+      "evidence_strength": "high",
+      "date_alignment": "exact",
+      "flags": [
+        "nav_source_em_pzd_but_queue_label_em_b1",
+        "queue_source_label_mismatch"
+      ],
+      "metric_context": {
+        "return_basis": "daily_growth_pct",
+        "total_return_pct_365d": 5.037441915084551,
+        "end_date": "2026-12-11"
+      }
+    },
+    {
+      "gap_id": "ae5d0e5f38a797c7186f",
+      "fund_code": "020569",
+      "fund_name": "建信宁远90天持有期债券A",
+      "fund_meta": {
+        "type_text": "债券型-长债",
+        "type_group": "bond",
+        "company_name": "建信基金",
+        "fund_status": "active",
+        "estab_date": "2024-02-26"
+      },
+      "share": {
+        "family_id": "建信基金::建信宁远90天持有期债券",
+        "class_letter": "A",
+        "is_primary": 1,
+        "siblings": [
+          {
+            "fcode": "020570",
+            "class_letter": "C",
+            "in_queue": false
+          }
+        ],
+        "same_fund_multi_share_in_queue": false
+      },
+      "prev_nav_date": "2026-10-20",
+      "nav_date": "2026-10-21",
+      "prev_nav": {
+        "unit": 1.0268,
+        "acc": 1.0978,
+        "nav_source": "em_pzd"
+      },
+      "nav": {
+        "unit": 1.0235,
+        "acc": 1.0977,
+        "nav_source": "em_pzd"
+      },
+      "vendor_growth_pct": -0.01,
+      "vendor_growth_basis": "acc_nav_derived_2dp",
+      "unit_return_pct": -0.3214,
+      "acc_return_pct": -0.0091,
+      "vendor_growth_vs_acc_return_pp": -0.0009,
+      "delta_unit": -0.0033,
+      "delta_acc": -0.0001,
+      "implied_amount_per_share": 0.0032,
+      "queue": {
+        "signal": "acc_divergence",
+        "status": "detected",
+        "amount_unknown_flag": 0,
+        "priority": 3,
+        "attempts": 0,
+        "revision": 1,
+        "source": "em_b1",
+        "raw_sha256": null,
+        "candidate_ex_date": "2026-10-21",
+        "candidate_ex_date_is_true_ex_date": true,
+        "observed_at": "2026-12-12T13:16:35+08:00",
+        "available_at": "2026-12-12",
+        "created_at": "2026-12-12T13:16:35+08:00",
+        "updated_at": "2026-12-12T13:16:35+08:00",
+        "event_id": null,
+        "note": null
+      },
+      "delta_check": {
+        "nav_change_db": -0.0033,
+        "nav_change_recomputed": -0.0033,
+        "acc_change_db": -0.0001,
+        "acc_change_recomputed": -0.0001,
+        "implied_db": 0.0032,
+        "implied_recomputed": 0.0032,
+        "consistent": true
+      },
+      "registered_event": null,
+      "registered_event_note": "fund_corporate_action 中无该 fcode 的任何事件行；fund_corporate_action_state 亦无该 fcode 行。无事件 ≠ 无分红。",
+      "raw_evidence": {
+        "nav_row_sha256": {
+          "prev": "760aea3d5c36e956d6eb9f9f427958c5a8c11b8e6cf9ba82d2e3c57a95cfebf6",
+          "current": "760aea3d5c36e956d6eb9f9f427958c5a8c11b8e6cf9ba82d2e3c57a95cfebf6"
+        },
+        "queue_row_raw_sha256": null,
+        "raw_object": {
+          "url": "https://fund.eastmoney.com/pingzhongdata/020569.js",
+          "fetched_at": "2026-10-31T13:07:30+08:00",
+          "raw_size": 106489,
+          "http_status": 200,
+          "content_type": "application/javascript",
+          "origin": "original"
+        },
+        "sha256_raw_verified": true,
+        "host_raw_file": null,
+        "storage": "raw_object(生产库 gz blob)；宿主 var/raw/sha256 未保留该 sha"
+      },
+      "announcement": {
+        "ann_id": "AN202610211830733190",
+        "title": "建信宁远90天持有期债券型证券投资基金分红公告",
+        "publish_date": "2026-10-21",
+        "pdf_path": "audit/2026-12-api-audit/stage613/pdf_cache/AN202610211830733190.pdf",
+        "pdf_sha256": "c1d584f5f234176fdf7f52bb0c9126b2803d6a9a259b93a5572ff8b940b27b0b",
+        "pdf_bytes": 135621,
+        "value_per_10": 0.032,
+        "value_per_share": 0.0032,
+        "amount_basis": "CNY_per_10_shares",
+        "share_basis_raw": "每10份基金份额",
+        "amounts_seen": [
+          0.032,
+          0.028
+        ],
+        "codes_seen": [
+          "020569",
+          "020570"
+        ],
+        "class_groups": [
+          "A",
+          "C"
+        ],
+        "record_date": "2026-10-21",
+        "ex_date": "2026-10-21",
+        "pay_date": "2026-10-22",
+        "parse_method": "code_index",
+        "raw_text": "本次下属分级基金分红方案（单位：\n元/10 份基金份额） 0.032 0.028",
+        "manual_quote": null,
+        "manual_note": null,
+        "residual_per_share": 0.0,
+        "match_exact": true,
+        "shared_with_queue_codes": []
+      },
+      "amount_known": true,
+      "amount_known_basis": "公告原文逐份金额 0.003200 元/份，与净值推导值 0.003200 元/份残差 0.0",
+      "economic_semantics": "real_dividend",
+      "evidence_strength": "high",
+      "date_alignment": "exact",
+      "flags": [
+        "nav_source_em_pzd_but_queue_label_em_b1",
+        "queue_source_label_mismatch"
+      ],
+      "metric_context": {
+        "return_basis": "daily_growth_pct",
+        "total_return_pct_365d": 4.09662896532359,
+        "end_date": "2026-12-11"
+      }
+    },
+    {
+      "gap_id": "012830badda9a96d1680",
+      "fund_code": "020083",
+      "fund_name": "易方达投资级信用债债券D",
+      "fund_meta": {
+        "type_text": "债券型-信用债",
+        "type_group": "bond",
+        "company_name": "易方达基金",
+        "fund_status": "active",
+        "estab_date": "2023-11-29"
+      },
+      "share": {
+        "family_id": "易方达基金::易方达投资级信用债债券",
+        "class_letter": "D",
+        "is_primary": 0,
+        "siblings": [
+          {
+            "fcode": "000205",
+            "class_letter": "A",
+            "in_queue": false
+          },
+          {
+            "fcode": "000206",
+            "class_letter": "C",
+            "in_queue": false
+          }
+        ],
+        "same_fund_multi_share_in_queue": false
+      },
+      "prev_nav_date": "2026-10-16",
+      "nav_date": "2026-10-19",
+      "prev_nav": {
+        "unit": 1.1706,
+        "acc": 1.2646,
+        "nav_source": "em_pzd"
+      },
+      "nav": {
+        "unit": 1.1635,
+        "acc": 1.2645,
+        "nav_source": "em_pzd"
+      },
+      "vendor_growth_pct": -0.01,
+      "vendor_growth_basis": "acc_nav_derived_2dp",
+      "unit_return_pct": -0.6065,
+      "acc_return_pct": -0.0079,
+      "vendor_growth_vs_acc_return_pp": -0.0021,
+      "delta_unit": -0.0071,
+      "delta_acc": -0.0001,
+      "implied_amount_per_share": 0.007,
+      "queue": {
+        "signal": "acc_divergence",
+        "status": "detected",
+        "amount_unknown_flag": 0,
+        "priority": 3,
+        "attempts": 0,
+        "revision": 1,
+        "source": "em_b1",
+        "raw_sha256": null,
+        "candidate_ex_date": "2026-10-19",
+        "candidate_ex_date_is_true_ex_date": true,
+        "observed_at": "2026-12-12T13:16:35+08:00",
+        "available_at": "2026-12-12",
+        "created_at": "2026-12-12T13:16:35+08:00",
+        "updated_at": "2026-12-12T13:16:35+08:00",
+        "event_id": null,
+        "note": null
+      },
+      "delta_check": {
+        "nav_change_db": -0.0071,
+        "nav_change_recomputed": -0.0071,
+        "acc_change_db": -0.0001,
+        "acc_change_recomputed": -0.0001,
+        "implied_db": 0.007,
+        "implied_recomputed": 0.007,
+        "consistent": true
+      },
+      "registered_event": null,
+      "registered_event_note": "fund_corporate_action 中无该 fcode 的任何事件行；fund_corporate_action_state 亦无该 fcode 行。无事件 ≠ 无分红。",
+      "raw_evidence": {
+        "nav_row_sha256": {
+          "prev": "b3d1b958e1cd319c1048734d6764a7ed4cc67397aa2c47f4c633dc7ad77ed9f1",
+          "current": "b3d1b958e1cd319c1048734d6764a7ed4cc67397aa2c47f4c633dc7ad77ed9f1"
+        },
+        "queue_row_raw_sha256": null,
+        "raw_object": {
+          "url": "https://fund.eastmoney.com/pingzhongdata/020083.js",
+          "fetched_at": "2026-10-31T13:06:11+08:00",
+          "raw_size": 116550,
+          "http_status": 200,
+          "content_type": "application/javascript",
+          "origin": "original"
+        },
+        "sha256_raw_verified": true,
+        "host_raw_file": null,
+        "storage": "raw_object(生产库 gz blob)；宿主 var/raw/sha256 未保留该 sha"
+      },
+      "announcement": {
+        "ann_id": "AN202610161830545082",
+        "title": "易方达投资级信用债债券型证券投资基金分红公告",
+        "publish_date": "2026-10-16",
+        "pdf_path": "audit/2026-12-api-audit/stage613/pdf_cache/AN202610161830545082.pdf",
+        "pdf_sha256": "b7645cc000d668560aa0d4b8d6519efbb91316275e4e0864fc89ee88c1378e73",
+        "pdf_bytes": 280581,
+        "value_per_10": 0.07,
+        "value_per_share": 0.007,
+        "amount_basis": "CNY_per_10_shares",
+        "share_basis_raw": "每10份基金份额",
+        "amounts_seen": [
+          0.09,
+          0.05,
+          0.07
+        ],
+        "codes_seen": [
+          "000205",
+          "000206",
+          "020083"
+        ],
+        "class_groups": [
+          "A",
+          "C",
+          "D"
+        ],
+        "record_date": "2026-10-19",
+        "ex_date": "2026-10-19",
+        "pay_date": "2026-10-20",
+        "parse_method": "code_index",
+        "raw_text": "本次下属分级基金分红方案（单位：\n人民币元/10 份基金份额） 0.090 0.050 0.070",
+        "manual_quote": null,
+        "manual_note": null,
+        "residual_per_share": 0.0,
+        "match_exact": true,
+        "shared_with_queue_codes": []
+      },
+      "amount_known": true,
+      "amount_known_basis": "公告原文逐份金额 0.007000 元/份，与净值推导值 0.007000 元/份残差 0.0",
+      "economic_semantics": "real_dividend",
+      "evidence_strength": "high",
+      "date_alignment": "exact",
+      "flags": [
+        "nav_source_em_pzd_but_queue_label_em_b1",
+        "queue_source_label_mismatch"
+      ],
+      "metric_context": {
+        "return_basis": "daily_growth_pct",
+        "total_return_pct_365d": 3.3225047276417286,
+        "end_date": "2026-12-11"
+      }
+    }
+  ],
+  "announcement_reuse": {
+    "prior_artifacts": [
+      {
+        "path": "audit/2026-12-api-audit/stage613/dividend_evidence_v2.json",
+        "schema": "dividend_evidence_v2",
+        "generated_at": "2026-12-11T15:55:58+08:00",
+        "records": 25,
+        "counts": {
+          "funds": 15,
+          "records": 25,
+          "announcement_records": 20,
+          "pdf_new_download": 0,
+          "pdf_reused_cache": 49,
+          "pdf_sha256_computed": 49,
+          "vendor_matched": 20,
+          "vendor_mismatched": 0,
+          "no_event": 4,
+          "not_participating": 1,
+          "channel_uncovered": 0,
+          "query_failed": 0,
+          "skipped_class_dash": 7
+        },
+        "covers_codes": [
+          "000005",
+          "000032",
+          "001785",
+          "008012",
+          "010983",
+          "029442",
+          "029443",
+          "029474",
+          "029475",
+          "050027",
+          "100018",
+          "110027",
+          "202101",
+          "290009",
+          "519161"
+        ],
+        "reused_for_queue": false,
+        "reason": "覆盖基金集合与队列 15 只无交集（交集 0 只 / 0 条）"
+      },
+      {
+        "path": "audit/2026-12-api-audit/stage613/corp_action_consistency.json",
+        "records": 20,
+        "kind": "内部一致性（Δacc-Δnav≈每份分红），非公告级证明",
+        "reused_for_queue": false,
+        "reason": "同上，无交集"
+      },
+      {
+        "path": "audit/2026-12-api-audit/stage612/dividend_evidence.json",
+        "kind": "list 形态早期版本",
+        "reused_for_queue": false,
+        "reason": "被 stage613 v2 取代；同样不含队列代码"
+      },
+      {
+        "path": "audit/2026-12-api-audit/stage615/action_gap_record.json",
+        "kind": "生产 CLI 原始输出（detected 15 / inserted 15 / repeated 0 / skipped_final 0 / amount_unknown 0）",
+        "reused_for_queue": true,
+        "reason": "队列来源与运行统计的唯一原始记录（run 表无对应 run）"
+      }
+    ],
+    "intersection": {
+      "stage613_v2_funds": 15,
+      "queue_funds": 15,
+      "intersection_funds": 0,
+      "intersection_codes": [],
+      "shared_ann_ids": 0,
+      "name_level_intersection": 0,
+      "conclusion": "既有 25 条公告调查 / 20 条正式公告金额证据与本次 15 条候选零交集，无法复用任何既有原文；必须为 15 只新取公告（本轮实取 13 个唯一 PDF）。"
+    },
+    "new_evidence": {
+      "unique_announcements": 13,
+      "pdf_dir": "audit/2026-12-api-audit/stage613/pdf_cache",
+      "pdf_stat_code_level": {
+        "pdf_new": 13,
+        "pdf_cached": 2,
+        "sha": 0
+      },
+      "pdf_new_unique": 13,
+      "pdf_reused_from_prior_round": 0,
+      "pdf_mtime": "2026-12-12T22:55",
+      "pdf_cache_total": 54,
+      "split_or_conversion_announcements": 0,
+      "reliable_original_coverage_rows": 15,
+      "note": "13 个唯一 PDF 全部为本轮新下载（mtime 2026-12-12T22:55）；pdf_stat 的 pdf_cached=2 是同一公告被两个份额代码先后取用（000402/021220、007616/021430），非跨轮复用。"
+    },
+    "per_candidate": {
+      "000402": {
+        "prior_artifact": null,
+        "prior_record": false,
+        "prior_note": "stage613 dividend_evidence_v2 的 15 只基金不含本代码（按 fcode 与名称双查均为 0）",
+        "new_evidence": {
+          "ann_id": "AN202611251832008991",
+          "pdf_path": "audit/2026-12-api-audit/stage613/pdf_cache/AN202611251832008991.pdf",
+          "pdf_sha256": "f286092ccd673d06b38c9713b3714029067e760f3f53915a84edfd89401f4dfb",
+          "value_per_10": 0.297,
+          "value_per_share": 0.0297,
+          "ex_date": "2026-11-27",
+          "record_date": "2026-11-27",
+          "pay_date": "2026-11-30",
+          "codes_seen": [
+            "000402",
+            "000403",
+            "021220"
+          ],
+          "class_groups": [
+            "A",
+            "B",
+            "D"
+          ],
+          "share_basis_raw": "每10份基金份额",
+          "split_factor": null,
+          "split_note": "窗口内无拆分/折算公告（split_candidates 为空），本条为现金分红",
+          "version": {
+            "ann_id": "AN202611251832008991",
+            "publish_date": "2026-11-25",
+            "pdf_sha256": "f286092ccd673d06b38c9713b3714029067e760f3f53915a84edfd89401f4dfb",
+            "pdf_bytes": 91557
+          },
+          "residual": 0.0,
+          "parse_method": "code_index"
+        },
+        "reused_pdf": false
+      },
+      "021220": {
+        "prior_artifact": null,
+        "prior_record": false,
+        "prior_note": "stage613 dividend_evidence_v2 的 15 只基金不含本代码（按 fcode 与名称双查均为 0）",
+        "new_evidence": {
+          "ann_id": "AN202611251832008991",
+          "pdf_path": "audit/2026-12-api-audit/stage613/pdf_cache/AN202611251832008991.pdf",
+          "pdf_sha256": "f286092ccd673d06b38c9713b3714029067e760f3f53915a84edfd89401f4dfb",
+          "value_per_10": 0.336,
+          "value_per_share": 0.0336,
+          "ex_date": "2026-11-27",
+          "record_date": "2026-11-27",
+          "pay_date": "2026-11-30",
+          "codes_seen": [
+            "000402",
+            "000403",
+            "021220"
+          ],
+          "class_groups": [
+            "A",
+            "B",
+            "D"
+          ],
+          "share_basis_raw": "每10份基金份额",
+          "split_factor": null,
+          "split_note": "窗口内无拆分/折算公告（split_candidates 为空），本条为现金分红",
+          "version": {
+            "ann_id": "AN202611251832008991",
+            "publish_date": "2026-11-25",
+            "pdf_sha256": "f286092ccd673d06b38c9713b3714029067e760f3f53915a84edfd89401f4dfb",
+            "pdf_bytes": 91557
+          },
+          "residual": 0.0,
+          "parse_method": "code_index"
+        },
+        "reused_pdf": false
+      },
+      "008411": {
+        "prior_artifact": null,
+        "prior_record": false,
+        "prior_note": "stage613 dividend_evidence_v2 的 15 只基金不含本代码（按 fcode 与名称双查均为 0）",
+        "new_evidence": {
+          "ann_id": "AN202611201831877315",
+          "pdf_path": "audit/2026-12-api-audit/stage613/pdf_cache/AN202611201831877315.pdf",
+          "pdf_sha256": "6e6218a65a8c8633667431f7c5c96742f8e7dbd369936275b8dc07831cf0b719",
+          "value_per_10": 0.05,
+          "value_per_share": 0.005,
+          "ex_date": "2026-11-24",
+          "record_date": "2026-11-24",
+          "pay_date": "2026-11-26",
+          "codes_seen": [
+            "008411",
+            "019977"
+          ],
+          "class_groups": [
+            "A",
+            "C"
+          ],
+          "share_basis_raw": "每10份基金份额",
+          "split_factor": null,
+          "split_note": "窗口内无拆分/折算公告（split_candidates 为空），本条为现金分红",
+          "version": {
+            "ann_id": "AN202611201831877315",
+            "publish_date": "2026-11-20",
+            "pdf_sha256": "6e6218a65a8c8633667431f7c5c96742f8e7dbd369936275b8dc07831cf0b719",
+            "pdf_bytes": 87138
+          },
+          "residual": 0.0,
+          "parse_method": "code_index"
+        },
+        "reused_pdf": false
+      },
+      "014721": {
+        "prior_artifact": null,
+        "prior_record": false,
+        "prior_note": "stage613 dividend_evidence_v2 的 15 只基金不含本代码（按 fcode 与名称双查均为 0）",
+        "new_evidence": {
+          "ann_id": "AN202611211831916303",
+          "pdf_path": "audit/2026-12-api-audit/stage613/pdf_cache/AN202611211831916303.pdf",
+          "pdf_sha256": "89d1efe41e06d2f20322f297b7b145a048b2249c6be842a47924407bcb6699cd",
+          "value_per_10": 0.083,
+          "value_per_share": 0.0083,
+          "ex_date": "2026-11-24",
+          "record_date": "2026-11-24",
+          "pay_date": "2026-11-26",
+          "codes_seen": [],
+          "class_groups": [],
+          "share_basis_raw": "每10份基金份额",
+          "split_factor": null,
+          "split_note": "窗口内无拆分/折算公告（split_candidates 为空），本条为现金分红",
+          "version": {
+            "ann_id": "AN202611211831916303",
+            "publish_date": "2026-11-21",
+            "pdf_sha256": "89d1efe41e06d2f20322f297b7b145a048b2249c6be842a47924407bcb6699cd",
+            "pdf_bytes": 262213
+          },
+          "residual": 0.0,
+          "parse_method": "single_class"
+        },
+        "reused_pdf": false
+      },
+      "022142": {
+        "prior_artifact": null,
+        "prior_record": false,
+        "prior_note": "stage613 dividend_evidence_v2 的 15 只基金不含本代码（按 fcode 与名称双查均为 0）",
+        "new_evidence": {
+          "ann_id": "AN202611191831843814",
+          "pdf_path": "audit/2026-12-api-audit/stage613/pdf_cache/AN202611191831843814.pdf",
+          "pdf_sha256": "a2459d4eac5c6b4bae156ba743f7ec77c3c6c8bf2e96602b65d97a66d08904fe",
+          "value_per_10": 0.041,
+          "value_per_share": 0.0041,
+          "ex_date": "2026-11-23",
+          "record_date": "2026-11-23",
+          "pay_date": "2026-11-25",
+          "codes_seen": [
+            "007321",
+            "022142"
+          ],
+          "class_groups": [
+            "A",
+            "D"
+          ],
+          "share_basis_raw": "每10份基金份额",
+          "split_factor": null,
+          "split_note": "窗口内无拆分/折算公告（split_candidates 为空），本条为现金分红",
+          "version": {
+            "ann_id": "AN202611191831843814",
+            "publish_date": "2026-11-19",
+            "pdf_sha256": "a2459d4eac5c6b4bae156ba743f7ec77c3c6c8bf2e96602b65d97a66d08904fe",
+            "pdf_bytes": 113387
+          },
+          "residual": 0.0,
+          "parse_method": "code_index"
+        },
+        "reused_pdf": false
+      },
+      "003039": {
+        "prior_artifact": null,
+        "prior_record": false,
+        "prior_note": "stage613 dividend_evidence_v2 的 15 只基金不含本代码（按 fcode 与名称双查均为 0）",
+        "new_evidence": {
+          "ann_id": "AN202611191831843654",
+          "pdf_path": "audit/2026-12-api-audit/stage613/pdf_cache/AN202611191831843654.pdf",
+          "pdf_sha256": "c2352b3b35958ef4caa1508341307ec1d2ba513ab3a5fe9248ded9145717f7e5",
+          "value_per_10": 0.09,
+          "value_per_share": 0.009,
+          "ex_date": "2026-11-20",
+          "record_date": "2026-11-20",
+          "pay_date": "2026-11-23",
+          "codes_seen": [
+            "003039",
+            "003040"
+          ],
+          "class_groups": [
+            "A",
+            "C"
+          ],
+          "share_basis_raw": "每10份基金份额",
+          "split_factor": null,
+          "split_note": "窗口内无拆分/折算公告（split_candidates 为空），本条为现金分红",
+          "version": {
+            "ann_id": "AN202611191831843654",
+            "publish_date": "2026-11-19",
+            "pdf_sha256": "c2352b3b35958ef4caa1508341307ec1d2ba513ab3a5fe9248ded9145717f7e5",
+            "pdf_bytes": 122153
+          },
+          "residual": 0.0,
+          "parse_method": "code_index"
+        },
+        "reused_pdf": false
+      },
+      "007616": {
+        "prior_artifact": null,
+        "prior_record": false,
+        "prior_note": "stage613 dividend_evidence_v2 的 15 只基金不含本代码（按 fcode 与名称双查均为 0）",
+        "new_evidence": {
+          "ann_id": "AN202611141831711612",
+          "pdf_path": "audit/2026-12-api-audit/stage613/pdf_cache/AN202611141831711612.pdf",
+          "pdf_sha256": "a25dadcb18bdfb6f9fe7ee619d66b7a46b388fd6fa22d169adede093544173fb",
+          "value_per_10": 0.06,
+          "value_per_share": 0.006,
+          "ex_date": "2026-11-17",
+          "record_date": "2026-11-17",
+          "pay_date": "2026-11-19",
+          "codes_seen": [
+            "007616",
+            "007617",
+            "007618",
+            "021430"
+          ],
+          "class_groups": [
+            "A",
+            "C",
+            "D",
+            "E"
+          ],
+          "share_basis_raw": "每10份基金份额",
+          "split_factor": null,
+          "split_note": "窗口内无拆分/折算公告（split_candidates 为空），本条为现金分红",
+          "version": {
+            "ann_id": "AN202611141831711612",
+            "publish_date": "2026-11-14",
+            "pdf_sha256": "a25dadcb18bdfb6f9fe7ee619d66b7a46b388fd6fa22d169adede093544173fb",
+            "pdf_bytes": 269674
+          },
+          "residual": 0.0,
+          "parse_method": "code_index"
+        },
+        "reused_pdf": false
+      },
+      "021430": {
+        "prior_artifact": null,
+        "prior_record": false,
+        "prior_note": "stage613 dividend_evidence_v2 的 15 只基金不含本代码（按 fcode 与名称双查均为 0）",
+        "new_evidence": {
+          "ann_id": "AN202611141831711612",
+          "pdf_path": "audit/2026-12-api-audit/stage613/pdf_cache/AN202611141831711612.pdf",
+          "pdf_sha256": "a25dadcb18bdfb6f9fe7ee619d66b7a46b388fd6fa22d169adede093544173fb",
+          "value_per_10": 0.06,
+          "value_per_share": 0.006,
+          "ex_date": "2026-11-17",
+          "record_date": "2026-11-17",
+          "pay_date": "2026-11-19",
+          "codes_seen": [
+            "007616",
+            "007617",
+            "007618",
+            "021430"
+          ],
+          "class_groups": [
+            "A",
+            "C",
+            "D",
+            "E"
+          ],
+          "share_basis_raw": "每10份基金份额",
+          "split_factor": null,
+          "split_note": "窗口内无拆分/折算公告（split_candidates 为空），本条为现金分红",
+          "version": {
+            "ann_id": "AN202611141831711612",
+            "publish_date": "2026-11-14",
+            "pdf_sha256": "a25dadcb18bdfb6f9fe7ee619d66b7a46b388fd6fa22d169adede093544173fb",
+            "pdf_bytes": 269674
+          },
+          "residual": 0.0,
+          "parse_method": "code_index"
+        },
+        "reused_pdf": false
+      },
+      "015771": {
+        "prior_artifact": null,
+        "prior_record": false,
+        "prior_note": "stage613 dividend_evidence_v2 的 15 只基金不含本代码（按 fcode 与名称双查均为 0）",
+        "new_evidence": {
+          "ann_id": "AN202611111831605911",
+          "pdf_path": "audit/2026-12-api-audit/stage613/pdf_cache/AN202611111831605911.pdf",
+          "pdf_sha256": "ce370d25018379119487f3d26b32626545eca317609030ec389bba4b598617af",
+          "value_per_10": 0.2,
+          "value_per_share": 0.02,
+          "ex_date": "2026-11-12",
+          "record_date": "2026-11-12",
+          "pay_date": "2026-11-13",
+          "codes_seen": [],
+          "class_groups": [],
+          "share_basis_raw": "每10份基金份额",
+          "split_factor": null,
+          "split_note": "窗口内无拆分/折算公告（split_candidates 为空），本条为现金分红",
+          "version": {
+            "ann_id": "AN202611111831605911",
+            "publish_date": "2026-11-11",
+            "pdf_sha256": "ce370d25018379119487f3d26b32626545eca317609030ec389bba4b598617af",
+            "pdf_bytes": 553536
+          },
+          "residual": 0.0,
+          "parse_method": "manual_label_order_pypdf"
+        },
+        "reused_pdf": false
+      },
+      "005019": {
+        "prior_artifact": null,
+        "prior_record": false,
+        "prior_note": "stage613 dividend_evidence_v2 的 15 只基金不含本代码（按 fcode 与名称双查均为 0）",
+        "new_evidence": {
+          "ann_id": "AN202611021831302149",
+          "pdf_path": "audit/2026-12-api-audit/stage613/pdf_cache/AN202611021831302149.pdf",
+          "pdf_sha256": "c9a560c850610842b319dd3b2a9f52a21e8fd03f14aa7ce3d1dc5c05393ebcb5",
+          "value_per_10": 0.26,
+          "value_per_share": 0.026,
+          "ex_date": "2026-11-04",
+          "record_date": "2026-11-04",
+          "pay_date": "2026-11-06",
+          "codes_seen": [],
+          "class_groups": [],
+          "share_basis_raw": "每10份基金份额",
+          "split_factor": null,
+          "split_note": "窗口内无拆分/折算公告（split_candidates 为空），本条为现金分红",
+          "version": {
+            "ann_id": "AN202611021831302149",
+            "publish_date": "2026-11-02",
+            "pdf_sha256": "c9a560c850610842b319dd3b2a9f52a21e8fd03f14aa7ce3d1dc5c05393ebcb5",
+            "pdf_bytes": 87856
+          },
+          "residual": 0.0,
+          "parse_method": "single_class"
+        },
+        "reused_pdf": false
+      },
+      "021808": {
+        "prior_artifact": null,
+        "prior_record": false,
+        "prior_note": "stage613 dividend_evidence_v2 的 15 只基金不含本代码（按 fcode 与名称双查均为 0）",
+        "new_evidence": {
+          "ann_id": "AN202611021831302150",
+          "pdf_path": "audit/2026-12-api-audit/stage613/pdf_cache/AN202611021831302150.pdf",
+          "pdf_sha256": "1642683930d043002c45c03d6428d50ef688c388c049c75e46d716d01dc23b0d",
+          "value_per_10": 0.094,
+          "value_per_share": 0.0094,
+          "ex_date": "2026-11-03",
+          "record_date": "2026-11-03",
+          "pay_date": "2026-11-04",
+          "codes_seen": [
+            "006762",
+            "021808"
+          ],
+          "class_groups": [
+            "A",
+            "C"
+          ],
+          "share_basis_raw": "每10份基金份额",
+          "split_factor": null,
+          "split_note": "窗口内无拆分/折算公告（split_candidates 为空），本条为现金分红",
+          "version": {
+            "ann_id": "AN202611021831302150",
+            "publish_date": "2026-11-02",
+            "pdf_sha256": "1642683930d043002c45c03d6428d50ef688c388c049c75e46d716d01dc23b0d",
+            "pdf_bytes": 111006
+          },
+          "residual": 0.0,
+          "parse_method": "code_index"
+        },
+        "reused_pdf": false
+      },
+      "022413": {
+        "prior_artifact": null,
+        "prior_record": false,
+        "prior_note": "stage613 dividend_evidence_v2 的 15 只基金不含本代码（按 fcode 与名称双查均为 0）",
+        "new_evidence": {
+          "ann_id": "AN202610281831118762",
+          "pdf_path": "audit/2026-12-api-audit/stage613/pdf_cache/AN202610281831118762.pdf",
+          "pdf_sha256": "41307f540b7440da23ce6da803e81ceed179cd5e27cea682e89dda69909a2d04",
+          "value_per_10": 0.3,
+          "value_per_share": 0.03,
+          "ex_date": "2026-10-30",
+          "record_date": "2026-10-30",
+          "pay_date": "2026-11-02",
+          "codes_seen": [
+            "005350",
+            "007920",
+            "022413"
+          ],
+          "class_groups": [
+            "A",
+            "C",
+            "D"
+          ],
+          "share_basis_raw": "每10份基金份额",
+          "split_factor": null,
+          "split_note": "窗口内无拆分/折算公告（split_candidates 为空），本条为现金分红",
+          "version": {
+            "ann_id": "AN202610281831118762",
+            "publish_date": "2026-10-29",
+            "pdf_sha256": "41307f540b7440da23ce6da803e81ceed179cd5e27cea682e89dda69909a2d04",
+            "pdf_bytes": 232526
+          },
+          "residual": 0.0,
+          "parse_method": "code_index"
+        },
+        "reused_pdf": false
+      },
+      "016210": {
+        "prior_artifact": null,
+        "prior_record": false,
+        "prior_note": "stage613 dividend_evidence_v2 的 15 只基金不含本代码（按 fcode 与名称双查均为 0）",
+        "new_evidence": {
+          "ann_id": "AN202610221830779578",
+          "pdf_path": "audit/2026-12-api-audit/stage613/pdf_cache/AN202610221830779578.pdf",
+          "pdf_sha256": "05fcf08e9fc1482b71634b1cb95d4cefd8a02e2a1087e6cd9a657a06b02abebf",
+          "value_per_10": 0.223,
+          "value_per_share": 0.0223,
+          "ex_date": "2026-10-23",
+          "record_date": "2026-10-23",
+          "pay_date": "2026-10-26",
+          "codes_seen": [
+            "016210",
+            "016211"
+          ],
+          "class_groups": [
+            "A",
+            "C"
+          ],
+          "share_basis_raw": "每10份基金份额",
+          "split_factor": null,
+          "split_note": "窗口内无拆分/折算公告（split_candidates 为空），本条为现金分红",
+          "version": {
+            "ann_id": "AN202610221830779578",
+            "publish_date": "2026-10-22",
+            "pdf_sha256": "05fcf08e9fc1482b71634b1cb95d4cefd8a02e2a1087e6cd9a657a06b02abebf",
+            "pdf_bytes": 153293
+          },
+          "residual": 0.0,
+          "parse_method": "code_index"
+        },
+        "reused_pdf": false
+      },
+      "020569": {
+        "prior_artifact": null,
+        "prior_record": false,
+        "prior_note": "stage613 dividend_evidence_v2 的 15 只基金不含本代码（按 fcode 与名称双查均为 0）",
+        "new_evidence": {
+          "ann_id": "AN202610211830733190",
+          "pdf_path": "audit/2026-12-api-audit/stage613/pdf_cache/AN202610211830733190.pdf",
+          "pdf_sha256": "c1d584f5f234176fdf7f52bb0c9126b2803d6a9a259b93a5572ff8b940b27b0b",
+          "value_per_10": 0.032,
+          "value_per_share": 0.0032,
+          "ex_date": "2026-10-21",
+          "record_date": "2026-10-21",
+          "pay_date": "2026-10-22",
+          "codes_seen": [
+            "020569",
+            "020570"
+          ],
+          "class_groups": [
+            "A",
+            "C"
+          ],
+          "share_basis_raw": "每10份基金份额",
+          "split_factor": null,
+          "split_note": "窗口内无拆分/折算公告（split_candidates 为空），本条为现金分红",
+          "version": {
+            "ann_id": "AN202610211830733190",
+            "publish_date": "2026-10-21",
+            "pdf_sha256": "c1d584f5f234176fdf7f52bb0c9126b2803d6a9a259b93a5572ff8b940b27b0b",
+            "pdf_bytes": 135621
+          },
+          "residual": 0.0,
+          "parse_method": "code_index"
+        },
+        "reused_pdf": false
+      },
+      "020083": {
+        "prior_artifact": null,
+        "prior_record": false,
+        "prior_note": "stage613 dividend_evidence_v2 的 15 只基金不含本代码（按 fcode 与名称双查均为 0）",
+        "new_evidence": {
+          "ann_id": "AN202610161830545082",
+          "pdf_path": "audit/2026-12-api-audit/stage613/pdf_cache/AN202610161830545082.pdf",
+          "pdf_sha256": "b7645cc000d668560aa0d4b8d6519efbb91316275e4e0864fc89ee88c1378e73",
+          "value_per_10": 0.07,
+          "value_per_share": 0.007,
+          "ex_date": "2026-10-19",
+          "record_date": "2026-10-19",
+          "pay_date": "2026-10-20",
+          "codes_seen": [
+            "000205",
+            "000206",
+            "020083"
+          ],
+          "class_groups": [
+            "A",
+            "C",
+            "D"
+          ],
+          "share_basis_raw": "每10份基金份额",
+          "split_factor": null,
+          "split_note": "窗口内无拆分/折算公告（split_candidates 为空），本条为现金分红",
+          "version": {
+            "ann_id": "AN202610161830545082",
+            "publish_date": "2026-10-16",
+            "pdf_sha256": "b7645cc000d668560aa0d4b8d6519efbb91316275e4e0864fc89ee88c1378e73",
+            "pdf_bytes": 280581
+          },
+          "residual": 0.0,
+          "parse_method": "code_index"
+        },
+        "reused_pdf": false
+      }
+    }
+  },
+  "state_machine": {
+    "table": "corporate_action_gap",
+    "migration": {
+      "file": "fundana/migrations/0066_corporate_action_gap.sql",
+      "lines": 50,
+      "sha256": "b801d9afd53ad148055505272d6784307224c50ac3a747279f4da58f80eccba8",
+      "applied_at": "2026-12-12T12:54:59+08:00",
+      "version_row": "0066_corporate_action_gap.sql"
+    },
+    "columns": [
+      {
+        "name": "gap_id",
+        "type": "TEXT PK",
+        "comment": "sha1(fcode|date|signal)[:20]"
+      },
+      {
+        "name": "fcode",
+        "type": "TEXT NOT NULL",
+        "comment": null
+      },
+      {
+        "name": "date",
+        "type": "TEXT NOT NULL",
+        "comment": "观测到的业务日"
+      },
+      {
+        "name": "prev_date",
+        "type": "TEXT",
+        "comment": "上一个有净值的业务日"
+      },
+      {
+        "name": "candidate_ex_date",
+        "type": "TEXT",
+        "comment": "推定除息/拆分日（通常等于 date）"
+      },
+      {
+        "name": "signal",
+        "type": "TEXT NOT NULL",
+        "comment": "acc_divergence / split_jump / unit_only_drop / weekly_gap"
+      },
+      {
+        "name": "raw_value",
+        "type": "REAL",
+        "comment": "原始值（不换算）"
+      },
+      {
+        "name": "raw_unit",
+        "type": "TEXT",
+        "comment": "per_share / per_10_shares / factor / pct"
+      },
+      {
+        "name": "nav_change",
+        "type": "REAL",
+        "comment": "当日单位净值变化"
+      },
+      {
+        "name": "acc_change",
+        "type": "REAL",
+        "comment": "当日累计净值变化"
+      },
+      {
+        "name": "implied_amount",
+        "type": "REAL",
+        "comment": "推导金额（per_share，仅参考）"
+      },
+      {
+        "name": "amount_unknown",
+        "type": "INTEGER NOT NULL DEFAULT 1",
+        "comment": "1=金额未证实；0=detect 时对 acc_divergence 硬编码"
+      },
+      {
+        "name": "source",
+        "type": "TEXT NOT NULL",
+        "comment": "证据来源（em_pzd / em_b1 / ...）"
+      },
+      {
+        "name": "raw_sha256",
+        "type": "TEXT",
+        "comment": null
+      },
+      {
+        "name": "observed_at",
+        "type": "TEXT NOT NULL",
+        "comment": null
+      },
+      {
+        "name": "available_at",
+        "type": "TEXT",
+        "comment": null
+      },
+      {
+        "name": "priority",
+        "type": "INTEGER NOT NULL DEFAULT 3",
+        "comment": "1 正式榜/年化翻转/accum_proxy，2 周频，3 其它"
+      },
+      {
+        "name": "attempts",
+        "type": "INTEGER NOT NULL DEFAULT 0",
+        "comment": null
+      },
+      {
+        "name": "status",
+        "type": "TEXT NOT NULL DEFAULT 'detected'",
+        "comment": "detected / confirmed_event / amount_unknown / conflict / not_event / insufficient_evidence / resolved"
+      },
+      {
+        "name": "event_id",
+        "type": "TEXT",
+        "comment": "确认后关联 fund_corporate_action.event_id"
+      },
+      {
+        "name": "note",
+        "type": "TEXT",
+        "comment": null
+      },
+      {
+        "name": "revision",
+        "type": "INTEGER NOT NULL DEFAULT 1",
+        "comment": null
+      },
+      {
+        "name": "created_at",
+        "type": "TEXT NOT NULL",
+        "comment": null
+      },
+      {
+        "name": "updated_at",
+        "type": "TEXT NOT NULL",
+        "comment": null
+      }
+    ],
+    "unique": [
+      "(fcode, date, signal)"
+    ],
+    "indexes": [
+      "idx_cag_status(status, priority, date)",
+      "idx_cag_fcode(fcode, date)"
+    ],
+    "revision_table": {
+      "name": "corporate_action_gap_revision",
+      "columns": [
+        "gap_id",
+        "revision",
+        "status",
+        "amount_unknown",
+        "event_id",
+        "note",
+        "actor",
+        "created_at"
+      ],
+      "pk": "(gap_id, revision)",
+      "append_only": true
+    },
+    "status_enum_code": [
+      "detected",
+      "confirmed_event",
+      "amount_unknown",
+      "conflict",
+      "not_event",
+      "insufficient_evidence",
+      "resolved"
+    ],
+    "status_enum_db": null,
+    "status_check_constraint": false,
+    "final_states": [
+      "confirmed_event",
+      "not_event",
+      "resolved"
+    ],
+    "non_final_states": [
+      "detected",
+      "amount_unknown",
+      "conflict",
+      "insufficient_evidence"
+    ],
+    "signal_enum_code": [
+      "acc_divergence",
+      "split_jump",
+      "unit_only_drop",
+      "weekly_gap"
+    ],
+    "signal_with_writer": [
+      "acc_divergence",
+      "split_jump",
+      "unit_only_drop"
+    ],
+    "signal_without_writer": [
+      "weekly_gap"
+    ],
+    "transitions": [
+      {
+        "from": "(none)",
+        "to": "detected",
+        "writer": "actiongap.record() 首次 INSERT",
+        "amount_unknown": "取 detect 值（acc_divergence=0 / split_jump,unit_only_drop=1）"
+      },
+      {
+        "from": "detected",
+        "to": "detected",
+        "writer": "actiongap.record() 重复命中（attempts+1，stats.repeated）",
+        "amount_unknown": "不变"
+      },
+      {
+        "from": "非终态",
+        "to": "confirmed_event",
+        "writer": "actiongap.resolve(status=confirmed_event, event_id=...)",
+        "amount_unknown": "event_id 非空 → 0"
+      },
+      {
+        "from": "非终态",
+        "to": "amount_unknown",
+        "writer": "actiongap.resolve(status=amount_unknown)（人工 CLI）",
+        "amount_unknown": "无 event_id → 保持原值（通常仍为 0，语义自相矛盾）"
+      },
+      {
+        "from": "非终态",
+        "to": "conflict / not_event / insufficient_evidence",
+        "writer": "actiongap.resolve() 人工",
+        "amount_unknown": "无 event_id → 保持原值"
+      },
+      {
+        "from": "终态",
+        "to": "终态",
+        "writer": "record() 跳过（attempts+1，stats.skipped_final）",
+        "amount_unknown": "不变"
+      }
+    ],
+    "amount_unknown_semantics": {
+      "intended": "1 = 金额未由公告证实（仅推导线索）；0 = 金额已证实",
+      "actual": "detect() 对 acc_divergence 分支直接写 0（fundana/actiongap.py:128-131），与是否存在公告无关；split_jump / unit_only_drop 分支写 1（:125-127, :136-142）",
+      "db_default": 1,
+      "written_by_detect": {
+        "acc_divergence": 0,
+        "split_jump": 1,
+        "unit_only_drop": 1
+      },
+      "written_by_resolve": "amount_unknown = 0 if event_id else row[1]（fundana/actiongap.py:202-215）"
+    },
+    "amount_unknown_state_reachable": false,
+    "reachability_analysis": [
+      "代码中没有任何路径把 status 写成 'amount_unknown'：detect() 只产出 'detected'，record() 的 UPDATE 不改 status，resolve() 是唯一改 status 的入口且只能由 CLI 手工调用（cli.py action-gap --resolve --status amount_unknown）。",
+      "因此该状态在自动链路里不可达；本次 15 条全部停在 'detected'，与是否已知金额无关。",
+      "即便人工置为 'amount_unknown'，它也不在 FINAL 中 → 每次 detect 都会 repeated 命中（attempts 递增但状态不变），形成永不收敛的工作项。"
+    ],
+    "why_amount_unknown_count_zero": [
+      "1) 统计口径：summary() 统计的是 amount_unknown=1 的**行数**（SELECT COUNT(*) WHERE amount_unknown=1），不是 status='amount_unknown' 的条数。",
+      "2) 15 条全部 signal=acc_divergence，detect() 在该分支硬编码 amount_unknown=0（actiongap.py:128-131），所以计数必然为 0。",
+      "3) 该标志与公告是否已核实完全无关：本轮 15 条虽全部有公告原文，但即使一条公告都没有，计数同样是 0。",
+      "4) split_jump / unit_only_drop 分支会写 1，本次队列中没有这两种 signal，故没有机会出现 1。",
+      "结论：amount_unknown=0 不能作为「金额已知」的证据；反之 amount_unknown=1 也只能说明走了推导分支。"
+    ],
+    "defects": [
+      {
+        "id": "D1",
+        "severity": "high",
+        "desc": "amount_unknown 标志与语义脱钩：acc_divergence 恒 0、split_jump/unit_only_drop 恒 1，没有任何字段区分「推导金额」与「公告证实金额」。"
+      },
+      {
+        "id": "D2",
+        "severity": "high",
+        "desc": "status='amount_unknown' 无自动写入路径，且不在 FINAL 中；一旦人工置入将无限 repeated。"
+      },
+      {
+        "id": "D3",
+        "severity": "medium",
+        "desc": "priority 恒为 3：cli.py:1370 调 detect 未传 priority_of，15 只全部在最新 screen_pick 正式榜内却仍是 priority=3，与迁移注释的语义（1=正式榜）不符。"
+      },
+      {
+        "id": "D4",
+        "severity": "high",
+        "desc": "raw_sha256 恒 NULL：detect 不设置该字段，record 直接取 g.get('raw_sha256')，队列行无法自证原始证据；本次只能借 fund_nav_daily.raw_sha256 反查。"
+      },
+      {
+        "id": "D5",
+        "severity": "medium",
+        "desc": "source 标签失真：record 默认 source='em_b1'，而实际有 4 条来自 em_pzd 序列（005019/016210/020569/020083 的当日行 nav_source=em_pzd）。"
+      },
+      {
+        "id": "D6",
+        "severity": "medium",
+        "desc": "status 无 CHECK 约束，非法状态可直接写入；仅 resolve() 在 Python 层校验。"
+      },
+      {
+        "id": "D7",
+        "severity": "medium",
+        "desc": "candidate_ex_date 直接取观测日 date，不是真实除息日；007616/021430 实测公告除息日 2026-11-17 而队列 date=2026-11-18。"
+      },
+      {
+        "id": "D8",
+        "severity": "high",
+        "desc": "闭环依赖事件表，而事件表只覆盖 175/9219 只（1.9%）；15 只全部在覆盖之外，_registered() 永远返回 False，队列无法自动收敛。"
+      },
+      {
+        "id": "D9",
+        "severity": "low",
+        "desc": "队列由手工 CLI 触发，run/run_stage 无对应记录（2026-12-12 13:16:35 无 run），provenance 只存在于 stage615/action_gap_record.json。"
+      },
+      {
+        "id": "D10",
+        "severity": "low",
+        "desc": "weekly_gap signal 在 SIGNALS 中声明但无任何写入路径。"
+      }
+    ]
+  },
+  "summary": {
+    "queue_total": 15,
+    "distinct_funds": 15,
+    "distinct_fund_families": 13,
+    "same_fund_multi_share_pairs": [
+      [
+        "000402",
+        "021220"
+      ],
+      [
+        "007616",
+        "021430"
+      ]
+    ],
+    "by_signal": {
+      "acc_divergence": 15
+    },
+    "by_status": {
+      "detected": 15
+    },
+    "queue_created_at": "2026-12-12T13:16:35+08:00",
+    "queue_unchanged_since_creation": true,
+    "db_amount_unknown_flag_zero_rows": 15,
+    "amount_known_rows": 15,
+    "reliable_announcement_coverage_rows": 15,
+    "reliable_announcement_coverage_unique_pdfs": 13,
+    "unknown_rows": 0,
+    "economic_semantics": {
+      "real_dividend": 15,
+      "split_or_conversion": 0,
+      "vendor_basis_mismatch": 0,
+      "no_event": 0,
+      "unverifiable": 0
+    },
+    "evidence_strength": {
+      "high": 15,
+      "medium": 0,
+      "low": 0
+    },
+    "caveats": {
+      "announcement_parse_manual": 1,
+      "ex_date_offset": 2,
+      "vendor_growth_null": 2,
+      "nav_source_em_pzd_but_queue_label_em_b1": 4
+    },
+    "registered_events_rows": 0,
+    "prior_evidence_intersection": {
+      "stage613_v2_funds": 15,
+      "intersection_funds": 0,
+      "intersection_rows": 0
+    },
+    "event_table_coverage": {
+      "funds_total": 9219,
+      "fca_funds": 175,
+      "fca_rows_snapshot": 15567,
+      "state_funds": 301,
+      "pzd_profile_funds": 8752,
+      "pct_funds_with_events": 1.9,
+      "pct_funds_with_state": 3.3
+    },
+    "implied_vs_announcement": {
+      "exact_match_rows": 15,
+      "max_abs_residual": 0
+    },
+    "all_delta_checks_consistent": true,
+    "growth_pct_matches_acc_return": 12,
+    "growth_pct_compared": 13,
+    "growth_pct_outliers": [
+      {
+        "fund_code": "005019",
+        "vendor_growth_pct": 0.07,
+        "acc_return_pct": 0.0531,
+        "diff_pp": 0.0169,
+        "note": "供应商 growth 与库内累计净值反推差 0.0169 个百分点；金额判定走 Δacc−Δunit，不受影响"
+      }
+    ],
+    "scheduled_run_link": {
+      "queue_observed_at": "2026-12-12T13:16:35+08:00",
+      "nearest_runs": [
+        "20261212T125636-daily-99fb95 (success)",
+        "20261212T130150-fuse-8c5271",
+        "20261212T130215-screen-5606b7",
+        "20261212T225000-daily-00111d (running)"
+      ],
+      "run_attribution": "无对应 run，队列为手工 CLI 触发"
+    }
+  },
+  "limitations": [
+    "队列 15 行的 corporate_action_gap.raw_sha256 全部为 NULL（代码缺陷 D4）；本报告的原始 sha 取自同一业务日的 fund_nav_daily.raw_sha256，并用容器内解压校验 sha256(原始字节)==raw_object.sha256（17/17 通过）。",
+    "宿主 var/raw/sha256 下这批 sha 的文件均不存在（exists=false）；原文只存在于生产库 raw_object（gz blob），复现需要 docker exec fundana-api。",
+    "007616 / 021430 的 2026-11-17 净值行在库内与供应商侧都不存在（快照 showday[1] 已是 11-18），队列 date=11-18 为观测日而非真实除息日；金额仍由公告证实（0.06 元/份，除息日 11-17）。",
+    "015771 公告为竖排两栏版式，自动解析器返回 unmapped；0.200 元/10 份由人工按 PDF 标签顺序核对，属人工判读而非自动抽取。",
+    "fund_corporate_action 仅覆盖 175/9219 只（1.9%），fund_corporate_action_state 覆盖 301 只（3.3%）；15 只全部在覆盖之外，因此「无已登记事件」不能推出「无分红」。",
+    "22:50 daily run 在本轮采样时（2026-12-12T23:07）仍在 running，fund_corporate_action 行数仍在增长；本报告只对 13:16:35 入队且此后未变的 15 条负责。",
+    "公告金额以场外披露 PDF 原文为准，未做交易所/登记结算级别的二次核验；除息日、权益登记日、发放日直接引用公告文本。",
+    "未核对各基金合同/招募说明书中关于分配比例、是否含税、红利再投净值口径的细则，也未做全序列复权重算（本轮只做缺口核实）。",
+    "供应商 growth_pct 为 2 位小数的累计净值口径，不能与单位净值跌幅直接比较；007616/021430 当日 growth_pct 为 NULL（em_b1_prev 补位行），由累计净值反推 acc_ret 0.0959%/0.1058%。",
+    "amount_unknown=0 仅代表走了 acc_divergence 推导分支，不构成金额已知的证明；本报告的「金额已知」判定完全基于公告原文与残差 0。",
+    "state_machine 的字段/状态结论来自代码与 DDL 静态阅读 + 生产表实况，未在隔离环境构造非法状态做写入测试（只读取证约束）。"
+  ]
+}

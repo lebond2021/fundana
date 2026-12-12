@@ -1,0 +1,8 @@
+checks keys ['run', 'nav', 'publish', 'scheduler', 'stall', 'gap', 'cross_source', 'raw_evidence']
+nav.status ok | detail 有效净值日 2026-12-11（池口径 8742 只，覆盖 95.49%；筛选池 8348 只；未知生命周期 92 只）；口径冲突 2 项
+published {"basis": "frozen_context", "coverage_pct": 95.76, "universe": 8718, "business_date": "2026-12-11", "nav_as_of": "2026-12-11", "evidence_id": "9aff911ee2e55893c5cecc891e1a8d98"}
+current {"basis": "recomputed_at_business_date", "coverage_pct": 95.49, "universe": 8742, "covered": 8348, "business_date": "2026-12-11"}
+delta_pp 0.27
+drift {"basis": "universe_scope_v2", "frozen": 8718, "current": 8742, "added": ["031128", "031215", "031234", "031238", "031279", "031391", "031402", "031407", "031449", "031748", "031759", "031770", "031780", "031819", "031820", "031846", "031887", "031928", "031940", "031952", "031972", "031992", "032168", "032212"], "removed": [], "added_n": 24, "removed_n": 0, "reason_counts": {"added:estab_future_unverified": 24}}
+conflicts ["unknown_lifecycle_in_denominator: 92 只生命周期未知（estab_date 缺失）已计入应披露分母，需补全档案", "published_vs_current_candidate: 发布口径 95.76%（分母 8718）vs 当前候选 95.49%（分母 8742）；成员漂移 +24/-0（逐只见 coverage.drift）"]
+stall {"status": "ok", "consecutive_windows": 0, "reasons": [], "last_success_at": "2026-12-12T22:58:33+08:00", "warn_windows": 3, "detail": "最近一轮日更成功；上次成功 2026-12-12T22:58:33+08:00"}

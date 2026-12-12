@@ -1,0 +1,711 @@
+{
+ "generated_at": "2026-12-12 22:55:57",
+ "db": "file:/app/var/db/fundana.db?mode=ro",
+ "asof_cut": "2026-12-12",
+ "meta": {
+  "max_nav_date": "2026-12-11",
+  "publication_latest": [
+   {
+    "publication_id": "fa61297bca14475db0201776d3327dfa",
+    "generation": 101,
+    "created_at": "2026-12-12T13:03:13+08:00",
+    "nav_as_of": "2026-12-11",
+    "status": "committed",
+    "formula_contract": "fundana-risk-2026.12.1"
+   },
+   {
+    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+    "generation": 100,
+    "created_at": "2026-12-11T07:38:46+08:00",
+    "nav_as_of": "2026-12-10",
+    "status": "committed",
+    "formula_contract": "fundana-risk-2026.12.1"
+   },
+   {
+    "publication_id": "e270edc3de454a448891ddcc634055a1",
+    "generation": 99,
+    "created_at": "2026-12-10T23:26:23+08:00",
+    "nav_as_of": "2026-12-10",
+    "status": "committed",
+    "formula_contract": "fundana-risk-2026.12.1"
+   }
+  ],
+  "cohort_count": 25,
+  "revision_rows": 12234,
+  "schema": "0066_corporate_action_gap.sql"
+ },
+ "counts": {
+  "obs_total": 209628,
+  "obs_distinct_pk": 209628,
+  "grid_total": 233600,
+  "asof_obs_total": 199116,
+  "asof_grid_total": 222320,
+  "asof_status": {
+   "matured|30": 22903,
+   "not_ready|30": 25319,
+   "not_ready|90": 50298,
+   "not_ready|180": 50298,
+   "not_ready|365": 50298
+  },
+  "cur_status": {
+   "matured|30": 24979,
+   "not_ready|30": 27428,
+   "not_ready|90": 52407,
+   "not_ready|180": 52407,
+   "not_ready|365": 52407
+  },
+  "asof_grid_status": {
+   "matured|30": 26862,
+   "not_ready|30": 26993,
+   "not_ready|90": 56155,
+   "not_ready|180": 56155,
+   "not_ready|365": 56155
+  },
+  "cur_grid_status": {
+   "matured|30": 29162,
+   "not_ready|30": 29238,
+   "not_ready|90": 58400,
+   "not_ready|180": 58400,
+   "not_ready|365": 58400
+  },
+  "asof_by_computed_date": [
+   {
+    "d": "2026-11-01",
+    "status": "not_ready",
+    "n": 13899
+   },
+   {
+    "d": "2026-11-04",
+    "status": "not_ready",
+    "n": 6189
+   },
+   {
+    "d": "2026-11-05",
+    "status": "not_ready",
+    "n": 6024
+   },
+   {
+    "d": "2026-11-06",
+    "status": "not_ready",
+    "n": 6018
+   },
+   {
+    "d": "2026-11-09",
+    "status": "not_ready",
+    "n": 6009
+   },
+   {
+    "d": "2026-11-10",
+    "status": "not_ready",
+    "n": 18192
+   },
+   {
+    "d": "2026-11-11",
+    "status": "not_ready",
+    "n": 6204
+   },
+   {
+    "d": "2026-11-12",
+    "status": "not_ready",
+    "n": 6192
+   },
+   {
+    "d": "2026-11-13",
+    "status": "not_ready",
+    "n": 6228
+   },
+   {
+    "d": "2026-11-16",
+    "status": "not_ready",
+    "n": 8260
+   },
+   {
+    "d": "2026-11-20",
+    "status": "not_ready",
+    "n": 8476
+   },
+   {
+    "d": "2026-12-04",
+    "status": "not_ready",
+    "n": 25268
+   },
+   {
+    "d": "2026-12-08",
+    "status": "not_ready",
+    "n": 16992
+   },
+   {
+    "d": "2026-12-09",
+    "status": "not_ready",
+    "n": 8584
+   },
+   {
+    "d": "2026-12-10",
+    "status": "matured",
+    "n": 20839
+   },
+   {
+    "d": "2026-12-10",
+    "status": "not_ready",
+    "n": 25252
+   },
+   {
+    "d": "2026-12-11",
+    "status": "matured",
+    "n": 2064
+   },
+   {
+    "d": "2026-12-11",
+    "status": "not_ready",
+    "n": 8426
+   }
+  ],
+  "matured_22903": 22903,
+  "matured_now": 24979,
+  "cohort_rows": [
+   {
+    "cohort_id": "20261101T143258-screen-a4991b",
+    "business_date": "2026-10-30",
+    "created_at": "2026-11-01T16:04:29+08:00",
+    "publication_id": null,
+    "formula_contract": "fundana-risk-2026.11.3",
+    "strategy_version": "bond_v1"
+   },
+   {
+    "cohort_id": "20261101T163244-screen-ac9b26",
+    "business_date": "2026-11-01",
+    "created_at": "2026-11-01T16:34:47+08:00",
+    "publication_id": "61ac39358191435d8429ad9f14b580b8",
+    "formula_contract": "fundana-risk-2026.11.4",
+    "strategy_version": "bond_v1"
+   },
+   {
+    "cohort_id": "20261104T073233-screen-e51c22",
+    "business_date": "2026-11-03",
+    "created_at": "2026-11-04T07:33:27+08:00",
+    "publication_id": "96a1fe0111b442d08caa9d39801c97ba",
+    "formula_contract": "fundana-risk-2026.11.4",
+    "strategy_version": "bond_v1"
+   },
+   {
+    "cohort_id": "20261105T073220-screen-0bb3f1",
+    "business_date": "2026-11-04",
+    "created_at": "2026-11-05T07:33:21+08:00",
+    "publication_id": "2ff21c844eba45278f0ad1bb115ef9e1",
+    "formula_contract": "fundana-risk-2026.11.5",
+    "strategy_version": "bond_v1"
+   },
+   {
+    "cohort_id": "20261106T073215-screen-42f8d1",
+    "business_date": "2026-11-05",
+    "created_at": "2026-11-06T07:38:29+08:00",
+    "publication_id": "b9ce8934c5da49df9412fa50134e1474",
+    "formula_contract": "fundana-risk-2026.11.5",
+    "strategy_version": "bond_v1"
+   },
+   {
+    "cohort_id": "20261109T073322-screen-126d6a",
+    "business_date": "2026-11-06",
+    "created_at": "2026-11-09T07:41:19+08:00",
+    "publication_id": "558906c3590a4c05a7de4c42931ad7d0",
+    "formula_contract": "fundana-risk-2026.11.5",
+    "strategy_version": "bond_v1"
+   },
+   {
+    "cohort_id": "20261110T073216-screen-98a7b9",
+    "business_date": "2026-11-09",
+    "created_at": "2026-11-10T07:33:35+08:00",
+    "publication_id": "6bad9a2a90a945d79785ee229ce81249",
+    "formula_contract": "fundana-risk-2026.11.5",
+    "strategy_version": "bond_v1"
+   },
+   {
+    "cohort_id": "20261110T165813-screen-275c43",
+    "business_date": "2026-11-09",
+    "created_at": "2026-11-10T16:59:32+08:00",
+    "publication_id": "a602a64fc07842129746c9cdf2481d13",
+    "formula_contract": "fundana-risk-2026.11.5",
+    "strategy_version": "bond_v1"
+   },
+   {
+    "cohort_id": "20261110T173117-screen-915f20",
+    "business_date": "2026-11-09",
+    "created_at": "2026-11-10T17:32:01+08:00",
+    "publication_id": "a50d3bb429bb409d945884adf5625faa",
+    "formula_contract": "fundana-risk-2026.11.5",
+    "strategy_version": "bond_v1"
+   },
+   {
+    "cohort_id": "20261111T073218-screen-e621be",
+    "business_date": "2026-11-10",
+    "created_at": "2026-11-11T07:38:49+08:00",
+    "publication_id": "9a61995b75f944709a1c2aaf90cf5f03",
+    "formula_contract": "fundana-risk-2026.11.5",
+    "strategy_version": "bond_v1"
+   },
+   {
+    "cohort_id": "20261112T073236-screen-34e360",
+    "business_date": "2026-11-11",
+    "created_at": "2026-11-12T07:33:24+08:00",
+    "publication_id": "4fa375a56aab495cada8a5ec5306e945",
+    "formula_contract": "fundana-risk-2026.11.5",
+    "strategy_version": "bond_v1"
+   },
+   {
+    "cohort_id": "20261113T073226-screen-65c22a",
+    "business_date": "2026-11-12",
+    "created_at": "2026-11-13T07:33:14+08:00",
+    "publication_id": "962a5310d9ed480790021631c10781db",
+    "formula_contract": "fundana-risk-2026.11.5",
+    "strategy_version": "bond_v1"
+   },
+   {
+    "cohort_id": "20261116T073231-screen-107e1d",
+    "business_date": "2026-11-13",
+    "created_at": "2026-11-16T07:33:20+08:00",
+    "publication_id": "ea4c7bd07ad6408cb632ebd87969cbb8",
+    "formula_contract": "fundana-risk-2026.11.5",
+    "strategy_version": "bond_v1"
+   },
+   {
+    "cohort_id": "20261120T110846-screen-d62ffd",
+    "business_date": "2026-11-19",
+    "created_at": "2026-11-20T11:09:20+08:00",
+    "publication_id": "4af24f51c5cb45978250581896c34151",
+    "formula_contract": "fundana-risk-2026.11.5",
+    "strategy_version": "bond_v1"
+   },
+   {
+    "cohort_id": "20261204T154325-screen-e2d69c",
+    "business_date": "2026-12-03",
+    "created_at": "2026-12-04T15:44:07+08:00",
+    "publication_id": "8d1039d3ff4745399edada27cdd272ac",
+    "formula_contract": "fundana-risk-2026.11.6",
+    "strategy_version": "bond_v1"
+   },
+   {
+    "cohort_id": "20261204T160920-screen-ad20f5",
+    "business_date": "2026-12-03",
+    "created_at": "2026-12-04T16:10:02+08:00",
+    "publication_id": "47431e32232e4647a481b9fbfdbec99d",
+    "formula_contract": "fundana-risk-2026.11.6",
+    "strategy_version": "bond_v1"
+   },
+   {
+    "cohort_id": "20261204T213226-screen-238bb0",
+    "business_date": "2026-12-04",
+    "created_at": "2026-12-04T21:33:07+08:00",
+    "publication_id": "63ca7dd660cc45368fed0be0a4e5b3df",
+    "formula_contract": "fundana-risk-2026.11.6",
+    "strategy_version": "bond_v1"
+   },
+   {
+    "cohort_id": "20261208T132728-screen-4553f3",
+    "business_date": "2026-12-07",
+    "created_at": "2026-12-08T13:28:51+08:00",
+    "publication_id": "48069f312c1548bea388553e2815cfc2",
+    "formula_contract": "fundana-risk-2026.11.6",
+    "strategy_version": "bond_v1"
+   },
+   {
+    "cohort_id": "20261208T230542-screen-8d1097",
+    "business_date": "2026-12-08",
+    "created_at": "2026-12-08T23:07:02+08:00",
+    "publication_id": "b511f63ff9e74f729561b9dc185439fe",
+    "formula_contract": "fundana-risk-2026.11.6",
+    "strategy_version": "bond_v1"
+   },
+   {
+    "cohort_id": "20261209T073753-screen-a6bbca",
+    "business_date": "2026-12-08",
+    "created_at": "2026-12-09T07:39:11+08:00",
+    "publication_id": "25b882d696c04f74851e5d525a0e75fa",
+    "formula_contract": "fundana-risk-2026.11.6",
+    "strategy_version": "bond_v1"
+   },
+   {
+    "cohort_id": "20261210T171730-screen-b1afd9",
+    "business_date": "2026-12-09",
+    "created_at": "2026-12-10T17:18:56+08:00",
+    "publication_id": "908d533c7a444b9ca30bdd2b9fec6890",
+    "formula_contract": "fundana-risk-2026.12.1",
+    "strategy_version": "bond_v1"
+   },
+   {
+    "cohort_id": "20261210T231210-screen-c5bc91",
+    "business_date": "2026-12-10",
+    "created_at": "2026-12-10T23:13:37+08:00",
+    "publication_id": "a50fdb160e504062ba9a61c814aa79ac",
+    "formula_contract": "fundana-risk-2026.12.1",
+    "strategy_version": "bond_v1"
+   },
+   {
+    "cohort_id": "20261210T232537-screen-2704af",
+    "business_date": "2026-12-10",
+    "created_at": "2026-12-10T23:27:05+08:00",
+    "publication_id": "e270edc3de454a448891ddcc634055a1",
+    "formula_contract": "fundana-risk-2026.12.1",
+    "strategy_version": "bond_v1"
+   },
+   {
+    "cohort_id": "20261211T073802-screen-2e8975",
+    "business_date": "2026-12-10",
+    "created_at": "2026-12-11T07:43:40+08:00",
+    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+    "formula_contract": "fundana-risk-2026.12.1",
+    "strategy_version": "bond_v1"
+   },
+   {
+    "cohort_id": "20261212T130215-screen-5606b7",
+    "business_date": "2026-12-11",
+    "created_at": "2026-12-12T13:03:57+08:00",
+    "publication_id": "fa61297bca14475db0201776d3327dfa",
+    "formula_contract": "fundana-risk-2026.12.1",
+    "strategy_version": "bond_v1"
+   }
+  ]
+ },
+ "cross_tab": {
+  "asof_stock": [
+   {
+    "horizon_days": 30,
+    "status": "matured",
+    "reason_code": "(none)",
+    "n": 22903
+   },
+   {
+    "horizon_days": 30,
+    "status": "not_ready",
+    "reason_code": "horizon_not_elapsed",
+    "n": 25196
+   },
+   {
+    "horizon_days": 30,
+    "status": "not_ready",
+    "reason_code": "insufficient_points_12<17",
+    "n": 2
+   },
+   {
+    "horizon_days": 30,
+    "status": "not_ready",
+    "reason_code": "insufficient_points_7<17",
+    "n": 4
+   },
+   {
+    "horizon_days": 30,
+    "status": "not_ready",
+    "reason_code": "no_nav_after_cohort",
+    "n": 117
+   },
+   {
+    "horizon_days": 90,
+    "status": "not_ready",
+    "reason_code": "horizon_not_elapsed",
+    "n": 50181
+   },
+   {
+    "horizon_days": 90,
+    "status": "not_ready",
+    "reason_code": "no_nav_after_cohort",
+    "n": 117
+   },
+   {
+    "horizon_days": 180,
+    "status": "not_ready",
+    "reason_code": "horizon_not_elapsed",
+    "n": 50181
+   },
+   {
+    "horizon_days": 180,
+    "status": "not_ready",
+    "reason_code": "no_nav_after_cohort",
+    "n": 117
+   },
+   {
+    "horizon_days": 365,
+    "status": "not_ready",
+    "reason_code": "horizon_not_elapsed",
+    "n": 50181
+   },
+   {
+    "horizon_days": 365,
+    "status": "not_ready",
+    "reason_code": "no_nav_after_cohort",
+    "n": 117
+   }
+  ],
+  "current_stock": [
+   {
+    "horizon_days": 30,
+    "status": "matured",
+    "reason_code": "(none)",
+    "n": 24979
+   },
+   {
+    "horizon_days": 30,
+    "status": "not_ready",
+    "reason_code": "horizon_not_elapsed",
+    "n": 25196
+   },
+   {
+    "horizon_days": 30,
+    "status": "not_ready",
+    "reason_code": "insufficient_points_12<17",
+    "n": 2
+   },
+   {
+    "horizon_days": 30,
+    "status": "not_ready",
+    "reason_code": "insufficient_points_7<17",
+    "n": 4
+   },
+   {
+    "horizon_days": 30,
+    "status": "not_ready",
+    "reason_code": "no_nav_after_cohort",
+    "n": 2226
+   },
+   {
+    "horizon_days": 90,
+    "status": "not_ready",
+    "reason_code": "horizon_not_elapsed",
+    "n": 50181
+   },
+   {
+    "horizon_days": 90,
+    "status": "not_ready",
+    "reason_code": "no_nav_after_cohort",
+    "n": 2226
+   },
+   {
+    "horizon_days": 180,
+    "status": "not_ready",
+    "reason_code": "horizon_not_elapsed",
+    "n": 50181
+   },
+   {
+    "horizon_days": 180,
+    "status": "not_ready",
+    "reason_code": "no_nav_after_cohort",
+    "n": 2226
+   },
+   {
+    "horizon_days": 365,
+    "status": "not_ready",
+    "reason_code": "horizon_not_elapsed",
+    "n": 50181
+   },
+   {
+    "horizon_days": 365,
+    "status": "not_ready",
+    "reason_code": "no_nav_after_cohort",
+    "n": 2226
+   }
+  ]
+ },
+ "revisions": {
+  "rows": 12234,
+  "distinct_obs": 12234,
+  "reason": [
+   {
+    "reason": "cohort_freeze",
+    "n": 10158
+   },
+   {
+    "reason": "due_only_refresh",
+    "n": 2076
+   }
+  ],
+  "horizon": [
+   {
+    "horizon_days": 30,
+    "n": 5907
+   },
+   {
+    "horizon_days": 90,
+    "n": 2109
+   },
+   {
+    "horizon_days": 180,
+    "n": 2109
+   },
+   {
+    "horizon_days": 365,
+    "n": 2109
+   }
+  ],
+  "cohort": [
+   {
+    "cohort_id": "20261212T130215-screen-5606b7",
+    "n": 8436
+   },
+   {
+    "cohort_id": "20261113T073226-screen-65c22a",
+    "n": 2076
+   },
+   {
+    "cohort_id": "20261112T073236-screen-34e360",
+    "n": 1722
+   }
+  ],
+  "is_initial": [
+   {
+    "is_initial": 0,
+    "n": 3798
+   },
+   {
+    "is_initial": 1,
+    "n": 8436
+   }
+  ],
+  "revision_no": [
+   {
+    "revision_no": 1,
+    "n": 12234
+   }
+  ],
+  "transition": [
+   {
+    "p": "(null)",
+    "new_status": "not_ready",
+    "n": 8436
+   },
+   {
+    "p": "not_ready",
+    "new_status": "matured",
+    "n": 2076
+   },
+   {
+    "p": "matured",
+    "new_status": "matured",
+    "n": 1722
+   }
+  ],
+  "computed_at_distinct": 3,
+  "computed_at_range": "2026-12-11T22:00:28+08:00 .. 2026-12-12T13:04:00+08:00",
+  "inputs_version_distinct": 2,
+  "inputs_version_top": [
+   {
+    "inputs_version": "fa61297bca14475db0201776d3327dfa",
+    "n": 10512
+   },
+   {
+    "inputs_version": "4fa375a56aab495cada8a5ec5306e945",
+    "n": 1722
+   }
+  ],
+  "publication_distinct": 3,
+  "nulls": {
+   "prev_value": 8436,
+   "new_value": 0,
+   "prev_status": 8436,
+   "prev_return_pct": 10512,
+   "new_return_pct": 8436,
+   "inputs_version": 0,
+   "publication_id": 0,
+   "computed_at": 0,
+   "same_day_revision_of": 12234
+  },
+  "revno_vs_ledger_mismatch": 0,
+  "orphan": 0,
+  "new_value_current_mismatch": 0,
+  "obs_revision_no_dist": [
+   {
+    "revision_no": 0,
+    "n": 197394
+   },
+   {
+    "revision_no": 1,
+    "n": 12234
+   }
+  ],
+  "ledger_per_obs_dist": [
+   {
+    "k": 1,
+    "n": 12234
+   }
+  ],
+  "same_day_links": 0
+ },
+ "time_semantics": {
+  "last_null": 0,
+  "eq": 12234,
+  "ne": 197394,
+  "computed_range": "2026-11-01T16:37:04+08:00 .. 2026-12-12T13:04:00+08:00",
+  "last_range": "2026-12-11T22:00:14+08:00 .. 2026-12-12T13:04:00+08:00",
+  "drift_rows": 300,
+  "drift_examples": [
+   {
+    "cohort_id": "20261112T073236-screen-34e360",
+    "fcode": "000070",
+    "horizon_days": 30,
+    "status": "matured",
+    "end_date": "2026-12-11",
+    "n_obs": 21,
+    "total_return_pct": -0.4312138829,
+    "computed_at": "2026-12-11T07:43:42+08:00",
+    "last_computed_at": "2026-12-11T22:00:28+08:00",
+    "revision_no": 0
+   },
+   {
+    "cohort_id": "20261112T073236-screen-34e360",
+    "fcode": "000084",
+    "horizon_days": 30,
+    "status": "matured",
+    "end_date": "2026-12-11",
+    "n_obs": 21,
+    "total_return_pct": 0.1159147859,
+    "computed_at": "2026-12-11T07:43:42+08:00",
+    "last_computed_at": "2026-12-11T22:00:28+08:00",
+    "revision_no": 0
+   },
+   {
+    "cohort_id": "20261112T073236-screen-34e360",
+    "fcode": "000128",
+    "horizon_days": 30,
+    "status": "matured",
+    "end_date": "2026-12-11",
+    "n_obs": 21,
+    "total_return_pct": -0.0276099502,
+    "computed_at": "2026-12-11T07:43:42+08:00",
+    "last_computed_at": "2026-12-11T22:00:28+08:00",
+    "revision_no": 0
+   },
+   {
+    "cohort_id": "20261112T073236-screen-34e360",
+    "fcode": "000129",
+    "horizon_days": 30,
+    "status": "matured",
+    "end_date": "2026-12-11",
+    "n_obs": 21,
+    "total_return_pct": -0.0184592402,
+    "computed_at": "2026-12-11T07:43:42+08:00",
+    "last_computed_at": "2026-12-11T22:00:28+08:00",
+    "revision_no": 0
+   },
+   {
+    "cohort_id": "20261112T073236-screen-34e360",
+    "fcode": "000139",
+    "horizon_days": 30,
+    "status": "matured",
+    "end_date": "2026-12-11",
+    "n_obs": 21,
+    "total_return_pct": 0.0697007353,
+    "computed_at": "2026-12-11T07:43:42+08:00",
+    "last_computed_at": "2026-12-11T22:00:28+08:00",
+    "revision_no": 0
+   }
+  ],
+  "distinct_last_ts": 27,
+  "last_by_date": [
+   {
+    "d": "2026-12-11",
+    "n": 199110
+   },
+   {
+    "d": "2026-12-12",
+    "n": 10518
+   }
+  ]
+ }
+}

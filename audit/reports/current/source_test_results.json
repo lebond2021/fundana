@@ -24685,5 +24685,389 @@
    "resource_governance": "PASS",
    "natural_window": "0/3"
   }
+ },
+ "stage616": {
+  "generated_at": "2026-12-13T01:35+08:00",
+  "task": "Stage 6.16",
+  "git": {
+   "head": "ceb476c",
+   "pushed": true,
+   "tag": "v1.0.28",
+   "image": "fundana:1.0.28",
+   "image_id": "sha256:6a7888ff0788c292a35e7f85dd83407b0837dd5381fd02e8e42f13271b027dc3"
+  },
+  "deploy": {
+   "schema": "0067_projection_and_identity.sql",
+   "tables": 89,
+   "healthz_tables": 87,
+   "code_version": "1.0.28",
+   "port": "8091",
+   "containers": [
+    "fundana-api",
+    "fundana-scheduler"
+   ],
+   "generation": 102,
+   "publication_id": "414f6da355584fa7be935d61eb20e5ff",
+   "nav_as_of": "2026-12-11",
+   "coverage_full_pct": 95.7559,
+   "coverage_status": "qualified",
+   "state_package": {
+    "path": "backups/20261212T234803-pre-1.0.28",
+    "bytes": 9467729628,
+    "elapsed_s": 1677.1,
+    "point_id": "300aeb0bc8ead6ec866620b240afd19b",
+    "protected": true,
+    "schema": "0066_forward_revision.sql",
+    "generation": 102
+   }
+  },
+  "regression": {
+   "host": {
+    "ran": 1770,
+    "skipped": 12,
+    "ok": true,
+    "elapsed_s": 184.2
+   },
+   "image": {
+    "ran": 1770,
+    "skipped": 12,
+    "ok": true,
+    "elapsed_s": 208.4
+   }
+  },
+  "f99_projection": {
+   "written": 2,
+   "context_evidence_missing": 136,
+   "rows": [
+    {
+     "run_id": "20261212T130215-screen-5606b7",
+     "coverage_pct": 94.8524,
+     "evidence_id": "42a461ef528b6d4ca0af919b26f42f0b",
+     "id_scheme": "chained_double_hash"
+    },
+    {
+     "run_id": "20261212T225733-screen-d8fcf4",
+     "coverage_pct": 95.7559,
+     "evidence_id": "9aff911e3b0b0f5ee6bd1f0f0b1c1f0e",
+     "id_scheme": "chained_double_hash"
+    }
+   ],
+   "root_cause": "fundana/runcontext.py:258-259 evidence_id recomputed without excluding evidence_id itself"
+  },
+  "f100_health_nav": {
+   "published": {
+    "coverage_pct": 95.76,
+    "denominator": 8718,
+    "evidence_id": "9aff911e"
+   },
+   "current_candidate": {
+    "coverage_pct": 95.49,
+    "denominator": 8742,
+    "covered": 8348
+   },
+   "delta_pp": 0.27,
+   "drift": {
+    "added_n": 24,
+    "reason_counts": {
+     "added:estab_future_unverified": 24
+    }
+   },
+   "conflicts": 2,
+   "stall": {
+    "status": "ok",
+    "last_success_at": "2026-12-12T22:58:33"
+   }
+  },
+  "f83_estab": {
+   "placeholder_future_estab": 24,
+   "breakdown": {
+    "2027-01-01": 19,
+    "2026-12-31": 2,
+    "2026-12-15": 2,
+    "2026-12-21": 1
+   },
+   "first_seen_all": "2026-12-08",
+   "verified": 0
+  },
+  "f103_cliff": {
+   "effective_date": "2027-01-08",
+   "no_series_moved_in": 251,
+   "due_denominator": 8625,
+   "due_numerator": 8295,
+   "due_pct": 96.17,
+   "threshold_pct": 97.0,
+   "short_by": 72
+  },
+  "gap_breakdown_20261211": {
+   "frozen_universe": 8718,
+   "covered": 8348,
+   "grace": 191,
+   "unknown_lifecycle": 68,
+   "active_missing": 111,
+   "active_missing_due_scope": 79,
+   "prev_days": {
+    "2026-12-09": {
+     "pct": 89.46
+    },
+    "2026-12-08": {
+     "pct": 91.59,
+     "denominator": 8254
+    }
+   }
+  },
+  "indep_recompute": {
+   "rows": 75780,
+   "metrics": 6,
+   "fail": 0,
+   "max_abs_dev": 5.55e-13,
+   "tolerances": {
+    "abs": 1e-09,
+    "rel": 1e-07
+   },
+   "proxy_group": {
+    "funds": 83,
+    "expired": 47,
+    "comparable": 0
+   },
+   "calmar_zero_causes": [
+    "bond_cash_enhanced 9 funds no rows",
+    "screen/engine.py:686-692 _floor_peer hardcodes n:0",
+    "historical table window gap"
+   ],
+   "sharpe_note": "old 3.091 was median-of-products error, correct 1.120"
+  },
+  "holdings": {
+   "472007": {
+    "before": {
+     "rows": 10,
+     "pct_nav": 83.46,
+     "gate": "watch"
+    },
+    "after": {
+     "rows": 5,
+     "pct_nav": 44.75,
+     "gate": "ok"
+    },
+    "blocked_unchanged": false,
+    "rank_bond_stable": 1
+   },
+   "collapsed": [
+    {
+     "code": "016662",
+     "before": {
+      "rows": 14,
+      "pct_nav": 71.4,
+      "convertible": 5.31
+     },
+     "after": {
+      "rows": 5,
+      "pct_nav": 20.68,
+      "convertible": 0
+     },
+     "effect": "blocked->pass, rank 4"
+    },
+    {
+     "code": "003039",
+     "before": {
+      "rows": 14,
+      "pct_nav": 167.14
+     },
+     "after": {
+      "rows": 5,
+      "pct_nav": 43.18
+     },
+     "effect": "blocked->pass, rank 5"
+    },
+    {
+     "code": "009309/009310",
+     "before": {
+      "rows": 16,
+      "pct_nav": 55.1
+     },
+     "after": {
+      "rows": 5,
+      "pct_nav": 90.95
+     },
+     "effect": "now block:top1"
+    },
+    {
+     "code": "019715/019716",
+     "before": {
+      "rows": 47,
+      "pct_nav": 64.83
+     },
+     "after": {
+      "rows": 5,
+      "pct_nav": 87.62
+     },
+     "effect": "now block"
+    }
+   ],
+   "flagged_in_gen102": {
+    "matched": [
+     "007429"
+    ],
+    "gate_flips": 0
+   }
+  },
+  "fees": {
+   "fund_fee_meta": 8644,
+   "dual_value_1y3y": 6943,
+   "dual_value_pct": 80.32,
+   "redemption_rows": 20031,
+   "redemption_funds": 8559,
+   "tiers_ge5": 166,
+   "tiers_ge5_pct": 1.9,
+   "tier_distribution": {
+    "1": 1470,
+    "2": 3581,
+    "3": 2814,
+    "4": 528,
+    "5": 152,
+    "6": 13,
+    "7": 1
+   },
+   "tier_missing_days": 53982,
+   "ranked_funds_missing_fee": 0
+  },
+  "screen_l9": {
+   "gen": 101,
+   "funnel": {
+    "base_dropped": 5641,
+    "mother": 3079,
+    "l6c": 1973,
+    "l6e": 855,
+    "l7": 37,
+    "l8": 51,
+    "l8r": 2,
+    "l9": 161
+   },
+   "ranking_layer": {
+    "family_merge": -33,
+    "family_dup": -4,
+    "company_cap": -42,
+    "coupled": -34
+   },
+   "published": {
+    "stable": 36,
+    "enhanced": 12
+   },
+   "stable_changes": {
+    "in": [
+     "016662",
+     "003039",
+     "017054",
+     "014059",
+     "006070",
+     "006496"
+    ],
+    "out": [
+     "000402",
+     "009593",
+     "019755"
+    ]
+   },
+   "boards": {
+    "seats": 268,
+    "funds": 221,
+    "core_not_in_stable": 21,
+    "core_total": 42,
+    "composite_q70": 56.03,
+    "composite_floor": 62.0,
+    "composite_inactive": true,
+    "calmar_bond_pure_actual": 5.96,
+    "calmar_doc": 2.8
+   },
+   "verdict": "PARTIAL"
+  },
+  "forward": {
+   "observation_dedup": 201192,
+   "grid_join": 224620,
+   "ledger_rows": 3798,
+   "delta": 23428,
+   "cause": "forward_member duplicate (cohort,fcode) rows",
+   "duplicate_pairs": 4007,
+   "funds_affected": 868,
+   "max_multiplicity": 39,
+   "new_findings": [
+    "F-105",
+    "F-106",
+    "F-107",
+    "F-108",
+    "F-109"
+   ]
+  },
+  "f94_events": {
+   "events": 15,
+   "real_dividend": 15,
+   "amount_known_pct": 100,
+   "unique_pdfs": 13,
+   "max_abs_residual": 0.0,
+   "table_coverage": {
+    "funds_with_events": 175,
+    "total_funds": 9219
+   },
+   "defects": [
+    "amount_unknown unreachable",
+    "raw_sha256 always NULL",
+    "source always em_b1",
+    "priority always 3"
+   ]
+  },
+  "ui": {
+   "zip": "audit/ui/stage616/ui_screenshots_stage616.zip",
+   "bytes": 1546274,
+   "entries": 20,
+   "testzip": "ok",
+   "png": 14,
+   "footer": "v1.0.28 · 87 表",
+   "limits": [
+    "browser download did not land (CDP Page.setDownloadBehavior)",
+    "star click was removal; add-to-watchlist not re-verified"
+   ]
+  },
+  "backup": {
+   "sweep_dry_run": {
+    "dirs": 13,
+    "cleaned": 0,
+    "marked": 5,
+    "skipped": 8
+   },
+   "marked": [
+    "20261211T134800-pre-1.0.19",
+    "20261211T1535-stage613-drill",
+    "20261212T130405-daily",
+    "pre1016-holdings",
+    "prod-pre106"
+   ],
+   "note": "20261212T130405-daily is 4.65GB now, not empty; must be marked INTERRUPTED, /backup is ro in api container"
+  },
+  "natural_window": {
+   "baseline_start": "2026-12-13T00:20+08:00",
+   "consecutive_days": 0,
+   "required": 3,
+   "first_countable_day": "2026-12-14"
+  },
+  "resource": {
+   "host_free_gb": 426,
+   "host_total_gb": 953,
+   "backups_gb": 105,
+   "images": 27,
+   "image_reclaimable_gb": 5.75,
+   "volumes": 64,
+   "volume_reclaimable_gb": 17.04,
+   "build_cache_gb": 32.71,
+   "pruned": false
+  },
+  "verdicts": {
+   "git": "PUSHED",
+   "production": "DEPLOYED",
+   "date_integrity": "PARTIAL",
+   "metric_integrity": "PASS",
+   "backup_restore": "PASS",
+   "source_pilot": "PARTIAL",
+   "resource_governance": "PASS",
+   "natural_window": "0/3"
+  }
  }
 }

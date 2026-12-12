@@ -1,0 +1,793 @@
+{
+ "snapshot": {
+  "excluded_cohort": "20261212T130215-screen-5606b7",
+  "stock": 201192,
+  "grid": 201192,
+  "distinct_fcodes": 2875,
+  "extra_total": 23428,
+  "dup_pairs": 4007,
+  "member_rows": 56155,
+  "member_pairs": 50298
+ },
+ "by_horizon_status_reason_asof": [
+  {
+   "horizon_days": 30,
+   "status": "matured",
+   "reason_code": "(none)",
+   "extra": 3959,
+   "rows_with_mult": 2476
+  },
+  {
+   "horizon_days": 30,
+   "status": "not_ready",
+   "reason_code": "horizon_not_elapsed",
+   "extra": 1898,
+   "rows_with_mult": 1531
+  },
+  {
+   "horizon_days": 90,
+   "status": "not_ready",
+   "reason_code": "horizon_not_elapsed",
+   "extra": 5857,
+   "rows_with_mult": 4007
+  },
+  {
+   "horizon_days": 180,
+   "status": "not_ready",
+   "reason_code": "horizon_not_elapsed",
+   "extra": 5857,
+   "rows_with_mult": 4007
+  },
+  {
+   "horizon_days": 365,
+   "status": "not_ready",
+   "reason_code": "horizon_not_elapsed",
+   "extra": 5857,
+   "rows_with_mult": 4007
+  }
+ ],
+ "by_horizon_status_reason_now": [
+  {
+   "horizon_days": 30,
+   "status": "matured",
+   "reason_code": "(none)",
+   "extra": 4183,
+   "rows_with_mult": 2631
+  },
+  {
+   "horizon_days": 30,
+   "status": "not_ready",
+   "reason_code": "horizon_not_elapsed",
+   "extra": 1674,
+   "rows_with_mult": 1376
+  },
+  {
+   "horizon_days": 90,
+   "status": "not_ready",
+   "reason_code": "horizon_not_elapsed",
+   "extra": 5857,
+   "rows_with_mult": 4007
+  },
+  {
+   "horizon_days": 180,
+   "status": "not_ready",
+   "reason_code": "horizon_not_elapsed",
+   "extra": 5857,
+   "rows_with_mult": 4007
+  },
+  {
+   "horizon_days": 365,
+   "status": "not_ready",
+   "reason_code": "horizon_not_elapsed",
+   "extra": 5857,
+   "rows_with_mult": 4007
+  }
+ ],
+ "by_cohort": [
+  {
+   "cohort_id": "20261101T143258-screen-a4991b",
+   "extra": 2528,
+   "dup_rows": 1184,
+   "rows_total": 9268,
+   "matured_asof_rows": 2314,
+   "matured_extra": 632
+  },
+  {
+   "cohort_id": "20261101T163244-screen-ac9b26",
+   "extra": 2352,
+   "dup_rows": 1060,
+   "rows_total": 9264,
+   "matured_asof_rows": 2313,
+   "matured_extra": 588
+  },
+  {
+   "cohort_id": "20261105T073220-screen-0bb3f1",
+   "extra": 1480,
+   "dup_rows": 1048,
+   "rows_total": 8032,
+   "matured_asof_rows": 2008,
+   "matured_extra": 370
+  },
+  {
+   "cohort_id": "20261106T073215-screen-42f8d1",
+   "extra": 1460,
+   "dup_rows": 1056,
+   "rows_total": 8024,
+   "matured_asof_rows": 2006,
+   "matured_extra": 365
+  },
+  {
+   "cohort_id": "20261110T073216-screen-98a7b9",
+   "extra": 1460,
+   "dup_rows": 1012,
+   "rows_total": 8000,
+   "matured_asof_rows": 2000,
+   "matured_extra": 365
+  },
+  {
+   "cohort_id": "20261109T073322-screen-126d6a",
+   "extra": 1420,
+   "dup_rows": 996,
+   "rows_total": 8012,
+   "matured_asof_rows": 2003,
+   "matured_extra": 355
+  },
+  {
+   "cohort_id": "20261110T165813-screen-275c43",
+   "extra": 1172,
+   "dup_rows": 788,
+   "rows_total": 7916,
+   "matured_asof_rows": 1979,
+   "matured_extra": 293
+  },
+  {
+   "cohort_id": "20261104T073233-screen-e51c22",
+   "extra": 1152,
+   "dup_rows": 828,
+   "rows_total": 8252,
+   "matured_asof_rows": 2063,
+   "matured_extra": 288
+  },
+  {
+   "cohort_id": "20261110T173117-screen-915f20",
+   "extra": 972,
+   "dup_rows": 668,
+   "rows_total": 8340,
+   "matured_asof_rows": 2085,
+   "matured_extra": 243
+  },
+  {
+   "cohort_id": "20261111T073218-screen-e621be",
+   "extra": 972,
+   "dup_rows": 668,
+   "rows_total": 8272,
+   "matured_asof_rows": 2068,
+   "matured_extra": 243
+  },
+  {
+   "cohort_id": "20261113T073226-screen-65c22a",
+   "extra": 896,
+   "dup_rows": 620,
+   "rows_total": 8304,
+   "matured_asof_rows": 0,
+   "matured_extra": 0
+  },
+  {
+   "cohort_id": "20261112T073236-screen-34e360",
+   "extra": 868,
+   "dup_rows": 596,
+   "rows_total": 8256,
+   "matured_asof_rows": 2064,
+   "matured_extra": 217
+  },
+  {
+   "cohort_id": "20261120T110846-screen-d62ffd",
+   "extra": 736,
+   "dup_rows": 520,
+   "rows_total": 8476,
+   "matured_asof_rows": 0,
+   "matured_extra": 0
+  },
+  {
+   "cohort_id": "20261116T073231-screen-107e1d",
+   "extra": 720,
+   "dup_rows": 556,
+   "rows_total": 8260,
+   "matured_asof_rows": 0,
+   "matured_extra": 0
+  },
+  {
+   "cohort_id": "20261208T230542-screen-8d1097",
+   "extra": 672,
+   "dup_rows": 632,
+   "rows_total": 8584,
+   "matured_asof_rows": 0,
+   "matured_extra": 0
+  },
+  {
+   "cohort_id": "20261209T073753-screen-a6bbca",
+   "extra": 672,
+   "dup_rows": 632,
+   "rows_total": 8584,
+   "matured_asof_rows": 0,
+   "matured_extra": 0
+  },
+  {
+   "cohort_id": "20261204T213226-screen-238bb0",
+   "extra": 508,
+   "dup_rows": 428,
+   "rows_total": 8412,
+   "matured_asof_rows": 0,
+   "matured_extra": 0
+  },
+  {
+   "cohort_id": "20261208T132728-screen-4553f3",
+   "extra": 508,
+   "dup_rows": 424,
+   "rows_total": 8408,
+   "matured_asof_rows": 0,
+   "matured_extra": 0
+  },
+  {
+   "cohort_id": "20261210T231210-screen-c5bc91",
+   "extra": 488,
+   "dup_rows": 380,
+   "rows_total": 8420,
+   "matured_asof_rows": 0,
+   "matured_extra": 0
+  },
+  {
+   "cohort_id": "20261210T232537-screen-2704af",
+   "extra": 488,
+   "dup_rows": 380,
+   "rows_total": 8420,
+   "matured_asof_rows": 0,
+   "matured_extra": 0
+  },
+  {
+   "cohort_id": "20261211T073802-screen-2e8975",
+   "extra": 488,
+   "dup_rows": 380,
+   "rows_total": 8420,
+   "matured_asof_rows": 0,
+   "matured_extra": 0
+  },
+  {
+   "cohort_id": "20261204T154325-screen-e2d69c",
+   "extra": 472,
+   "dup_rows": 392,
+   "rows_total": 8428,
+   "matured_asof_rows": 0,
+   "matured_extra": 0
+  },
+  {
+   "cohort_id": "20261204T160920-screen-ad20f5",
+   "extra": 472,
+   "dup_rows": 392,
+   "rows_total": 8428,
+   "matured_asof_rows": 0,
+   "matured_extra": 0
+  },
+  {
+   "cohort_id": "20261210T171730-screen-b1afd9",
+   "extra": 472,
+   "dup_rows": 388,
+   "rows_total": 8412,
+   "matured_asof_rows": 0,
+   "matured_extra": 0
+  }
+ ],
+ "mult_dist_30d": [
+  {
+   "mult": 2,
+   "rows": 3333,
+   "extra": 3333
+  },
+  {
+   "mult": 3,
+   "rows": 424,
+   "extra": 848
+  },
+  {
+   "mult": 4,
+   "rows": 86,
+   "extra": 258
+  },
+  {
+   "mult": 5,
+   "rows": 45,
+   "extra": 180
+  },
+  {
+   "mult": 6,
+   "rows": 29,
+   "extra": 145
+  },
+  {
+   "mult": 7,
+   "rows": 25,
+   "extra": 150
+  },
+  {
+   "mult": 8,
+   "rows": 13,
+   "extra": 91
+  },
+  {
+   "mult": 9,
+   "rows": 4,
+   "extra": 32
+  },
+  {
+   "mult": 10,
+   "rows": 3,
+   "extra": 27
+  },
+  {
+   "mult": 11,
+   "rows": 8,
+   "extra": 80
+  },
+  {
+   "mult": 12,
+   "rows": 3,
+   "extra": 33
+  },
+  {
+   "mult": 13,
+   "rows": 8,
+   "extra": 96
+  },
+  {
+   "mult": 14,
+   "rows": 1,
+   "extra": 13
+  },
+  {
+   "mult": 15,
+   "rows": 4,
+   "extra": 56
+  },
+  {
+   "mult": 16,
+   "rows": 3,
+   "extra": 45
+  },
+  {
+   "mult": 19,
+   "rows": 2,
+   "extra": 36
+  },
+  {
+   "mult": 21,
+   "rows": 2,
+   "extra": 40
+  },
+  {
+   "mult": 23,
+   "rows": 6,
+   "extra": 132
+  },
+  {
+   "mult": 28,
+   "rows": 2,
+   "extra": 54
+  },
+  {
+   "mult": 29,
+   "rows": 2,
+   "extra": 56
+  },
+  {
+   "mult": 39,
+   "rows": 4,
+   "extra": 152
+  }
+ ],
+ "mult_dist_all": [
+  {
+   "mult": 2,
+   "rows": 13332,
+   "extra": 13332
+  },
+  {
+   "mult": 3,
+   "rows": 1696,
+   "extra": 3392
+  },
+  {
+   "mult": 4,
+   "rows": 344,
+   "extra": 1032
+  },
+  {
+   "mult": 5,
+   "rows": 180,
+   "extra": 720
+  },
+  {
+   "mult": 6,
+   "rows": 116,
+   "extra": 580
+  },
+  {
+   "mult": 7,
+   "rows": 100,
+   "extra": 600
+  },
+  {
+   "mult": 8,
+   "rows": 52,
+   "extra": 364
+  },
+  {
+   "mult": 9,
+   "rows": 16,
+   "extra": 128
+  },
+  {
+   "mult": 10,
+   "rows": 12,
+   "extra": 108
+  },
+  {
+   "mult": 11,
+   "rows": 32,
+   "extra": 320
+  },
+  {
+   "mult": 12,
+   "rows": 12,
+   "extra": 132
+  },
+  {
+   "mult": 13,
+   "rows": 32,
+   "extra": 384
+  },
+  {
+   "mult": 14,
+   "rows": 4,
+   "extra": 52
+  },
+  {
+   "mult": 15,
+   "rows": 16,
+   "extra": 224
+  },
+  {
+   "mult": 16,
+   "rows": 12,
+   "extra": 180
+  },
+  {
+   "mult": 19,
+   "rows": 8,
+   "extra": 144
+  },
+  {
+   "mult": 21,
+   "rows": 8,
+   "extra": 160
+  },
+  {
+   "mult": 23,
+   "rows": 24,
+   "extra": 528
+  },
+  {
+   "mult": 28,
+   "rows": 8,
+   "extra": 216
+  },
+  {
+   "mult": 29,
+   "rows": 8,
+   "extra": 224
+  },
+  {
+   "mult": 39,
+   "rows": 16,
+   "extra": 608
+  }
+ ],
+ "role_rows": [
+  {
+   "role": "control_risk",
+   "n": 5993,
+   "pairs": 4107
+  },
+  {
+   "role": "control_style",
+   "n": 50317,
+   "pairs": 50317
+  },
+  {
+   "role": "formal",
+   "n": 2090,
+   "pairs": 2090
+  }
+ ],
+ "role_extra_attrib": [
+  {
+   "role": "control_risk",
+   "member_rows": 5857,
+   "extra_attrib": 26381
+  },
+  {
+   "role": "control_style",
+   "member_rows": 4007,
+   "extra_attrib": 5857
+  }
+ ],
+ "dup_fcode_distinct": 868,
+ "dup_fcode_examples": [
+  {
+   "cohort_id": "20261101T143258-screen-a4991b",
+   "fcode": "003037",
+   "m": 39
+  },
+  {
+   "cohort_id": "20261101T143258-screen-a4991b",
+   "fcode": "710301",
+   "m": 39
+  },
+  {
+   "cohort_id": "20261101T163244-screen-ac9b26",
+   "fcode": "003037",
+   "m": 39
+  },
+  {
+   "cohort_id": "20261101T163244-screen-ac9b26",
+   "fcode": "710301",
+   "m": 39
+  },
+  {
+   "cohort_id": "20261101T143258-screen-a4991b",
+   "fcode": "017109",
+   "m": 29
+  },
+  {
+   "cohort_id": "20261101T143258-screen-a4991b",
+   "fcode": "519137",
+   "m": 29
+  },
+  {
+   "cohort_id": "20261101T163244-screen-ac9b26",
+   "fcode": "017109",
+   "m": 28
+  },
+  {
+   "cohort_id": "20261101T163244-screen-ac9b26",
+   "fcode": "519137",
+   "m": 28
+  }
+ ],
+ "share_class_dup": [
+  {
+   "cohort_id": "20261101T143258-screen-a4991b",
+   "family_id": "长城基金::长城稳健增利债券",
+   "nf": 5,
+   "fcodes": "008974,019775,020605,025477,200009"
+  },
+  {
+   "cohort_id": "20261101T163244-screen-ac9b26",
+   "family_id": "长城基金::长城稳健增利债券",
+   "nf": 5,
+   "fcodes": "008974,019775,020605,025477,200009"
+  },
+  {
+   "cohort_id": "20261101T143258-screen-a4991b",
+   "family_id": "长城基金::长城短债",
+   "nf": 4,
+   "fcodes": "007194,007195,019872,019873"
+  },
+  {
+   "cohort_id": "20261101T163244-screen-ac9b26",
+   "family_id": "长城基金::长城短债",
+   "nf": 4,
+   "fcodes": "007194,007195,019872,019873"
+  },
+  {
+   "cohort_id": "20261101T143258-screen-a4991b",
+   "family_id": "东方基金::东方臻裕债券",
+   "nf": 3,
+   "fcodes": "016318,016319,019097"
+  },
+  {
+   "cohort_id": "20261101T143258-screen-a4991b",
+   "family_id": "嘉合基金::嘉合磐稳纯债",
+   "nf": 3,
+   "fcodes": "006422,006423,020257"
+  },
+  {
+   "cohort_id": "20261101T143258-screen-a4991b",
+   "family_id": "西部利得基金::西部利得祥逸债券",
+   "nf": 3,
+   "fcodes": "012376,675091,675093"
+  },
+  {
+   "cohort_id": "20261101T163244-screen-ac9b26",
+   "family_id": "东方基金::东方臻裕债券",
+   "nf": 3,
+   "fcodes": "016318,016319,019097"
+  },
+  {
+   "cohort_id": "20261101T163244-screen-ac9b26",
+   "family_id": "西部利得基金::西部利得祥逸债券",
+   "nf": 3,
+   "fcodes": "012376,675091,675093"
+  },
+  {
+   "cohort_id": "20261101T143258-screen-a4991b",
+   "family_id": "东吴基金::东吴鼎泰纯债债券",
+   "nf": 2,
+   "fcodes": "006026,014570"
+  }
+ ],
+ "share_class_dup_totals": 94,
+ "extra_lifecycle": [
+  {
+   "st": "ACTIVE",
+   "extra": 23420,
+   "fcodes": 867
+  },
+  {
+   "st": "TERMINATED",
+   "extra": 8,
+   "fcodes": 1
+  }
+ ],
+ "extra_lifecycle_terminated": [
+  {
+   "fcode": "021761"
+  }
+ ],
+ "extra_buyable": [
+  {
+   "st": "confirmed_yes",
+   "extra": 20136
+  },
+  {
+   "st": "no_snapshot",
+   "extra": 3264
+  },
+  {
+   "st": "confirmed_no",
+   "extra": 28
+  }
+ ],
+ "extra_fund_status": [
+  {
+   "fs": "active",
+   "extra": 23428
+  }
+ ],
+ "obs_only": 0,
+ "diff_3959": {
+  "matured_30d_stock_asof": 22903,
+  "matured_30d_grid_asof": 26862,
+  "delta": 3959,
+  "extra_30d_matured_asof": 3959,
+  "extra_30d_notready_asof": 1898,
+  "extra_other_horizons": 17571,
+  "matured_now_by_cohort": [
+   {
+    "cohort_id": "20261101T143258-screen-a4991b",
+    "n": 2314,
+    "mn": "2026-12-10T22:38:19+08:00",
+    "mx": "2026-12-10T22:38:19+08:00"
+   },
+   {
+    "cohort_id": "20261101T163244-screen-ac9b26",
+    "n": 2313,
+    "mn": "2026-12-10T22:38:19+08:00",
+    "mx": "2026-12-10T22:38:19+08:00"
+   },
+   {
+    "cohort_id": "20261104T073233-screen-e51c22",
+    "n": 2063,
+    "mn": "2026-12-10T22:38:19+08:00",
+    "mx": "2026-12-10T22:38:20+08:00"
+   },
+   {
+    "cohort_id": "20261105T073220-screen-0bb3f1",
+    "n": 2008,
+    "mn": "2026-12-10T22:38:20+08:00",
+    "mx": "2026-12-10T22:38:20+08:00"
+   },
+   {
+    "cohort_id": "20261106T073215-screen-42f8d1",
+    "n": 2006,
+    "mn": "2026-12-10T22:38:20+08:00",
+    "mx": "2026-12-10T22:38:20+08:00"
+   },
+   {
+    "cohort_id": "20261109T073322-screen-126d6a",
+    "n": 2003,
+    "mn": "2026-12-10T22:38:20+08:00",
+    "mx": "2026-12-10T22:38:20+08:00"
+   },
+   {
+    "cohort_id": "20261110T073216-screen-98a7b9",
+    "n": 2000,
+    "mn": "2026-12-10T22:38:20+08:00",
+    "mx": "2026-12-10T22:38:20+08:00"
+   },
+   {
+    "cohort_id": "20261110T165813-screen-275c43",
+    "n": 1979,
+    "mn": "2026-12-10T22:38:20+08:00",
+    "mx": "2026-12-10T22:38:21+08:00"
+   },
+   {
+    "cohort_id": "20261110T173117-screen-915f20",
+    "n": 2085,
+    "mn": "2026-12-10T22:38:21+08:00",
+    "mx": "2026-12-10T22:38:21+08:00"
+   },
+   {
+    "cohort_id": "20261111T073218-screen-e621be",
+    "n": 2068,
+    "mn": "2026-12-10T22:38:21+08:00",
+    "mx": "2026-12-10T22:38:21+08:00"
+   },
+   {
+    "cohort_id": "20261112T073236-screen-34e360",
+    "n": 2064,
+    "mn": "2026-12-11T07:43:42+08:00",
+    "mx": "2026-12-11T22:00:28+08:00"
+   },
+   {
+    "cohort_id": "20261113T073226-screen-65c22a",
+    "n": 2076,
+    "mn": "2026-12-12T13:04:00+08:00",
+    "mx": "2026-12-12T13:04:00+08:00"
+   }
+  ],
+  "matured_by_date": [
+   {
+    "d": "2026-12-10",
+    "n": 20839
+   },
+   {
+    "d": "2026-12-11",
+    "n": 2064
+   },
+   {
+    "d": "2026-12-12",
+    "n": 2076
+   }
+  ],
+  "new_matured_after_cut": [
+   {
+    "cohort_id": "20261113T073226-screen-65c22a",
+    "n": 2076,
+    "mn": "2026-12-12T13:04:00+08:00",
+    "mx": "2026-12-12T13:04:00+08:00"
+   }
+  ],
+  "cohort_20261112": [
+   {
+    "status": "matured",
+    "n": 2064,
+    "mn": "2026-12-11T07:43:42+08:00",
+    "mx": "2026-12-11T22:00:28+08:00"
+   }
+  ],
+  "cohort_20261113": [
+   {
+    "status": "matured",
+    "n": 2076,
+    "mn": "2026-12-12T13:04:00+08:00",
+    "mx": "2026-12-12T13:04:00+08:00"
+   }
+  ],
+  "cohort_20261113_prev_reason": [
+   {
+    "rc": "horizon_not_elapsed",
+    "n": 2076
+   }
+  ]
+ }
+}

@@ -1,0 +1,959 @@
+{
+ "generated_at": "2026-12-12 22:49:16",
+ "db": "file:/app/var/db/fundana.db?mode=ro",
+ "forward_tables": [
+  "corporate_action_gap_revision",
+  "forward_cohort",
+  "forward_member",
+  "forward_observation",
+  "forward_observation_revision",
+  "fund_nav_revision"
+ ],
+ "all_table_count": 87,
+ "schema_version": "0066_corporate_action_gap.sql",
+ "tables": {
+  "corporate_action_gap_revision": {
+   "rows": 15,
+   "columns": [
+    {
+     "name": "gap_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "pk": 1,
+     "dflt": null
+    },
+    {
+     "name": "revision",
+     "type": "INTEGER",
+     "notnull": 1,
+     "pk": 2,
+     "dflt": null
+    },
+    {
+     "name": "status",
+     "type": "TEXT",
+     "notnull": 1,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "amount_unknown",
+     "type": "INTEGER",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "event_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "note",
+     "type": "TEXT",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "actor",
+     "type": "TEXT",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "created_at",
+     "type": "TEXT",
+     "notnull": 1,
+     "pk": 0,
+     "dflt": null
+    }
+   ],
+   "pk_cols": [
+    "gap_id",
+    "revision"
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_corporate_action_gap_revision_1",
+     "unique": 1,
+     "origin": "pk",
+     "cols": [
+      "gap_id",
+      "revision"
+     ]
+    }
+   ],
+   "time_cols": [
+    "created_at"
+   ],
+   "ddl": "CREATE TABLE corporate_action_gap_revision (\n  gap_id TEXT NOT NULL,\n  revision INTEGER NOT NULL,\n  status TEXT NOT NULL,\n  amount_unknown INTEGER,\n  event_id TEXT,\n  note TEXT,\n  actor TEXT,\n  created_at TEXT NOT NULL,\n  PRIMARY KEY (gap_id, revision)\n)"
+  },
+  "forward_cohort": {
+   "rows": 25,
+   "columns": [
+    {
+     "name": "cohort_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "pk": 1,
+     "dflt": null
+    },
+    {
+     "name": "run_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "publication_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "business_date",
+     "type": "TEXT",
+     "notnull": 1,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "source",
+     "type": "TEXT",
+     "notnull": 1,
+     "pk": 0,
+     "dflt": "'live'"
+    },
+    {
+     "name": "strategy_version",
+     "type": "TEXT",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "formula_contract",
+     "type": "TEXT",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "universe_count",
+     "type": "INTEGER",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "investable_count",
+     "type": "INTEGER",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "freeze_json",
+     "type": "TEXT",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "created_at",
+     "type": "TEXT",
+     "notnull": 1,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "is_revision",
+     "type": "INTEGER",
+     "notnull": 1,
+     "pk": 0,
+     "dflt": "0"
+    },
+    {
+     "name": "revision_of",
+     "type": "TEXT",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    }
+   ],
+   "pk_cols": [
+    "cohort_id"
+   ],
+   "indexes": [
+    {
+     "name": "idx_forward_cohort_business",
+     "unique": 0,
+     "origin": "c",
+     "cols": [
+      "business_date",
+      "is_revision"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_forward_cohort_1",
+     "unique": 1,
+     "origin": "pk",
+     "cols": [
+      "cohort_id"
+     ]
+    }
+   ],
+   "time_cols": [
+    "business_date",
+    "created_at"
+   ],
+   "ddl": "CREATE TABLE forward_cohort(\n  cohort_id TEXT PRIMARY KEY,\n  run_id TEXT NOT NULL,\n  publication_id TEXT,\n  business_date TEXT NOT NULL,\n  source TEXT NOT NULL DEFAULT 'live',   -- live|retro\n  strategy_version TEXT,\n  formula_contract TEXT,\n  universe_count INTEGER,\n  investable_count INTEGER,\n  freeze_json TEXT,\n  created_at TEXT NOT NULL\n, is_revision INTEGER NOT NULL DEFAULT 0, revision_of TEXT)"
+  },
+  "forward_member": {
+   "rows": 58400,
+   "columns": [
+    {
+     "name": "cohort_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "pk": 1,
+     "dflt": null
+    },
+    {
+     "name": "fcode",
+     "type": "TEXT",
+     "notnull": 1,
+     "pk": 2,
+     "dflt": null
+    },
+    {
+     "name": "role",
+     "type": "TEXT",
+     "notnull": 1,
+     "pk": 3,
+     "dflt": null
+    },
+    {
+     "name": "matched_to",
+     "type": "TEXT",
+     "notnull": 1,
+     "pk": 4,
+     "dflt": "''"
+    },
+    {
+     "name": "style_code",
+     "type": "TEXT",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "formal_score",
+     "type": "REAL",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    }
+   ],
+   "pk_cols": [
+    "cohort_id",
+    "fcode",
+    "role",
+    "matched_to"
+   ],
+   "indexes": [
+    {
+     "name": "idx_fmember_role",
+     "unique": 0,
+     "origin": "c",
+     "cols": [
+      "cohort_id",
+      "role"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_forward_member_1",
+     "unique": 1,
+     "origin": "pk",
+     "cols": [
+      "cohort_id",
+      "fcode",
+      "role",
+      "matched_to"
+     ]
+    }
+   ],
+   "time_cols": [],
+   "ddl": "CREATE TABLE forward_member(\n  cohort_id TEXT NOT NULL,\n  fcode TEXT NOT NULL,\n  role TEXT NOT NULL,            -- formal|control_style|control_risk\n  matched_to TEXT NOT NULL DEFAULT '',\n  style_code TEXT,\n  formal_score REAL,\n  PRIMARY KEY (cohort_id, fcode, role, matched_to)\n)"
+  },
+  "forward_observation": {
+   "rows": 209628,
+   "columns": [
+    {
+     "name": "cohort_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "pk": 1,
+     "dflt": null
+    },
+    {
+     "name": "fcode",
+     "type": "TEXT",
+     "notnull": 1,
+     "pk": 2,
+     "dflt": null
+    },
+    {
+     "name": "horizon_days",
+     "type": "INTEGER",
+     "notnull": 1,
+     "pk": 3,
+     "dflt": null
+    },
+    {
+     "name": "status",
+     "type": "TEXT",
+     "notnull": 1,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "start_date",
+     "type": "TEXT",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "end_date",
+     "type": "TEXT",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "n_obs",
+     "type": "INTEGER",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "max_gap_days",
+     "type": "INTEGER",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "start_lag_days",
+     "type": "INTEGER",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "total_return_pct",
+     "type": "REAL",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "annual_dec",
+     "type": "REAL",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "mdd_dec",
+     "type": "REAL",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "reason_code",
+     "type": "TEXT",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "computed_at",
+     "type": "TEXT",
+     "notnull": 1,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "revision_no",
+     "type": "INTEGER",
+     "notnull": 1,
+     "pk": 0,
+     "dflt": "0"
+    },
+    {
+     "name": "last_computed_at",
+     "type": "TEXT",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    }
+   ],
+   "pk_cols": [
+    "cohort_id",
+    "fcode",
+    "horizon_days"
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_forward_observation_1",
+     "unique": 1,
+     "origin": "pk",
+     "cols": [
+      "cohort_id",
+      "fcode",
+      "horizon_days"
+     ]
+    }
+   ],
+   "time_cols": [
+    "start_date",
+    "end_date",
+    "computed_at",
+    "last_computed_at"
+   ],
+   "ddl": "CREATE TABLE forward_observation(\n  cohort_id TEXT NOT NULL,\n  fcode TEXT NOT NULL,\n  horizon_days INTEGER NOT NULL,\n  status TEXT NOT NULL,          -- matured|not_ready|unverifiable\n  start_date TEXT,\n  end_date TEXT,\n  n_obs INTEGER,\n  max_gap_days INTEGER,\n  start_lag_days INTEGER,\n  total_return_pct REAL,\n  annual_dec REAL,\n  mdd_dec REAL,\n  reason_code TEXT,\n  computed_at TEXT NOT NULL, revision_no INTEGER NOT NULL DEFAULT 0, last_computed_at TEXT,\n  PRIMARY KEY (cohort_id, fcode, horizon_days)\n)"
+  },
+  "forward_observation_revision": {
+   "rows": 12234,
+   "columns": [
+    {
+     "name": "revision_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "pk": 1,
+     "dflt": null
+    },
+    {
+     "name": "observation_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "cohort_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "fcode",
+     "type": "TEXT",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "horizon_days",
+     "type": "INTEGER",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "revision_no",
+     "type": "INTEGER",
+     "notnull": 1,
+     "pk": 0,
+     "dflt": "0"
+    },
+    {
+     "name": "is_initial",
+     "type": "INTEGER",
+     "notnull": 1,
+     "pk": 0,
+     "dflt": "0"
+    },
+    {
+     "name": "prev_status",
+     "type": "TEXT",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "new_status",
+     "type": "TEXT",
+     "notnull": 1,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "prev_value",
+     "type": "TEXT",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "new_value",
+     "type": "TEXT",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "prev_return_pct",
+     "type": "REAL",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "new_return_pct",
+     "type": "REAL",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "inputs_version",
+     "type": "TEXT",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "computed_at",
+     "type": "TEXT",
+     "notnull": 1,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "reason",
+     "type": "TEXT",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "publication_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "same_day_revision_of",
+     "type": "TEXT",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    }
+   ],
+   "pk_cols": [
+    "revision_id"
+   ],
+   "indexes": [
+    {
+     "name": "idx_fwd_rev_same_day",
+     "unique": 0,
+     "origin": "c",
+     "cols": [
+      "observation_id",
+      "computed_at"
+     ]
+    },
+    {
+     "name": "idx_fwd_rev_inputs",
+     "unique": 0,
+     "origin": "c",
+     "cols": [
+      "inputs_version"
+     ]
+    },
+    {
+     "name": "idx_fwd_rev_cohort",
+     "unique": 0,
+     "origin": "c",
+     "cols": [
+      "cohort_id",
+      "computed_at"
+     ]
+    },
+    {
+     "name": "idx_fwd_rev_obs",
+     "unique": 0,
+     "origin": "c",
+     "cols": [
+      "observation_id",
+      "revision_no"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_forward_observation_revision_1",
+     "unique": 1,
+     "origin": "pk",
+     "cols": [
+      "revision_id"
+     ]
+    }
+   ],
+   "time_cols": [
+    "computed_at"
+   ],
+   "ddl": "CREATE TABLE forward_observation_revision(\n  revision_id          TEXT PRIMARY KEY,\n  observation_id       TEXT NOT NULL,       -- cohort_id|fcode|horizon_days（forward.observation_id）\n  cohort_id            TEXT,\n  fcode                TEXT,\n  horizon_days         INTEGER,\n  revision_no          INTEGER NOT NULL DEFAULT 0,\n  is_initial           INTEGER NOT NULL DEFAULT 0,  -- 1 = 该 observation 的首次落库（无前值）\n  prev_status          TEXT,                -- 首写为 NULL（不存在前状态）\n  new_status           TEXT NOT NULL,\n  prev_value           TEXT,                -- 观察载荷 JSON（状态 + 结果数值 + 依据字段）\n  new_value            TEXT,\n  prev_return_pct      REAL,                -- total_return_pct 单列出来，便于直接查数值变化\n  new_return_pct       REAL,\n  inputs_version       TEXT,                -- 这次计算用的是哪一版输入（publication_id / run_id）\n  computed_at          TEXT NOT NULL,       -- 这次计算发生的时刻（本地日期用于 same_day_revision_of）\n  reason               TEXT,                -- 触发原因：cohort_freeze / due_only_refresh / nav_backfill / status_flip\n  publication_id       TEXT,\n  same_day_revision_of TEXT                 -- 同一 observation 当天上一条 revision_id\n)"
+  },
+  "fund_nav_revision": {
+   "rows": 2808,
+   "columns": [
+    {
+     "name": "fcode",
+     "type": "TEXT",
+     "notnull": 1,
+     "pk": 1,
+     "dflt": null
+    },
+    {
+     "name": "nav_date",
+     "type": "TEXT",
+     "notnull": 1,
+     "pk": 2,
+     "dflt": null
+    },
+    {
+     "name": "detected_at",
+     "type": "TEXT",
+     "notnull": 1,
+     "pk": 3,
+     "dflt": null
+    },
+    {
+     "name": "old_unit",
+     "type": "REAL",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "new_unit",
+     "type": "REAL",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "old_growth",
+     "type": "REAL",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "new_growth",
+     "type": "REAL",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    },
+    {
+     "name": "source",
+     "type": "TEXT",
+     "notnull": 0,
+     "pk": 0,
+     "dflt": null
+    }
+   ],
+   "pk_cols": [
+    "fcode",
+    "nav_date",
+    "detected_at"
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_fund_nav_revision_1",
+     "unique": 1,
+     "origin": "pk",
+     "cols": [
+      "fcode",
+      "nav_date",
+      "detected_at"
+     ]
+    }
+   ],
+   "time_cols": [
+    "nav_date",
+    "detected_at"
+   ],
+   "ddl": "CREATE TABLE fund_nav_revision(\n  fcode       TEXT NOT NULL,\n  nav_date    TEXT NOT NULL,\n  detected_at TEXT NOT NULL,\n  old_unit    REAL,\n  new_unit    REAL,\n  old_growth  REAL,\n  new_growth  REAL,\n  source      TEXT,\n  PRIMARY KEY(fcode, nav_date, detected_at)\n)"
+  }
+ },
+ "absent_expected": {
+  "forward_summary": true,
+  "forward_observation": false,
+  "forward_member": false,
+  "forward_cohort": false,
+  "forward_observation_revision": false,
+  "forward_revision": true
+ },
+ "obs_status_by_horizon": [
+  {
+   "horizon_days": 30,
+   "status": "matured",
+   "n": 24979
+  },
+  {
+   "horizon_days": 30,
+   "status": "not_ready",
+   "n": 27428
+  },
+  {
+   "horizon_days": 90,
+   "status": "not_ready",
+   "n": 52407
+  },
+  {
+   "horizon_days": 180,
+   "status": "not_ready",
+   "n": 52407
+  },
+  {
+   "horizon_days": 365,
+   "status": "not_ready",
+   "n": 52407
+  }
+ ],
+ "obs_reason_by_horizon": [
+  {
+   "horizon_days": 30,
+   "reason_code": "(null)",
+   "status": "matured",
+   "n": 24979
+  },
+  {
+   "horizon_days": 30,
+   "reason_code": "horizon_not_elapsed",
+   "status": "not_ready",
+   "n": 25196
+  },
+  {
+   "horizon_days": 30,
+   "reason_code": "insufficient_points_12<17",
+   "status": "not_ready",
+   "n": 2
+  },
+  {
+   "horizon_days": 30,
+   "reason_code": "insufficient_points_7<17",
+   "status": "not_ready",
+   "n": 4
+  },
+  {
+   "horizon_days": 30,
+   "reason_code": "no_nav_after_cohort",
+   "status": "not_ready",
+   "n": 2226
+  },
+  {
+   "horizon_days": 90,
+   "reason_code": "horizon_not_elapsed",
+   "status": "not_ready",
+   "n": 50181
+  },
+  {
+   "horizon_days": 90,
+   "reason_code": "no_nav_after_cohort",
+   "status": "not_ready",
+   "n": 2226
+  },
+  {
+   "horizon_days": 180,
+   "reason_code": "horizon_not_elapsed",
+   "status": "not_ready",
+   "n": 50181
+  },
+  {
+   "horizon_days": 180,
+   "reason_code": "no_nav_after_cohort",
+   "status": "not_ready",
+   "n": 2226
+  },
+  {
+   "horizon_days": 365,
+   "reason_code": "horizon_not_elapsed",
+   "status": "not_ready",
+   "n": 50181
+  },
+  {
+   "horizon_days": 365,
+   "reason_code": "no_nav_after_cohort",
+   "status": "not_ready",
+   "n": 2226
+  }
+ ],
+ "obs_total": 209628,
+ "obs_distinct_pk": 209628,
+ "member_total": 58400,
+ "member_distinct_pairs": 52407,
+ "member_dup_pairs": 4107,
+ "member_dup_extra": 5993,
+ "member_roles": [
+  {
+   "role": "control_risk",
+   "n": 5993,
+   "pairs": 4107
+  },
+  {
+   "role": "control_style",
+   "n": 50317,
+   "pairs": 50317
+  },
+  {
+   "role": "formal",
+   "n": 2090,
+   "pairs": 2090
+  }
+ ],
+ "grid_join": 233600,
+ "revision_rows": 12234,
+ "cohorts": 25,
+ "cohort_list": [
+  {
+   "cohort_id": "20261101T143258-screen-a4991b",
+   "business_date": "2026-10-30",
+   "is_revision": 0
+  },
+  {
+   "cohort_id": "20261101T163244-screen-ac9b26",
+   "business_date": "2026-11-01",
+   "is_revision": 0
+  },
+  {
+   "cohort_id": "20261104T073233-screen-e51c22",
+   "business_date": "2026-11-03",
+   "is_revision": 0
+  },
+  {
+   "cohort_id": "20261105T073220-screen-0bb3f1",
+   "business_date": "2026-11-04",
+   "is_revision": 0
+  },
+  {
+   "cohort_id": "20261106T073215-screen-42f8d1",
+   "business_date": "2026-11-05",
+   "is_revision": 0
+  },
+  {
+   "cohort_id": "20261109T073322-screen-126d6a",
+   "business_date": "2026-11-06",
+   "is_revision": 0
+  },
+  {
+   "cohort_id": "20261110T073216-screen-98a7b9",
+   "business_date": "2026-11-09",
+   "is_revision": 0
+  },
+  {
+   "cohort_id": "20261110T165813-screen-275c43",
+   "business_date": "2026-11-09",
+   "is_revision": 0
+  },
+  {
+   "cohort_id": "20261110T173117-screen-915f20",
+   "business_date": "2026-11-09",
+   "is_revision": 0
+  },
+  {
+   "cohort_id": "20261111T073218-screen-e621be",
+   "business_date": "2026-11-10",
+   "is_revision": 0
+  },
+  {
+   "cohort_id": "20261112T073236-screen-34e360",
+   "business_date": "2026-11-11",
+   "is_revision": 0
+  },
+  {
+   "cohort_id": "20261113T073226-screen-65c22a",
+   "business_date": "2026-11-12",
+   "is_revision": 0
+  },
+  {
+   "cohort_id": "20261116T073231-screen-107e1d",
+   "business_date": "2026-11-13",
+   "is_revision": 0
+  },
+  {
+   "cohort_id": "20261120T110846-screen-d62ffd",
+   "business_date": "2026-11-19",
+   "is_revision": 0
+  },
+  {
+   "cohort_id": "20261204T154325-screen-e2d69c",
+   "business_date": "2026-12-03",
+   "is_revision": 0
+  },
+  {
+   "cohort_id": "20261204T160920-screen-ad20f5",
+   "business_date": "2026-12-03",
+   "is_revision": 0
+  },
+  {
+   "cohort_id": "20261204T213226-screen-238bb0",
+   "business_date": "2026-12-04",
+   "is_revision": 0
+  },
+  {
+   "cohort_id": "20261208T132728-screen-4553f3",
+   "business_date": "2026-12-07",
+   "is_revision": 0
+  },
+  {
+   "cohort_id": "20261208T230542-screen-8d1097",
+   "business_date": "2026-12-08",
+   "is_revision": 0
+  },
+  {
+   "cohort_id": "20261209T073753-screen-a6bbca",
+   "business_date": "2026-12-08",
+   "is_revision": 0
+  },
+  {
+   "cohort_id": "20261210T171730-screen-b1afd9",
+   "business_date": "2026-12-09",
+   "is_revision": 0
+  },
+  {
+   "cohort_id": "20261210T231210-screen-c5bc91",
+   "business_date": "2026-12-10",
+   "is_revision": 0
+  },
+  {
+   "cohort_id": "20261210T232537-screen-2704af",
+   "business_date": "2026-12-10",
+   "is_revision": 0
+  },
+  {
+   "cohort_id": "20261211T073802-screen-2e8975",
+   "business_date": "2026-12-10",
+   "is_revision": 0
+  },
+  {
+   "cohort_id": "20261212T130215-screen-5606b7",
+   "business_date": "2026-12-11",
+   "is_revision": 0
+  }
+ ]
+}

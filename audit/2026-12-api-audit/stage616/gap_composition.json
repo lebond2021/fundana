@@ -1,0 +1,43 @@
+{
+ "context": {
+  "context_id": "0b52fa3767a4f30ace88b1caea24aaae",
+  "business_date": "2026-12-11"
+ },
+ "business_date": "2026-12-11",
+ "included": 8718,
+ "missing": 370,
+ "by_expected": {
+  "grace": {
+   "n": 191,
+   "missing": 191
+  },
+  "yes": {
+   "n": 8459,
+   "missing": 111
+  },
+  "unknown": {
+   "n": 68,
+   "missing": 68
+  }
+ },
+ "detail": [
+  {
+   "expected": "grace",
+   "lifecycle": "grace",
+   "n": 191,
+   "missing": 191
+  },
+  {
+   "expected": "yes",
+   "lifecycle": "active",
+   "n": 8459,
+   "missing": 111
+  },
+  {
+   "expected": "unknown",
+   "lifecycle": "unknown_lifecycle",
+   "n": 68,
+   "missing": 68
+  }
+ ]
+}

@@ -1,0 +1,2826 @@
+{
+ "as_of": "2026-12-11",
+ "A_472007": {
+  "pre_rows": [
+   {
+    "bond_code": "09250432",
+    "bond_name": "25农发清发32",
+    "pct_nav": 11.89,
+    "bond_class": "rate"
+   },
+   {
+    "bond_code": "180205",
+    "bond_name": "18国开05",
+    "pct_nav": 11.55,
+    "bond_class": "rate"
+   },
+   {
+    "bond_code": "09260202",
+    "bond_name": "26国开清发02",
+    "pct_nav": 9.16,
+    "bond_class": "rate"
+   },
+   {
+    "bond_code": "240413",
+    "bond_name": "24农发13",
+    "pct_nav": 8.17,
+    "bond_class": "rate"
+   },
+   {
+    "bond_code": "09240203",
+    "bond_name": "24国开清发03",
+    "pct_nav": 8.15,
+    "bond_class": "rate"
+   },
+   {
+    "bond_code": "250202",
+    "bond_name": "25国开02",
+    "pct_nav": 7.67,
+    "bond_class": "rate"
+   },
+   {
+    "bond_code": "220407",
+    "bond_name": "22农发07",
+    "pct_nav": 7.3,
+    "bond_class": "rate"
+   },
+   {
+    "bond_code": "250215",
+    "bond_name": "25国开15",
+    "pct_nav": 7.1,
+    "bond_class": "rate"
+   },
+   {
+    "bond_code": "180310",
+    "bond_name": "18进出10",
+    "pct_nav": 6.99,
+    "bond_class": "other"
+   },
+   {
+    "bond_code": "092318001",
+    "bond_name": "23农发清发01",
+    "pct_nav": 5.48,
+    "bond_class": "rate"
+   }
+  ],
+  "prod_rows": [
+   {
+    "bond_code": "09250432",
+    "bond_name": "25农发清发32",
+    "pct_nav": 11.89,
+    "bond_class": "rate"
+   },
+   {
+    "bond_code": "092318001",
+    "bond_name": "23农发清发01",
+    "pct_nav": 9.71,
+    "bond_class": "rate"
+   },
+   {
+    "bond_code": "09260202",
+    "bond_name": "26国开清发02",
+    "pct_nav": 9.16,
+    "bond_class": "rate"
+   },
+   {
+    "bond_code": "180205",
+    "bond_name": "18国开05",
+    "pct_nav": 7.0,
+    "bond_class": "rate"
+   },
+   {
+    "bond_code": "180310",
+    "bond_name": "18进出10",
+    "pct_nav": 6.99,
+    "bond_class": "other"
+   }
+  ],
+  "pre_assess": {
+   "as_of": "2026-12-11",
+   "style_code": "bond_credit",
+   "holdings": {
+    "available": true,
+    "report_period": "2026Q3",
+    "n_holdings": 10,
+    "top10_pct": 83.46,
+    "top1_pct": 11.89,
+    "credit_issuer_top_pct": 6.99,
+    "credit_issuer_top3_pct": 6.99,
+    "convertible_pct": 0,
+    "rate_pct": 76.47,
+    "credit_pct": 6.99,
+    "bond_alloc_pct": 83.46
+   },
+   "stress": {
+    "available": true,
+    "n_nav": 1658,
+    "nav_first": "2019-12-27",
+    "nav_last": "2026-12-10",
+    "2022_q4": {
+     "pct": -0.17,
+     "start": "2022-11-01",
+     "end": "2022-12-31"
+    },
+    "2020_h1": {
+     "pct": 0.13,
+     "start": "2020-04-30",
+     "end": "2020-06-30"
+    },
+    "2016_q4": null,
+    "worst60_5y": {
+     "pct": -0.18,
+     "start": "2022-09-13",
+     "end": "2022-12-13"
+    },
+    "worst60_all": {
+     "pct": -0.18,
+     "start": "2022-09-13",
+     "end": "2022-12-13"
+    }
+   },
+   "alloc": {
+    "stock_pct": 0.0,
+    "bond_pct": 104.05,
+    "cash_pct": 0.03
+   },
+   "flags": [
+    {
+     "code": "top10",
+     "label": "前十大债券集中度",
+     "status": "watch",
+     "value": 83.46,
+     "threshold": "前十大≤90%",
+     "detail": ""
+    },
+    {
+     "code": "top1",
+     "label": "单一债券集中度",
+     "status": "ok",
+     "value": 11.89,
+     "threshold": "单一债券≤25%",
+     "detail": ""
+    },
+    {
+     "code": "credit_issuer",
+     "label": "信用债单一发行人",
+     "status": "ok",
+     "value": 6.99,
+     "threshold": "单一信用发行人≤35%（增强债）/≤25%（纯债）",
+     "detail": ""
+    },
+    {
+     "code": "credit_issuer_top3",
+     "label": "信用债前三大发行人",
+     "status": "ok",
+     "value": 6.99,
+     "threshold": "前三大信用发行人≤45%",
+     "detail": ""
+    },
+    {
+     "code": "convertible",
+     "label": "可转债暴露",
+     "status": "ok",
+     "value": 0,
+     "threshold": "可转债≤40%（增强债）/≤5%（纯债）",
+     "detail": ""
+    },
+    {
+     "code": "equity",
+     "label": "股票暴露",
+     "status": "ok",
+     "value": 0.0,
+     "threshold": "股票≤20%（增强债）/≤5%（纯债）",
+     "detail": ""
+    },
+    {
+     "code": "2022_q4",
+     "label": "2022Q4 债市压力",
+     "status": "ok",
+     "value": -0.17,
+     "threshold": "2022-11/12 累计收益≥-5%（增强债）/≥-3%（纯债）",
+     "detail": "窗口收益"
+    },
+    {
+     "code": "2020_h1",
+     "label": "2020H1 债市压力",
+     "status": "ok",
+     "value": 0.13,
+     "threshold": "2020-05/06 累计收益",
+     "detail": "窗口收益"
+    },
+    {
+     "code": "worst60_5y",
+     "label": "近5年最差60日",
+     "status": "ok",
+     "value": -0.18,
+     "threshold": "近5年最差60日≥-8%（增强债）/≥-4%（纯债）",
+     "detail": "窗口收益"
+    }
+   ],
+   "summary": {
+    "status": "watch",
+    "blocked": false,
+    "watch": true,
+    "unknown": false,
+    "blocked_flags": [],
+    "watch_flags": [
+     "top10"
+    ],
+    "unknown_flags": [],
+    "n_flags": 9
+   },
+   "note": "独立风险门只做集中度/压力体检；block 会写入 L8R，watch/unknown 只展示，不改变收益分。"
+  },
+  "prod_assess": {
+   "as_of": "2026-12-11",
+   "style_code": "bond_credit",
+   "holdings": {
+    "available": true,
+    "report_period": "2026Q3",
+    "n_holdings": 5,
+    "top10_pct": 44.75,
+    "top1_pct": 11.89,
+    "credit_issuer_top_pct": 6.99,
+    "credit_issuer_top3_pct": 6.99,
+    "convertible_pct": 0,
+    "rate_pct": 37.76,
+    "credit_pct": 6.99,
+    "bond_alloc_pct": 44.75
+   },
+   "stress": {
+    "available": true,
+    "n_nav": 1659,
+    "nav_first": "2019-12-27",
+    "nav_last": "2026-12-11",
+    "2022_q4": {
+     "pct": -0.17,
+     "start": "2022-11-01",
+     "end": "2022-12-31"
+    },
+    "2020_h1": {
+     "pct": 0.13,
+     "start": "2020-04-30",
+     "end": "2020-06-30"
+    },
+    "2016_q4": null,
+    "worst60_5y": {
+     "pct": -0.18,
+     "start": "2022-09-13",
+     "end": "2022-12-13"
+    },
+    "worst60_all": {
+     "pct": -0.18,
+     "start": "2022-09-13",
+     "end": "2022-12-13"
+    }
+   },
+   "alloc": {
+    "stock_pct": 0.0,
+    "bond_pct": 104.05,
+    "cash_pct": 0.03
+   },
+   "flags": [
+    {
+     "code": "top10",
+     "label": "前十大债券集中度",
+     "status": "ok",
+     "value": 44.75,
+     "threshold": "前十大≤90%",
+     "detail": ""
+    },
+    {
+     "code": "top1",
+     "label": "单一债券集中度",
+     "status": "ok",
+     "value": 11.89,
+     "threshold": "单一债券≤25%",
+     "detail": ""
+    },
+    {
+     "code": "credit_issuer",
+     "label": "信用债单一发行人",
+     "status": "ok",
+     "value": 6.99,
+     "threshold": "单一信用发行人≤35%（增强债）/≤25%（纯债）",
+     "detail": ""
+    },
+    {
+     "code": "credit_issuer_top3",
+     "label": "信用债前三大发行人",
+     "status": "ok",
+     "value": 6.99,
+     "threshold": "前三大信用发行人≤45%",
+     "detail": ""
+    },
+    {
+     "code": "convertible",
+     "label": "可转债暴露",
+     "status": "ok",
+     "value": 0,
+     "threshold": "可转债≤40%（增强债）/≤5%（纯债）",
+     "detail": ""
+    },
+    {
+     "code": "equity",
+     "label": "股票暴露",
+     "status": "ok",
+     "value": 0.0,
+     "threshold": "股票≤20%（增强债）/≤5%（纯债）",
+     "detail": ""
+    },
+    {
+     "code": "2022_q4",
+     "label": "2022Q4 债市压力",
+     "status": "ok",
+     "value": -0.17,
+     "threshold": "2022-11/12 累计收益≥-5%（增强债）/≥-3%（纯债）",
+     "detail": "窗口收益"
+    },
+    {
+     "code": "2020_h1",
+     "label": "2020H1 债市压力",
+     "status": "ok",
+     "value": 0.13,
+     "threshold": "2020-05/06 累计收益",
+     "detail": "窗口收益"
+    },
+    {
+     "code": "worst60_5y",
+     "label": "近5年最差60日",
+     "status": "ok",
+     "value": -0.18,
+     "threshold": "近5年最差60日≥-8%（增强债）/≥-4%（纯债）",
+     "detail": "窗口收益"
+    }
+   ],
+   "summary": {
+    "status": "ok",
+    "blocked": false,
+    "watch": false,
+    "unknown": false,
+    "blocked_flags": [],
+    "watch_flags": [],
+    "unknown_flags": [],
+    "n_flags": 9
+   },
+   "note": "独立风险门只做集中度/压力体检；block 会写入 L8R，watch/unknown 只展示，不改变收益分。"
+  },
+  "in_boards": [
+   {
+    "run_id": "20261212T225733-screen-d8fcf4",
+    "board": "bond_stable",
+    "rank": 1
+   }
+  ]
+ },
+ "B_collapse": {
+  "009309": {
+   "periods": [
+    {
+     "report_period": "2026Q3",
+     "n": 5,
+     "alloc": 90.95
+    },
+    {
+     "report_period": "2026Q2",
+     "n": 16,
+     "alloc": 55.1
+    }
+   ],
+   "assess_now": {
+    "as_of": "2026-12-11",
+    "style_code": "bond_primary_enhanced",
+    "holdings": {
+     "available": true,
+     "report_period": "2026Q3",
+     "n_holdings": 5,
+     "top10_pct": 90.95,
+     "top1_pct": 36.76,
+     "credit_issuer_top_pct": 7.11,
+     "credit_issuer_top3_pct": 7.11,
+     "convertible_pct": 0,
+     "rate_pct": 83.84,
+     "credit_pct": 7.11,
+     "bond_alloc_pct": 90.95
+    },
+    "stress": {
+     "available": true,
+     "n_nav": 1301,
+     "nav_first": "2021-05-25",
+     "nav_last": "2026-12-11",
+     "2022_q4": {
+      "pct": -0.57,
+      "start": "2022-11-01",
+      "end": "2022-12-31"
+     },
+     "2020_h1": null,
+     "2016_q4": null,
+     "worst60_5y": {
+      "pct": -1.41,
+      "start": "2026-04-22",
+      "end": "2026-07-21"
+     },
+     "worst60_all": {
+      "pct": -1.41,
+      "start": "2026-04-22",
+      "end": "2026-07-21"
+     }
+    },
+    "alloc": {
+     "stock_pct": 0.0,
+     "bond_pct": 90.96,
+     "cash_pct": 9.44
+    },
+    "flags": [
+     {
+      "code": "top10",
+      "label": "前十大债券集中度",
+      "status": "watch",
+      "value": 90.95,
+      "threshold": "前十大≤95%（增强债）",
+      "detail": ""
+     },
+     {
+      "code": "top1",
+      "label": "单一债券集中度",
+      "status": "block",
+      "value": 36.76,
+      "threshold": "单一债券≤35%（增强债）",
+      "detail": ""
+     },
+     {
+      "code": "credit_issuer",
+      "label": "信用债单一发行人",
+      "status": "ok",
+      "value": 7.11,
+      "threshold": "单一信用发行人≤35%（增强债）/≤25%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "convertible",
+      "label": "可转债暴露",
+      "status": "ok",
+      "value": 0,
+      "threshold": "可转债≤40%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "equity",
+      "label": "股票暴露",
+      "status": "ok",
+      "value": 0.0,
+      "threshold": "股票≤20%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "2022_q4",
+      "label": "2022Q4 债市压力",
+      "status": "ok",
+      "value": -0.57,
+      "threshold": "2022-11/12 累计收益≥-5%（增强债）/≥-3%（纯债）",
+      "detail": "窗口收益"
+     },
+     {
+      "code": "worst60_5y",
+      "label": "近5年最差60日",
+      "status": "ok",
+      "value": -1.41,
+      "threshold": "近5年最差60日≥-8%（增强债）/≥-4%（纯债）",
+      "detail": "窗口收益"
+     }
+    ],
+    "summary": {
+     "status": "block",
+     "blocked": true,
+     "watch": true,
+     "unknown": false,
+     "blocked_flags": [
+      "top1"
+     ],
+     "watch_flags": [
+      "top10"
+     ],
+     "unknown_flags": [],
+     "n_flags": 7
+    },
+    "note": "独立风险门只做集中度/压力体检；block 会写入 L8R，watch/unknown 只展示，不改变收益分。"
+   },
+   "assess_prev_period": {
+    "as_of": "2026-12-11",
+    "style_code": "bond_primary_enhanced",
+    "holdings": {
+     "available": true,
+     "report_period": "2026Q2",
+     "n_holdings": 16,
+     "top10_pct": 54.02,
+     "top1_pct": 10.76,
+     "credit_issuer_top_pct": 0.0,
+     "credit_issuer_top3_pct": 0.0,
+     "convertible_pct": 3.41,
+     "rate_pct": 51.69,
+     "credit_pct": 0,
+     "bond_alloc_pct": 55.1
+    },
+    "stress": {
+     "available": true,
+     "n_nav": 1301,
+     "nav_first": "2021-05-25",
+     "nav_last": "2026-12-11",
+     "2022_q4": {
+      "pct": -0.57,
+      "start": "2022-11-01",
+      "end": "2022-12-31"
+     },
+     "2020_h1": null,
+     "2016_q4": null,
+     "worst60_5y": {
+      "pct": -1.41,
+      "start": "2026-04-22",
+      "end": "2026-07-21"
+     },
+     "worst60_all": {
+      "pct": -1.41,
+      "start": "2026-04-22",
+      "end": "2026-07-21"
+     }
+    },
+    "alloc": {
+     "stock_pct": 0.0,
+     "bond_pct": 90.96,
+     "cash_pct": 9.44
+    },
+    "flags": [
+     {
+      "code": "top10",
+      "label": "前十大债券集中度",
+      "status": "ok",
+      "value": 54.02,
+      "threshold": "前十大≤95%（增强债）",
+      "detail": ""
+     },
+     {
+      "code": "top1",
+      "label": "单一债券集中度",
+      "status": "ok",
+      "value": 10.76,
+      "threshold": "单一债券≤35%（增强债）",
+      "detail": ""
+     },
+     {
+      "code": "credit_issuer",
+      "label": "信用债单一发行人",
+      "status": "ok",
+      "value": 0.0,
+      "threshold": "单一信用发行人≤35%（增强债）/≤25%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "convertible",
+      "label": "可转债暴露",
+      "status": "ok",
+      "value": 3.41,
+      "threshold": "可转债≤40%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "equity",
+      "label": "股票暴露",
+      "status": "ok",
+      "value": 0.0,
+      "threshold": "股票≤20%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "2022_q4",
+      "label": "2022Q4 债市压力",
+      "status": "ok",
+      "value": -0.57,
+      "threshold": "2022-11/12 累计收益≥-5%（增强债）/≥-3%（纯债）",
+      "detail": "窗口收益"
+     },
+     {
+      "code": "worst60_5y",
+      "label": "近5年最差60日",
+      "status": "ok",
+      "value": -1.41,
+      "threshold": "近5年最差60日≥-8%（增强债）/≥-4%（纯债）",
+      "detail": "窗口收益"
+     }
+    ],
+    "summary": {
+     "status": "ok",
+     "blocked": false,
+     "watch": false,
+     "unknown": false,
+     "blocked_flags": [],
+     "watch_flags": [],
+     "unknown_flags": [],
+     "n_flags": 7
+    },
+    "note": "独立风险门只做集中度/压力体检；block 会写入 L8R，watch/unknown 只展示，不改变收益分。"
+   },
+   "in_boards": []
+  },
+  "009310": {
+   "periods": [
+    {
+     "report_period": "2026Q3",
+     "n": 5,
+     "alloc": 90.95
+    },
+    {
+     "report_period": "2026Q2",
+     "n": 16,
+     "alloc": 55.1
+    }
+   ],
+   "assess_now": {
+    "as_of": "2026-12-11",
+    "style_code": "bond_primary_enhanced",
+    "holdings": {
+     "available": true,
+     "report_period": "2026Q3",
+     "n_holdings": 5,
+     "top10_pct": 90.95,
+     "top1_pct": 36.76,
+     "credit_issuer_top_pct": 7.11,
+     "credit_issuer_top3_pct": 7.11,
+     "convertible_pct": 0,
+     "rate_pct": 83.84,
+     "credit_pct": 7.11,
+     "bond_alloc_pct": 90.95
+    },
+    "stress": {
+     "available": true,
+     "n_nav": 1301,
+     "nav_first": "2021-05-25",
+     "nav_last": "2026-12-11",
+     "2022_q4": {
+      "pct": -0.62,
+      "start": "2022-11-01",
+      "end": "2022-12-31"
+     },
+     "2020_h1": null,
+     "2016_q4": null,
+     "worst60_5y": {
+      "pct": -1.48,
+      "start": "2026-04-22",
+      "end": "2026-07-21"
+     },
+     "worst60_all": {
+      "pct": -1.48,
+      "start": "2026-04-22",
+      "end": "2026-07-21"
+     }
+    },
+    "alloc": {
+     "stock_pct": 0.0,
+     "bond_pct": 90.96,
+     "cash_pct": 9.44
+    },
+    "flags": [
+     {
+      "code": "top10",
+      "label": "前十大债券集中度",
+      "status": "watch",
+      "value": 90.95,
+      "threshold": "前十大≤95%（增强债）",
+      "detail": ""
+     },
+     {
+      "code": "top1",
+      "label": "单一债券集中度",
+      "status": "block",
+      "value": 36.76,
+      "threshold": "单一债券≤35%（增强债）",
+      "detail": ""
+     },
+     {
+      "code": "credit_issuer",
+      "label": "信用债单一发行人",
+      "status": "ok",
+      "value": 7.11,
+      "threshold": "单一信用发行人≤35%（增强债）/≤25%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "convertible",
+      "label": "可转债暴露",
+      "status": "ok",
+      "value": 0,
+      "threshold": "可转债≤40%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "equity",
+      "label": "股票暴露",
+      "status": "ok",
+      "value": 0.0,
+      "threshold": "股票≤20%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "2022_q4",
+      "label": "2022Q4 债市压力",
+      "status": "ok",
+      "value": -0.62,
+      "threshold": "2022-11/12 累计收益≥-5%（增强债）/≥-3%（纯债）",
+      "detail": "窗口收益"
+     },
+     {
+      "code": "worst60_5y",
+      "label": "近5年最差60日",
+      "status": "ok",
+      "value": -1.48,
+      "threshold": "近5年最差60日≥-8%（增强债）/≥-4%（纯债）",
+      "detail": "窗口收益"
+     }
+    ],
+    "summary": {
+     "status": "block",
+     "blocked": true,
+     "watch": true,
+     "unknown": false,
+     "blocked_flags": [
+      "top1"
+     ],
+     "watch_flags": [
+      "top10"
+     ],
+     "unknown_flags": [],
+     "n_flags": 7
+    },
+    "note": "独立风险门只做集中度/压力体检；block 会写入 L8R，watch/unknown 只展示，不改变收益分。"
+   },
+   "assess_prev_period": {
+    "as_of": "2026-12-11",
+    "style_code": "bond_primary_enhanced",
+    "holdings": {
+     "available": true,
+     "report_period": "2026Q2",
+     "n_holdings": 16,
+     "top10_pct": 54.02,
+     "top1_pct": 10.76,
+     "credit_issuer_top_pct": 0.0,
+     "credit_issuer_top3_pct": 0.0,
+     "convertible_pct": 3.41,
+     "rate_pct": 51.69,
+     "credit_pct": 0,
+     "bond_alloc_pct": 55.1
+    },
+    "stress": {
+     "available": true,
+     "n_nav": 1301,
+     "nav_first": "2021-05-25",
+     "nav_last": "2026-12-11",
+     "2022_q4": {
+      "pct": -0.62,
+      "start": "2022-11-01",
+      "end": "2022-12-31"
+     },
+     "2020_h1": null,
+     "2016_q4": null,
+     "worst60_5y": {
+      "pct": -1.48,
+      "start": "2026-04-22",
+      "end": "2026-07-21"
+     },
+     "worst60_all": {
+      "pct": -1.48,
+      "start": "2026-04-22",
+      "end": "2026-07-21"
+     }
+    },
+    "alloc": {
+     "stock_pct": 0.0,
+     "bond_pct": 90.96,
+     "cash_pct": 9.44
+    },
+    "flags": [
+     {
+      "code": "top10",
+      "label": "前十大债券集中度",
+      "status": "ok",
+      "value": 54.02,
+      "threshold": "前十大≤95%（增强债）",
+      "detail": ""
+     },
+     {
+      "code": "top1",
+      "label": "单一债券集中度",
+      "status": "ok",
+      "value": 10.76,
+      "threshold": "单一债券≤35%（增强债）",
+      "detail": ""
+     },
+     {
+      "code": "credit_issuer",
+      "label": "信用债单一发行人",
+      "status": "ok",
+      "value": 0.0,
+      "threshold": "单一信用发行人≤35%（增强债）/≤25%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "convertible",
+      "label": "可转债暴露",
+      "status": "ok",
+      "value": 3.41,
+      "threshold": "可转债≤40%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "equity",
+      "label": "股票暴露",
+      "status": "ok",
+      "value": 0.0,
+      "threshold": "股票≤20%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "2022_q4",
+      "label": "2022Q4 债市压力",
+      "status": "ok",
+      "value": -0.62,
+      "threshold": "2022-11/12 累计收益≥-5%（增强债）/≥-3%（纯债）",
+      "detail": "窗口收益"
+     },
+     {
+      "code": "worst60_5y",
+      "label": "近5年最差60日",
+      "status": "ok",
+      "value": -1.48,
+      "threshold": "近5年最差60日≥-8%（增强债）/≥-4%（纯债）",
+      "detail": "窗口收益"
+     }
+    ],
+    "summary": {
+     "status": "ok",
+     "blocked": false,
+     "watch": false,
+     "unknown": false,
+     "blocked_flags": [],
+     "watch_flags": [],
+     "unknown_flags": [],
+     "n_flags": 7
+    },
+    "note": "独立风险门只做集中度/压力体检；block 会写入 L8R，watch/unknown 只展示，不改变收益分。"
+   },
+   "in_boards": []
+  },
+  "013257": {
+   "periods": [
+    {
+     "report_period": "2026Q3",
+     "n": 5,
+     "alloc": 17.37
+    },
+    {
+     "report_period": "2026Q2",
+     "n": 14,
+     "alloc": 44.24
+    }
+   ],
+   "assess_now": {
+    "as_of": "2026-12-11",
+    "style_code": "bond_credit",
+    "holdings": {
+     "available": true,
+     "report_period": "2026Q3",
+     "n_holdings": 5,
+     "top10_pct": 17.37,
+     "top1_pct": 3.58,
+     "credit_issuer_top_pct": 3.47,
+     "credit_issuer_top3_pct": 10.36,
+     "convertible_pct": 0,
+     "rate_pct": 3.58,
+     "credit_pct": 13.79,
+     "bond_alloc_pct": 17.37
+    },
+    "stress": {
+     "available": true,
+     "n_nav": 1140,
+     "nav_first": "2022-01-27",
+     "nav_last": "2026-12-11",
+     "2022_q4": {
+      "pct": 0.61,
+      "start": "2022-11-01",
+      "end": "2022-12-31"
+     },
+     "2020_h1": null,
+     "2016_q4": null,
+     "worst60_5y": {
+      "pct": -3.55,
+      "start": "2022-07-29",
+      "end": "2022-10-31"
+     },
+     "worst60_all": {
+      "pct": -3.55,
+      "start": "2022-07-29",
+      "end": "2022-10-31"
+     }
+    },
+    "alloc": {
+     "stock_pct": 4.19,
+     "bond_pct": 105.63,
+     "cash_pct": 0.37
+    },
+    "flags": [
+     {
+      "code": "top10",
+      "label": "前十大债券集中度",
+      "status": "ok",
+      "value": 17.37,
+      "threshold": "前十大≤90%",
+      "detail": ""
+     },
+     {
+      "code": "top1",
+      "label": "单一债券集中度",
+      "status": "ok",
+      "value": 3.58,
+      "threshold": "单一债券≤25%",
+      "detail": ""
+     },
+     {
+      "code": "credit_issuer",
+      "label": "信用债单一发行人",
+      "status": "ok",
+      "value": 3.47,
+      "threshold": "单一信用发行人≤35%（增强债）/≤25%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "credit_issuer_top3",
+      "label": "信用债前三大发行人",
+      "status": "ok",
+      "value": 10.36,
+      "threshold": "前三大信用发行人≤45%",
+      "detail": ""
+     },
+     {
+      "code": "convertible",
+      "label": "可转债暴露",
+      "status": "ok",
+      "value": 0,
+      "threshold": "可转债≤40%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "equity",
+      "label": "股票暴露",
+      "status": "watch",
+      "value": 4.19,
+      "threshold": "股票≤20%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "2022_q4",
+      "label": "2022Q4 债市压力",
+      "status": "ok",
+      "value": 0.61,
+      "threshold": "2022-11/12 累计收益≥-5%（增强债）/≥-3%（纯债）",
+      "detail": "窗口收益"
+     },
+     {
+      "code": "worst60_5y",
+      "label": "近5年最差60日",
+      "status": "watch",
+      "value": -3.55,
+      "threshold": "近5年最差60日≥-8%（增强债）/≥-4%（纯债）",
+      "detail": "窗口收益"
+     }
+    ],
+    "summary": {
+     "status": "watch",
+     "blocked": false,
+     "watch": true,
+     "unknown": false,
+     "blocked_flags": [],
+     "watch_flags": [
+      "equity",
+      "worst60_5y"
+     ],
+     "unknown_flags": [],
+     "n_flags": 8
+    },
+    "note": "独立风险门只做集中度/压力体检；block 会写入 L8R，watch/unknown 只展示，不改变收益分。"
+   },
+   "assess_prev_period": {
+    "as_of": "2026-12-11",
+    "style_code": "bond_credit",
+    "holdings": {
+     "available": true,
+     "report_period": "2026Q2",
+     "n_holdings": 14,
+     "top10_pct": 43.84,
+     "top1_pct": 8.7,
+     "credit_issuer_top_pct": 8.7,
+     "credit_issuer_top3_pct": 25.97,
+     "convertible_pct": 0.97,
+     "rate_pct": 8.7,
+     "credit_pct": 34.57,
+     "bond_alloc_pct": 44.24
+    },
+    "stress": {
+     "available": true,
+     "n_nav": 1140,
+     "nav_first": "2022-01-27",
+     "nav_last": "2026-12-11",
+     "2022_q4": {
+      "pct": 0.61,
+      "start": "2022-11-01",
+      "end": "2022-12-31"
+     },
+     "2020_h1": null,
+     "2016_q4": null,
+     "worst60_5y": {
+      "pct": -3.55,
+      "start": "2022-07-29",
+      "end": "2022-10-31"
+     },
+     "worst60_all": {
+      "pct": -3.55,
+      "start": "2022-07-29",
+      "end": "2022-10-31"
+     }
+    },
+    "alloc": {
+     "stock_pct": 4.19,
+     "bond_pct": 105.63,
+     "cash_pct": 0.37
+    },
+    "flags": [
+     {
+      "code": "top10",
+      "label": "前十大债券集中度",
+      "status": "ok",
+      "value": 43.84,
+      "threshold": "前十大≤90%",
+      "detail": ""
+     },
+     {
+      "code": "top1",
+      "label": "单一债券集中度",
+      "status": "ok",
+      "value": 8.7,
+      "threshold": "单一债券≤25%",
+      "detail": ""
+     },
+     {
+      "code": "credit_issuer",
+      "label": "信用债单一发行人",
+      "status": "ok",
+      "value": 8.7,
+      "threshold": "单一信用发行人≤35%（增强债）/≤25%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "credit_issuer_top3",
+      "label": "信用债前三大发行人",
+      "status": "ok",
+      "value": 25.97,
+      "threshold": "前三大信用发行人≤45%",
+      "detail": ""
+     },
+     {
+      "code": "convertible",
+      "label": "可转债暴露",
+      "status": "ok",
+      "value": 0.97,
+      "threshold": "可转债≤40%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "equity",
+      "label": "股票暴露",
+      "status": "watch",
+      "value": 4.19,
+      "threshold": "股票≤20%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "2022_q4",
+      "label": "2022Q4 债市压力",
+      "status": "ok",
+      "value": 0.61,
+      "threshold": "2022-11/12 累计收益≥-5%（增强债）/≥-3%（纯债）",
+      "detail": "窗口收益"
+     },
+     {
+      "code": "worst60_5y",
+      "label": "近5年最差60日",
+      "status": "watch",
+      "value": -3.55,
+      "threshold": "近5年最差60日≥-8%（增强债）/≥-4%（纯债）",
+      "detail": "窗口收益"
+     }
+    ],
+    "summary": {
+     "status": "watch",
+     "blocked": false,
+     "watch": true,
+     "unknown": false,
+     "blocked_flags": [],
+     "watch_flags": [
+      "equity",
+      "worst60_5y"
+     ],
+     "unknown_flags": [],
+     "n_flags": 8
+    },
+    "note": "独立风险门只做集中度/压力体检；block 会写入 L8R，watch/unknown 只展示，不改变收益分。"
+   },
+   "in_boards": []
+  },
+  "013258": {
+   "periods": [
+    {
+     "report_period": "2026Q3",
+     "n": 5,
+     "alloc": 17.37
+    },
+    {
+     "report_period": "2026Q2",
+     "n": 14,
+     "alloc": 44.24
+    }
+   ],
+   "assess_now": {
+    "as_of": "2026-12-11",
+    "style_code": "bond_credit",
+    "holdings": {
+     "available": true,
+     "report_period": "2026Q3",
+     "n_holdings": 5,
+     "top10_pct": 17.37,
+     "top1_pct": 3.58,
+     "credit_issuer_top_pct": 3.47,
+     "credit_issuer_top3_pct": 10.36,
+     "convertible_pct": 0,
+     "rate_pct": 3.58,
+     "credit_pct": 13.79,
+     "bond_alloc_pct": 17.37
+    },
+    "stress": {
+     "available": true,
+     "n_nav": 1140,
+     "nav_first": "2022-01-27",
+     "nav_last": "2026-12-11",
+     "2022_q4": {
+      "pct": 0.54,
+      "start": "2022-11-01",
+      "end": "2022-12-31"
+     },
+     "2020_h1": null,
+     "2016_q4": null,
+     "worst60_5y": {
+      "pct": -3.65,
+      "start": "2022-07-29",
+      "end": "2022-10-31"
+     },
+     "worst60_all": {
+      "pct": -3.65,
+      "start": "2022-07-29",
+      "end": "2022-10-31"
+     }
+    },
+    "alloc": {
+     "stock_pct": 4.19,
+     "bond_pct": 105.63,
+     "cash_pct": 0.37
+    },
+    "flags": [
+     {
+      "code": "top10",
+      "label": "前十大债券集中度",
+      "status": "ok",
+      "value": 17.37,
+      "threshold": "前十大≤90%",
+      "detail": ""
+     },
+     {
+      "code": "top1",
+      "label": "单一债券集中度",
+      "status": "ok",
+      "value": 3.58,
+      "threshold": "单一债券≤25%",
+      "detail": ""
+     },
+     {
+      "code": "credit_issuer",
+      "label": "信用债单一发行人",
+      "status": "ok",
+      "value": 3.47,
+      "threshold": "单一信用发行人≤35%（增强债）/≤25%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "credit_issuer_top3",
+      "label": "信用债前三大发行人",
+      "status": "ok",
+      "value": 10.36,
+      "threshold": "前三大信用发行人≤45%",
+      "detail": ""
+     },
+     {
+      "code": "convertible",
+      "label": "可转债暴露",
+      "status": "ok",
+      "value": 0,
+      "threshold": "可转债≤40%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "equity",
+      "label": "股票暴露",
+      "status": "watch",
+      "value": 4.19,
+      "threshold": "股票≤20%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "2022_q4",
+      "label": "2022Q4 债市压力",
+      "status": "ok",
+      "value": 0.54,
+      "threshold": "2022-11/12 累计收益≥-5%（增强债）/≥-3%（纯债）",
+      "detail": "窗口收益"
+     },
+     {
+      "code": "worst60_5y",
+      "label": "近5年最差60日",
+      "status": "watch",
+      "value": -3.65,
+      "threshold": "近5年最差60日≥-8%（增强债）/≥-4%（纯债）",
+      "detail": "窗口收益"
+     }
+    ],
+    "summary": {
+     "status": "watch",
+     "blocked": false,
+     "watch": true,
+     "unknown": false,
+     "blocked_flags": [],
+     "watch_flags": [
+      "equity",
+      "worst60_5y"
+     ],
+     "unknown_flags": [],
+     "n_flags": 8
+    },
+    "note": "独立风险门只做集中度/压力体检；block 会写入 L8R，watch/unknown 只展示，不改变收益分。"
+   },
+   "assess_prev_period": {
+    "as_of": "2026-12-11",
+    "style_code": "bond_credit",
+    "holdings": {
+     "available": true,
+     "report_period": "2026Q2",
+     "n_holdings": 14,
+     "top10_pct": 43.84,
+     "top1_pct": 8.7,
+     "credit_issuer_top_pct": 8.7,
+     "credit_issuer_top3_pct": 25.97,
+     "convertible_pct": 0.97,
+     "rate_pct": 8.7,
+     "credit_pct": 34.57,
+     "bond_alloc_pct": 44.24
+    },
+    "stress": {
+     "available": true,
+     "n_nav": 1140,
+     "nav_first": "2022-01-27",
+     "nav_last": "2026-12-11",
+     "2022_q4": {
+      "pct": 0.54,
+      "start": "2022-11-01",
+      "end": "2022-12-31"
+     },
+     "2020_h1": null,
+     "2016_q4": null,
+     "worst60_5y": {
+      "pct": -3.65,
+      "start": "2022-07-29",
+      "end": "2022-10-31"
+     },
+     "worst60_all": {
+      "pct": -3.65,
+      "start": "2022-07-29",
+      "end": "2022-10-31"
+     }
+    },
+    "alloc": {
+     "stock_pct": 4.19,
+     "bond_pct": 105.63,
+     "cash_pct": 0.37
+    },
+    "flags": [
+     {
+      "code": "top10",
+      "label": "前十大债券集中度",
+      "status": "ok",
+      "value": 43.84,
+      "threshold": "前十大≤90%",
+      "detail": ""
+     },
+     {
+      "code": "top1",
+      "label": "单一债券集中度",
+      "status": "ok",
+      "value": 8.7,
+      "threshold": "单一债券≤25%",
+      "detail": ""
+     },
+     {
+      "code": "credit_issuer",
+      "label": "信用债单一发行人",
+      "status": "ok",
+      "value": 8.7,
+      "threshold": "单一信用发行人≤35%（增强债）/≤25%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "credit_issuer_top3",
+      "label": "信用债前三大发行人",
+      "status": "ok",
+      "value": 25.97,
+      "threshold": "前三大信用发行人≤45%",
+      "detail": ""
+     },
+     {
+      "code": "convertible",
+      "label": "可转债暴露",
+      "status": "ok",
+      "value": 0.97,
+      "threshold": "可转债≤40%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "equity",
+      "label": "股票暴露",
+      "status": "watch",
+      "value": 4.19,
+      "threshold": "股票≤20%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "2022_q4",
+      "label": "2022Q4 债市压力",
+      "status": "ok",
+      "value": 0.54,
+      "threshold": "2022-11/12 累计收益≥-5%（增强债）/≥-3%（纯债）",
+      "detail": "窗口收益"
+     },
+     {
+      "code": "worst60_5y",
+      "label": "近5年最差60日",
+      "status": "watch",
+      "value": -3.65,
+      "threshold": "近5年最差60日≥-8%（增强债）/≥-4%（纯债）",
+      "detail": "窗口收益"
+     }
+    ],
+    "summary": {
+     "status": "watch",
+     "blocked": false,
+     "watch": true,
+     "unknown": false,
+     "blocked_flags": [],
+     "watch_flags": [
+      "equity",
+      "worst60_5y"
+     ],
+     "unknown_flags": [],
+     "n_flags": 8
+    },
+    "note": "独立风险门只做集中度/压力体检；block 会写入 L8R，watch/unknown 只展示，不改变收益分。"
+   },
+   "in_boards": []
+  },
+  "019715": {
+   "periods": [
+    {
+     "report_period": "2026Q3",
+     "n": 5,
+     "alloc": 87.62
+    },
+    {
+     "report_period": "2026Q2",
+     "n": 47,
+     "alloc": 64.83
+    }
+   ],
+   "assess_now": {
+    "as_of": "2026-12-11",
+    "style_code": "bond_primary_enhanced",
+    "holdings": {
+     "available": true,
+     "report_period": "2026Q3",
+     "n_holdings": 5,
+     "top10_pct": 87.62,
+     "top1_pct": 40.14,
+     "credit_issuer_top_pct": 6.8,
+     "credit_issuer_top3_pct": 6.8,
+     "convertible_pct": 0,
+     "rate_pct": 80.82,
+     "credit_pct": 6.8,
+     "bond_alloc_pct": 87.62
+    },
+    "stress": {
+     "available": true,
+     "n_nav": 545,
+     "nav_first": "2024-04-29",
+     "nav_last": "2026-12-11",
+     "2022_q4": null,
+     "2020_h1": null,
+     "2016_q4": null,
+     "worst60_5y": {
+      "pct": -0.13,
+      "start": "2025-08-26",
+      "end": "2025-11-26"
+     },
+     "worst60_all": {
+      "pct": -0.13,
+      "start": "2025-08-26",
+      "end": "2025-11-26"
+     }
+    },
+    "alloc": {
+     "stock_pct": 0.0,
+     "bond_pct": 101.11,
+     "cash_pct": 0.49
+    },
+    "flags": [
+     {
+      "code": "top10",
+      "label": "前十大债券集中度",
+      "status": "watch",
+      "value": 87.62,
+      "threshold": "前十大≤95%（增强债）",
+      "detail": ""
+     },
+     {
+      "code": "top1",
+      "label": "单一债券集中度",
+      "status": "block",
+      "value": 40.14,
+      "threshold": "单一债券≤35%（增强债）",
+      "detail": ""
+     },
+     {
+      "code": "credit_issuer",
+      "label": "信用债单一发行人",
+      "status": "ok",
+      "value": 6.8,
+      "threshold": "单一信用发行人≤35%（增强债）/≤25%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "convertible",
+      "label": "可转债暴露",
+      "status": "ok",
+      "value": 0,
+      "threshold": "可转债≤40%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "equity",
+      "label": "股票暴露",
+      "status": "ok",
+      "value": 0.0,
+      "threshold": "股票≤20%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "worst60_5y",
+      "label": "近5年最差60日",
+      "status": "ok",
+      "value": -0.13,
+      "threshold": "近5年最差60日≥-8%（增强债）/≥-4%（纯债）",
+      "detail": "窗口收益"
+     }
+    ],
+    "summary": {
+     "status": "block",
+     "blocked": true,
+     "watch": true,
+     "unknown": false,
+     "blocked_flags": [
+      "top1"
+     ],
+     "watch_flags": [
+      "top10"
+     ],
+     "unknown_flags": [],
+     "n_flags": 6
+    },
+    "note": "独立风险门只做集中度/压力体检；block 会写入 L8R，watch/unknown 只展示，不改变收益分。"
+   },
+   "assess_prev_period": {
+    "as_of": "2026-12-11",
+    "style_code": "bond_primary_enhanced",
+    "holdings": {
+     "available": true,
+     "report_period": "2026Q2",
+     "n_holdings": 47,
+     "top10_pct": 62.72,
+     "top1_pct": 13.8,
+     "credit_issuer_top_pct": 0.0,
+     "credit_issuer_top3_pct": 0.0,
+     "convertible_pct": 3.16,
+     "rate_pct": 61.67,
+     "credit_pct": 0,
+     "bond_alloc_pct": 64.83
+    },
+    "stress": {
+     "available": true,
+     "n_nav": 545,
+     "nav_first": "2024-04-29",
+     "nav_last": "2026-12-11",
+     "2022_q4": null,
+     "2020_h1": null,
+     "2016_q4": null,
+     "worst60_5y": {
+      "pct": -0.13,
+      "start": "2025-08-26",
+      "end": "2025-11-26"
+     },
+     "worst60_all": {
+      "pct": -0.13,
+      "start": "2025-08-26",
+      "end": "2025-11-26"
+     }
+    },
+    "alloc": {
+     "stock_pct": 0.0,
+     "bond_pct": 101.11,
+     "cash_pct": 0.49
+    },
+    "flags": [
+     {
+      "code": "top10",
+      "label": "前十大债券集中度",
+      "status": "ok",
+      "value": 62.72,
+      "threshold": "前十大≤95%（增强债）",
+      "detail": ""
+     },
+     {
+      "code": "top1",
+      "label": "单一债券集中度",
+      "status": "ok",
+      "value": 13.8,
+      "threshold": "单一债券≤35%（增强债）",
+      "detail": ""
+     },
+     {
+      "code": "credit_issuer",
+      "label": "信用债单一发行人",
+      "status": "ok",
+      "value": 0.0,
+      "threshold": "单一信用发行人≤35%（增强债）/≤25%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "convertible",
+      "label": "可转债暴露",
+      "status": "ok",
+      "value": 3.16,
+      "threshold": "可转债≤40%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "equity",
+      "label": "股票暴露",
+      "status": "ok",
+      "value": 0.0,
+      "threshold": "股票≤20%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "worst60_5y",
+      "label": "近5年最差60日",
+      "status": "ok",
+      "value": -0.13,
+      "threshold": "近5年最差60日≥-8%（增强债）/≥-4%（纯债）",
+      "detail": "窗口收益"
+     }
+    ],
+    "summary": {
+     "status": "ok",
+     "blocked": false,
+     "watch": false,
+     "unknown": false,
+     "blocked_flags": [],
+     "watch_flags": [],
+     "unknown_flags": [],
+     "n_flags": 6
+    },
+    "note": "独立风险门只做集中度/压力体检；block 会写入 L8R，watch/unknown 只展示，不改变收益分。"
+   },
+   "in_boards": []
+  },
+  "019716": {
+   "periods": [
+    {
+     "report_period": "2026Q3",
+     "n": 5,
+     "alloc": 87.62
+    },
+    {
+     "report_period": "2026Q2",
+     "n": 47,
+     "alloc": 64.83
+    }
+   ],
+   "assess_now": {
+    "as_of": "2026-12-11",
+    "style_code": "bond_primary_enhanced",
+    "holdings": {
+     "available": true,
+     "report_period": "2026Q3",
+     "n_holdings": 5,
+     "top10_pct": 87.62,
+     "top1_pct": 40.14,
+     "credit_issuer_top_pct": 6.8,
+     "credit_issuer_top3_pct": 6.8,
+     "convertible_pct": 0,
+     "rate_pct": 80.82,
+     "credit_pct": 6.8,
+     "bond_alloc_pct": 87.62
+    },
+    "stress": {
+     "available": true,
+     "n_nav": 545,
+     "nav_first": "2024-04-29",
+     "nav_last": "2026-12-11",
+     "2022_q4": null,
+     "2020_h1": null,
+     "2016_q4": null,
+     "worst60_5y": {
+      "pct": -0.18,
+      "start": "2025-08-26",
+      "end": "2025-11-26"
+     },
+     "worst60_all": {
+      "pct": -0.18,
+      "start": "2025-08-26",
+      "end": "2025-11-26"
+     }
+    },
+    "alloc": {
+     "stock_pct": 0.0,
+     "bond_pct": 101.11,
+     "cash_pct": 0.49
+    },
+    "flags": [
+     {
+      "code": "top10",
+      "label": "前十大债券集中度",
+      "status": "watch",
+      "value": 87.62,
+      "threshold": "前十大≤95%（增强债）",
+      "detail": ""
+     },
+     {
+      "code": "top1",
+      "label": "单一债券集中度",
+      "status": "block",
+      "value": 40.14,
+      "threshold": "单一债券≤35%（增强债）",
+      "detail": ""
+     },
+     {
+      "code": "credit_issuer",
+      "label": "信用债单一发行人",
+      "status": "ok",
+      "value": 6.8,
+      "threshold": "单一信用发行人≤35%（增强债）/≤25%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "convertible",
+      "label": "可转债暴露",
+      "status": "ok",
+      "value": 0,
+      "threshold": "可转债≤40%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "equity",
+      "label": "股票暴露",
+      "status": "ok",
+      "value": 0.0,
+      "threshold": "股票≤20%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "worst60_5y",
+      "label": "近5年最差60日",
+      "status": "ok",
+      "value": -0.18,
+      "threshold": "近5年最差60日≥-8%（增强债）/≥-4%（纯债）",
+      "detail": "窗口收益"
+     }
+    ],
+    "summary": {
+     "status": "block",
+     "blocked": true,
+     "watch": true,
+     "unknown": false,
+     "blocked_flags": [
+      "top1"
+     ],
+     "watch_flags": [
+      "top10"
+     ],
+     "unknown_flags": [],
+     "n_flags": 6
+    },
+    "note": "独立风险门只做集中度/压力体检；block 会写入 L8R，watch/unknown 只展示，不改变收益分。"
+   },
+   "assess_prev_period": {
+    "as_of": "2026-12-11",
+    "style_code": "bond_primary_enhanced",
+    "holdings": {
+     "available": true,
+     "report_period": "2026Q2",
+     "n_holdings": 47,
+     "top10_pct": 62.72,
+     "top1_pct": 13.8,
+     "credit_issuer_top_pct": 0.0,
+     "credit_issuer_top3_pct": 0.0,
+     "convertible_pct": 3.16,
+     "rate_pct": 61.67,
+     "credit_pct": 0,
+     "bond_alloc_pct": 64.83
+    },
+    "stress": {
+     "available": true,
+     "n_nav": 545,
+     "nav_first": "2024-04-29",
+     "nav_last": "2026-12-11",
+     "2022_q4": null,
+     "2020_h1": null,
+     "2016_q4": null,
+     "worst60_5y": {
+      "pct": -0.18,
+      "start": "2025-08-26",
+      "end": "2025-11-26"
+     },
+     "worst60_all": {
+      "pct": -0.18,
+      "start": "2025-08-26",
+      "end": "2025-11-26"
+     }
+    },
+    "alloc": {
+     "stock_pct": 0.0,
+     "bond_pct": 101.11,
+     "cash_pct": 0.49
+    },
+    "flags": [
+     {
+      "code": "top10",
+      "label": "前十大债券集中度",
+      "status": "ok",
+      "value": 62.72,
+      "threshold": "前十大≤95%（增强债）",
+      "detail": ""
+     },
+     {
+      "code": "top1",
+      "label": "单一债券集中度",
+      "status": "ok",
+      "value": 13.8,
+      "threshold": "单一债券≤35%（增强债）",
+      "detail": ""
+     },
+     {
+      "code": "credit_issuer",
+      "label": "信用债单一发行人",
+      "status": "ok",
+      "value": 0.0,
+      "threshold": "单一信用发行人≤35%（增强债）/≤25%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "convertible",
+      "label": "可转债暴露",
+      "status": "ok",
+      "value": 3.16,
+      "threshold": "可转债≤40%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "equity",
+      "label": "股票暴露",
+      "status": "ok",
+      "value": 0.0,
+      "threshold": "股票≤20%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "worst60_5y",
+      "label": "近5年最差60日",
+      "status": "ok",
+      "value": -0.18,
+      "threshold": "近5年最差60日≥-8%（增强债）/≥-4%（纯债）",
+      "detail": "窗口收益"
+     }
+    ],
+    "summary": {
+     "status": "ok",
+     "blocked": false,
+     "watch": false,
+     "unknown": false,
+     "blocked_flags": [],
+     "watch_flags": [],
+     "unknown_flags": [],
+     "n_flags": 6
+    },
+    "note": "独立风险门只做集中度/压力体检；block 会写入 L8R，watch/unknown 只展示，不改变收益分。"
+   },
+   "in_boards": []
+  },
+  "024582": {
+   "periods": [
+    {
+     "report_period": "2026Q3",
+     "n": 6,
+     "alloc": 24.75
+    },
+    {
+     "report_period": "2026Q2",
+     "n": 38,
+     "alloc": 31.28
+    }
+   ],
+   "assess_now": {
+    "as_of": "2026-12-11",
+    "style_code": "bond_primary_enhanced",
+    "holdings": {
+     "available": true,
+     "report_period": "2026Q3",
+     "n_holdings": 6,
+     "top10_pct": 24.75,
+     "top1_pct": 8.51,
+     "credit_issuer_top_pct": 4.02,
+     "credit_issuer_top3_pct": 12.04,
+     "convertible_pct": 0.18,
+     "rate_pct": 12.53,
+     "credit_pct": 12.04,
+     "bond_alloc_pct": 24.75
+    },
+    "stress": {
+     "available": true,
+     "n_nav": 299,
+     "nav_first": "2025-07-23",
+     "nav_last": "2026-12-11",
+     "2022_q4": null,
+     "2020_h1": null,
+     "2016_q4": null,
+     "worst60_5y": {
+      "pct": 0.03,
+      "start": "2026-08-26",
+      "end": "2026-11-27"
+     },
+     "worst60_all": {
+      "pct": 0.03,
+      "start": "2026-08-26",
+      "end": "2026-11-27"
+     }
+    },
+    "alloc": {
+     "stock_pct": 0.0,
+     "bond_pct": 102.19,
+     "cash_pct": 2.21
+    },
+    "flags": [
+     {
+      "code": "top10",
+      "label": "前十大债券集中度",
+      "status": "ok",
+      "value": 24.75,
+      "threshold": "前十大≤95%（增强债）",
+      "detail": ""
+     },
+     {
+      "code": "top1",
+      "label": "单一债券集中度",
+      "status": "ok",
+      "value": 8.51,
+      "threshold": "单一债券≤35%（增强债）",
+      "detail": ""
+     },
+     {
+      "code": "credit_issuer",
+      "label": "信用债单一发行人",
+      "status": "ok",
+      "value": 4.02,
+      "threshold": "单一信用发行人≤35%（增强债）/≤25%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "convertible",
+      "label": "可转债暴露",
+      "status": "ok",
+      "value": 0.18,
+      "threshold": "可转债≤40%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "equity",
+      "label": "股票暴露",
+      "status": "ok",
+      "value": 0.0,
+      "threshold": "股票≤20%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "worst60_5y",
+      "label": "近5年最差60日",
+      "status": "ok",
+      "value": 0.03,
+      "threshold": "近5年最差60日≥-8%（增强债）/≥-4%（纯债）",
+      "detail": "窗口收益"
+     }
+    ],
+    "summary": {
+     "status": "ok",
+     "blocked": false,
+     "watch": false,
+     "unknown": false,
+     "blocked_flags": [],
+     "watch_flags": [],
+     "unknown_flags": [],
+     "n_flags": 6
+    },
+    "note": "独立风险门只做集中度/压力体检；block 会写入 L8R，watch/unknown 只展示，不改变收益分。"
+   },
+   "assess_prev_period": {
+    "as_of": "2026-12-11",
+    "style_code": "bond_primary_enhanced",
+    "holdings": {
+     "available": true,
+     "report_period": "2026Q2",
+     "n_holdings": 38,
+     "top10_pct": 28.65,
+     "top1_pct": 6.57,
+     "credit_issuer_top_pct": 5.32,
+     "credit_issuer_top3_pct": 10.54,
+     "convertible_pct": 3.23,
+     "rate_pct": 17.51,
+     "credit_pct": 10.54,
+     "bond_alloc_pct": 31.28
+    },
+    "stress": {
+     "available": true,
+     "n_nav": 299,
+     "nav_first": "2025-07-23",
+     "nav_last": "2026-12-11",
+     "2022_q4": null,
+     "2020_h1": null,
+     "2016_q4": null,
+     "worst60_5y": {
+      "pct": 0.03,
+      "start": "2026-08-26",
+      "end": "2026-11-27"
+     },
+     "worst60_all": {
+      "pct": 0.03,
+      "start": "2026-08-26",
+      "end": "2026-11-27"
+     }
+    },
+    "alloc": {
+     "stock_pct": 0.0,
+     "bond_pct": 102.19,
+     "cash_pct": 2.21
+    },
+    "flags": [
+     {
+      "code": "top10",
+      "label": "前十大债券集中度",
+      "status": "ok",
+      "value": 28.65,
+      "threshold": "前十大≤95%（增强债）",
+      "detail": ""
+     },
+     {
+      "code": "top1",
+      "label": "单一债券集中度",
+      "status": "ok",
+      "value": 6.57,
+      "threshold": "单一债券≤35%（增强债）",
+      "detail": ""
+     },
+     {
+      "code": "credit_issuer",
+      "label": "信用债单一发行人",
+      "status": "ok",
+      "value": 5.32,
+      "threshold": "单一信用发行人≤35%（增强债）/≤25%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "convertible",
+      "label": "可转债暴露",
+      "status": "ok",
+      "value": 3.23,
+      "threshold": "可转债≤40%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "equity",
+      "label": "股票暴露",
+      "status": "ok",
+      "value": 0.0,
+      "threshold": "股票≤20%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "worst60_5y",
+      "label": "近5年最差60日",
+      "status": "ok",
+      "value": 0.03,
+      "threshold": "近5年最差60日≥-8%（增强债）/≥-4%（纯债）",
+      "detail": "窗口收益"
+     }
+    ],
+    "summary": {
+     "status": "ok",
+     "blocked": false,
+     "watch": false,
+     "unknown": false,
+     "blocked_flags": [],
+     "watch_flags": [],
+     "unknown_flags": [],
+     "n_flags": 6
+    },
+    "note": "独立风险门只做集中度/压力体检；block 会写入 L8R，watch/unknown 只展示，不改变收益分。"
+   },
+   "in_boards": []
+  },
+  "024583": {
+   "periods": [
+    {
+     "report_period": "2026Q3",
+     "n": 6,
+     "alloc": 24.75
+    },
+    {
+     "report_period": "2026Q2",
+     "n": 38,
+     "alloc": 31.28
+    }
+   ],
+   "assess_now": {
+    "as_of": "2026-12-11",
+    "style_code": "bond_primary_enhanced",
+    "holdings": {
+     "available": true,
+     "report_period": "2026Q3",
+     "n_holdings": 6,
+     "top10_pct": 24.75,
+     "top1_pct": 8.51,
+     "credit_issuer_top_pct": 4.02,
+     "credit_issuer_top3_pct": 12.04,
+     "convertible_pct": 0.18,
+     "rate_pct": 12.53,
+     "credit_pct": 12.04,
+     "bond_alloc_pct": 24.75
+    },
+    "stress": {
+     "available": true,
+     "n_nav": 299,
+     "nav_first": "2025-07-23",
+     "nav_last": "2026-12-11",
+     "2022_q4": null,
+     "2020_h1": null,
+     "2016_q4": null,
+     "worst60_5y": {
+      "pct": -0.02,
+      "start": "2026-08-26",
+      "end": "2026-11-27"
+     },
+     "worst60_all": {
+      "pct": -0.02,
+      "start": "2026-08-26",
+      "end": "2026-11-27"
+     }
+    },
+    "alloc": {
+     "stock_pct": 0.0,
+     "bond_pct": 102.19,
+     "cash_pct": 2.21
+    },
+    "flags": [
+     {
+      "code": "top10",
+      "label": "前十大债券集中度",
+      "status": "ok",
+      "value": 24.75,
+      "threshold": "前十大≤95%（增强债）",
+      "detail": ""
+     },
+     {
+      "code": "top1",
+      "label": "单一债券集中度",
+      "status": "ok",
+      "value": 8.51,
+      "threshold": "单一债券≤35%（增强债）",
+      "detail": ""
+     },
+     {
+      "code": "credit_issuer",
+      "label": "信用债单一发行人",
+      "status": "ok",
+      "value": 4.02,
+      "threshold": "单一信用发行人≤35%（增强债）/≤25%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "convertible",
+      "label": "可转债暴露",
+      "status": "ok",
+      "value": 0.18,
+      "threshold": "可转债≤40%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "equity",
+      "label": "股票暴露",
+      "status": "ok",
+      "value": 0.0,
+      "threshold": "股票≤20%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "worst60_5y",
+      "label": "近5年最差60日",
+      "status": "ok",
+      "value": -0.02,
+      "threshold": "近5年最差60日≥-8%（增强债）/≥-4%（纯债）",
+      "detail": "窗口收益"
+     }
+    ],
+    "summary": {
+     "status": "ok",
+     "blocked": false,
+     "watch": false,
+     "unknown": false,
+     "blocked_flags": [],
+     "watch_flags": [],
+     "unknown_flags": [],
+     "n_flags": 6
+    },
+    "note": "独立风险门只做集中度/压力体检；block 会写入 L8R，watch/unknown 只展示，不改变收益分。"
+   },
+   "assess_prev_period": {
+    "as_of": "2026-12-11",
+    "style_code": "bond_primary_enhanced",
+    "holdings": {
+     "available": true,
+     "report_period": "2026Q2",
+     "n_holdings": 38,
+     "top10_pct": 28.65,
+     "top1_pct": 6.57,
+     "credit_issuer_top_pct": 5.32,
+     "credit_issuer_top3_pct": 10.54,
+     "convertible_pct": 3.23,
+     "rate_pct": 17.51,
+     "credit_pct": 10.54,
+     "bond_alloc_pct": 31.28
+    },
+    "stress": {
+     "available": true,
+     "n_nav": 299,
+     "nav_first": "2025-07-23",
+     "nav_last": "2026-12-11",
+     "2022_q4": null,
+     "2020_h1": null,
+     "2016_q4": null,
+     "worst60_5y": {
+      "pct": -0.02,
+      "start": "2026-08-26",
+      "end": "2026-11-27"
+     },
+     "worst60_all": {
+      "pct": -0.02,
+      "start": "2026-08-26",
+      "end": "2026-11-27"
+     }
+    },
+    "alloc": {
+     "stock_pct": 0.0,
+     "bond_pct": 102.19,
+     "cash_pct": 2.21
+    },
+    "flags": [
+     {
+      "code": "top10",
+      "label": "前十大债券集中度",
+      "status": "ok",
+      "value": 28.65,
+      "threshold": "前十大≤95%（增强债）",
+      "detail": ""
+     },
+     {
+      "code": "top1",
+      "label": "单一债券集中度",
+      "status": "ok",
+      "value": 6.57,
+      "threshold": "单一债券≤35%（增强债）",
+      "detail": ""
+     },
+     {
+      "code": "credit_issuer",
+      "label": "信用债单一发行人",
+      "status": "ok",
+      "value": 5.32,
+      "threshold": "单一信用发行人≤35%（增强债）/≤25%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "convertible",
+      "label": "可转债暴露",
+      "status": "ok",
+      "value": 3.23,
+      "threshold": "可转债≤40%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "equity",
+      "label": "股票暴露",
+      "status": "ok",
+      "value": 0.0,
+      "threshold": "股票≤20%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "worst60_5y",
+      "label": "近5年最差60日",
+      "status": "ok",
+      "value": -0.02,
+      "threshold": "近5年最差60日≥-8%（增强债）/≥-4%（纯债）",
+      "detail": "窗口收益"
+     }
+    ],
+    "summary": {
+     "status": "ok",
+     "blocked": false,
+     "watch": false,
+     "unknown": false,
+     "blocked_flags": [],
+     "watch_flags": [],
+     "unknown_flags": [],
+     "n_flags": 6
+    },
+    "note": "独立风险门只做集中度/压力体检；block 会写入 L8R，watch/unknown 只展示，不改变收益分。"
+   },
+   "in_boards": []
+  },
+  "007429": {
+   "periods": [
+    {
+     "report_period": "2026Q3",
+     "n": 5,
+     "alloc": 41.81
+    },
+    {
+     "report_period": "2026Q2",
+     "n": 40,
+     "alloc": 45.82
+    }
+   ],
+   "assess_now": {
+    "as_of": "2026-12-11",
+    "style_code": "bond_convertible",
+    "holdings": {
+     "available": true,
+     "report_period": "2026Q3",
+     "n_holdings": 5,
+     "top10_pct": 41.81,
+     "top1_pct": 9.64,
+     "credit_issuer_top_pct": 9.04,
+     "credit_issuer_top3_pct": 9.04,
+     "convertible_pct": 0,
+     "rate_pct": 32.77,
+     "credit_pct": 9.04,
+     "bond_alloc_pct": 41.81
+    },
+    "stress": {
+     "available": true,
+     "n_nav": 1227,
+     "nav_first": "2019-06-21",
+     "nav_last": "2026-12-11",
+     "2022_q4": {
+      "pct": -0.77,
+      "start": "2022-11-01",
+      "end": "2022-12-31"
+     },
+     "2020_h1": {
+      "pct": -0.99,
+      "start": "2020-04-30",
+      "end": "2020-06-30"
+     },
+     "2016_q4": null,
+     "worst60_5y": {
+      "pct": -1.15,
+      "start": "2022-09-14",
+      "end": "2022-12-14"
+     },
+     "worst60_all": {
+      "pct": -1.15,
+      "start": "2022-09-14",
+      "end": "2022-12-14"
+     }
+    },
+    "alloc": {
+     "stock_pct": 0.0,
+     "bond_pct": 98.95,
+     "cash_pct": 1.1
+    },
+    "flags": [
+     {
+      "code": "top10",
+      "label": "前十大债券集中度",
+      "status": "ok",
+      "value": 41.81,
+      "threshold": "前十大≤95%（增强债）",
+      "detail": ""
+     },
+     {
+      "code": "top1",
+      "label": "单一债券集中度",
+      "status": "ok",
+      "value": 9.64,
+      "threshold": "单一债券≤35%（增强债）",
+      "detail": ""
+     },
+     {
+      "code": "credit_issuer",
+      "label": "信用债单一发行人",
+      "status": "ok",
+      "value": 9.04,
+      "threshold": "单一信用发行人≤35%（增强债）/≤25%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "convertible",
+      "label": "可转债暴露",
+      "status": "ok",
+      "value": 0,
+      "threshold": "可转债≤40%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "equity",
+      "label": "股票暴露",
+      "status": "ok",
+      "value": 0.0,
+      "threshold": "股票≤20%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "2022_q4",
+      "label": "2022Q4 债市压力",
+      "status": "ok",
+      "value": -0.77,
+      "threshold": "2022-11/12 累计收益≥-5%（增强债）/≥-3%（纯债）",
+      "detail": "窗口收益"
+     },
+     {
+      "code": "2020_h1",
+      "label": "2020H1 债市压力",
+      "status": "ok",
+      "value": -0.99,
+      "threshold": "2020-05/06 累计收益",
+      "detail": "窗口收益"
+     },
+     {
+      "code": "worst60_5y",
+      "label": "近5年最差60日",
+      "status": "ok",
+      "value": -1.15,
+      "threshold": "近5年最差60日≥-8%（增强债）/≥-4%（纯债）",
+      "detail": "窗口收益"
+     }
+    ],
+    "summary": {
+     "status": "ok",
+     "blocked": false,
+     "watch": false,
+     "unknown": false,
+     "blocked_flags": [],
+     "watch_flags": [],
+     "unknown_flags": [],
+     "n_flags": 8
+    },
+    "note": "独立风险门只做集中度/压力体检；block 会写入 L8R，watch/unknown 只展示，不改变收益分。"
+   },
+   "assess_prev_period": {
+    "as_of": "2026-12-11",
+    "style_code": "bond_convertible",
+    "holdings": {
+     "available": true,
+     "report_period": "2026Q2",
+     "n_holdings": 40,
+     "top10_pct": 38.29,
+     "top1_pct": 8.36,
+     "credit_issuer_top_pct": 6.71,
+     "credit_issuer_top3_pct": 20.01,
+     "convertible_pct": 19.2,
+     "rate_pct": 0,
+     "credit_pct": 26.62,
+     "bond_alloc_pct": 45.82
+    },
+    "stress": {
+     "available": true,
+     "n_nav": 1227,
+     "nav_first": "2019-06-21",
+     "nav_last": "2026-12-11",
+     "2022_q4": {
+      "pct": -0.77,
+      "start": "2022-11-01",
+      "end": "2022-12-31"
+     },
+     "2020_h1": {
+      "pct": -0.99,
+      "start": "2020-04-30",
+      "end": "2020-06-30"
+     },
+     "2016_q4": null,
+     "worst60_5y": {
+      "pct": -1.15,
+      "start": "2022-09-14",
+      "end": "2022-12-14"
+     },
+     "worst60_all": {
+      "pct": -1.15,
+      "start": "2022-09-14",
+      "end": "2022-12-14"
+     }
+    },
+    "alloc": {
+     "stock_pct": 0.0,
+     "bond_pct": 98.95,
+     "cash_pct": 1.1
+    },
+    "flags": [
+     {
+      "code": "top10",
+      "label": "前十大债券集中度",
+      "status": "ok",
+      "value": 38.29,
+      "threshold": "前十大≤95%（增强债）",
+      "detail": ""
+     },
+     {
+      "code": "top1",
+      "label": "单一债券集中度",
+      "status": "ok",
+      "value": 8.36,
+      "threshold": "单一债券≤35%（增强债）",
+      "detail": ""
+     },
+     {
+      "code": "credit_issuer",
+      "label": "信用债单一发行人",
+      "status": "ok",
+      "value": 6.71,
+      "threshold": "单一信用发行人≤35%（增强债）/≤25%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "convertible",
+      "label": "可转债暴露",
+      "status": "ok",
+      "value": 19.2,
+      "threshold": "可转债≤40%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "equity",
+      "label": "股票暴露",
+      "status": "ok",
+      "value": 0.0,
+      "threshold": "股票≤20%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "2022_q4",
+      "label": "2022Q4 债市压力",
+      "status": "ok",
+      "value": -0.77,
+      "threshold": "2022-11/12 累计收益≥-5%（增强债）/≥-3%（纯债）",
+      "detail": "窗口收益"
+     },
+     {
+      "code": "2020_h1",
+      "label": "2020H1 债市压力",
+      "status": "ok",
+      "value": -0.99,
+      "threshold": "2020-05/06 累计收益",
+      "detail": "窗口收益"
+     },
+     {
+      "code": "worst60_5y",
+      "label": "近5年最差60日",
+      "status": "ok",
+      "value": -1.15,
+      "threshold": "近5年最差60日≥-8%（增强债）/≥-4%（纯债）",
+      "detail": "窗口收益"
+     }
+    ],
+    "summary": {
+     "status": "ok",
+     "blocked": false,
+     "watch": false,
+     "unknown": false,
+     "blocked_flags": [],
+     "watch_flags": [],
+     "unknown_flags": [],
+     "n_flags": 8
+    },
+    "note": "独立风险门只做集中度/压力体检；block 会写入 L8R，watch/unknown 只展示，不改变收益分。"
+   },
+   "in_boards": [
+    {
+     "run_id": "20261212T225733-screen-d8fcf4",
+     "board": "bond_watch",
+     "rank": 104
+    }
+   ]
+  },
+  "007430": {
+   "periods": [
+    {
+     "report_period": "2026Q3",
+     "n": 5,
+     "alloc": 41.81
+    },
+    {
+     "report_period": "2026Q2",
+     "n": 40,
+     "alloc": 45.82
+    }
+   ],
+   "assess_now": {
+    "as_of": "2026-12-11",
+    "style_code": "bond_primary_enhanced",
+    "holdings": {
+     "available": true,
+     "report_period": "2026Q3",
+     "n_holdings": 5,
+     "top10_pct": 41.81,
+     "top1_pct": 9.64,
+     "credit_issuer_top_pct": 9.04,
+     "credit_issuer_top3_pct": 9.04,
+     "convertible_pct": 0,
+     "rate_pct": 32.77,
+     "credit_pct": 9.04,
+     "bond_alloc_pct": 41.81
+    },
+    "stress": {
+     "available": true,
+     "n_nav": 1227,
+     "nav_first": "2019-06-21",
+     "nav_last": "2026-12-11",
+     "2022_q4": {
+      "pct": -0.86,
+      "start": "2022-11-01",
+      "end": "2022-12-31"
+     },
+     "2020_h1": {
+      "pct": -1.06,
+      "start": "2020-04-30",
+      "end": "2020-06-30"
+     },
+     "2016_q4": null,
+     "worst60_5y": {
+      "pct": -1.26,
+      "start": "2022-09-14",
+      "end": "2022-12-14"
+     },
+     "worst60_all": {
+      "pct": -1.26,
+      "start": "2022-09-14",
+      "end": "2022-12-14"
+     }
+    },
+    "alloc": {
+     "stock_pct": 0.0,
+     "bond_pct": 98.95,
+     "cash_pct": 1.1
+    },
+    "flags": [
+     {
+      "code": "top10",
+      "label": "前十大债券集中度",
+      "status": "ok",
+      "value": 41.81,
+      "threshold": "前十大≤95%（增强债）",
+      "detail": ""
+     },
+     {
+      "code": "top1",
+      "label": "单一债券集中度",
+      "status": "ok",
+      "value": 9.64,
+      "threshold": "单一债券≤35%（增强债）",
+      "detail": ""
+     },
+     {
+      "code": "credit_issuer",
+      "label": "信用债单一发行人",
+      "status": "ok",
+      "value": 9.04,
+      "threshold": "单一信用发行人≤35%（增强债）/≤25%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "convertible",
+      "label": "可转债暴露",
+      "status": "ok",
+      "value": 0,
+      "threshold": "可转债≤40%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "equity",
+      "label": "股票暴露",
+      "status": "ok",
+      "value": 0.0,
+      "threshold": "股票≤20%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "2022_q4",
+      "label": "2022Q4 债市压力",
+      "status": "ok",
+      "value": -0.86,
+      "threshold": "2022-11/12 累计收益≥-5%（增强债）/≥-3%（纯债）",
+      "detail": "窗口收益"
+     },
+     {
+      "code": "2020_h1",
+      "label": "2020H1 债市压力",
+      "status": "ok",
+      "value": -1.06,
+      "threshold": "2020-05/06 累计收益",
+      "detail": "窗口收益"
+     },
+     {
+      "code": "worst60_5y",
+      "label": "近5年最差60日",
+      "status": "ok",
+      "value": -1.26,
+      "threshold": "近5年最差60日≥-8%（增强债）/≥-4%（纯债）",
+      "detail": "窗口收益"
+     }
+    ],
+    "summary": {
+     "status": "ok",
+     "blocked": false,
+     "watch": false,
+     "unknown": false,
+     "blocked_flags": [],
+     "watch_flags": [],
+     "unknown_flags": [],
+     "n_flags": 8
+    },
+    "note": "独立风险门只做集中度/压力体检；block 会写入 L8R，watch/unknown 只展示，不改变收益分。"
+   },
+   "assess_prev_period": {
+    "as_of": "2026-12-11",
+    "style_code": "bond_primary_enhanced",
+    "holdings": {
+     "available": true,
+     "report_period": "2026Q2",
+     "n_holdings": 40,
+     "top10_pct": 38.29,
+     "top1_pct": 8.36,
+     "credit_issuer_top_pct": 6.71,
+     "credit_issuer_top3_pct": 20.01,
+     "convertible_pct": 19.2,
+     "rate_pct": 0,
+     "credit_pct": 26.62,
+     "bond_alloc_pct": 45.82
+    },
+    "stress": {
+     "available": true,
+     "n_nav": 1227,
+     "nav_first": "2019-06-21",
+     "nav_last": "2026-12-11",
+     "2022_q4": {
+      "pct": -0.86,
+      "start": "2022-11-01",
+      "end": "2022-12-31"
+     },
+     "2020_h1": {
+      "pct": -1.06,
+      "start": "2020-04-30",
+      "end": "2020-06-30"
+     },
+     "2016_q4": null,
+     "worst60_5y": {
+      "pct": -1.26,
+      "start": "2022-09-14",
+      "end": "2022-12-14"
+     },
+     "worst60_all": {
+      "pct": -1.26,
+      "start": "2022-09-14",
+      "end": "2022-12-14"
+     }
+    },
+    "alloc": {
+     "stock_pct": 0.0,
+     "bond_pct": 98.95,
+     "cash_pct": 1.1
+    },
+    "flags": [
+     {
+      "code": "top10",
+      "label": "前十大债券集中度",
+      "status": "ok",
+      "value": 38.29,
+      "threshold": "前十大≤95%（增强债）",
+      "detail": ""
+     },
+     {
+      "code": "top1",
+      "label": "单一债券集中度",
+      "status": "ok",
+      "value": 8.36,
+      "threshold": "单一债券≤35%（增强债）",
+      "detail": ""
+     },
+     {
+      "code": "credit_issuer",
+      "label": "信用债单一发行人",
+      "status": "ok",
+      "value": 6.71,
+      "threshold": "单一信用发行人≤35%（增强债）/≤25%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "convertible",
+      "label": "可转债暴露",
+      "status": "ok",
+      "value": 19.2,
+      "threshold": "可转债≤40%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "equity",
+      "label": "股票暴露",
+      "status": "ok",
+      "value": 0.0,
+      "threshold": "股票≤20%（增强债）/≤5%（纯债）",
+      "detail": ""
+     },
+     {
+      "code": "2022_q4",
+      "label": "2022Q4 债市压力",
+      "status": "ok",
+      "value": -0.86,
+      "threshold": "2022-11/12 累计收益≥-5%（增强债）/≥-3%（纯债）",
+      "detail": "窗口收益"
+     },
+     {
+      "code": "2020_h1",
+      "label": "2020H1 债市压力",
+      "status": "ok",
+      "value": -1.06,
+      "threshold": "2020-05/06 累计收益",
+      "detail": "窗口收益"
+     },
+     {
+      "code": "worst60_5y",
+      "label": "近5年最差60日",
+      "status": "ok",
+      "value": -1.26,
+      "threshold": "近5年最差60日≥-8%（增强债）/≥-4%（纯债）",
+      "detail": "窗口收益"
+     }
+    ],
+    "summary": {
+     "status": "ok",
+     "blocked": false,
+     "watch": false,
+     "unknown": false,
+     "blocked_flags": [],
+     "watch_flags": [],
+     "unknown_flags": [],
+     "n_flags": 8
+    },
+    "note": "独立风险门只做集中度/压力体检；block 会写入 L8R，watch/unknown 只展示，不改变收益分。"
+   },
+   "in_boards": []
+  }
+ }
+}

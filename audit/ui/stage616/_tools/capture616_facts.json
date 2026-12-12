@@ -1,0 +1,229 @@
+{
+ "captured_at": "2026-12-12T17:01:22.536Z",
+ "base": "http://127.0.0.1:8091/",
+ "journeys": {
+  "overview": {
+   "hash": "#/overview",
+   "text": "正式净值日 2026-12-11\n·\n指标日 2026-12-11（发布冻结）\n·\n覆盖 95.76%（到期 99.06%，qualified）\n·\n证据 合格\n接口告警：基金池与生命周期：没有可用的 as_of\n数据口径明细（11 个数据集）\n债券型基金研究台\n全市场债券基金，先看横截面再看个体\n\n候选池 9,219 只 · 日期与覆盖以「发布冻结」为准\n\n运行信息（run_id / generation）\n9,219\n债券型基金\n10,468,775\n净值观测\n6,242\n当日可申购\n48\n正式入选\n已发布净值日\n2026-12-11\npublication.nav_as_of\n指标日（发布冻结）\n未提供\npublication.metric_as_of\n覆盖 / 到期\n95.76% / 99.06%\ncoverage.full_88 / due_97\n数据集\n11 个 · 1 个异常\n3 冻结 / 7 当前 / 1 未绑定 · 最大滞后 1 天\n覆盖证据\n合格\ncoverage.status\n近一年横截面\n中位年化\n+2.27%\n样本 7,385 只 · 均值 +1.76%\n正收益占比\n87.5%\n四分位 +1.45% ~ +3.08%\n中位夏普\n1.12\n无风险利率 1.64% · 策略口径\n中位最大回撤\n0.56%\n近一年窗口\n年化收益分布\n< -2%\n519\n-2% ~"
+  },
+  "rankings": {
+   "head": [
+    "#",
+    "比",
+    "",
+    "代码",
+    "名称",
+    "净值日期i",
+    "指标日",
+    "日涨跌i",
+    "正式分i",
+    "排序分i",
+    "长期分i",
+    "风格",
+    "近1周收益i",
+    "近1月收益i",
+    "近3月收益i",
+    "近6月收益i"
+   ],
+   "cols": 35,
+   "buyable_idx": 31,
+   "rows": 36,
+   "cmp": 36,
+   "star": 36,
+   "first": "1\t472007\t汇添富利率债\t信用债\t+2.97%\t0.15%\t3.04\t10.00*\t19.84\t0.31 / 0.27 / 0.26\t可申购\t纯债稳健榜"
+  },
+  "filter": {
+   "q": "007",
+   "rows": 3,
+   "hash": "#/rankings?board=bond_stable"
+  },
+  "detail_overview": {
+   "hash": "#/fund/472007",
+   "tabs": [
+    "★",
+    "概览",
+    "决策",
+    "业绩与净值",
+    "风险与因子",
+    "持仓与费用",
+    "经理与档案",
+    "i",
+    "i",
+    "i",
+    "i"
+   ]
+  },
+  "detail_holdings": "",
+  "detail_holdings_clicked": true,
+  "compare_pick": 2,
+  "compare_bar": "已选 2/3 · 472007、007616 去对比",
+  "compare_two": {
+   "hash": "#/compare?codes=472007,007616",
+   "tables": 2,
+   "rows": 23
+  },
+  "compare_three": {
+   "hash": "#/compare?codes=472007,007616,007227",
+   "tables": 2,
+   "rows": 23
+  },
+  "watchlist": {
+   "text": "收藏\n\n长期观察用：只存代码与备注，指标每次取最新一次采集，不存过期快照。\n\n加入收藏\n共 4 只\n代码\t名称\t风格\t加入时间\t1年年化i\t夏普i\t1年回撤i\t日胜率i\t家族规模(亿)i\t当日申购\t操作\n004401\t金信民兴债券C\t利率债\t2026-10-31 21:44\t-13.04%\t-2.44\t16.56%\t69.4%\t64.22\t可申购\t移除\n485119\t工银信用纯债债券A\t信用债\t2026-10-31 21:44\t2.38%\t1.44\t1.19%\t80.1%\t164.79\t可申购\t移除\n000003\t中海可转债债券A\t可转债\t2026-10-31 21:13\t-8.17%\t-0.58\t23.81%\t45.2%\t0.80\t可申购\t移除\n000032\t易方达信用债债券A\t信用债\t2026-10-31 21:13\t4.11%\t2.85\t0.59%\t62.8%\t185.64\t不可申购\t移除"
+  },
+  "starred_code": "472007",
+  "csv": "called",
+  "csv_files": [],
+  "forward": {
+   "text": "前瞻验证\n\n每次正式发布冻结一批 cohort（正式入选 + 同风格对照 + 风险匹配对照），只取决策日之后的净值计算未来收益，避免未来函数。观察期未走完一律记 not_ready，绝不写 0；清盘/停牌导致缺口超限记 unverifiable，不剔除样本。\n\n证据等级\nLEVEL_2\n有成熟观测，样本或月份不足\ncohort 数\n25\n每次正式发布建一个\n成熟正式观测\n1,440\n净值越过观察终点才算\n最近到期\n2026-12-13\n今天到期 · 未到期 204,438 条\ncohort 一览\ncohort\t决策日\t来源\t正式\t同风格对照\t风险对照\t观察期(天)\t观测状态\n20261212T225733-s…\t2026-12-11\tlive\t48\t2,061\t136\t30 / 90 / 180 / 365\tnot_ready 8,436\n20261212T130215-s…\t2026-12-11\tlive\t48\t2,061\t136\t30 / 90 / 180 / 365\tnot_ready 8,436\n20261211T073802-s…\t2026-12-10\tlive\t44\t2,061\t122\t30 / 90 / 180 / 365\tnot_ready 8,420\n20261210T232537-s…\t2026-12-10\tlive\t44\t2,061\t122\t30 / 90 / 180 / 365\tnot_ready 8,420\n20261210T231210-s…\t2026-12-10\tlive\t44\t2,061\t122\t30 / 90 / 180 / 365\tnot_r"
+  },
+  "quality": {
+   "text": "数据质量\n\n源成功率、字段缺失率、跨源不一致、净值新鲜度与发布门禁历史。全部来自 fetch_log / nav_cross_check / publication_gate 已落库事实，不在页面重算。\n\n时间窗\n7 天\n30 天\n90 天\n自 2026-12-06 01:02\n净值行数\n10,468,775\n覆盖 9,092 只基金\n已发布净值日\n2026-12-11\n发布冻结口径 · publication.nav_as_of（legacy 对照见下方五日期表）\n净值年龄（发布）\n1 天\n口径 publication.nav_as_of 2026-12-11 · 重算 legacy 有效日 2026-12-11 = 1 天 · 上限 10 天\n最近门禁\nwarning\n阻断 0 · 警告 4\n日期口径对照（五个日期分开看）\n口径\t日期\t字段来源\t说明\n已发布净值日\n发布冻结\n\t2026-12-11\tpublication.nav_as_of\t口径基准：与其他口径冲突时以这一行为准\n指标真实结束日\n发布冻结\n\t2026-12-11\tpublication.metric_as_of\t指标计算实际覆盖到的最后一天（不是今天）\n最新原始净值日\n库内原始\n\t2026-12-11\t/quality → nav.max_date\t库里最新一条净值，可能尚未进入发布\nactive_pilot "
+  },
+  "api_health": {
+   "text": "API 健康\n\n当前项目用到的全部数据源接口、真实请求成功率、p50/p95 延迟、慢请求占比与新鲜度。全部来自 config/source_registry.yaml 与 fetch_log 已落库事实，页面不额外发请求。\n\n时间窗\n1 天\n7 天\n30 天\n刷新\n自 2026-12-06 01:02 · 注册表 source-registry-2026.11.2\n接口总数\n21\n注册表 source-registry-2026.11.2\n健康 / 降级\n13 / 2\n异常 3 · 未验证 3 · 未注册 0\n窗口调用\n8,759\n业务成功 7,208 · 慢请求 0.07%\n总成功率\n82.29%\np95 718 ms · 平均 497 ms\n接口清单\n接口\t角色\t主接口地址\t调用\t成功率\tp50 ms\tp95 ms\t慢请求\t最近成功\t新鲜度\t健康度\t状态\n\n东财 · 基金名录\nkey: em_directory\n\t主链路\thttps://fund.eastmoney.com/js/fundcode_search.js\t6\t100.00%\t337\t421\t0.00%\t2026-12-12 22:50\t新鲜\t100.0\t健康\n\n东财 · 申赎状态快照\nkey: em_status_snapshot\n\t主链路\thttps://fund.eastmoney.com/Data/Fund_JJJZ_Data.aspx?t=8&page=1,50000&js=reData&sort=fcode,asc\t5\t100.00%\t3130\t5404\t20.00%\t2026-12-12 12:56\t新鲜\t98.0\t健康\n\n东财 · 基本概况（jbgk）\nkey: em_jbgk\n\t主链路\thttps://fundf10.eastmoney.com/jbgk_{code}.html\t278\t100.00%\t490\t707\t0.00%\t2026-12-11 21:49\t新鲜\t100.0\t健康\n\n东财 · 基金档案（pingzhongdata）\nkey: em_pzd\n\t主链路\thttps:/"
+  },
+  "api_health_json": {
+   "ok": false,
+   "data": null,
+   "meta": {},
+   "error": {
+    "code": "not_found",
+    "message": "/api/v1/health"
+   }
+  },
+  "mobile": {
+   "w": 390,
+   "scroll": 390,
+   "rows": 3
+  }
+ },
+ "shots": [
+  {
+   "file": "j01_overview.png",
+   "route": "#/overview",
+   "note": "概览：发布冻结与覆盖状态栏",
+   "viewport": [
+    1440,
+    900
+   ]
+  },
+  {
+   "file": "j02_rankings_stable.png",
+   "route": "#/rankings?board=bond_stable",
+   "note": "稳健榜：可申购列与对比/星标入口",
+   "viewport": [
+    1440,
+    900
+   ]
+  },
+  {
+   "file": "j03_rankings_filter_007.png",
+   "route": "#/rankings?board=bond_stable&q=007",
+   "note": "筛选 007：只保留命中基金",
+   "viewport": [
+    1440,
+    900
+   ]
+  },
+  {
+   "file": "j04_fund_472007_overview.png",
+   "route": "#/fund/472007",
+   "note": "472007 详情：概览与关键指标",
+   "viewport": [
+    1440,
+    900
+   ]
+  },
+  {
+   "file": "j05_fund_472007_holdings.png",
+   "route": "#/fund/472007",
+   "note": "472007 债券持仓：单一报告期 5 行 / 44.75%",
+   "viewport": [
+    1440,
+    900
+   ]
+  },
+  {
+   "file": "j06_compare_bar_two.png",
+   "route": "#/rankings?board=bond_stable",
+   "note": "勾选两只：对比条",
+   "viewport": [
+    1440,
+    900
+   ]
+  },
+  {
+   "file": "j07_compare_two.png",
+   "route": "#/compare",
+   "note": "两只基金对比",
+   "viewport": [
+    1440,
+    900
+   ]
+  },
+  {
+   "file": "j08_compare_three.png",
+   "route": "#/compare",
+   "note": "三只基金对比（上限 3）",
+   "viewport": [
+    1440,
+    900
+   ]
+  },
+  {
+   "file": "j09_watchlist.png",
+   "route": "#/watchlist",
+   "note": "自选：星标后进入自选页",
+   "viewport": [
+    1440,
+    900
+   ]
+  },
+  {
+   "file": "j10_rankings_csv.png",
+   "route": "#/rankings?board=bond_stable",
+   "note": "榜单 CSV 导出入口",
+   "viewport": [
+    1440,
+    900
+   ]
+  },
+  {
+   "file": "j11_forward.png",
+   "route": "#/forward",
+   "note": "前瞻跟踪：真实后续净值评价",
+   "viewport": [
+    1440,
+    900
+   ]
+  },
+  {
+   "file": "j12_quality.png",
+   "route": "#/quality",
+   "note": "数据质量视图",
+   "viewport": [
+    1440,
+    900
+   ]
+  },
+  {
+   "file": "j13_api_health.png",
+   "route": "#/api-health",
+   "note": "接口健康与覆盖证据",
+   "viewport": [
+    1440,
+    900
+   ]
+  },
+  {
+   "file": "j14_rankings_mobile_390.png",
+   "route": "#/rankings?board=bond_stable",
+   "note": "移动端 390×844",
+   "viewport": [
+    390,
+    844
+   ]
+  }
+ ],
+ "ok": true
+}

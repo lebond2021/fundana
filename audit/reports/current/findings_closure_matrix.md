@@ -787,3 +787,33 @@ Stage 6.7 遗留的 5 项分析缺陷（F-46…F-50）与口径决策项 F-56 �
 - F-111 本轮**未修改**（`alert_conversion` 仍在原状），不得在任何材料里说已修；§24.1 的时间线草稿一度误记，已在原处纠正。
 - F-95/F-97/F-98 的三态齐全，是本轮唯一可以对外说「已解决」的三项。
 - F-102 的教训写进 audit_report §24.18 第 4 条：**不要在备份窗口内 recreate 容器**。
+
+## Stage 6.16（2026-12-13）缺陷矩阵追加
+
+> 承接 §25。三态口径：代码实现 / 隔离验证 / 生产生效。F-99…F-114 的编号已在 ceb476c 中按任务书 §14 复原（原 Stage 6.15 表把四个新问题套在 F-85…F-88 上，已改号）。
+
+| 编号 | 级别 | 描述 | 状态 | 代码 | 测试 | 生产 |
+| --- | --- | --- | --- | --- | --- | --- |
+| F-99 | P0 | screen_run 的 coverage_as_of / coverage_evidence_id / coverage_pct 全 NULL（138/138） | **FIXED** | ✓ | ✓ test_stage616(4+3) | ✓ 回填 2 行（gen101/gen102），136 行 context_evidence_missing 保留 NULL |
+| F-100 | P0 | health 用重算池 + 0.5pp 静默容差，成员漂移被吞 | **FIXED** | ✓ | ✓ PoolDriftTest 4 | ✓ published 95.76% vs current 95.49%，drift +24 全 estab_future_unverified |
+| F-83 | P0 | 未核验的未来成立日被移出义务分母，占位日虚假抬高覆盖 | **FIXED** | ✓ | ✓ EstabVerificationTest 3 | ✓ D-105 B 生效，24 只重新计入 |
+| F-103 | P0 | 2027-01-08 到期悬崖（251 只 no_series） | **OPEN** | ✓ 池语义已修 | ✓ 压力测试 | ✗ 96.17% < 97%，缺 72 只，需核验或裁决 |
+| F-101 | P1 | 恢复点身份 = sha256(path)，同包异路径生成两个点 | **FIXED** | ✓ | ✓ RecoveryIdentityTest 3 | ✓ 0067 + manifest_identity + alias（本轮无新 record，表为空） |
+| F-102 | P1 | 中断备份留下无可识别的半成品目录 | **FIXED** | ✓ | ✓ BackupStateTest 4 | ✓ dry-run 13 目录：marked 5 / skipped 8；13:04 目录已长到 4.65GB，需标 INTERRUPTED |
+| F-110 | P1 | 持仓披露深度塌陷（14–15 行→5 行）无旗标；集中度是「已披露部分下界」未文档化 | **OPEN** | ✗ | ✗ | ✗ 016662/003039 的入选由塌陷驱动 |
+| F-105 | P1 | forward summary JOIN forward_member 未去重 | **OPEN** | ✗ | ✗ | ✗ 201,192 vs 224,620 |
+| F-106 | P1 | forward evaluate 按 member 行迭代，重复计数 | **OPEN** | ✗ | ✗ | ✗ |
+| F-107 | P2 | computed_at 只随 judgment 变，n_obs/end_date 漂移（300 行） | **OPEN** | ✗ | ✗ | ✗ 缺 last_value_changed_at |
+| F-108 | P2 | revisions.last_computed_at 取台账 MAX，与 observation 同名不同义 | **OPEN** | ✗ | ✗ | ✗ |
+| F-109 | P2 | 修订表 18 列无 formula_contract / config_hash / 输入 hash | **OPEN** | ✗ | ✗ | ✗ inputs_version 实为 publication_id |
+| F-111 | P1 | alert_conversion 把告警当转换失败 | **OPEN**（沿续，未改） | ✗ | ✗ | ✗ |
+| F-112 | P2 | recovery_point 缺 schema/generation | **FIXED**（Stage 6.15 0066 回填 9 条） | ✓ | ✓ | ✓ |
+| F-113 | P2 | screen_run 不写 coverage 溯源列 | **并入 F-99** | — | — | — |
+| F-114 | P2 | navgap 队列在 health 里不可见 | **FIXED**（Stage 6.14） | ✓ | ✓ | ✓ |
+
+**计数（Stage 6.16 实际改动）**：FIXED 5（F-99 / F-100 / F-83 / F-101 / F-102）+ **OPEN 8**（F-103 / F-110 / F-105 / F-106 / F-107 / F-108 / F-109 / F-111）+ 并入 1（F-113）+ 沿续 2（F-112 / F-114）。**不宣称「104 项缺陷修复率」**：F-01…F-82 的状态沿用 6.8–6.15 各轮表格，本轮未逐行复核。
+
+**三态提醒**：
+- F-99 的「FIXED」只覆盖**投影写入与派生回填**；136 条历史 NULL 是数据事实，不是待办遗漏。
+- F-103 的池语义（D-105 B）已生产生效，但**悬崖本身没解决**，不得混写为「F-103 已修」。
+- F-110 是本轮新开、本轮未改，任何材料不得把 016662/003039 的入选说成「风险已排除」。

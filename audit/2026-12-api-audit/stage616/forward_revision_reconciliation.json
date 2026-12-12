@@ -1,0 +1,2566 @@
+{
+ "generated_at": "2026-12-12 23:01:39",
+ "snapshot": "cohort.created_at < 2026-12-12T00:00:00+08:00 (24 cohorts, 2026-11-01..12-11)",
+ "tables": {
+  "forward_cohort": {
+   "rows": 26,
+   "pk": [
+    "cohort_id"
+   ],
+   "unique_keys": [
+    "cohort_id"
+   ],
+   "time_columns": [
+    "business_date",
+    "created_at"
+   ],
+   "note": "cohort 冻结元数据；created_at 是 cohort 创建时刻，不是观察行生成时刻"
+  },
+  "forward_member": {
+   "rows": 60645,
+   "pk": [
+    "cohort_id",
+    "fcode",
+    "role",
+    "matched_to"
+   ],
+   "unique_keys": [
+    [
+     "cohort_id",
+     "fcode",
+     "role",
+     "matched_to"
+    ]
+   ],
+   "time_columns": [],
+   "note": "PK 含 matched_to：同一 fcode 可有多条 control_risk 行；forward_observation 的 PK 不含 role，join 必然扇出"
+  },
+  "forward_observation": {
+   "rows": 218064,
+   "pk": [
+    "cohort_id",
+    "fcode",
+    "horizon_days"
+   ],
+   "unique_keys": [
+    [
+     "cohort_id",
+     "fcode",
+     "horizon_days"
+    ]
+   ],
+   "time_columns": [
+    "start_date",
+    "end_date",
+    "computed_at",
+    "last_computed_at"
+   ],
+   "note": "无 created_at，无 last_value_changed_at；只有 computed_at（判定值产生时刻）与 last_computed_at（最近求值时刻）"
+  },
+  "forward_observation_revision": {
+   "rows": 20670,
+   "pk": [
+    "revision_id"
+   ],
+   "unique_keys": [
+    [
+     "revision_id"
+    ],
+    [
+     "observation_id",
+     "revision_no"
+    ]
+   ],
+   "time_columns": [
+    "computed_at"
+   ],
+   "note": "append-only 台账；18 列，无 formula_contract/config_hash/输入内容 hash"
+  },
+  "fund_nav_revision": {
+   "rows": 2828,
+   "pk": [
+    "fcode",
+    "nav_date",
+    "detected_at"
+   ],
+   "time_columns": [
+    "nav_date",
+    "detected_at"
+   ],
+   "note": "名称含 revision，但与 forward 无关（净值修订）"
+  },
+  "corporate_action_gap_revision": {
+   "rows": 15,
+   "pk": [
+    "gap_id",
+    "revision"
+   ],
+   "time_columns": [
+    "created_at"
+   ],
+   "note": "与 forward 无关（公司行为缺口修订）"
+  }
+ },
+ "absent_tables": {
+  "forward_summary": "不存在（任务假设的表名）",
+  "forward_revision": "不存在；真实表名是 forward_observation_revision"
+ },
+ "counts": {
+  "snapshot_def": "cohort.created_at < 2026-12-12T00:00:00+08:00 (24 cohorts, 2026-11-01..12-11)",
+  "snapshot_2026_12_11": {
+   "stock_observation_rows": 201192,
+   "grid_join_rows": 224620,
+   "distinct_pk": 201192,
+   "member_rows": 56155,
+   "member_distinct_pairs": 50298,
+   "matured_stock": 22903,
+   "matured_grid": 26862,
+   "not_ready_stock": 178289,
+   "not_ready_grid": 197758,
+   "unverifiable": 0,
+   "revision_rows_in_snapshot_cohorts": 3798
+  },
+  "snapshot_current_status_after_2026_12_12_maturity": {
+   "matured_stock": 24979,
+   "matured_grid": 29162,
+   "not_ready_stock": 176213,
+   "grid_not_ready": 195458
+  },
+  "live_now_2026_12_12T23": {
+   "cohorts": 26,
+   "observation_rows": 218064,
+   "grid_rows": 242580,
+   "revision_rows": 20670,
+   "note": "审计期间 22:58-22:59 新跑一轮：publication gen102 + cohort 20261212T225733 新增 8,436 行/8,436 条 initial 修订"
+  },
+  "closure": {
+   "201192 = 22903 + 178289": true,
+   "224620 = 26862 + 197758": true,
+   "23428 = 3959 + 1898 + 5857*3": true,
+   "224620 - 201192": 23428
+  }
+ },
+ "cross_tab": {
+  "asof_2026_12_11": [
+   {
+    "horizon_days": 30,
+    "status": "matured",
+    "reason_code": "(none)",
+    "stock_rows": 22903,
+    "grid_rows": 26862,
+    "extra": 3959
+   },
+   {
+    "horizon_days": 30,
+    "status": "not_ready",
+    "reason_code": "horizon_not_elapsed",
+    "stock_rows": 27272,
+    "grid_rows": 29170,
+    "extra": 1898
+   },
+   {
+    "horizon_days": 30,
+    "status": "not_ready",
+    "reason_code": "insufficient_points_12<17",
+    "stock_rows": 2,
+    "grid_rows": 2,
+    "extra": 0
+   },
+   {
+    "horizon_days": 30,
+    "status": "not_ready",
+    "reason_code": "insufficient_points_7<17",
+    "stock_rows": 4,
+    "grid_rows": 4,
+    "extra": 0
+   },
+   {
+    "horizon_days": 30,
+    "status": "not_ready",
+    "reason_code": "no_nav_after_cohort",
+    "stock_rows": 117,
+    "grid_rows": 117,
+    "extra": 0
+   },
+   {
+    "horizon_days": 90,
+    "status": "not_ready",
+    "reason_code": "horizon_not_elapsed",
+    "stock_rows": 50181,
+    "grid_rows": 56038,
+    "extra": 5857
+   },
+   {
+    "horizon_days": 90,
+    "status": "not_ready",
+    "reason_code": "no_nav_after_cohort",
+    "stock_rows": 117,
+    "grid_rows": 117,
+    "extra": 0
+   },
+   {
+    "horizon_days": 180,
+    "status": "not_ready",
+    "reason_code": "horizon_not_elapsed",
+    "stock_rows": 50181,
+    "grid_rows": 56038,
+    "extra": 5857
+   },
+   {
+    "horizon_days": 180,
+    "status": "not_ready",
+    "reason_code": "no_nav_after_cohort",
+    "stock_rows": 117,
+    "grid_rows": 117,
+    "extra": 0
+   },
+   {
+    "horizon_days": 365,
+    "status": "not_ready",
+    "reason_code": "horizon_not_elapsed",
+    "stock_rows": 50181,
+    "grid_rows": 56038,
+    "extra": 5857
+   },
+   {
+    "horizon_days": 365,
+    "status": "not_ready",
+    "reason_code": "no_nav_after_cohort",
+    "stock_rows": 117,
+    "grid_rows": 117,
+    "extra": 0
+   }
+  ],
+  "current_stock": [
+   {
+    "horizon_days": 30,
+    "status": "matured",
+    "reason_code": "(none)",
+    "n": 24979
+   },
+   {
+    "horizon_days": 30,
+    "status": "not_ready",
+    "reason_code": "horizon_not_elapsed",
+    "n": 25196
+   },
+   {
+    "horizon_days": 30,
+    "status": "not_ready",
+    "reason_code": "insufficient_points_12<17",
+    "n": 2
+   },
+   {
+    "horizon_days": 30,
+    "status": "not_ready",
+    "reason_code": "insufficient_points_7<17",
+    "n": 4
+   },
+   {
+    "horizon_days": 30,
+    "status": "not_ready",
+    "reason_code": "no_nav_after_cohort",
+    "n": 4335
+   },
+   {
+    "horizon_days": 90,
+    "status": "not_ready",
+    "reason_code": "horizon_not_elapsed",
+    "n": 50181
+   },
+   {
+    "horizon_days": 90,
+    "status": "not_ready",
+    "reason_code": "no_nav_after_cohort",
+    "n": 4335
+   },
+   {
+    "horizon_days": 180,
+    "status": "not_ready",
+    "reason_code": "horizon_not_elapsed",
+    "n": 50181
+   },
+   {
+    "horizon_days": 180,
+    "status": "not_ready",
+    "reason_code": "no_nav_after_cohort",
+    "n": 4335
+   },
+   {
+    "horizon_days": 365,
+    "status": "not_ready",
+    "reason_code": "horizon_not_elapsed",
+    "n": 50181
+   },
+   {
+    "horizon_days": 365,
+    "status": "not_ready",
+    "reason_code": "no_nav_after_cohort",
+    "n": 4335
+   }
+  ]
+ },
+ "diff_23428": {
+  "total": 23428,
+  "dup_pairs": 4007,
+  "by_horizon_status_reason": [
+   {
+    "horizon_days": 30,
+    "status": "matured",
+    "reason_code": "(none)",
+    "extra": 3959,
+    "rows_with_mult": 2476
+   },
+   {
+    "horizon_days": 30,
+    "status": "not_ready",
+    "reason_code": "horizon_not_elapsed",
+    "extra": 1898,
+    "rows_with_mult": 1531
+   },
+   {
+    "horizon_days": 90,
+    "status": "not_ready",
+    "reason_code": "horizon_not_elapsed",
+    "extra": 5857,
+    "rows_with_mult": 4007
+   },
+   {
+    "horizon_days": 180,
+    "status": "not_ready",
+    "reason_code": "horizon_not_elapsed",
+    "extra": 5857,
+    "rows_with_mult": 4007
+   },
+   {
+    "horizon_days": 365,
+    "status": "not_ready",
+    "reason_code": "horizon_not_elapsed",
+    "extra": 5857,
+    "rows_with_mult": 4007
+   }
+  ],
+  "by_cohort": [
+   {
+    "cohort_id": "20261101T143258-screen-a4991b",
+    "extra": 2528,
+    "dup_rows": 1184,
+    "rows_total": 9268,
+    "matured_extra": 632
+   },
+   {
+    "cohort_id": "20261101T163244-screen-ac9b26",
+    "extra": 2352,
+    "dup_rows": 1060,
+    "rows_total": 9264,
+    "matured_extra": 588
+   },
+   {
+    "cohort_id": "20261105T073220-screen-0bb3f1",
+    "extra": 1480,
+    "dup_rows": 1048,
+    "rows_total": 8032,
+    "matured_extra": 370
+   },
+   {
+    "cohort_id": "20261106T073215-screen-42f8d1",
+    "extra": 1460,
+    "dup_rows": 1056,
+    "rows_total": 8024,
+    "matured_extra": 365
+   },
+   {
+    "cohort_id": "20261110T073216-screen-98a7b9",
+    "extra": 1460,
+    "dup_rows": 1012,
+    "rows_total": 8000,
+    "matured_extra": 365
+   },
+   {
+    "cohort_id": "20261109T073322-screen-126d6a",
+    "extra": 1420,
+    "dup_rows": 996,
+    "rows_total": 8012,
+    "matured_extra": 355
+   },
+   {
+    "cohort_id": "20261110T165813-screen-275c43",
+    "extra": 1172,
+    "dup_rows": 788,
+    "rows_total": 7916,
+    "matured_extra": 293
+   },
+   {
+    "cohort_id": "20261104T073233-screen-e51c22",
+    "extra": 1152,
+    "dup_rows": 828,
+    "rows_total": 8252,
+    "matured_extra": 288
+   },
+   {
+    "cohort_id": "20261110T173117-screen-915f20",
+    "extra": 972,
+    "dup_rows": 668,
+    "rows_total": 8340,
+    "matured_extra": 243
+   },
+   {
+    "cohort_id": "20261111T073218-screen-e621be",
+    "extra": 972,
+    "dup_rows": 668,
+    "rows_total": 8272,
+    "matured_extra": 243
+   },
+   {
+    "cohort_id": "20261113T073226-screen-65c22a",
+    "extra": 896,
+    "dup_rows": 620,
+    "rows_total": 8304,
+    "matured_extra": 0
+   },
+   {
+    "cohort_id": "20261112T073236-screen-34e360",
+    "extra": 868,
+    "dup_rows": 596,
+    "rows_total": 8256,
+    "matured_extra": 217
+   },
+   {
+    "cohort_id": "20261120T110846-screen-d62ffd",
+    "extra": 736,
+    "dup_rows": 520,
+    "rows_total": 8476,
+    "matured_extra": 0
+   },
+   {
+    "cohort_id": "20261116T073231-screen-107e1d",
+    "extra": 720,
+    "dup_rows": 556,
+    "rows_total": 8260,
+    "matured_extra": 0
+   },
+   {
+    "cohort_id": "20261208T230542-screen-8d1097",
+    "extra": 672,
+    "dup_rows": 632,
+    "rows_total": 8584,
+    "matured_extra": 0
+   },
+   {
+    "cohort_id": "20261209T073753-screen-a6bbca",
+    "extra": 672,
+    "dup_rows": 632,
+    "rows_total": 8584,
+    "matured_extra": 0
+   },
+   {
+    "cohort_id": "20261204T213226-screen-238bb0",
+    "extra": 508,
+    "dup_rows": 428,
+    "rows_total": 8412,
+    "matured_extra": 0
+   },
+   {
+    "cohort_id": "20261208T132728-screen-4553f3",
+    "extra": 508,
+    "dup_rows": 424,
+    "rows_total": 8408,
+    "matured_extra": 0
+   },
+   {
+    "cohort_id": "20261210T231210-screen-c5bc91",
+    "extra": 488,
+    "dup_rows": 380,
+    "rows_total": 8420,
+    "matured_extra": 0
+   },
+   {
+    "cohort_id": "20261210T232537-screen-2704af",
+    "extra": 488,
+    "dup_rows": 380,
+    "rows_total": 8420,
+    "matured_extra": 0
+   },
+   {
+    "cohort_id": "20261211T073802-screen-2e8975",
+    "extra": 488,
+    "dup_rows": 380,
+    "rows_total": 8420,
+    "matured_extra": 0
+   },
+   {
+    "cohort_id": "20261204T154325-screen-e2d69c",
+    "extra": 472,
+    "dup_rows": 392,
+    "rows_total": 8428,
+    "matured_extra": 0
+   },
+   {
+    "cohort_id": "20261204T160920-screen-ad20f5",
+    "extra": 472,
+    "dup_rows": 392,
+    "rows_total": 8428,
+    "matured_extra": 0
+   },
+   {
+    "cohort_id": "20261210T171730-screen-b1afd9",
+    "extra": 472,
+    "dup_rows": 388,
+    "rows_total": 8412,
+    "matured_extra": 0
+   }
+  ],
+  "mult_dist": [
+   {
+    "mult": 2,
+    "rows": 13332,
+    "extra": 13332
+   },
+   {
+    "mult": 3,
+    "rows": 1696,
+    "extra": 3392
+   },
+   {
+    "mult": 4,
+    "rows": 344,
+    "extra": 1032
+   },
+   {
+    "mult": 5,
+    "rows": 180,
+    "extra": 720
+   },
+   {
+    "mult": 6,
+    "rows": 116,
+    "extra": 580
+   },
+   {
+    "mult": 7,
+    "rows": 100,
+    "extra": 600
+   },
+   {
+    "mult": 8,
+    "rows": 52,
+    "extra": 364
+   },
+   {
+    "mult": 9,
+    "rows": 16,
+    "extra": 128
+   },
+   {
+    "mult": 10,
+    "rows": 12,
+    "extra": 108
+   },
+   {
+    "mult": 11,
+    "rows": 32,
+    "extra": 320
+   },
+   {
+    "mult": 12,
+    "rows": 12,
+    "extra": 132
+   },
+   {
+    "mult": 13,
+    "rows": 32,
+    "extra": 384
+   },
+   {
+    "mult": 14,
+    "rows": 4,
+    "extra": 52
+   },
+   {
+    "mult": 15,
+    "rows": 16,
+    "extra": 224
+   },
+   {
+    "mult": 16,
+    "rows": 12,
+    "extra": 180
+   },
+   {
+    "mult": 19,
+    "rows": 8,
+    "extra": 144
+   },
+   {
+    "mult": 21,
+    "rows": 8,
+    "extra": 160
+   },
+   {
+    "mult": 23,
+    "rows": 24,
+    "extra": 528
+   },
+   {
+    "mult": 28,
+    "rows": 8,
+    "extra": 216
+   },
+   {
+    "mult": 29,
+    "rows": 8,
+    "extra": 224
+   },
+   {
+    "mult": 39,
+    "rows": 16,
+    "extra": 608
+   }
+  ],
+  "role_rows": [
+   {
+    "role": "control_risk",
+    "n": 5857,
+    "pairs": 4007
+   },
+   {
+    "role": "control_style",
+    "n": 48256,
+    "pairs": 48256
+   },
+   {
+    "role": "formal",
+    "n": 2042,
+    "pairs": 2042
+   }
+  ],
+  "role_attrib": [
+   {
+    "role": "control_risk",
+    "member_rows": 5857
+   },
+   {
+    "role": "control_style",
+    "member_rows": 4007
+   }
+  ],
+  "dup_fcode_distinct": 868,
+  "dup_fcode_top": [
+   {
+    "fcode": "710301",
+    "m": 39,
+    "keys": 52
+   },
+   {
+    "fcode": "003037",
+    "m": 39,
+    "keys": 20
+   },
+   {
+    "fcode": "519137",
+    "m": 29,
+    "keys": 88
+   },
+   {
+    "fcode": "017109",
+    "m": 29,
+    "keys": 8
+   },
+   {
+    "fcode": "519061",
+    "m": 23,
+    "keys": 8
+   },
+   {
+    "fcode": "010119",
+    "m": 23,
+    "keys": 8
+   }
+  ],
+  "share_class_dup_groups": 94,
+  "lifecycle": [
+   {
+    "st": "ACTIVE",
+    "extra": 23420,
+    "fcodes": 867
+   },
+   {
+    "st": "TERMINATED",
+    "extra": 8,
+    "fcodes": 1
+   }
+  ],
+  "terminated": [
+   {
+    "fcode": "021761"
+   }
+  ],
+  "buyable": [
+   {
+    "st": "confirmed_yes",
+    "extra": 20136
+   },
+   {
+    "st": "no_snapshot",
+    "extra": 3264
+   },
+   {
+    "st": "confirmed_no",
+    "extra": 28
+   }
+  ],
+  "obs_only": 0,
+  "set_difference_definition": "grid 多重集减 stock 多重集：每个 observation 行按 member 重数 m 计 m 次，多出的 m-1 份即网格独有行；stock 独有行（无 member）= 0",
+  "extra_equals_control_risk_rows": "每个重复对的 m-1 恰等于该对的 control_risk 行数；56,155 member 行 = 48,256 control_style + 2,042 formal + 5,857 control_risk，5,857×4=23,428",
+  "share_class_note": "扇出是同一 fcode 重复，不是 A/C 份额互算；但 cohort 内确有 94 组同一 family 多份额同时入选（formal），属另一类份额重复"
+ },
+ "diff_3959": {
+  "matured_stock_asof_2026_12_11": 22903,
+  "matured_grid_asof_2026_12_11": 26862,
+  "delta_asof": 3959,
+  "extra_30d_matured": 3959,
+  "extra_30d_notready": 1898,
+  "extra_90_180_365": 17571,
+  "current_status_within_same_24_cohorts": {
+   "matured_stock": 24979,
+   "matured_grid": 29162,
+   "delta": 4183
+  },
+  "matured_by_computed_date": [
+   {
+    "d": "2026-12-10",
+    "n": 20839
+   },
+   {
+    "d": "2026-12-11",
+    "n": 2064
+   },
+   {
+    "d": "2026-12-12",
+    "n": 2076
+   }
+  ],
+  "new_matured_2026_12_12": [
+   {
+    "cohort_id": "20261113T073226-screen-65c22a",
+    "n": 2076,
+    "mn": "2026-12-12T13:04:00+08:00",
+    "mx": "2026-12-12T13:04:00+08:00"
+   }
+  ],
+  "cohort_20261112_30d": [
+   {
+    "status": "matured",
+    "n": 2064
+   }
+  ],
+  "cohort_20261113_30d": [
+   {
+    "status": "matured",
+    "n": 2076
+   }
+  ],
+  "interpretation": "3,959 不是某一轮成熟数变化，而是 2,476 个重复 member 对在 30d matured 行上的扇出；同一 12-11 22:00 快照下 stock 22,903 / grid 26,862。真实成熟数在 12-12 由 22,903 增至 24,979（+2,076），来自 cohort 20261113 的 30d 到期（2026-11-12+30d=2026-12-12），台账 prev_status=not_ready→matured 可证。"
+ },
+ "sample_rows": {
+  "matured_5": [
+   {
+    "cohort_id": "20261113T073226-screen-65c22a",
+    "fcode": "000015",
+    "horizon_days": 30,
+    "status": "matured",
+    "reason_code": null,
+    "start_date": "2026-11-13",
+    "end_date": "2026-12-11",
+    "n_obs": 21,
+    "max_gap_days": 3,
+    "start_lag_days": 1,
+    "total_return_pct": 0.3500357772,
+    "annual_dec": 0.0434603423,
+    "mdd_dec": 0.00239856,
+    "revision_no": 1,
+    "computed_at": "2026-12-12T13:04:00+08:00",
+    "last_computed_at": "2026-12-12T13:04:00+08:00",
+    "cohort": {
+     "publication_id": "962a5310d9ed480790021631c10781db",
+     "formula_contract": "fundana-risk-2026.11.5",
+     "strategy_version": "bond_v1",
+     "source": "live",
+     "created_at": "2026-11-13T07:33:14+08:00",
+     "config_hash": "3396afe7421825f1c13a9f5b41b1048adf6b6fd880aa2770aac449cb573d69c1",
+     "code_version": "0.1.0"
+    },
+    "member_rows": [
+     {
+      "role": "control_style",
+      "matched_to": "",
+      "style_code": "bond_pure"
+     }
+    ],
+    "member_mult": 1,
+    "lifecycle": {
+     "lifecycle_state": "ACTIVE",
+     "disclosure_state": "NOT_DUE",
+     "availability_state": "AVAILABLE"
+    },
+    "fund": {
+     "name": "华夏纯债债券A",
+     "fund_status": "active",
+     "type_group": "bond"
+    },
+    "share_class": {
+     "family_id": "华夏基金::华夏纯债债券",
+     "class_letter": "A"
+    },
+    "buyable_at_freeze": {
+     "buyable_state": "confirmed_yes",
+     "purchase_status": "开放申购",
+     "redemption_status": "开放赎回"
+    },
+    "latest_revision": {
+     "revision_no": 1,
+     "is_initial": 0,
+     "prev_status": "not_ready",
+     "new_status": "matured",
+     "inputs_version": "fa61297bca14475db0201776d3327dfa",
+     "publication_id": "962a5310d9ed480790021631c10781db",
+     "computed_at": "2026-12-12T13:04:00+08:00",
+     "reason": "due_only_refresh"
+    }
+   },
+   {
+    "cohort_id": "20261112T073236-screen-34e360",
+    "fcode": "000015",
+    "horizon_days": 30,
+    "status": "matured",
+    "reason_code": null,
+    "start_date": "2026-11-12",
+    "end_date": "2026-12-11",
+    "n_obs": 22,
+    "max_gap_days": 3,
+    "start_lag_days": 1,
+    "total_return_pct": 0.2797907522,
+    "annual_dec": 0.0346021515,
+    "mdd_dec": 0.003096881,
+    "revision_no": 1,
+    "computed_at": "2026-12-11T22:00:28+08:00",
+    "last_computed_at": "2026-12-11T22:00:28+08:00",
+    "cohort": {
+     "publication_id": "4fa375a56aab495cada8a5ec5306e945",
+     "formula_contract": "fundana-risk-2026.11.5",
+     "strategy_version": "bond_v1",
+     "source": "live",
+     "created_at": "2026-11-12T07:33:24+08:00",
+     "config_hash": "3396afe7421825f1c13a9f5b41b1048adf6b6fd880aa2770aac449cb573d69c1",
+     "code_version": "0.1.0"
+    },
+    "member_rows": [
+     {
+      "role": "control_style",
+      "matched_to": "",
+      "style_code": "bond_pure"
+     }
+    ],
+    "member_mult": 1,
+    "lifecycle": {
+     "lifecycle_state": "ACTIVE",
+     "disclosure_state": "NOT_DUE",
+     "availability_state": "AVAILABLE"
+    },
+    "fund": {
+     "name": "华夏纯债债券A",
+     "fund_status": "active",
+     "type_group": "bond"
+    },
+    "share_class": {
+     "family_id": "华夏基金::华夏纯债债券",
+     "class_letter": "A"
+    },
+    "buyable_at_freeze": {
+     "buyable_state": "confirmed_yes",
+     "purchase_status": "开放申购",
+     "redemption_status": "开放赎回"
+    },
+    "latest_revision": {
+     "revision_no": 1,
+     "is_initial": 0,
+     "prev_status": "matured",
+     "new_status": "matured",
+     "inputs_version": "4fa375a56aab495cada8a5ec5306e945",
+     "publication_id": "4fa375a56aab495cada8a5ec5306e945",
+     "computed_at": "2026-12-11T22:00:28+08:00",
+     "reason": "cohort_freeze"
+    }
+   },
+   {
+    "cohort_id": "20261111T073218-screen-e621be",
+    "fcode": "000015",
+    "horizon_days": 30,
+    "status": "matured",
+    "reason_code": null,
+    "start_date": "2026-11-11",
+    "end_date": "2026-12-10",
+    "n_obs": 22,
+    "max_gap_days": 3,
+    "start_lag_days": 1,
+    "total_return_pct": 0.1394972506,
+    "annual_dec": 0.0171167972,
+    "mdd_dec": 0.0037947132,
+    "revision_no": 0,
+    "computed_at": "2026-12-10T22:38:21+08:00",
+    "last_computed_at": "2026-12-11T22:00:27+08:00",
+    "cohort": {
+     "publication_id": "9a61995b75f944709a1c2aaf90cf5f03",
+     "formula_contract": "fundana-risk-2026.11.5",
+     "strategy_version": "bond_v1",
+     "source": "live",
+     "created_at": "2026-11-11T07:38:49+08:00",
+     "config_hash": "3396afe7421825f1c13a9f5b41b1048adf6b6fd880aa2770aac449cb573d69c1",
+     "code_version": "0.1.0"
+    },
+    "member_rows": [
+     {
+      "role": "control_style",
+      "matched_to": "",
+      "style_code": "bond_pure"
+     }
+    ],
+    "member_mult": 1,
+    "lifecycle": {
+     "lifecycle_state": "ACTIVE",
+     "disclosure_state": "NOT_DUE",
+     "availability_state": "AVAILABLE"
+    },
+    "fund": {
+     "name": "华夏纯债债券A",
+     "fund_status": "active",
+     "type_group": "bond"
+    },
+    "share_class": {
+     "family_id": "华夏基金::华夏纯债债券",
+     "class_letter": "A"
+    },
+    "buyable_at_freeze": {
+     "buyable_state": "confirmed_yes",
+     "purchase_status": "开放申购",
+     "redemption_status": "开放赎回"
+    },
+    "latest_revision": {}
+   },
+   {
+    "cohort_id": "20261110T173117-screen-915f20",
+    "fcode": "000015",
+    "horizon_days": 30,
+    "status": "matured",
+    "reason_code": null,
+    "start_date": "2026-11-10",
+    "end_date": "2026-12-09",
+    "n_obs": 22,
+    "max_gap_days": 3,
+    "start_lag_days": 1,
+    "total_return_pct": 0.0294208571,
+    "annual_dec": 0.0035878836,
+    "mdd_dec": 0.0041931953,
+    "revision_no": 0,
+    "computed_at": "2026-12-10T22:38:21+08:00",
+    "last_computed_at": "2026-12-11T22:00:25+08:00",
+    "cohort": {
+     "publication_id": "a50d3bb429bb409d945884adf5625faa",
+     "formula_contract": "fundana-risk-2026.11.5",
+     "strategy_version": "bond_v1",
+     "source": "live",
+     "created_at": "2026-11-10T17:32:01+08:00",
+     "config_hash": "3396afe7421825f1c13a9f5b41b1048adf6b6fd880aa2770aac449cb573d69c1",
+     "code_version": "0.1.0"
+    },
+    "member_rows": [
+     {
+      "role": "control_style",
+      "matched_to": "",
+      "style_code": "bond_pure"
+     }
+    ],
+    "member_mult": 1,
+    "lifecycle": {
+     "lifecycle_state": "ACTIVE",
+     "disclosure_state": "NOT_DUE",
+     "availability_state": "AVAILABLE"
+    },
+    "fund": {
+     "name": "华夏纯债债券A",
+     "fund_status": "active",
+     "type_group": "bond"
+    },
+    "share_class": {
+     "family_id": "华夏基金::华夏纯债债券",
+     "class_letter": "A"
+    },
+    "buyable_at_freeze": {
+     "buyable_state": "confirmed_yes",
+     "purchase_status": "开放申购",
+     "redemption_status": "开放赎回"
+    },
+    "latest_revision": {}
+   },
+   {
+    "cohort_id": "20261110T165813-screen-275c43",
+    "fcode": "000015",
+    "horizon_days": 30,
+    "status": "matured",
+    "reason_code": null,
+    "start_date": "2026-11-10",
+    "end_date": "2026-12-09",
+    "n_obs": 22,
+    "max_gap_days": 3,
+    "start_lag_days": 1,
+    "total_return_pct": 0.0294208571,
+    "annual_dec": 0.0035878836,
+    "mdd_dec": 0.0041931953,
+    "revision_no": 0,
+    "computed_at": "2026-12-10T22:38:20+08:00",
+    "last_computed_at": "2026-12-11T22:00:24+08:00",
+    "cohort": {
+     "publication_id": "a602a64fc07842129746c9cdf2481d13",
+     "formula_contract": "fundana-risk-2026.11.5",
+     "strategy_version": "bond_v1",
+     "source": "live",
+     "created_at": "2026-11-10T16:59:32+08:00",
+     "config_hash": "3396afe7421825f1c13a9f5b41b1048adf6b6fd880aa2770aac449cb573d69c1",
+     "code_version": "0.1.0"
+    },
+    "member_rows": [
+     {
+      "role": "control_style",
+      "matched_to": "",
+      "style_code": "bond_pure"
+     }
+    ],
+    "member_mult": 1,
+    "lifecycle": {
+     "lifecycle_state": "ACTIVE",
+     "disclosure_state": "NOT_DUE",
+     "availability_state": "AVAILABLE"
+    },
+    "fund": {
+     "name": "华夏纯债债券A",
+     "fund_status": "active",
+     "type_group": "bond"
+    },
+    "share_class": {
+     "family_id": "华夏基金::华夏纯债债券",
+     "class_letter": "A"
+    },
+    "buyable_at_freeze": {
+     "buyable_state": "confirmed_yes",
+     "purchase_status": "开放申购",
+     "redemption_status": "开放赎回"
+    },
+    "latest_revision": {}
+   }
+  ],
+  "not_ready_5": [
+   {
+    "cohort_id": "20261211T073802-screen-2e8975",
+    "fcode": "000016",
+    "horizon_days": 90,
+    "status": "not_ready",
+    "reason_code": "horizon_not_elapsed",
+    "start_date": "2026-12-11",
+    "end_date": "2026-12-11",
+    "n_obs": 1,
+    "max_gap_days": 0,
+    "start_lag_days": 1,
+    "total_return_pct": null,
+    "annual_dec": null,
+    "mdd_dec": null,
+    "revision_no": 0,
+    "computed_at": "2026-12-11T07:43:40+08:00",
+    "last_computed_at": "2026-12-11T22:00:42+08:00",
+    "cohort": {
+     "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+     "formula_contract": "fundana-risk-2026.12.1",
+     "strategy_version": "bond_v1",
+     "source": "live",
+     "created_at": "2026-12-11T07:43:40+08:00",
+     "config_hash": "6d0744366016de85a73106f28e01fbd7e95193f7bd7f3af8a02e403794b48e8c",
+     "code_version": "0.1.0"
+    },
+    "member_rows": [
+     {
+      "role": "control_style",
+      "matched_to": "",
+      "style_code": "bond_pure"
+     }
+    ],
+    "member_mult": 1,
+    "lifecycle": {
+     "lifecycle_state": "ACTIVE",
+     "disclosure_state": "NOT_DUE",
+     "availability_state": "AVAILABLE"
+    },
+    "fund": {
+     "name": "华夏纯债债券C",
+     "fund_status": "active",
+     "type_group": "bond"
+    },
+    "share_class": {
+     "family_id": "华夏基金::华夏纯债债券",
+     "class_letter": "C"
+    },
+    "buyable_at_freeze": {
+     "buyable_state": "confirmed_yes",
+     "purchase_status": "开放申购",
+     "redemption_status": "开放赎回"
+    },
+    "latest_revision": {}
+   },
+   {
+    "cohort_id": "20261210T232537-screen-2704af",
+    "fcode": "000016",
+    "horizon_days": 90,
+    "status": "not_ready",
+    "reason_code": "horizon_not_elapsed",
+    "start_date": "2026-12-11",
+    "end_date": "2026-12-11",
+    "n_obs": 1,
+    "max_gap_days": 0,
+    "start_lag_days": 1,
+    "total_return_pct": null,
+    "annual_dec": null,
+    "mdd_dec": null,
+    "revision_no": 0,
+    "computed_at": "2026-12-10T23:27:05+08:00",
+    "last_computed_at": "2026-12-11T22:00:41+08:00",
+    "cohort": {
+     "publication_id": "e270edc3de454a448891ddcc634055a1",
+     "formula_contract": "fundana-risk-2026.12.1",
+     "strategy_version": "bond_v1",
+     "source": "live",
+     "created_at": "2026-12-10T23:27:05+08:00",
+     "config_hash": "6d0744366016de85a73106f28e01fbd7e95193f7bd7f3af8a02e403794b48e8c",
+     "code_version": "0.1.0"
+    },
+    "member_rows": [
+     {
+      "role": "control_style",
+      "matched_to": "",
+      "style_code": "bond_pure"
+     }
+    ],
+    "member_mult": 1,
+    "lifecycle": {
+     "lifecycle_state": "ACTIVE",
+     "disclosure_state": "NOT_DUE",
+     "availability_state": "AVAILABLE"
+    },
+    "fund": {
+     "name": "华夏纯债债券C",
+     "fund_status": "active",
+     "type_group": "bond"
+    },
+    "share_class": {
+     "family_id": "华夏基金::华夏纯债债券",
+     "class_letter": "C"
+    },
+    "buyable_at_freeze": {
+     "buyable_state": "confirmed_yes",
+     "purchase_status": "开放申购",
+     "redemption_status": "开放赎回"
+    },
+    "latest_revision": {}
+   },
+   {
+    "cohort_id": "20261210T231210-screen-c5bc91",
+    "fcode": "000016",
+    "horizon_days": 90,
+    "status": "not_ready",
+    "reason_code": "horizon_not_elapsed",
+    "start_date": "2026-12-11",
+    "end_date": "2026-12-11",
+    "n_obs": 1,
+    "max_gap_days": 0,
+    "start_lag_days": 1,
+    "total_return_pct": null,
+    "annual_dec": null,
+    "mdd_dec": null,
+    "revision_no": 0,
+    "computed_at": "2026-12-10T23:13:37+08:00",
+    "last_computed_at": "2026-12-11T22:00:40+08:00",
+    "cohort": {
+     "publication_id": "a50fdb160e504062ba9a61c814aa79ac",
+     "formula_contract": "fundana-risk-2026.12.1",
+     "strategy_version": "bond_v1",
+     "source": "live",
+     "created_at": "2026-12-10T23:13:37+08:00",
+     "config_hash": "6d0744366016de85a73106f28e01fbd7e95193f7bd7f3af8a02e403794b48e8c",
+     "code_version": "0.1.0"
+    },
+    "member_rows": [
+     {
+      "role": "control_style",
+      "matched_to": "",
+      "style_code": "bond_pure"
+     }
+    ],
+    "member_mult": 1,
+    "lifecycle": {
+     "lifecycle_state": "ACTIVE",
+     "disclosure_state": "NOT_DUE",
+     "availability_state": "AVAILABLE"
+    },
+    "fund": {
+     "name": "华夏纯债债券C",
+     "fund_status": "active",
+     "type_group": "bond"
+    },
+    "share_class": {
+     "family_id": "华夏基金::华夏纯债债券",
+     "class_letter": "C"
+    },
+    "buyable_at_freeze": {
+     "buyable_state": "confirmed_yes",
+     "purchase_status": "开放申购",
+     "redemption_status": "开放赎回"
+    },
+    "latest_revision": {}
+   },
+   {
+    "cohort_id": "20261211T073802-screen-2e8975",
+    "fcode": "000016",
+    "horizon_days": 180,
+    "status": "not_ready",
+    "reason_code": "horizon_not_elapsed",
+    "start_date": "2026-12-11",
+    "end_date": "2026-12-11",
+    "n_obs": 1,
+    "max_gap_days": 0,
+    "start_lag_days": 1,
+    "total_return_pct": null,
+    "annual_dec": null,
+    "mdd_dec": null,
+    "revision_no": 0,
+    "computed_at": "2026-12-11T07:43:40+08:00",
+    "last_computed_at": "2026-12-11T22:00:42+08:00",
+    "cohort": {
+     "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+     "formula_contract": "fundana-risk-2026.12.1",
+     "strategy_version": "bond_v1",
+     "source": "live",
+     "created_at": "2026-12-11T07:43:40+08:00",
+     "config_hash": "6d0744366016de85a73106f28e01fbd7e95193f7bd7f3af8a02e403794b48e8c",
+     "code_version": "0.1.0"
+    },
+    "member_rows": [
+     {
+      "role": "control_style",
+      "matched_to": "",
+      "style_code": "bond_pure"
+     }
+    ],
+    "member_mult": 1,
+    "lifecycle": {
+     "lifecycle_state": "ACTIVE",
+     "disclosure_state": "NOT_DUE",
+     "availability_state": "AVAILABLE"
+    },
+    "fund": {
+     "name": "华夏纯债债券C",
+     "fund_status": "active",
+     "type_group": "bond"
+    },
+    "share_class": {
+     "family_id": "华夏基金::华夏纯债债券",
+     "class_letter": "C"
+    },
+    "buyable_at_freeze": {
+     "buyable_state": "confirmed_yes",
+     "purchase_status": "开放申购",
+     "redemption_status": "开放赎回"
+    },
+    "latest_revision": {}
+   },
+   {
+    "cohort_id": "20261211T073802-screen-2e8975",
+    "fcode": "000016",
+    "horizon_days": 365,
+    "status": "not_ready",
+    "reason_code": "horizon_not_elapsed",
+    "start_date": "2026-12-11",
+    "end_date": "2026-12-11",
+    "n_obs": 1,
+    "max_gap_days": 0,
+    "start_lag_days": 1,
+    "total_return_pct": null,
+    "annual_dec": null,
+    "mdd_dec": null,
+    "revision_no": 0,
+    "computed_at": "2026-12-11T07:43:40+08:00",
+    "last_computed_at": "2026-12-11T22:00:42+08:00",
+    "cohort": {
+     "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+     "formula_contract": "fundana-risk-2026.12.1",
+     "strategy_version": "bond_v1",
+     "source": "live",
+     "created_at": "2026-12-11T07:43:40+08:00",
+     "config_hash": "6d0744366016de85a73106f28e01fbd7e95193f7bd7f3af8a02e403794b48e8c",
+     "code_version": "0.1.0"
+    },
+    "member_rows": [
+     {
+      "role": "control_style",
+      "matched_to": "",
+      "style_code": "bond_pure"
+     }
+    ],
+    "member_mult": 1,
+    "lifecycle": {
+     "lifecycle_state": "ACTIVE",
+     "disclosure_state": "NOT_DUE",
+     "availability_state": "AVAILABLE"
+    },
+    "fund": {
+     "name": "华夏纯债债券C",
+     "fund_status": "active",
+     "type_group": "bond"
+    },
+    "share_class": {
+     "family_id": "华夏基金::华夏纯债债券",
+     "class_letter": "C"
+    },
+    "buyable_at_freeze": {
+     "buyable_state": "confirmed_yes",
+     "purchase_status": "开放申购",
+     "redemption_status": "开放赎回"
+    },
+    "latest_revision": {}
+   }
+  ],
+  "grid_only_5": [
+   {
+    "cohort_id": "20261101T143258-screen-a4991b",
+    "fcode": "003037",
+    "horizon_days": 30,
+    "status": "matured",
+    "reason_code": null,
+    "start_date": "2026-11-02",
+    "end_date": "2026-11-27",
+    "n_obs": 19,
+    "max_gap_days": 3,
+    "start_lag_days": 3,
+    "total_return_pct": 0.0566511661,
+    "annual_dec": 0.006919154,
+    "mdd_dec": 0.0044945184,
+    "revision_no": 0,
+    "computed_at": "2026-12-10T22:38:19+08:00",
+    "last_computed_at": "2026-12-11T22:00:14+08:00",
+    "member_mult": 39,
+    "cohort": {
+     "publication_id": null,
+     "formula_contract": "fundana-risk-2026.11.3",
+     "strategy_version": "bond_v1",
+     "source": "live",
+     "created_at": "2026-11-01T16:04:29+08:00",
+     "config_hash": "30f321bb2151693be810362f98e936068f2808054b1389c17ff12d3866cb7251",
+     "code_version": "0.1.0"
+    },
+    "member_rows": [
+     {
+      "role": "control_risk",
+      "matched_to": "000306",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "001957",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "002138",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "002632",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "002925",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "003167",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "003168",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "005138",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "005301",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "005302",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "006207",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "006896",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "008974",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "009943",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "010803",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "011656",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "011657",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "012099",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "012100",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "016618",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "016719",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "016720",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "018604",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "018679",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "018772",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "019775",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "020605",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "020736",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "020737",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "022842",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "023403",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "023487",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "024095",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "024106",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "025477",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "025623",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "200009",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "675121",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_style",
+      "matched_to": "",
+      "style_code": "bond_secondary_enhanced"
+     }
+    ],
+    "lifecycle": {
+     "lifecycle_state": "ACTIVE",
+     "disclosure_state": "NOT_DUE",
+     "availability_state": "AVAILABLE"
+    },
+    "fund": {
+     "name": "广发集瑞债券A",
+     "fund_status": "active",
+     "type_group": "bond"
+    },
+    "share_class": {
+     "family_id": "广发基金::广发集瑞债券",
+     "class_letter": "A"
+    },
+    "buyable_at_freeze": {},
+    "latest_revision": {}
+   },
+   {
+    "cohort_id": "20261101T163244-screen-ac9b26",
+    "fcode": "003037",
+    "horizon_days": 30,
+    "status": "matured",
+    "reason_code": null,
+    "start_date": "2026-11-02",
+    "end_date": "2026-12-01",
+    "n_obs": 21,
+    "max_gap_days": 3,
+    "start_lag_days": 1,
+    "total_return_pct": 0.7179705992,
+    "annual_dec": 0.0910064457,
+    "mdd_dec": 0.0044945184,
+    "revision_no": 0,
+    "computed_at": "2026-12-10T22:38:19+08:00",
+    "last_computed_at": "2026-12-11T22:00:16+08:00",
+    "member_mult": 39,
+    "cohort": {
+     "publication_id": "61ac39358191435d8429ad9f14b580b8",
+     "formula_contract": "fundana-risk-2026.11.4",
+     "strategy_version": "bond_v1",
+     "source": "live",
+     "created_at": "2026-11-01T16:34:47+08:00",
+     "config_hash": "9b6a54d4f02144fa1664b66d23456e320d7ebe016b088c86676502e5064c3739",
+     "code_version": "0.1.0"
+    },
+    "member_rows": [
+     {
+      "role": "control_risk",
+      "matched_to": "000306",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "001957",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "002138",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "002632",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "002925",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "003167",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "003168",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "005138",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "005301",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "005302",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "006207",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "006896",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "008974",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "009943",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "010803",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "011656",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "011657",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "012099",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "012100",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "016618",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "016719",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "016720",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "018604",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "018679",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "018772",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "019775",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "020605",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "020736",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "020737",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "022842",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "023403",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "023487",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "024095",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "024106",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "025477",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "025623",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "200009",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "675121",
+      "style_code": "bond_secondary_enhanced"
+     },
+     {
+      "role": "control_style",
+      "matched_to": "",
+      "style_code": "bond_secondary_enhanced"
+     }
+    ],
+    "lifecycle": {
+     "lifecycle_state": "ACTIVE",
+     "disclosure_state": "NOT_DUE",
+     "availability_state": "AVAILABLE"
+    },
+    "fund": {
+     "name": "广发集瑞债券A",
+     "fund_status": "active",
+     "type_group": "bond"
+    },
+    "share_class": {
+     "family_id": "广发基金::广发集瑞债券",
+     "class_letter": "A"
+    },
+    "buyable_at_freeze": {
+     "buyable_state": "confirmed_yes",
+     "purchase_status": "开放申购",
+     "redemption_status": "开放赎回"
+    },
+    "latest_revision": {}
+   },
+   {
+    "cohort_id": "20261106T073215-screen-42f8d1",
+    "fcode": "016514",
+    "horizon_days": 30,
+    "status": "matured",
+    "reason_code": null,
+    "start_date": "2026-11-06",
+    "end_date": "2026-12-04",
+    "n_obs": 20,
+    "max_gap_days": 3,
+    "start_lag_days": 1,
+    "total_return_pct": -0.6859557916,
+    "annual_dec": -0.080387481,
+    "mdd_dec": 0.0074551047,
+    "revision_no": 0,
+    "computed_at": "2026-12-10T22:38:20+08:00",
+    "last_computed_at": "2026-12-11T22:00:20+08:00",
+    "member_mult": 16,
+    "cohort": {
+     "publication_id": "b9ce8934c5da49df9412fa50134e1474",
+     "formula_contract": "fundana-risk-2026.11.5",
+     "strategy_version": "bond_v1",
+     "source": "live",
+     "created_at": "2026-11-06T07:38:29+08:00",
+     "config_hash": "3396afe7421825f1c13a9f5b41b1048adf6b6fd880aa2770aac449cb573d69c1",
+     "code_version": "0.1.0"
+    },
+    "member_rows": [
+     {
+      "role": "control_risk",
+      "matched_to": "000931",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "002377",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "002736",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "003123",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "003192",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "006570",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "007677",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "013864",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "014712",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "020002",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "040026",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "164703",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "206015",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "270044",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "519188",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_style",
+      "matched_to": "",
+      "style_code": "bond_primary_enhanced"
+     }
+    ],
+    "lifecycle": {
+     "lifecycle_state": "ACTIVE",
+     "disclosure_state": "NOT_DUE",
+     "availability_state": "AVAILABLE"
+    },
+    "fund": {
+     "name": "创金合信信用红利债券E",
+     "fund_status": "active",
+     "type_group": "bond"
+    },
+    "share_class": {
+     "family_id": "创金合信基金::创金合信信用红利债券",
+     "class_letter": "E"
+    },
+    "buyable_at_freeze": {
+     "buyable_state": "confirmed_yes",
+     "purchase_status": "限大额",
+     "redemption_status": "开放赎回"
+    },
+    "latest_revision": {}
+   },
+   {
+    "cohort_id": "20261109T073322-screen-126d6a",
+    "fcode": "016514",
+    "horizon_days": 30,
+    "status": "matured",
+    "reason_code": null,
+    "start_date": "2026-11-09",
+    "end_date": "2026-12-04",
+    "n_obs": 19,
+    "max_gap_days": 3,
+    "start_lag_days": 3,
+    "total_return_pct": -0.7157410693,
+    "annual_dec": -0.0837397372,
+    "mdd_dec": 0.0074551047,
+    "revision_no": 0,
+    "computed_at": "2026-12-10T22:38:20+08:00",
+    "last_computed_at": "2026-12-11T22:00:21+08:00",
+    "member_mult": 16,
+    "cohort": {
+     "publication_id": "558906c3590a4c05a7de4c42931ad7d0",
+     "formula_contract": "fundana-risk-2026.11.5",
+     "strategy_version": "bond_v1",
+     "source": "live",
+     "created_at": "2026-11-09T07:41:19+08:00",
+     "config_hash": "3396afe7421825f1c13a9f5b41b1048adf6b6fd880aa2770aac449cb573d69c1",
+     "code_version": "0.1.0"
+    },
+    "member_rows": [
+     {
+      "role": "control_risk",
+      "matched_to": "000931",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "002377",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "002736",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "003123",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "003192",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "006570",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "007677",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "013864",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "014712",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "020002",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "040026",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "164703",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "206015",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "270044",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "519188",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_style",
+      "matched_to": "",
+      "style_code": "bond_primary_enhanced"
+     }
+    ],
+    "lifecycle": {
+     "lifecycle_state": "ACTIVE",
+     "disclosure_state": "NOT_DUE",
+     "availability_state": "AVAILABLE"
+    },
+    "fund": {
+     "name": "创金合信信用红利债券E",
+     "fund_status": "active",
+     "type_group": "bond"
+    },
+    "share_class": {
+     "family_id": "创金合信基金::创金合信信用红利债券",
+     "class_letter": "E"
+    },
+    "buyable_at_freeze": {
+     "buyable_state": "confirmed_yes",
+     "purchase_status": "限大额",
+     "redemption_status": "开放赎回"
+    },
+    "latest_revision": {}
+   },
+   {
+    "cohort_id": "20261110T073216-screen-98a7b9",
+    "fcode": "016514",
+    "horizon_days": 30,
+    "status": "matured",
+    "reason_code": null,
+    "start_date": "2026-11-10",
+    "end_date": "2026-12-09",
+    "n_obs": 21,
+    "max_gap_days": 3,
+    "start_lag_days": 1,
+    "total_return_pct": -0.7157460343,
+    "annual_dec": -0.083740295,
+    "mdd_dec": 0.0073558402,
+    "revision_no": 0,
+    "computed_at": "2026-12-10T22:38:20+08:00",
+    "last_computed_at": "2026-12-11T22:00:23+08:00",
+    "member_mult": 16,
+    "cohort": {
+     "publication_id": "6bad9a2a90a945d79785ee229ce81249",
+     "formula_contract": "fundana-risk-2026.11.5",
+     "strategy_version": "bond_v1",
+     "source": "live",
+     "created_at": "2026-11-10T07:33:35+08:00",
+     "config_hash": "3396afe7421825f1c13a9f5b41b1048adf6b6fd880aa2770aac449cb573d69c1",
+     "code_version": "0.1.0"
+    },
+    "member_rows": [
+     {
+      "role": "control_risk",
+      "matched_to": "000931",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "002377",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "002736",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "003123",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "003192",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "006570",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "007677",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "013864",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "014712",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "020002",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "040026",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "164703",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "206015",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "270044",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_risk",
+      "matched_to": "519188",
+      "style_code": "bond_primary_enhanced"
+     },
+     {
+      "role": "control_style",
+      "matched_to": "",
+      "style_code": "bond_primary_enhanced"
+     }
+    ],
+    "lifecycle": {
+     "lifecycle_state": "ACTIVE",
+     "disclosure_state": "NOT_DUE",
+     "availability_state": "AVAILABLE"
+    },
+    "fund": {
+     "name": "创金合信信用红利债券E",
+     "fund_status": "active",
+     "type_group": "bond"
+    },
+    "share_class": {
+     "family_id": "创金合信基金::创金合信信用红利债券",
+     "class_letter": "E"
+    },
+    "buyable_at_freeze": {
+     "buyable_state": "confirmed_yes",
+     "purchase_status": "限大额",
+     "redemption_status": "开放赎回"
+    },
+    "latest_revision": {}
+   }
+  ],
+  "stock_only_5": [
+   {
+    "cohort_id": "20261101T143258-screen-a4991b",
+    "fcode": "000015",
+    "horizon_days": 30,
+    "status": "matured",
+    "reason_code": null,
+    "start_date": "2026-11-02",
+    "end_date": "2026-11-27",
+    "n_obs": 20,
+    "max_gap_days": 3,
+    "start_lag_days": 3,
+    "total_return_pct": -0.1404053616,
+    "annual_dec": -0.0169608816,
+    "mdd_dec": 0.0041931953,
+    "revision_no": 0,
+    "computed_at": "2026-12-10T22:38:19+08:00",
+    "last_computed_at": "2026-12-11T22:00:14+08:00",
+    "cohort": {
+     "publication_id": null,
+     "formula_contract": "fundana-risk-2026.11.3",
+     "strategy_version": "bond_v1",
+     "source": "live",
+     "created_at": "2026-11-01T16:04:29+08:00",
+     "config_hash": "30f321bb2151693be810362f98e936068f2808054b1389c17ff12d3866cb7251",
+     "code_version": "0.1.0"
+    },
+    "member_rows": [
+     {
+      "role": "control_style",
+      "matched_to": "",
+      "style_code": "bond_pure"
+     }
+    ],
+    "member_mult": 1,
+    "lifecycle": {
+     "lifecycle_state": "ACTIVE",
+     "disclosure_state": "NOT_DUE",
+     "availability_state": "AVAILABLE"
+    },
+    "fund": {
+     "name": "华夏纯债债券A",
+     "fund_status": "active",
+     "type_group": "bond"
+    },
+    "share_class": {
+     "family_id": "华夏基金::华夏纯债债券",
+     "class_letter": "A"
+    },
+    "buyable_at_freeze": {},
+    "latest_revision": {}
+   },
+   {
+    "cohort_id": "20261101T163244-screen-ac9b26",
+    "fcode": "000015",
+    "horizon_days": 30,
+    "status": "matured",
+    "reason_code": null,
+    "start_date": "2026-11-02",
+    "end_date": "2026-12-01",
+    "n_obs": 22,
+    "max_gap_days": 3,
+    "start_lag_days": 1,
+    "total_return_pct": 0.039422795,
+    "annual_dec": 0.004810312,
+    "mdd_dec": 0.0041931953,
+    "revision_no": 0,
+    "computed_at": "2026-12-10T22:38:19+08:00",
+    "last_computed_at": "2026-12-11T22:00:16+08:00",
+    "cohort": {
+     "publication_id": "61ac39358191435d8429ad9f14b580b8",
+     "formula_contract": "fundana-risk-2026.11.4",
+     "strategy_version": "bond_v1",
+     "source": "live",
+     "created_at": "2026-11-01T16:34:47+08:00",
+     "config_hash": "9b6a54d4f02144fa1664b66d23456e320d7ebe016b088c86676502e5064c3739",
+     "code_version": "0.1.0"
+    },
+    "member_rows": [
+     {
+      "role": "control_style",
+      "matched_to": "",
+      "style_code": "bond_pure"
+     }
+    ],
+    "member_mult": 1,
+    "lifecycle": {
+     "lifecycle_state": "ACTIVE",
+     "disclosure_state": "NOT_DUE",
+     "availability_state": "AVAILABLE"
+    },
+    "fund": {
+     "name": "华夏纯债债券A",
+     "fund_status": "active",
+     "type_group": "bond"
+    },
+    "share_class": {
+     "family_id": "华夏基金::华夏纯债债券",
+     "class_letter": "A"
+    },
+    "buyable_at_freeze": {
+     "buyable_state": "confirmed_yes",
+     "purchase_status": "开放申购",
+     "redemption_status": "开放赎回"
+    },
+    "latest_revision": {}
+   },
+   {
+    "cohort_id": "20261104T073233-screen-e51c22",
+    "fcode": "000015",
+    "horizon_days": 30,
+    "status": "matured",
+    "reason_code": null,
+    "start_date": "2026-11-04",
+    "end_date": "2026-12-03",
+    "n_obs": 22,
+    "max_gap_days": 3,
+    "start_lag_days": 1,
+    "total_return_pct": -0.0105389579,
+    "annual_dec": -0.0012823628,
+    "mdd_dec": 0.0041931953,
+    "revision_no": 0,
+    "computed_at": "2026-12-10T22:38:19+08:00",
+    "last_computed_at": "2026-12-11T22:00:17+08:00",
+    "cohort": {
+     "publication_id": "96a1fe0111b442d08caa9d39801c97ba",
+     "formula_contract": "fundana-risk-2026.11.4",
+     "strategy_version": "bond_v1",
+     "source": "live",
+     "created_at": "2026-11-04T07:33:27+08:00",
+     "config_hash": "6184b9f6a4664f6afd786ef52e1716fc032c34a38e7e5417fec7642359f853ce",
+     "code_version": "0.1.0"
+    },
+    "member_rows": [
+     {
+      "role": "control_style",
+      "matched_to": "",
+      "style_code": "bond_pure"
+     }
+    ],
+    "member_mult": 1,
+    "lifecycle": {
+     "lifecycle_state": "ACTIVE",
+     "disclosure_state": "NOT_DUE",
+     "availability_state": "AVAILABLE"
+    },
+    "fund": {
+     "name": "华夏纯债债券A",
+     "fund_status": "active",
+     "type_group": "bond"
+    },
+    "share_class": {
+     "family_id": "华夏基金::华夏纯债债券",
+     "class_letter": "A"
+    },
+    "buyable_at_freeze": {
+     "buyable_state": "confirmed_yes",
+     "purchase_status": "开放申购",
+     "redemption_status": "开放赎回"
+    },
+    "latest_revision": {}
+   },
+   {
+    "cohort_id": "20261105T073220-screen-0bb3f1",
+    "fcode": "000015",
+    "horizon_days": 30,
+    "status": "matured",
+    "reason_code": null,
+    "start_date": "2026-11-05",
+    "end_date": "2026-12-04",
+    "n_obs": 22,
+    "max_gap_days": 3,
+    "start_lag_days": 1,
+    "total_return_pct": -0.0904745718,
+    "annual_dec": -0.0109597645,
+    "mdd_dec": 0.0041931953,
+    "revision_no": 0,
+    "computed_at": "2026-12-10T22:38:20+08:00",
+    "last_computed_at": "2026-12-11T22:00:19+08:00",
+    "cohort": {
+     "publication_id": "2ff21c844eba45278f0ad1bb115ef9e1",
+     "formula_contract": "fundana-risk-2026.11.5",
+     "strategy_version": "bond_v1",
+     "source": "live",
+     "created_at": "2026-11-05T07:33:21+08:00",
+     "config_hash": "938873d020f16cb9325886530b884acfd6c3dfa555656d181f2dbc85e838426e",
+     "code_version": "0.1.0"
+    },
+    "member_rows": [
+     {
+      "role": "control_style",
+      "matched_to": "",
+      "style_code": "bond_pure"
+     }
+    ],
+    "member_mult": 1,
+    "lifecycle": {
+     "lifecycle_state": "ACTIVE",
+     "disclosure_state": "NOT_DUE",
+     "availability_state": "AVAILABLE"
+    },
+    "fund": {
+     "name": "华夏纯债债券A",
+     "fund_status": "active",
+     "type_group": "bond"
+    },
+    "share_class": {
+     "family_id": "华夏基金::华夏纯债债券",
+     "class_letter": "A"
+    },
+    "buyable_at_freeze": {
+     "buyable_state": "confirmed_yes",
+     "purchase_status": "开放申购",
+     "redemption_status": "开放赎回"
+    },
+    "latest_revision": {}
+   },
+   {
+    "cohort_id": "20261106T073215-screen-42f8d1",
+    "fcode": "000015",
+    "horizon_days": 30,
+    "status": "matured",
+    "reason_code": null,
+    "start_date": "2026-11-06",
+    "end_date": "2026-12-04",
+    "n_obs": 21,
+    "max_gap_days": 3,
+    "start_lag_days": 1,
+    "total_return_pct": -0.0904745718,
+    "annual_dec": -0.0109597645,
+    "mdd_dec": 0.0041931953,
+    "revision_no": 0,
+    "computed_at": "2026-12-10T22:38:20+08:00",
+    "last_computed_at": "2026-12-11T22:00:20+08:00",
+    "cohort": {
+     "publication_id": "b9ce8934c5da49df9412fa50134e1474",
+     "formula_contract": "fundana-risk-2026.11.5",
+     "strategy_version": "bond_v1",
+     "source": "live",
+     "created_at": "2026-11-06T07:38:29+08:00",
+     "config_hash": "3396afe7421825f1c13a9f5b41b1048adf6b6fd880aa2770aac449cb573d69c1",
+     "code_version": "0.1.0"
+    },
+    "member_rows": [
+     {
+      "role": "control_style",
+      "matched_to": "",
+      "style_code": "bond_pure"
+     }
+    ],
+    "member_mult": 1,
+    "lifecycle": {
+     "lifecycle_state": "ACTIVE",
+     "disclosure_state": "NOT_DUE",
+     "availability_state": "AVAILABLE"
+    },
+    "fund": {
+     "name": "华夏纯债债券A",
+     "fund_status": "active",
+     "type_group": "bond"
+    },
+    "share_class": {
+     "family_id": "华夏基金::华夏纯债债券",
+     "class_letter": "A"
+    },
+    "buyable_at_freeze": {
+     "buyable_state": "confirmed_yes",
+     "purchase_status": "开放申购",
+     "redemption_status": "开放赎回"
+    },
+    "latest_revision": {}
+   }
+  ],
+  "note": "stock-only set difference = 0 rows; the 5 rows above are mult=1 controls (present once in both calibers)"
+ },
+ "code_findings": [
+  {
+   "id": "F1",
+   "severity": "high",
+   "file": "fundana/forward.py:567-569",
+   "finding": "summary() 用 forward_observation JOIN forward_member(cohort_id,fcode) 且未去重；forward_member PK 含 matched_to，control_risk 一基多配 → status_counts / revised_observations 按 member 行数放大",
+   "evidence": "网格 224,620 vs 库存 201,192；per-cohort status_counts matured 合计 26,862 vs 22,903；revised_observations 1,722→1,917（旧快照）"
+  },
+  {
+   "id": "F2",
+   "severity": "medium",
+   "file": "fundana/forward.py:53-60,134-163",
+   "finding": "JUDGMENT_FIELDS 仅 status/total_return_pct/annual_dec/mdd_dec；_write_observation 每次写全部 OBSERVATION_FIELDS，但 computed_at 只在 judgment 变化时更新 → computed_at 是「判定值产生时刻」，不是 payload 生成时刻；库内不存在 last_value_changed_at 列",
+   "evidence": "300 行 matured：end_date=2026-12-11、n_obs=21，computed_at 仍为 2026-12-11T07:43:42（last_computed_at=22:00:28）"
+  },
+  {
+   "id": "F3",
+   "severity": "medium",
+   "file": "fundana/forward.py:497-506",
+   "finding": "evaluate() 按 forward_member 全行迭代；同一 (cohort,fcode,horizon) 被重复计算 m 次（最高 39 次），且 counts[status] 每次都 +1 → evaluate 返回计数是网格口径，非库存口径",
+   "evidence": "control_risk 5,857 行 / 4,007 重复对；003037、710301 重数 39"
+  },
+  {
+   "id": "F4",
+   "severity": "low",
+   "file": "fundana/forward.py:551-554",
+   "finding": "summary() 的 revisions.last_computed_at = MAX(revision.computed_at)，是最后一次「修订写入」时间，不是 MAX(forward_observation.last_computed_at)（最后一次求值）；同名不同义",
+   "evidence": "22:00:28（修订表） vs 22:00:42（observation 表）"
+  },
+  {
+   "id": "F5",
+   "severity": "low",
+   "file": "fundana/forward.py:545",
+   "finding": "代码注释把 26,862 当作 matured 观测数（网格口径已渗入注释/文档）",
+   "evidence": "注释原文「1,722/26,862 条成熟观测」"
+  },
+  {
+   "id": "F6",
+   "severity": "medium",
+   "file": "fundana/forward.py:166-249",
+   "finding": "修订行缺 formula_contract / config_hash / 输入内容 hash；inputs_version 实为 publication_id（仅 3 个取值），契约需 publication → forward_cohort.freeze_json 两跳反查",
+   "evidence": "台账 18 列无 *hash*；inputs_version 取值 fa6129…/414f6d…/4fa375…"
+  },
+  {
+   "id": "F7",
+   "severity": "low",
+   "file": "fundana/forward.py:201-208",
+   "finding": "revision_no 由 observation 行 cur_no+1 得出；台账表缺失时值仍自增但不落台账（trail_missing），invariant 只在台账存在时成立",
+   "evidence": "生产 mismatch=0 / orphan=0；代码保留 trail_missing 分支"
+  },
+  {
+   "id": "F8",
+   "severity": "info",
+   "file": "tests/test_stage614_forward_trail.py:178-212,320-361",
+   "finding": "same-input 幂等有单测覆盖（同值含 1e-16 浮点噪声、证据字段漂移不写修订）；但缺三类覆盖：重复 member 行同轮重复求值、证据漂移时 computed_at 不变、no-change 与 change 交错后 revision_no==台账条数",
+   "evidence": "测试文件 402 行；grep matched_to 仅出现在建表语句"
+  },
+  {
+   "id": "F9",
+   "severity": "info",
+   "file": "fundana/forward.py:201",
+   "finding": "幂等判定用 _canonical 把浮点 round 到 1e-10 后比较，链式复利末位噪声不会产生伪修订",
+   "evidence": "forward.py:107；NoChangeTest 用 1.2340000000000002 验证"
+  }
+ ],
+ "limitations": [
+  "0065 之前的历史重算次数不可知：computed_at 被原地覆盖，last_computed_at 自 0065 才存在；只能证明「至少发生过 2026-12-11 22:00、2026-12-12 13:04、2026-12-12 22:59 三轮全量/到期 pass」",
+  "审计期间生产库在动：22:58:33 发布 gen102，22:59:18 新建 cohort 20261212T225733，新增 8,436 行 + 8,436 条 initial 修订；本报告用 created_at<2026-12-12T00:00 固定 24-cohort 快照（201,192 行），当前实时数为 218,064 行 / 242,580 网格 / 20,670 台账",
+  "22,903 与 26,862 是 12-11 22:00 快照值；12-12 13:04 cohort 20261113 的 2,076 行转 matured 后，同一 24-cohort 集合的当前状态为 24,979 / 29,162（差 4,183）",
+  "2,314 条 matured 无 buyable 快照、42 条 matured 无 2026-12-11 净值：无法从库内区分停牌/未披露/抓取缺失",
+  "control_risk 的 matched_to 业务语义（同一控制基金匹配多个 formal 是否应计多次）依 DDL 与行分布推断，未逐条核对业务定义",
+  "8 条 extra 行属 1 只 TERMINATED 基金（021761）；lifecycle 状态可能滞后于实际清盘，不能据此断言全部不可执行",
+  "300 条 payload 漂移行的 n_obs/end_date 更新是否为预期行为，只能由代码语义推断，无历史 payload 可比",
+  "stock-only 集合为空（0 行），第 4 组 5 行样本改用 mult=1 的对照行，不能作为「只在 201192」的实证"
+ ]
+}
