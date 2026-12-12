@@ -54,7 +54,9 @@
 
 ## 8. 生产事实（维护时同步更新）
 
-- 生产镜像：`fundana:1.0.3`（rc38，`sha256:709bc960…`），schema 0055，双容器 `fundana-api`/`fundana-scheduler`。
+- 生产镜像：`fundana:1.0.27`（`sha256:be7f54628e59…`，GIT_SHA `bc842e2`），schema 0066，双容器 `fundana-api`/`fundana-scheduler`；回滚镜像 `fundana:1.0.26`。
+- 发布基线：gen101 `fa61297bca14475db0201776d3327dfa`（nav/metric 2026-12-11，12-11 覆盖 94.85%、到期口径 98.41%、证据 `qualified`）。
+- 备份目录以只读方式挂进 `fundana-api`（`./backups:/backup:ro`），否则写守卫无法在台账路径上确认恢复点存在（F-98）。
 - 数据卷：`fundana-var`（库 `/app/var/db/fundana.db`）、`fundana-reports`（发布产物）。
 - 备份：宿主 `backups/`（含 raw），失败包标记无效且不占保留位；重大变更前状态包标 PROTECTED。
 - 定时：scheduler 容器 07:30 与 22:50 两窗口，`--source auto`，catch-up 12 小时（22:50 是 F-95 结论：21:30 主源批量文件未更新完）。
