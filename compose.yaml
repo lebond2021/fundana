@@ -93,8 +93,8 @@ services:
     healthcheck:
       disable: true
 
-  # 常驻调度器：每天 07:30 + 21:30 在容器里各跑一次 daily（双窗口，见 deploy/docker/scheduler.py）。
-  # 07:30 盘前窗口只能用昨日净值；21:30 晚间窗口能吃到当天已披露的净值。
+  # 常驻调度器：每天 07:30 + 22:50 在容器里各跑一次 daily（双窗口，见 deploy/docker/scheduler.py）。
+  # 07:30 盘前窗口只能用昨日净值；22:50 晚间窗口能吃到当天已披露的净值（21:30 主源未更新完，F-95）。
   # 这是唯一需要"定时"的东西，所以它自己就是个进程，宿主不挂任何计划任务，
   # Linux/Windows 一视同仁。
   scheduler:
@@ -114,7 +114,7 @@ services:
       TZ: Asia/Shanghai
       FUNDANA_ROOT: /app
       FUNDANA_PORT: "8091"
-      FUNDANA_DAILY_AT: "${FUNDANA_DAILY_AT:-07:30,21:30}"
+      FUNDANA_DAILY_AT: "${FUNDANA_DAILY_AT:-07:30,22:50}"
       FUNDANA_CATCHUP_HOURS: "${FUNDANA_CATCHUP_HOURS:-12}"
       FUNDANA_BACKUP_DIR: /backup
       FUNDANA_IMAGE: ${FUNDANA_IMAGE:-fundana:1.0.3}

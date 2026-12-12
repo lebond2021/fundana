@@ -7,10 +7,10 @@
 
 行为
 ----
-* 按 `FUNDANA_DAILY_AT`（默认 `07:30,21:30`，容器本地时区；compose 里 TZ=Asia/Shanghai）
+* 按 `FUNDANA_DAILY_AT`（默认 `07:30,22:50`，容器本地时区；compose 里 TZ=Asia/Shanghai）
   的每个时刻跑一次 `python -m fundana daily --quiet`，输出直连容器 stdout
   （`docker compose logs scheduler`）。双窗口的意义：07:30 盘前只能用昨日净值，
-  21:30 能吃到当天已披露的净值；晚间没有新净值时 daily 自己 controlled_skip；
+  22:50 能吃到当天已披露的净值（21:30 时主源批量文件常常还没更新，见 F-95）；晚间没有新净值时 daily 自己 controlled_skip；
 * 启动时若某个窗口已过、还在 `FUNDANA_CATCHUP_HOURS`（默认 12）小时内、且该窗口
   之后没跑过，立刻补跑一次（机器关机/容器停了一上午也不会整天没数据）；
 * 每 30 秒刷新心跳文件，`--check` 读它当 docker healthcheck（四判据：心跳新鲜、
@@ -38,7 +38,7 @@ import time
 from datetime import date, datetime, time as dtime, timedelta
 from pathlib import Path
 
-DEFAULT_AT = "07:30,21:30"
+DEFAULT_AT = "07:30,22:50"
 POLL_SECONDS = 30
 ROOT = Path(os.environ.get("FUNDANA_ROOT", "/app"))
 HEARTBEAT = Path(os.environ.get("FUNDANA_HEARTBEAT", str(ROOT / "var" / "state" / "scheduler-heartbeat.json")))

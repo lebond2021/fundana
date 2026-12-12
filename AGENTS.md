@@ -57,7 +57,7 @@
 - 生产镜像：`fundana:1.0.3`（rc38，`sha256:709bc960…`），schema 0055，双容器 `fundana-api`/`fundana-scheduler`。
 - 数据卷：`fundana-var`（库 `/app/var/db/fundana.db`）、`fundana-reports`（发布产物）。
 - 备份：宿主 `backups/`（含 raw），失败包标记无效且不占保留位；重大变更前状态包标 PROTECTED。
-- 定时：scheduler 容器 07:30 与 21:30 两窗口，`--source auto`，catch-up 12 小时。
+- 定时：scheduler 容器 07:30 与 22:50 两窗口，`--source auto`，catch-up 12 小时（22:50 是 F-95 结论：21:30 主源批量文件未更新完）。
 
 ## 9. 变更流程
 

@@ -35,7 +35,16 @@ class TestSlots(SchedulerBase):
     def test_parse_slots(self):
         self.assertEqual(self.mod.parse_slots("07:30,21:30"), [dtime(7, 30), dtime(21, 30)])
         self.assertEqual(self.mod.parse_slots("21:30, 07:30,21:30"), [dtime(7, 30), dtime(21, 30)])
-        self.assertEqual(self.mod.parse_slots(None), [dtime(7, 30), dtime(21, 30)])
+        self.assertEqual(self.mod.parse_slots(None), [dtime(7, 30), dtime(22, 50)])
+
+    def test_default_slot_matches_config(self):
+        """默认窗口必须与 config/app.yaml 的 scheduler.at 一致（F-95：22:50 才能吃到当日净值）。"""
+        import yaml
+        from pathlib import Path
+        cfg = yaml.safe_load((Path(self.mod.__file__).resolve().parents[2] / "config" / "app.yaml").read_text(encoding="utf-8"))
+        at = cfg["scheduler"]["at"]
+        self.assertEqual(at, self.mod.DEFAULT_AT)
+        self.assertEqual(self.mod.parse_slots(at)[-1], dtime(22, 50))
 
     def test_parse_slots_rejects_bad_input(self):
         for bad in ("0730", "07:30:00", "25:00", "07:70", "abc", ""):
