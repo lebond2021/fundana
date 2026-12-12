@@ -158,6 +158,23 @@ class SnapshotSplitTest(unittest.TestCase):
         self.assertNotEqual(data["checks"]["scheduler"]["status"], "fail")
         self.assertNotEqual(data["checks"]["run"]["status"], "fail")
 
+    def test_running_daily_is_not_a_failure(self):
+        """进行中的 daily 既不是技术故障也不算被阻断的窗口。
+
+        2026-12-12 12:58 生产实测：12:56 的 catch-up daily 还在跑（status=running、
+        notes 无 reason），技术健康被判成 "最近一轮日更为技术异常（无原因码）"。
+        """
+        self._run("r1", "running", "types=bond force=False trigger=auto", started=-30.0)
+        self.conn.execute("UPDATE run SET finished_at=NULL WHERE run_id='r1'")
+        self.conn.commit()
+        self._run("r0", "skipped",
+                  '{"reason": "coverage_below_publish_threshold"}', started=-3600.0)
+        self._heartbeat(last_outcome="pending", last_status="running", last_exit=0)
+        data = ops_health.snapshot(self.conn, self.cfg, now=_now())
+        self.assertEqual(data["technical_status"], "ok")
+        self.assertEqual(data["business"]["consecutive_blocked_windows"], 1)
+        self.assertNotEqual(data["business_state"], "anomaly")
+
     def test_real_failure_fails_technical(self):
         self._run("r1", "failed", '{"reason": "source_failure"}')
         self._heartbeat(last_outcome="failed", last_status="failed",

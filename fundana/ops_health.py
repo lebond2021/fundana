@@ -1043,8 +1043,8 @@ def _business_block(conn, cfg, now: datetime) -> dict[str, Any]:
         if item["outcome"] == health_mod.SUCCESS:
             last_success_at = row["finished_at"] or row["started_at"]
             break
-        if item["outcome"] == health_mod.BUSY:
-            # 并发占用不算一个"被阻断的窗口"（同一窗口内抢锁的另一轮会补上），
+        if item["outcome"] in (health_mod.BUSY, health_mod.PENDING):
+            # 并发占用与"本轮还在跑"都不算一个"被阻断的窗口"（同一窗口内会补上），
             # 但也不是成功，继续往前看。
             windows.append({"run_id": row["run_id"], "outcome": item["outcome"],
                             "reason": item.get("reason"), "at": row["started_at"]})

@@ -17,6 +17,8 @@ from typing import Any
 SUCCESS = "success"
 CONTROLLED_SKIP = "controlled_skip"
 BUSY = "busy"
+# 进行中：本轮未结束，健康判据里既不算故障也不算阻断窗口
+PENDING = "pending"
 FAILED = "failed"
 
 # 成功状态（日更、门禁、发布各自用了不同的词）
@@ -32,6 +34,10 @@ CONTROLLED_REASONS = frozenset({
     "skip_publish",                      # 人工 --skip-publish
     "policy_blocked",                    # 覆盖政策阻断（业务口径）
 })
+
+# 本轮仍在跑：没有结论，既不是成功也不是故障（每轮 07:30/22:50 都有几分钟处于此态，
+# 2026-12-12 12:58 生产实测：catch-up daily 在跑时技术健康被误判为 failed）。
+PENDING_STATUSES = frozenset({"running", "started", "in_progress", "queued"})
 
 # 并发竞争：既不是成功也不是故障，单独一类，健康判据里算"忙碌"。
 BUSY_STATUSES = frozenset({"locked_out", "busy"})
@@ -90,6 +96,7 @@ LABELS = {
     SUCCESS: "成功",
     CONTROLLED_SKIP: "受控跳过（门禁/无新数据）",
     BUSY: "并发占用（另一轮在跑）",
+    PENDING: "进行中（本轮尚未结束）",
     FAILED: "技术异常",
 }
 
@@ -126,6 +133,8 @@ def classify(status: Any, *, reason: Any = None, blocked_by: Any = None,
 
     if status_s in SUCCESS_STATUSES:
         outcome = SUCCESS
+    elif status_s in PENDING_STATUSES:
+        outcome = PENDING
     elif status_s in BUSY_STATUSES or reason_s in BUSY_REASONS:
         outcome = BUSY
     elif status_s in CONTROLLED_STATUSES or reason_s in CONTROLLED_REASONS:
@@ -167,7 +176,7 @@ def from_run_row(row: Any) -> dict[str, Any]:
 
 
 def technical_fail(outcome: dict[str, Any]) -> bool:
-    """只有 failed 才是技术故障；受控跳过与并发占用都不改健康。"""
+    """只有 failed 才是技术故障；受控跳过、并发占用与进行中都不改健康。"""
     return outcome.get("outcome") == FAILED
 
 
