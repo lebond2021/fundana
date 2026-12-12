@@ -6,7 +6,7 @@
 
 [![tests](https://img.shields.io/badge/tests-1,570%20passed-brightgreen)](#测试与验证)
 [![schema](https://img.shields.io/badge/schema-0064-blue)](#架构与目录)
-[![image](https://img.shields.io/badge/image-fundana%3A1.0.27-informational)](#维护升级与恢复)
+[![image](https://img.shields.io/badge/image-fundana%3A1.0.28-informational)](#维护升级与恢复)
 
 ---
 
