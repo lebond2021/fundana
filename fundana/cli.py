@@ -1225,7 +1225,9 @@ def cmd_backup_sweep(args: argparse.Namespace) -> int:
 
 def cmd_coverage_project(args: argparse.Namespace) -> int:
     """F-99：把冻结的覆盖证据投影回 screen_run（新发布自动写，历史 run 受控派生补齐）。"""
-    from .publish import commit as commit_mod
+    # 注意：publish 包把 commit 导成了同名函数，必须走 import_module 取模块本身
+    import importlib
+    commit_mod = importlib.import_module("fundana.publish.commit")
     cfg = load_config()
     conn = db.connect(cfg)
     try:

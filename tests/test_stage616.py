@@ -460,5 +460,28 @@ class EstabVerificationTest(unittest.TestCase):
         self.assertEqual(universe.classify(row, "2026-12-11")["included"], 0)
 
 
+# ── CLI 导入陷阱 ─────────────────────────────────────────────────────────
+class CliImportTrapTest(unittest.TestCase):
+    """publish 包把 commit 绑成同名函数，CLI 里 `from .publish import commit` 会拿到函数。
+
+    生产上第一次跑 coverage-project 就撞上 AttributeError；这个测试锁住"必须按模块路径取"。
+    """
+
+    def test_package_attribute_is_function_not_module(self):
+        import fundana.publish as publish_pkg
+        self.assertTrue(callable(publish_pkg.commit))
+        self.assertFalse(hasattr(publish_pkg.commit, "backfill_coverage_projection"))
+
+    def test_module_path_has_backfill(self):
+        self.assertTrue(callable(getattr(commit_mod, "backfill_coverage_projection", None)))
+
+    def test_cli_handler_uses_import_module(self):
+        import inspect
+        from fundana import cli
+        src = inspect.getsource(cli.cmd_coverage_project)
+        self.assertIn("importlib.import_module", src)
+        self.assertNotIn("from .publish import commit as commit_mod", src)
+
+
 if __name__ == "__main__":
     unittest.main()
