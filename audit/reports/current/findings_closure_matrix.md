@@ -759,3 +759,31 @@ Stage 6.7 遗留的 5 项分析缺陷（F-46…F-50）与口径决策项 F-56 �
 | 编号 | 级别 | 现象 | 根因 | 现状 |
 | --- | --- | --- | --- | --- |
 | **F-96** | P2 | 1.0.26 部署后 `fundana-scheduler` 显示 **unhealthy**，健康日志 `FAIL 最近一轮 daily exit=1`，而 api 健康、`/api/v1/health/daily` 正常 | 健康判据第 4 条读心跳文件里的 `last_exit`（持久化在 `/app/var/state/scheduler-heartbeat.json`），它仍是 12-11 21:30 那轮的 1 —— 正是 F-91 误记的失败；`effective_last_exit()` 只在「库里有**success** 轮晚于最后一次调度运行」时才清零，`skipped` 不算 | **OPEN**：需要策略裁决（D-103）——受控跳过（`controlled_skip`）是否算健康；若算，`latest_daily_success_epoch` 应接受 `status in ('success','skipped')` 并把门禁拦截排除在失败之外。当前会持续红到下一次 exit=0 的日更（12-12 07:30） |
+
+## Stage 6.15 更新（2026-12-12 13:40 +08:00）
+
+本轮新增/变更 **12 项**（F-85…F-88、F-95…F-104 中的相关条目）。**不宣称全量 104 项统计**：F-01…F-84 的状态沿用 Stage 6.8 的 59 项口径与 6.10–6.14 的增量表，本轮未逐行复核，凡未复核的仍按上一轮状态计。
+
+| ID | 级别 | 一句话 | 状态 | 代码 | 隔离验证 | 生产生效 |
+| --- | --- | --- | --- | --- | --- | --- |
+| F-85 | P1 | `alert_conversion` 把告警当转换失败 | **OPEN**（本轮未改；§24.1 早期草稿曾误记为已修，已纠正） | ✗ | ✗ | ✗ |
+| F-86 | P2 | `recovery_point` 缺 schema/generation | FIXED（`0066` 回填 9 条） | ✓ | ✓ | ✓ |
+| F-87 | P2 | `screen_run` 不写 coverage 溯源列 | **OPEN**（并入 F-99） | ✗ | ✗ | ✗ |
+| F-88 | P2 | navgap 队列在 health 里不可见 | FIXED（Stage 6.14 已修，本轮仅观测：open 5,796 / gave_up 447 / due_now 128） | ✓ | ✓ | ✓ |
+| F-95 | P1 | 21:30 早于主源当日更新 → 改 22:50 | FIXED | ✓ | ✓ | ✓（12-11 覆盖 92.78%→**94.85%**，+181 只） |
+| F-96 | P2 | 心跳 `last_exit` 只因 success 清零 | RESOLVED（12-12 daily success 自动清零；策略问题仍挂 D-103） | — | — | ✓ |
+| F-97 | P1 | 进行中 daily 被判技术故障 | FIXED | ✓ | ✓（13 项） | ✓（health/daily technical ok、consecutive 0） |
+| F-98 | P1 | 写守卫看不到 `/backup` 恢复点 | FIXED | ✓ | ✓ | ✓（action-gap 实跑 15 条入队） |
+| F-99 | P2 | 覆盖证据不落 `screen_run`/`pools_json` | **OPEN** | ✗ | ✗ | ✗ |
+| F-100 | P2 | 应披露池分母两处不一致（8,718 vs 8,742） | **OPEN** | ✗ | ✗ | ✗ |
+| F-101 | P3 | `recovery_point` 同路径重复 point_id | **OPEN** | ✗ | ✗ | ✗ |
+| F-102 | P3 | 中断备份留 0 字节空目录 | **OPEN**（保留证据，未清理） | ✗ | ✗ | ✗ |
+| F-103 | P2 | `NO_VENDOR_NAV_SERIES` 从未排除出分母 | **OPEN**（需 D-105 裁决口径） | ✗ | ✗ | ✗ |
+| F-104 | P2 | ETF 场内代码（15/50/51/55 开头）批量接口不覆盖 | **OPEN**（结构性 53 只） | ✗ | ✗ | ✗ |
+
+**本轮计数**：FIXED 4（F-86/F-95/F-97/F-98）+ RESOLVED 1（F-96）+ 沿用上一轮 1（F-88）+ **OPEN 8**（F-85/F-87、F-99/F-100/F-101/F-102/F-103/F-104；F-87 与 F-99 为同一问题，按独立问题计 7）。
+
+**三态提醒**：
+- F-85 本轮**未修改**（`alert_conversion` 仍在原状），不得在任何材料里说已修；§24.1 的时间线草稿一度误记，已在原处纠正。
+- F-95/F-97/F-98 的三态齐全，是本轮唯一可以对外说「已解决」的三项。
+- F-102 的教训写进 audit_report §24.18 第 4 条：**不要在备份窗口内 recreate 容器**。

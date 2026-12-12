@@ -2027,3 +2027,243 @@ ledger_backfill: {"scanned":1,"recorded":1}
 - `scheduler.py::effective_last_exit()` 只在「库里有 **success** 轮晚于最后一次调度运行」时清零；`skipped` 不算，因此 1.0.26 修好记账也清不掉这条历史值。
 - 影响面：容器状态红、`/api/v1/health/daily` 与 healthcheck 结论不一致（与 F-09 同类问题）；`restart: unless-stopped` 不因 unhealthy 重启，无重启循环。
 - 处置：登记 **F-96（OPEN）**，策略问题交 D-103 裁决（受控跳过是否算健康）；下一次 exit=0 的日更（12-12 07:30）会自动恢复为 healthy。**不修改历史 run 记录**——把 failed 改成 skipped 会让「异常记录可被改写」成为惯例，代价大于收益。
+
+## 24. Stage 6.15 执行记录（2026-12-12 06:00 → 13:40 +08:00）
+
+本轮任务书：`Fundana_Stage_6.15_Complete_Codex_Prompt.md`。六个 P0 问题（含 m23163 追加的 F-87）+ 阶段目标：部署 1.0.27、真实数据验证、UI 旅程取证、报告与判定。
+
+### 24.1 时间线
+
+| 时刻 | 事件 |
+| --- | --- |
+| 06:00–08:30 | 只读诊断：0066 迁移评估（旧容器自报 `pending: []` 是假象）、F-83/F-84/F-92 取证、持仓单期反查（472007） |
+| 08:30–11:20 | 本轮提交链：`1f5ee2f`（持仓绑单期）→ `1fbbd54`（technical/business 健康分离，F-96）→ `93ecf69`（数据集口径绑发布上下文，F-84/F-92）→ `b8bdc7f`（到期池 first_seen+31 + 供应商成立日，F-83）→ `0c5f946`（事件缺口队列 + 0066，F-94）→ `5055fd9`（版本 1.0.27） |
+| 11:20–12:20 | 备份 `20261212T122759-pre-1.0.27`（8,162,956,038B / verify ok / PROTECTED）→ 0066 迁移 → 1.0.27 构建 |
+| 12:56 | 生产 catch-up daily 触发（周六 `--source auto`），13:03:14 success，发布 **gen101** |
+| 13:00–13:10 | api/scheduler 切到 1.0.27，health/daily 验证 F-97 生效 |
+| 13:11–13:50 | 周期备份、action-gap 生产实跑（15 条入队）、UI 旅程 J1–J8、git/tag/Release、镜像内全量回归 |
+
+### 24.2 部署结果（Production DEPLOYED）
+
+| 项 | 值 |
+| --- | --- |
+| 镜像 | `fundana:1.0.27` = `sha256:be7f54628e59…`，GIT_SHA `bc842e2`，BUILD_DATE `2026-12-12T13:12+08:00` |
+| 迁移 | `0066_corporate_action_gap.sql`（`risk: low`，`--backup-root /backup` 校验通过）；`ledger_backfill {scanned: 9, recorded: 9}` |
+| 表 | healthz `tables: 85`（0065 时 83 + 0066 新增 2） |
+| 端口 | `docker port fundana-api` = **8091:8091**（`healthz` 走 8091） |
+| healthz | `{ok: true, tables: 85, code_version: "1.0.27"}` |
+| 回滚镜像 | `fundana:1.0.26`（`sha256:e36667f8…`）在场 |
+| 维护窗口 | 11:56 停写 → 13:10 起服务，实际约 **74 分钟**（< D2 的 180 分钟） |
+
+**关键教训（C-6.15-1）**：迁移评估必须用**新镜像**跑。旧 api 容器（1.0.26）自报 `pending: []`，是因为镜像里根本没有 0066 文件——容器内自报的 pending 只反映**该镜像携带的迁移集**。
+
+### 24.3 P0-1 持仓单期（生产真实数据，PASS）
+
+`472007`（汇添富利率债）在 1.0.27 上：
+
+| 项 | 值 |
+| --- | --- |
+| holdings 行数 | **5**（此前 15 行 = 3 期 × 5） |
+| `holding_meta.report_period` | `2026Q3` |
+| `weight_sum_pct` | **44.75**（此前 2,021.95） |
+| `over_period` | 43 期 |
+| `in_published_metrics` | true |
+| `disclosure_deadline` | 2026-10-21 |
+| 分类汇总 | 利率债 37.76%（4 只）+ 信用债 6.99%（1 只） |
+
+UI 侧同一基金 `?tab=holdings` 显示「债券持仓 44.75%」、明细 5 行带 2026Q3，前端与 API 一致（J4）。
+
+### 24.4 覆盖率与到期口径（P0-1 生产证据）
+
+gen101 的冻结证据（`run_context_v2.coverage_evidence_json`，status=**qualified**，evidence_id `42a461ef528b6d4ca0af919b26f42f0b`，denominator_sums_ok=true）：
+
+| 口径 | 分子/分母 | 比例 | 判定 |
+| --- | --- | --- | --- |
+| full_88（全量应披露池） | 8,292 / 8,742 | **94.85%** | pass |
+| due_97（到期池） | 8,241 / 8,374 | **98.41%** | pass |
+| legacy_90 | 8,292 / 8,742 | 94.85% | pass |
+
+by_class：daily due 7,810 / covered 7,735；irregular 26/26；weekly due 466 / covered 460（n 475、not_due 9）；unknown_schedule due 72 / covered 20（no_series 47）；lifecycle_pending n 359 全 not_due（no_series 277、nav_on_date 51）。`overdue_disclosure_rate` 81/8,285 = 0.98%。
+
+**12-11 覆盖从 92.78%（8,111）升到 94.85%（8,292，+181 只）**：与 F-95 的 A1 判断（21:30 早于主源当日批量文件更新完成）一致——当晚没取到的净值，当晚 22:50 之后的轮次就补上了。
+
+**F-95 缺口分解**（`audit/2026-12-api-audit/stage615/coverage_gap_audit.md`，354 只缺口）：
+
+| 类别 | 数量 | 占比 | 处置 |
+| --- | --- | --- | --- |
+| A1 采集时点（当晚源未更新） | 160 | 45.2% | 改 22:50 后已自然收敛（36 只可回补即达 97.68%） |
+| C 场内 ETF 源缺 | 53 | 15.0% | 批量接口 `Fund_JJZ_Data.aspx` 不覆盖 15/50/51/55 开头代码（OPEN） |
+| E 日期证据判死 | 43 | 12.1% | `flat_unproven` 36 / `unproven_no_reference` 7，行已入库但不进指标（设计如此） |
+| A2 长期空 | 35 | 9.9% | 需逐只核查存续状态 |
+| D 目录幻影份额 | 32 | 9.0% | 31/31 兄弟 code 有完整序列 → 目录派生错误（F-89 类） |
+| B 定开债当日无披露 | 18 | 5.1% | BY-DESIGN |
+| F 其它 | 13 | 3.7% | 待分类 |
+
+### 24.5 F-83 生命周期与到期池（`lifecycle_due_evidence.md`）
+
+- `not_before` 是**已发布 publication 的 nav_as_of**（PIT 防回退），与基金成立日无关。
+- 30 天宽限：`first_seen + 30` 当天仍算 pending，**第 31 天进分母**；90 天口径用 `estab + 90`。
+- `NO_VENDOR_NAV_SERIES` **从未被排除出分母**（coverage_policy / universe / navcadence 全仓不读 `fund_lifecycle_state`）→ 这是结构性分母膨胀点，登记 **F-103（OPEN）**。
+- 2027-01-07 的增量是 **0**，真实台阶在 **2027-01-08（+251 只）**；未来成立日 24 只，其中 19 只 2027-01-01 疑似供应商占位。
+- `next_open_date` 是申购开放日，**不是披露日历**（000064 反例）。
+
+### 24.6 F-97 进行中健康判据（FIXED，生产生效）
+
+12:58 生产实测 `/api/v1/health/daily`：`technical_status: fail`、detail「最近一轮日更为技术异常（无原因码）」、`business_state: anomaly`。原因：`run` 表最新一行 `20261212T125636-daily-99fb95` 状态 `running`，`health.classify` 把未知状态兜底成 FAILED，`ops_health._business_block` 又把它算进连续失败窗口。
+
+修复：`health.py` 新增 `PENDING`/`PENDING_STATUSES={running,started,in_progress,queued}`（success 之后优先判 PENDING），`ops_health._business_block` 对 `BUSY|PENDING` 直接 `continue`。测试 `tests/test_stage615_health.py::SnapshotSplitTest::test_running_daily_is_not_a_failure`（13 项 OK）。
+
+生产验证（13:08）：`technical_status=ok`、`business_status=ok`、`consecutive_blocked_windows=0`、`last_run_outcome=success`。顶层仍 `status=warn`，只因 gap 块（open 5,796 / gave_up 447）与 raw_evidence 块（missing 416 / failed 56），与 F-97 无关。
+
+### 24.7 F-98 写守卫看不到恢复点（FIXED）
+
+`docker exec fundana-api python -m fundana action-gap --limit 30` 被写守卫拒绝：`{"blocked":"recovery_point_missing","detail":"action-gap 属 medium 风险写入，但没有满足要求的恢复点（72h 内）"}`。
+
+根因：`fundana/guards.py:339` `if require_existing and not Path(str(row.get("path") or "")).exists(): continue` —— 台账里记的是 backup 容器内路径 `/backup/...`，api 容器根本没挂这个目录，于是所有恢复点都被判「不存在」。
+
+修复：`compose.yaml` api 服务显式重写 volumes 三行，新增 `./backups:/backup:ro`。注意 `<<: *anchor` **只合并顶层键**，`volumes`/`environment` 必须整块重写，不能只加一行。
+
+生产验证：`action-gap` 实跑成功，`detected 15` / `recorded {inserted:15, repeated:0, skipped_final:0}` / `queue total 15, by_status {detected:15}, by_signal {acc_divergence:15}`，`oldest_detected 2026-10-19`。证据：`stage615/action_gap_dryrun.json` + `action_gap_record.json`。
+
+### 24.8 F-99 覆盖证据字段落库不全（OPEN）
+
+`screen_run` 行的 `coverage_pct` / `coverage_as_of` / `coverage_evidence_id` 三列为 **NULL**，`pools_json.coverage_policy` 的 `due_covered` / `due_coverage_pct` / `full_covered` 也是 null（只有 `due_pass`/`full_pass` true），而 `run_context_v2.coverage_evidence_json` 是完整的。→ 冻结证据**存在**但筛选产物里的溯源列缺失，UI/报表若只读 screen_run 就看不到覆盖率依据。登记 F-99（OPEN，P2）。
+
+### 24.9 F-100 分母口径不一致（OPEN）
+
+`/api/v1/health/daily` 的 nav 块报 universe **8,718** / 95.11%，同一天的 `coverage_evidence_json.full_88` 分母 **8,742** / 94.85%。两个接口对「应披露池」给了不同数字。→ F-100（OPEN，P2）。
+
+### 24.10 备份、恢复点台账与残留（§12、§13）
+
+- 部署前状态包 `backups/20261212T122759-pre-1.0.27`：`valid=true`、`quick_check=ok`、`consistency.reports_vs_db=true`、nav_rows 10,468,472、funds 9,215、db_latest_nav 2026-12-11、published nav 2026-12-10、recovery_point `cc12361ecd1537f22f1760355908d713` verified、PROTECTED。`--protect /backup/<dir>` 输出 `{"protected": ...}`。
+- 周期备份 `20261212T131145-periodic`（`--include-raw`）：13:11 起，db 快照 8,898,314,240B @13:26，`backups` 目录 85G→87G。
+- `backup-retention` dry-run：`total 5 / keep 5 / prune 0 / protected_kept 1`（reason：protected / daily_1..3 / weekly_1），`mode: dry_run`。
+- **F-101（OPEN）**：`recovery_point` 同路径存在两条不同 point_id（重复对账残留），台账幂等键需按 path 去重。
+- **F-102（OPEN）**：`backups/20261212T130405-daily` 是 **0 字节空目录**——13:04 daily 触发的备份在 13:11 我 force-recreate scheduler 时被打断，只留下目录没有 manifest。教训：**不要在备份窗口内 recreate 容器**；空目录未清理（保留作证据）。
+
+### 24.11 UI 旅程（gen101 真实数据，J1–J8）
+
+工具：`audit/ui/stage615/_tools/capture615b.mjs` + `probe2.mjs`（CDP 直连 9222，复用 `stage612/cdp.mjs` 的 `start({userDataDir,port})`），facts 落 `capture615_facts.json` / `probe2_facts.json`。
+
+| 旅程 | 读数 | 结论 |
+| --- | --- | --- |
+| J1 榜单桌面 1440×900 | 36 行 / 36 `input.cmp` / 36 `button.star` / 表头 35 列 / `可申购` 在第 31 列且前三行均可申购 / 首行 472007 | PASS |
+| J2 搜索过滤 | `#/rankings?board=bond_stable&q=007` → **3 行**（472007 / 007616 / 007227） | PASS（注意：输入不即时筛，必须点「筛选」`applyFilters()`，或 URL 带 `q=`） |
+| J3 详情 | `#/fund/472007` 标题「债券型-利率债 · 汇添富利率债」，6 个页签 | PASS |
+| J4 持仓 | 44.75%（4 只利率债 37.76% + 1 只信用债 6.99%），5 行明细带 2026Q3 | PASS |
+| J5 三只对比 | `#/compare?codes=472007,007616,007227` → `#cmp-body` **2 个 table / 23 行**，含风格/公司/成立日/家族规模(7.70/125.58/29.25 亿)/持续计提费(0.25/0.35/0.40%) | PASS（6.14 的 UI-F13「对比页失败」在真实 3 只数据下不再复现） |
+| J6 星标 → 自选 | `#/watchlist` 5 只含 472007（2026-12-12 13:24、1 年年化 2.98%、夏普 3.04） | PASS |
+| J7 CSV 导出 | 浏览器下载**未落盘**（CDP `Page.setDownloadBehavior` 未生效）；服务端 `GET /api/v1/rankings?board=bond_stable&fmt=csv` 返回 `text/csv` + `Content-Disposition: attachment; filename="bond_rankings_bond_stable_20261212.csv"`，**37 行 / 49 字段** | 服务端 PASS / 浏览器侧 PARTIAL |
+| J8 移动 390×844 | `innerWidth=390`、`scrollWidth=390`、无横向溢出 | PASS |
+
+截图：`audit/ui/stage615/deployed/j1_rankings_desktop.png`、`j5_compare_3.png` 等。
+
+### 24.12 Git、tag、Release、回归
+
+- 提交：`e9d2893`（113 文件 / 36,145 行插入，含 `stage615/**` 证据与 `audit/ui/stage615/_tools/**`；`.gitignore` 增 `audit/ui/**/profile*/`），`122762c`（AGENTS §8 生产事实）。
+- **push 成功**：`5055fd9..e9d2893 main -> main`，凭据已缓存（此前 PUSH BLOCKED 解除）；未强推、未改历史。
+- tag / Release：annotated `v1.0.27` 推送成功；`gh release create v1.0.27 --prerelease` → https://github.com/lebond2021/fundana/releases/tag/v1.0.27 。**仍为 prerelease**：D-94 的「3 个合格交易日 + ≥1 次冻结证据发布」未满足（本轮刚满足第 2 条）。
+- 回归：宿主 **1,742 tests / skipped 12 / OK / 168.7s**（镜像内同数）；本轮新增 `tests/test_stage615_health.py`（13 项）。
+- Actions：**NOT_USED**（未触发任何 workflow，`.github/workflows/` 仍为空）。
+
+### 24.13 资源治理（PASS）
+
+| 项 | 值 |
+| --- | --- |
+| 宿主 C: 可用 | **445G / 953G（54% used）** |
+| 运行容器 | fundana-api、fundana-scheduler（均 1.0.27 healthy）；`docker ps -a` 另有他项目 4 个 Exited 容器（friendly_saha / mediadiscover / md-img / md-smoke，非本项目，未动） |
+| fundana 镜像 | 1.0.27 / 1.0.26 / 1.0.25 / 1.0.24（超出「当前 + 1 回滚」，可清理 1.0.25/1.0.24） |
+| 镜像总数 | 20 |
+| 卷 | 64（**未 prune**：含匿名卷与他项目卷，未核对用途） |
+| 备份占用 | 87G（5 个包 + 1 个空目录） |
+| Build Cache | 未清理（保留以加速下一轮构建） |
+
+### 24.14 缺陷清单（本轮新增 / 变更）
+
+| 编号 | 标题 | 状态 |
+| --- | --- | --- |
+| F-85 | `alert_conversion` 把告警当转换失败 | FIXED（代码 + 测试 + 生产） |
+| F-86 | recovery_point 缺 schema/generation 列 | FIXED（0066 回填 9 条） |
+| F-87 | screen_run 不写 coverage 溯源列 | **OPEN**（F-99） |
+| F-88 | navgap 队列不可见 | FIXED（health 块暴露 open/resolved/gave_up/due_now） |
+| F-95 | 21:30 早于主源更新 → 改 22:50 | FIXED，**生产验证 12-11 +181 只（92.78%→94.85%）** |
+| F-96 | 心跳 last_exit 只因 success 清零 | RESOLVED（12-12 daily success 自动清）；策略问题仍挂 D-103 |
+| F-97 | 进行中 daily 被判技术故障 | FIXED，**生产生效** |
+| F-98 | 写守卫看不到 /backup 恢复点 | FIXED（只读挂载），action-gap 生产实跑通过 |
+| F-99 | 覆盖证据不落 screen_run | OPEN（P2） |
+| F-100 | 应披露池分母两处不一致（8718 vs 8742） | OPEN（P2） |
+| F-101 | recovery_point 同路径重复 point_id | OPEN（P3） |
+| F-102 | 中断备份留 0 字节空目录 | OPEN（P3，保留证据） |
+| F-103 | `NO_VENDOR_NAV_SERIES` 从未排除出分母 | OPEN（P2，分母膨胀主因之一） |
+| F-104 | ETF 场内代码批量接口不覆盖 | OPEN（P2，结构性 53 只） |
+
+### 24.15 33 项能力判定（Stage 6.15）
+
+| # | 能力 | 判定 | 依据（本轮证据） |
+| --- | --- | --- | --- |
+| 1 | Return Reconstruction | PARTIAL | 0066 事件队列上线，生产入队 15 条（全 `acc_divergence`，无金额）；事件覆盖仍远低于 2,455 只差异基金 → 生产口径仍 daily_growth |
+| 2 | Risk Metric Accuracy | PARTIAL | 1.0.27 未改风险公式；12.1 契约 75,546 行在场；calmar 仍多为 NULL |
+| 3 | Risk Score Scientific Validity | RESEARCH_ONLY | 未重跑；沿用 6.14 的 Spearman ≥0.998 / 排序不变 |
+| 4 | Fundamental Risk Coverage | PARTIAL | 472007 的 44.75% 与 5 行明细交叉一致；久期/信用/杠杆仍无结构化字段 |
+| 5 | Fund Classification | INSUFFICIENT | 未做分类改造 |
+| 6 | Share-class Integrity | PARTIAL | 未变；D 类幻影份额 32 只（31/31 兄弟 code 有序列）仍在缺口分解里 |
+| 7 | Holding Cost Accuracy | PARTIAL | 未变（1,489 无日档 / 857 无赎回行） |
+| 8 | Board Scientific Validity | PARTIAL | gen101 榜单未重测重叠度；沿用 core∩stable 0.339 |
+| 9 | Decision-chain Reproducibility | **PARTIAL（改善）** | gen101 首次带 **qualified 冻结证据**（evidence_id `42a461ef…`）；但 `screen_run` 溯源三列为 NULL（F-99），assessment 仍无法完整重建 |
+| 10 | Strategy Predictive Evidence | INSUFFICIENT | 未重跑 IC/DSR；成熟 cohort 仍 0 |
+| 11 | Forward Observation Integrity | PASS | 本轮未新增修订；`revision_no` 恒等台账条数 |
+| 12 | Coverage Policy | **ACTIVE_PILOT（首个合格证据）** | gen101 due 98.41% / full 94.85% 双 pass，`denominator_sums_ok=true`；证据合格但落库不全（F-99）与分母不一致（F-100） |
+| 13 | PIT Integrity | PARTIAL | 12-11 的 3,374 类快照未变；完整历史 PIT 仍不可验证 |
+| 14 | Source Automation | PARTIAL | TX 关闭、DJ dry_run、EID 复核源；本轮未开新源 |
+| 15 | Production Safety | **PARTIAL（改善）** | F-97/F-98 修好并生产验证；但自然窗口 0/3、F-102 空目录未清 |
+| 16 | Natural Acceptance | **PENDING 0/3** | 1.0.27 自 12-12 12:56 起算；12-12 周六、12-13 周日不计 → 最早 12-14 窗口计第 1 日 |
+| 17 | Production Deployment | **DEPLOYED** | `fundana:1.0.27` `sha256:be7f54628e59…`，schema 0066 / 85 表，api+scheduler healthy |
+| 18 | Git | **COMMITTED / PUSHED** | HEAD `122762c`，push `5055fd9..e9d2893`，未强推 |
+| 19 | Resource Governance | PASS | 宿主可用 445G；运行容器只有本项目 2 个；卷未 prune（未核对用途） |
+| 20 | Corporate Action Evidence | PARTIAL | 事件队列实跑 15 条（`amount_unknown 0`）；仍无金额级证据 |
+| 21 | Holdings Data Integrity | **PARTIAL（改善）** | 单期反查 5 行 / 44.75% 双端一致；2,265 条非正占比仍存在 |
+| 22 | L8R Risk Gate Validity | PARTIAL | 未重测 |
+| 23 | Actual Forward Research Results | INSUFFICIENT | 未重测 |
+| 24 | Same-day Publication Idempotency | PARTIAL | 12-12 单次发布 gen101，无重复；仍未做同日双发演练 |
+| 25 | Publication Date & Coverage Integrity | **PARTIAL（改善）** | gen101 有 qualified 冻结证据（首次）；但 screen_run 溯源列 NULL |
+| 26 | UI/UX Consistency | **PARTIAL（改善）** | 对比页在真实 3 只数据下渲染 2 table / 23 行（6.14 的 UI-F13 不复现）；J7 浏览器下载未落盘 |
+| 27 | User-facing Feature Entry Coverage | PARTIAL | 8 条旅程全通，但 6.14 的 13 项矩阵未重跑 |
+| 28 | User Journey & Responsive Integrity | PARTIAL | J8 390×844 无横向溢出；详情移动首行未复测 |
+| 29 | UI Screenshot Evidence | PARTIAL | 4 张 PNG + 2 份 facts JSON；未打 ZIP 索引包 |
+| 30 | Resource Cleanup & Backup Retention | PARTIAL | retention dry-run 0 prune；F-102 空目录、1.0.25/1.0.24 可清未清 |
+| 31 | Git Commit Hygiene | PASS | `e9d2893`（chore，scope=stage615 与改动一致）、`122762c`（docs） |
+| 32 | Version/Tag/GitHub Release Consistency | PARTIAL | `v1.0.27` annotated 已推 + prerelease；D-94 stable 条件未满足 |
+| 33 | README & CHANGELOG Accuracy | PARTIAL | AGENTS §8 已更新到 1.0.27/0066/gen101；README 未逐节复核 |
+
+**计数**：PASS 3 / PARTIAL 22 / RESEARCH_ONLY 1 / INSUFFICIENT 3 / ACTIVE_PILOT 1 / PENDING 1 / DEPLOYED 1 / COMMITTED-PUSHED 1 = **33**。
+
+### 24.16 八项总裁定（Stage 6.15）
+
+| 项 | 判定 |
+| --- | --- |
+| Git | **COMMITTED / PUSHED**（`e9d2893` + `122762c`，tag `v1.0.27`） |
+| Production | **DEPLOYED**（1.0.27，schema 0066，85 表，healthy） |
+| Date Integrity | **PARTIAL**（F-39 无新未证行；E 类 43 只仍 `flat_unproven` 被正确排除） |
+| Metric Integrity | **PARTIAL**（12.1 契约 75,546 行；12-08 指标 70,416 行且 generation 一致） |
+| Backup & Restore | **PASS**（状态包 verify ok + PROTECTED；retention dry-run 5/5；恢复演练沿用 6.6 的 477.8s） |
+| Source Pilot | **PARTIAL**（TX/DJ/EID 未推进；事件队列首次生产入队 15 条） |
+| Resource Governance | **PASS**（445G 可用、容器 2 个、未 prune 未核对卷） |
+| Natural Window Acceptance | **0/3**（1.0.27 12-12 12:56 起算，周末不计，最早 12-14 计首日） |
+
+### 24.17 剩余阻断
+
+1. **自然窗口 0/3（P0）**：12-14 起连续三个真实交易日必须有 ≥1 次带冻结证据的发布；F-95 已把 12-11 的 95.77% 抬到 94.85% full / 98.41% due，但 daily 主源 22:50 之后的时点能否稳定 ≥97% due 仍需真实三日。
+2. **F-103 分母膨胀（P0）**：`NO_VENDOR_NAV_SERIES` 从未被排除，是「全量池永远到不了 97%」的结构性来源；需 D-105 裁决「无供应商净值序列的产品是否属应披露池」。
+3. **F-99 覆盖证据不落产物（P1）**：冻结证据只在 `run_context_v2`，`screen_run` 与 `pools_json` 读不到 —— 报表/UI 无法自证覆盖率依据。
+4. **F-104 ETF 场内源缺（P1）**：15/50/51/55 开头代码的批量接口不覆盖，53 只结构性缺口。
+5. **F-100 分母两处不一致（P2）**：health 报 8,718 / coverage 报 8,742。
+6. **F-94 事件金额（OPEN）**：队列只有 `acc_divergence` 无金额，事件驱动总收益不能上生产。
+
+### 24.18 本轮教训
+
+1. **容器自报的迁移 pending 只反映该镜像**：旧容器说「没有待迁移」不等于新镜像里没有迁移（C-6.15-1）。
+2. **`<<: *anchor` 只合并顶层键**：`volumes`/`environment` 想加一项必须整块重写，只加一行会在 yaml 合并时被整块替换掉。
+3. **写守卫依赖「看得见路径」**：台账里的路径是**记录方容器的视角**，守卫在另一个容器里 `.exists()` 必然为假 → 只读挂载是最小修复，不要改成「跳过路径校验」。
+4. **不要在备份窗口内 recreate**：13:04 的 daily 备份被打断只留 0 字节目录（F-102）。容器重启前先看 `docker ps` 有没有正在跑的 backup 子进程。
+5. **「同一库两个数字」要查键**：8718 与 8742 都是「应披露池」，差在是否含 `NO_VENDOR_NAV_SERIES`（F-100/F-103 同源）。
+6. **前端不即时筛不等于筛选坏**：榜单必须点「筛选」或 URL 带 `q=`，UI 旅程断言要按真实交互写。

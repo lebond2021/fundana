@@ -1,6 +1,6 @@
 {
- "stage": "stage614",
- "generated_at": "2026-12-11T22:45:00+08:00",
+ "stage": "6.15",
+ "generated_at": "2026-12-12T13:45:00+08:00",
  "scope": {
   "production_writes": 0,
   "production_image": "fundana:1.0.2 (rc13)",
@@ -24271,5 +24271,419 @@
    }
   ],
   "contradictions_note": "任务书 §14 列 20 条；本轮独立核实 14 条（上表），其余 6 条属旧轮次表述，已在 Stage 6.12/6.13 报告中修正，未在本轮重复取证"
+ },
+ "stage615": {
+  "stage": "6.15",
+  "window": "2026-12-12T06:00:00+08:00/2026-12-12T13:45:00+08:00",
+  "deployed": {
+   "image": "fundana:1.0.27",
+   "image_id": "sha256:be7f54628e59...",
+   "git_sha": "bc842e2",
+   "build_date": "2026-12-12T13:12+08:00",
+   "schema": "0066_corporate_action_gap.sql",
+   "tables": 85,
+   "port": "8091:8091",
+   "healthz": {
+    "ok": true,
+    "tables": 85,
+    "code_version": "1.0.27"
+   },
+   "rollback_image": "fundana:1.0.26"
+  },
+  "migration": {
+   "risk": "low",
+   "applied": [
+    "0066_corporate_action_gap.sql"
+   ],
+   "ledger_backfill": {
+    "scanned": 9,
+    "recorded": 9
+   },
+   "note": "旧 api 容器自报 pending=[] 只因镜像内没有 0066"
+  },
+  "holdings_single_period": {
+   "fund_code": "472007",
+   "rows": 5,
+   "previous_rows_across_periods": 15,
+   "weight_sum_pct": 44.75,
+   "previous_weight_sum_pct": 2021.95,
+   "report_period": "2026Q3",
+   "over_period": 43,
+   "in_published_metrics": true,
+   "disclosure_deadline": "2026-10-21",
+   "ui_consistent": true
+  },
+  "publication": {
+   "generation": 101,
+   "publication_id": "fa61297bca14475db0201776d3327dfa",
+   "context_id": "fb1f4b9a9d294d31010faafceec68d6b",
+   "screen_run": "20261212T130215-screen-5606b7",
+   "nav_as_of": "2026-12-11",
+   "metric_as_of": "2026-12-11",
+   "finished_at": "2026-12-12T13:03:14+08:00",
+   "trigger": "catchup_saturday",
+   "coverage": {
+    "full": [
+     8292,
+     8742,
+     94.8524
+    ],
+    "due": [
+     8241,
+     8374,
+     98.4118
+    ],
+    "legacy": [
+     8292,
+     8742,
+     94.8524
+    ],
+    "evidence_id": "42a461ef528b6d4ca0af919b26f42f0b",
+    "evidence_status": "qualified",
+    "denominator_sums_ok": true,
+    "overdue_disclosure_rate": [
+     81,
+     8285,
+     0.98
+    ]
+   },
+   "improvement_vs_1211": {
+    "before": [
+     8111,
+     8742,
+     92.78
+    ],
+    "after": [
+     8292,
+     8742,
+     94.85
+    ],
+    "added": 181
+   }
+  },
+  "by_class": {
+   "daily": [
+    7810,
+    7735
+   ],
+   "irregular": [
+    26,
+    26
+   ],
+   "weekly": [
+    466,
+    460
+   ],
+   "unknown_schedule": [
+    72,
+    20
+   ],
+   "lifecycle_pending": [
+    0,
+    0
+   ]
+  },
+  "gap_breakdown": [
+   {
+    "class": "A1_collection_timing",
+    "n": 160,
+    "share": 0.452,
+    "note": "21:30 早于主源更新，改 22:50 后自然收敛"
+   },
+   {
+    "class": "C_etf_onsite_source",
+    "n": 53,
+    "share": 0.15,
+    "note": "Fund_JJZ_Data.aspx 不覆盖 15/50/51/55 开头"
+   },
+   {
+    "class": "E_date_evidence",
+    "n": 43,
+    "share": 0.121,
+    "note": "flat_unproven 36 / unproven_no_reference 7，行已入库不进指标"
+   },
+   {
+    "class": "A2_long_absent",
+    "n": 35,
+    "share": 0.099
+   },
+   {
+    "class": "D_phantom_share",
+    "n": 32,
+    "share": 0.09,
+    "note": "31/31 兄弟 code 有完整序列"
+   },
+   {
+    "class": "B_closed_end_fund",
+    "n": 18,
+    "share": 0.051,
+    "note": "当日确无披露，BY-DESIGN"
+   },
+   {
+    "class": "F_other",
+    "n": 13,
+    "share": 0.037
+   }
+  ],
+  "action_gap": {
+   "first_attempt_blocked": {
+    "blocked": "recovery_point_missing",
+    "root_cause": "guards.py:339 用 .exists() 校验台账路径，api 容器未挂 /backup"
+   },
+   "fix": "compose api volumes 加 ./backups:/backup:ro",
+   "run": {
+    "detected": 15,
+    "signals": {
+     "acc_divergence": 15,
+     "split_jump": 0,
+     "unit_only_drop": 0,
+     "weekly_gap": 0
+    },
+    "recorded": {
+     "inserted": 15,
+     "repeated": 0,
+     "skipped_final": 0
+    },
+    "queue": {
+     "total": 15,
+     "by_status": {
+      "detected": 15
+     },
+     "by_signal": {
+      "acc_divergence": 15
+     },
+     "amount_unknown": 0,
+     "oldest_detected": "2026-10-19"
+    }
+   }
+  },
+  "ui_journeys": [
+   {
+    "id": "J1",
+    "name": "榜单桌面 1440x900",
+    "result": "PASS",
+    "facts": {
+     "rows": 36,
+     "cmp_checkboxes": 36,
+     "star_buttons": 36,
+     "header_cols": 35,
+     "purchasable_col_index": 31,
+     "first_code": "472007"
+    }
+   },
+   {
+    "id": "J2",
+    "name": "搜索过滤 007",
+    "result": "PASS",
+    "facts": {
+     "rows": 3,
+     "codes": [
+      "472007",
+      "007616",
+      "007227"
+     ],
+     "note": "必须点筛选按钮或 URL 带 q="
+    }
+   },
+   {
+    "id": "J3",
+    "name": "详情 472007",
+    "result": "PASS",
+    "facts": {
+     "tabs": 6
+    }
+   },
+   {
+    "id": "J4",
+    "name": "持仓单期",
+    "result": "PASS",
+    "facts": {
+     "bond_weight_pct": 44.75,
+     "rate_bond": 37.76,
+     "credit_bond": 6.99,
+     "rows": 5,
+     "period": "2026Q3"
+    }
+   },
+   {
+    "id": "J5",
+    "name": "三只对比",
+    "result": "PASS",
+    "facts": {
+     "tables": 2,
+     "rows": 23,
+     "family_scale_yi": [
+      7.7,
+      125.58,
+      29.25
+     ],
+     "fee_pct": [
+      0.25,
+      0.35,
+      0.4
+     ]
+    }
+   },
+   {
+    "id": "J6",
+    "name": "星标->自选",
+    "result": "PASS",
+    "facts": {
+     "watchlist": 5,
+     "contains": "472007"
+    }
+   },
+   {
+    "id": "J7",
+    "name": "CSV 导出",
+    "result": "PARTIAL",
+    "facts": {
+     "browser_download": false,
+     "server_api": "text/csv 37 rows 49 fields",
+     "filename": "bond_rankings_bond_stable_20261212.csv"
+    }
+   },
+   {
+    "id": "J8",
+    "name": "移动 390x844",
+    "result": "PASS",
+    "facts": {
+     "inner_width": 390,
+     "scroll_width": 390,
+     "horizontal_overflow": false
+    }
+   }
+  ],
+  "git": {
+   "commits": [
+    "1f5ee2f",
+    "1fbbd54",
+    "93ecf69",
+    "b8bdc7f",
+    "0c5f946",
+    "5055fd9",
+    "226b362",
+    "bc842e2",
+    "e9d2893",
+    "122762c"
+   ],
+   "head": "122762c",
+   "pushed": true,
+   "push_range": "5055fd9..e9d2893",
+   "tag": "v1.0.27",
+   "release": "https://github.com/lebond2021/fundana/releases/tag/v1.0.27",
+   "release_prerelease": true,
+   "actions_used": false
+  },
+  "tests": {
+   "host": {
+    "ran": 1742,
+    "skipped": 12,
+    "result": "OK",
+    "seconds": 168.7
+   },
+   "image": {
+    "ran": 1742,
+    "skipped": 12,
+    "result": "OK"
+   },
+   "new_files": {
+    "tests/test_stage615_health.py": 13
+   }
+  },
+  "backups": {
+   "pre_state": {
+    "path": "backups/20261212T122759-pre-1.0.27",
+    "bytes": 8162956038,
+    "valid": true,
+    "quick_check": "ok",
+    "reports_vs_db": true,
+    "protected": true,
+    "point_id": "cc12361ecd1537f22f1760355908d713",
+    "schema": "0065_forward_revision.sql",
+    "generation": 100
+   },
+   "periodic": {
+    "path": "backups/20261212T131145-periodic",
+    "db_bytes": 8898314240,
+    "captured_at": "2026-12-12T13:26+08:00"
+   },
+   "retention_dry_run": {
+    "total": 5,
+    "keep": 5,
+    "prune": 0,
+    "protected_kept": 1
+   },
+   "empty_dir": "backups/20261212T130405-daily (0 bytes, interrupted by recreate)"
+  },
+  "resources": {
+   "host_free_gb": 445,
+   "host_total_gb": 953,
+   "used_pct": 54,
+   "running_containers": [
+    "fundana-api",
+    "fundana-scheduler"
+   ],
+   "images": 20,
+   "volumes": 64,
+   "volumes_pruned": false,
+   "backups_gb": 87
+  },
+  "findings": [
+   {
+    "id": "F-96",
+    "status": "RESOLVED",
+    "note": "12-12 success 清零 last_exit；策略仍挂 D-103"
+   },
+   {
+    "id": "F-97",
+    "status": "FIXED",
+    "note": "进行中 run 判 PENDING；生产 technical ok"
+   },
+   {
+    "id": "F-98",
+    "status": "FIXED",
+    "note": "/backup 只读挂载；action-gap 实跑通过"
+   },
+   {
+    "id": "F-99",
+    "status": "OPEN"
+   },
+   {
+    "id": "F-100",
+    "status": "OPEN"
+   },
+   {
+    "id": "F-101",
+    "status": "OPEN"
+   },
+   {
+    "id": "F-102",
+    "status": "OPEN"
+   },
+   {
+    "id": "F-103",
+    "status": "OPEN"
+   },
+   {
+    "id": "F-104",
+    "status": "OPEN"
+   },
+   {
+    "id": "F-85",
+    "status": "OPEN",
+    "note": "本轮未修改，草稿一度误记已修，已纠正"
+   }
+  ],
+  "verdicts": {
+   "git": "COMMITTED_PUSHED",
+   "production": "DEPLOYED",
+   "date_integrity": "PARTIAL",
+   "metric_integrity": "PARTIAL",
+   "backup_restore": "PASS",
+   "source_pilot": "PARTIAL",
+   "resource_governance": "PASS",
+   "natural_window": "0/3"
+  }
  }
 }

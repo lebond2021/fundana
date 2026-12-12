@@ -915,3 +915,73 @@ rc13 **没有** F-37 的 eligible 分母修正：12-09 当日覆盖 7,710 / 8,74
 | `fundana-scheduler` healthcheck | **unhealthy** | 判据第 4 条读持久化心跳的 `last_exit=1`（12-11 21:30 那轮，即 F-91 误记的失败）；`effective_last_exit()` 只认 `status='success'`，`skipped` 不清零 → 记为 **F-96**，待 D-103 裁决；下一次 exit=0 的日更（12-12 07:30）会自动恢复 |
 | `fundana-api` | healthy | healthz `{"ok":true,"tables":83,"code_version":"1.0.26"}`；首页 200 |
 | 容器重启策略 | 未触发 | `restart: unless-stopped` 不因 unhealthy 重启，无重启循环 |
+
+## 27. Stage 6.15 生产验收记录（2026-12-12 12:56 → 13:45 +08:00，生产 1.0.26 → 1.0.27）
+
+### 27.1 部署与健康
+
+| 项 | 状态 | 说明 |
+| --- | --- | --- |
+| 镜像 | `fundana:1.0.27` `sha256:be7f54628e59…` | GIT_SHA `bc842e2`；回滚 `fundana:1.0.26` 在场 |
+| schema | 0066 | `ledger_backfill {scanned: 9, recorded: 9}`；healthz `tables: 85` |
+| 端口 | 8091 | `docker port fundana-api` = `8091:8091`（`/healthz` 走 8091） |
+| `fundana-api` | healthy | `{ok:true, tables:85, code_version:"1.0.27"}` |
+| `fundana-scheduler` | healthy | 心跳 slots `07:30,22:50`，next_run 22:50；F-96 的 `last_exit=1` 被 12-12 success 清零 |
+| `/api/v1/health/daily` | technical ok / business ok | `consecutive_blocked_windows=0`、`last_run_outcome=success`；顶层 `status=warn` 仅因 gap 块（open 5,796）与 raw_evidence 块（missing 416 / failed 56） |
+
+### 27.2 发布（12-12 是周六，属 catch-up，不计入自然窗口）
+
+| 项 | 值 |
+| --- | --- |
+| run | `20261212T125636-daily-99fb95`，12:56 触发，13:03:14 success |
+| generation | **101** `fa61297bca14475db0201776d3327dfa` |
+| context | `fb1f4b9a9d294d31010faafceec68d6b`；screen run `20261212T130215-screen-5606b7` |
+| nav_as_of / metric_as_of | 2026-12-11 / 2026-12-11 |
+| 覆盖 | full 8,292/8,742 = **94.85%**；due 8,241/8,374 = **98.41%**；legacy 94.85% 全 pass |
+| 冻结证据 | evidence_id `42a461ef528b6d4ca0af919b26f42f0b`，status **qualified**，`denominator_sums_ok=true`（首个 qualified 证据） |
+| 12-11 提升 | 8,111（92.78%）→ 8,292（94.85%），+181 只 —— F-95 改 22:50 的直接效果 |
+| 过期披露率 | 81/8,285 = 0.98% |
+
+### 27.3 生产写操作（受守卫约束下实跑）
+
+| 动作 | 结果 |
+| --- | --- |
+| `migrate --apply` | applied `0066_corporate_action_gap.sql`；ledger_backfill 9 条 |
+| `action-gap --limit 30`（首次） | **被守卫拒绝**：`recovery_point_missing` —— api 容器看不到 `/backup`（F-98） |
+| compose api 加 `./backups:/backup:ro` 后复跑 | detected 15 / inserted 15 / repeated 0 / skipped_final 0；signals `{acc_divergence:15}`；queue total 15、`oldest_detected 2026-10-19` |
+| `backup-retention --out /backup` | `total 5 / keep 5 / prune 0 / protected_kept 1`，`mode: dry_run` |
+| 生产库直写 | **无**（本轮未手工 UPDATE/DELETE 任何业务行） |
+
+### 27.4 窗口台账（12-10 → 12-12）
+
+| 日期 | 窗口 | 结果 |
+| --- | --- | --- |
+| 12-10 | 07:30 漏跑 / 08:00 skip `no_new_effective_date` / 12:44、14:42 skip `coverage_below_publish_threshold` / 17:14 手动发布 gen97 | 0 个合格交易日 |
+| 12-11 | 22:36 起算 1.0.26；21:30 轮被门禁拦下（due 95.77%）→ 记 controlled_skip | 0/3 |
+| 12-12（周六） | 12:56 catch-up daily → gen101（94.85% / 98.41% qualified） | **周末不计**；1.0.27 自 12:56 起算 0/3 |
+| 12-13（周日） | 未到 | 不计 |
+| 12-14（周一） | 07:30 / 22:50 两窗口 | 若 due ≥97% 且有冻结证据 → **1/3** |
+
+### 27.5 备份与恢复点
+
+| 项 | 值 |
+| --- | --- |
+| 部署前状态包 | `backups/20261212T122759-pre-1.0.27`，8,162,956,038B，`valid=true`/`quick_check=ok`/`reports_vs_db=true`，PROTECTED，point_id `cc12361ecd1537f22f1760355908d713` verified |
+| 周期备份 | `20261212T131145-periodic`（`--include-raw`，13:39 完成；db 8,898,314,240B、raw.tar.gz 146,023,873B、reports.tar.gz 73,255,603B；manifest `valid=true`/`quick_check=ok`/`reports_vs_db=true`） |
+| 台账回填 | `recovery_point` 已有 schema `0065_forward_revision.sql` / generation 100 |
+| 遗留 | **F-101** 同路径两条 point_id；**F-102** `20261212T130405-daily` 0 字节空目录（recreate 打断） |
+| 恢复演练 | 本轮未重跑；沿用 Stage 6.6 的 `restore_s 477.8`（db_copy 466.2） |
+
+### 27.6 资源
+
+宿主 C: 可用 **445G / 953G（54% used）**；运行容器仅 `fundana-api` + `fundana-scheduler`；`docker ps -a` 他项目 4 个 Exited 容器未动；镜像 20 个；卷 64（未 prune）；`backups` 87G。
+
+### 27.7 判定
+
+| 项 | 判定 |
+| --- | --- |
+| Production | **DEPLOYED**（1.0.27 / 0066 / 85 表） |
+| 发布 | gen101，首个 qualified 冻结证据 |
+| 受控写（action-gap） | 通过（15 条入队） |
+| 自然窗口 | **0/3**（12-12 周六不计；最早 12-14 计首日） |
+| 回滚可用性 | 1.0.26 在场；本轮未演练回滚（无实际需求） |
