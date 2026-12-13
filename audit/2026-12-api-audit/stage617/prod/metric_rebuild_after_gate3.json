@@ -1,0 +1,60 @@
+{
+ "compared": 75132,
+ "changed_gt_0_01pp": 6,
+ "top": [
+  {
+   "fcode": "009605",
+   "period_days": 1825,
+   "end_date": "2026-12-11",
+   "new_v": 21.767114438360302,
+   "old_v": 25.942727044028715,
+   "event_rows": 3,
+   "events_applied": 3
+  },
+  {
+   "fcode": "009605",
+   "period_days": 1460,
+   "end_date": "2026-12-11",
+   "new_v": 17.75755284271949,
+   "old_v": 21.795670394660284,
+   "event_rows": 3,
+   "events_applied": 3
+  },
+  {
+   "fcode": "009605",
+   "period_days": 1095,
+   "end_date": "2026-12-11",
+   "new_v": 10.344266972364192,
+   "old_v": 14.128169664468171,
+   "event_rows": 2,
+   "events_applied": 2
+  },
+  {
+   "fcode": "009605",
+   "period_days": 730,
+   "end_date": "2026-12-11",
+   "new_v": 4.992159693571718,
+   "old_v": 8.592529034135787,
+   "event_rows": 1,
+   "events_applied": 1
+  },
+  {
+   "fcode": "009605",
+   "period_days": 365,
+   "end_date": "2026-12-11",
+   "new_v": 2.8710304421722954,
+   "old_v": 6.3986624588599605,
+   "event_rows": 0,
+   "events_applied": 0
+  },
+  {
+   "fcode": "009605",
+   "period_days": 180,
+   "end_date": "2026-12-11",
+   "new_v": 0.452149586600914,
+   "old_v": 3.8968338432244787,
+   "event_rows": 0,
+   "events_applied": 0
+  }
+ ]
+}

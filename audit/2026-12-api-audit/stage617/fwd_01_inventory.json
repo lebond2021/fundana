@@ -1,0 +1,1692 @@
+{
+ "generated_at": "2026-12-13 14:37:05",
+ "db": "file:/app/var/db/fundana.db?mode=ro",
+ "asof_cut": "2026-12-12",
+ "meta": {
+  "schema_version": "0067_projection_and_identity.sql",
+  "max_nav_date": "2026-12-11",
+  "cohort_count": 26,
+  "publication_latest": [
+   {
+    "publication_id": "414f6da355584fa7be935d61eb20e5ff",
+    "generation": 102,
+    "created_at": "2026-12-12T22:58:33+08:00",
+    "nav_as_of": "2026-12-11",
+    "status": "committed"
+   },
+   {
+    "publication_id": "fa61297bca14475db0201776d3327dfa",
+    "generation": 101,
+    "created_at": "2026-12-12T13:03:13+08:00",
+    "nav_as_of": "2026-12-11",
+    "status": "committed"
+   },
+   {
+    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+    "generation": 100,
+    "created_at": "2026-12-11T07:38:46+08:00",
+    "nav_as_of": "2026-12-10",
+    "status": "committed"
+   }
+  ]
+ },
+ "schema": {
+  "forward_cohort": {
+   "rows": 26,
+   "pk_cols": [
+    "cohort_id"
+   ],
+   "columns": [
+    {
+     "name": "cohort_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 1
+    },
+    {
+     "name": "run_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "publication_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "business_date",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "source",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": "'live'",
+     "pk": 0
+    },
+    {
+     "name": "strategy_version",
+     "type": "TEXT",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "formula_contract",
+     "type": "TEXT",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "universe_count",
+     "type": "INTEGER",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "investable_count",
+     "type": "INTEGER",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "freeze_json",
+     "type": "TEXT",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "created_at",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "is_revision",
+     "type": "INTEGER",
+     "notnull": 1,
+     "dflt": "0",
+     "pk": 0
+    },
+    {
+     "name": "revision_of",
+     "type": "TEXT",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "idx_forward_cohort_business",
+     "unique": 0,
+     "origin": "c",
+     "cols": [
+      "business_date",
+      "is_revision"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_forward_cohort_1",
+     "unique": 1,
+     "origin": "pk",
+     "cols": [
+      "cohort_id"
+     ]
+    }
+   ],
+   "ddl": "CREATE TABLE forward_cohort(\n  cohort_id TEXT PRIMARY KEY,\n  run_id TEXT NOT NULL,\n  publication_id TEXT,\n  business_date TEXT NOT NULL,\n  source TEXT NOT NULL DEFAULT 'live',   -- live|retro\n  strategy_version TEXT,\n  formula_contract TEXT,\n  universe_count INTEGER,\n  investable_count INTEGER,\n  freeze_json TEXT,\n  created_at TEXT NOT NULL\n, is_revision INTEGER NOT NULL DEFAULT 0, revision_of TEXT)"
+  },
+  "forward_member": {
+   "rows": 60645,
+   "pk_cols": [
+    "cohort_id",
+    "fcode",
+    "role",
+    "matched_to"
+   ],
+   "columns": [
+    {
+     "name": "cohort_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 1
+    },
+    {
+     "name": "fcode",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 2
+    },
+    {
+     "name": "role",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 3
+    },
+    {
+     "name": "matched_to",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": "''",
+     "pk": 4
+    },
+    {
+     "name": "style_code",
+     "type": "TEXT",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "formal_score",
+     "type": "REAL",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "idx_fmember_role",
+     "unique": 0,
+     "origin": "c",
+     "cols": [
+      "cohort_id",
+      "role"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_forward_member_1",
+     "unique": 1,
+     "origin": "pk",
+     "cols": [
+      "cohort_id",
+      "fcode",
+      "role",
+      "matched_to"
+     ]
+    }
+   ],
+   "ddl": "CREATE TABLE forward_member(\n  cohort_id TEXT NOT NULL,\n  fcode TEXT NOT NULL,\n  role TEXT NOT NULL,            -- formal|control_style|control_risk\n  matched_to TEXT NOT NULL DEFAULT '',\n  style_code TEXT,\n  formal_score REAL,\n  PRIMARY KEY (cohort_id, fcode, role, matched_to)\n)"
+  },
+  "forward_observation": {
+   "rows": 218064,
+   "pk_cols": [
+    "cohort_id",
+    "fcode",
+    "horizon_days"
+   ],
+   "columns": [
+    {
+     "name": "cohort_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 1
+    },
+    {
+     "name": "fcode",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 2
+    },
+    {
+     "name": "horizon_days",
+     "type": "INTEGER",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 3
+    },
+    {
+     "name": "status",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "start_date",
+     "type": "TEXT",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "end_date",
+     "type": "TEXT",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "n_obs",
+     "type": "INTEGER",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "max_gap_days",
+     "type": "INTEGER",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "start_lag_days",
+     "type": "INTEGER",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "total_return_pct",
+     "type": "REAL",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "annual_dec",
+     "type": "REAL",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "mdd_dec",
+     "type": "REAL",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "reason_code",
+     "type": "TEXT",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "computed_at",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "revision_no",
+     "type": "INTEGER",
+     "notnull": 1,
+     "dflt": "0",
+     "pk": 0
+    },
+    {
+     "name": "last_computed_at",
+     "type": "TEXT",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_forward_observation_1",
+     "unique": 1,
+     "origin": "pk",
+     "cols": [
+      "cohort_id",
+      "fcode",
+      "horizon_days"
+     ]
+    }
+   ],
+   "ddl": "CREATE TABLE forward_observation(\n  cohort_id TEXT NOT NULL,\n  fcode TEXT NOT NULL,\n  horizon_days INTEGER NOT NULL,\n  status TEXT NOT NULL,          -- matured|not_ready|unverifiable\n  start_date TEXT,\n  end_date TEXT,\n  n_obs INTEGER,\n  max_gap_days INTEGER,\n  start_lag_days INTEGER,\n  total_return_pct REAL,\n  annual_dec REAL,\n  mdd_dec REAL,\n  reason_code TEXT,\n  computed_at TEXT NOT NULL, revision_no INTEGER NOT NULL DEFAULT 0, last_computed_at TEXT,\n  PRIMARY KEY (cohort_id, fcode, horizon_days)\n)"
+  },
+  "forward_observation_revision": {
+   "rows": 20670,
+   "pk_cols": [
+    "revision_id"
+   ],
+   "columns": [
+    {
+     "name": "revision_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 1
+    },
+    {
+     "name": "observation_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "cohort_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "fcode",
+     "type": "TEXT",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "horizon_days",
+     "type": "INTEGER",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "revision_no",
+     "type": "INTEGER",
+     "notnull": 1,
+     "dflt": "0",
+     "pk": 0
+    },
+    {
+     "name": "is_initial",
+     "type": "INTEGER",
+     "notnull": 1,
+     "dflt": "0",
+     "pk": 0
+    },
+    {
+     "name": "prev_status",
+     "type": "TEXT",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "new_status",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "prev_value",
+     "type": "TEXT",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "new_value",
+     "type": "TEXT",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "prev_return_pct",
+     "type": "REAL",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "new_return_pct",
+     "type": "REAL",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "inputs_version",
+     "type": "TEXT",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "computed_at",
+     "type": "TEXT",
+     "notnull": 1,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "reason",
+     "type": "TEXT",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "publication_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 0
+    },
+    {
+     "name": "same_day_revision_of",
+     "type": "TEXT",
+     "notnull": 0,
+     "dflt": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "idx_fwd_rev_same_day",
+     "unique": 0,
+     "origin": "c",
+     "cols": [
+      "observation_id",
+      "computed_at"
+     ]
+    },
+    {
+     "name": "idx_fwd_rev_inputs",
+     "unique": 0,
+     "origin": "c",
+     "cols": [
+      "inputs_version"
+     ]
+    },
+    {
+     "name": "idx_fwd_rev_cohort",
+     "unique": 0,
+     "origin": "c",
+     "cols": [
+      "cohort_id",
+      "computed_at"
+     ]
+    },
+    {
+     "name": "idx_fwd_rev_obs",
+     "unique": 0,
+     "origin": "c",
+     "cols": [
+      "observation_id",
+      "revision_no"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_forward_observation_revision_1",
+     "unique": 1,
+     "origin": "pk",
+     "cols": [
+      "revision_id"
+     ]
+    }
+   ],
+   "ddl": "CREATE TABLE forward_observation_revision(\n  revision_id          TEXT PRIMARY KEY,\n  observation_id       TEXT NOT NULL,       -- cohort_id|fcode|horizon_days（forward.observation_id）\n  cohort_id            TEXT,\n  fcode                TEXT,\n  horizon_days         INTEGER,\n  revision_no          INTEGER NOT NULL DEFAULT 0,\n  is_initial           INTEGER NOT NULL DEFAULT 0,  -- 1 = 该 observation 的首次落库（无前值）\n  prev_status          TEXT,                -- 首写为 NULL（不存在前状态）\n  new_status           TEXT NOT NULL,\n  prev_value           TEXT,                -- 观察载荷 JSON（状态 + 结果数值 + 依据字段）\n  new_value            TEXT,\n  prev_return_pct      REAL,                -- total_return_pct 单列出来，便于直接查数值变化\n  new_return_pct       REAL,\n  inputs_version       TEXT,                -- 这次计算用的是哪一版输入（publication_id / run_id）\n  computed_at          TEXT NOT NULL,       -- 这次计算发生的时刻（本地日期用于 same_day_revision_of）\n  reason               TEXT,                -- 触发原因：cohort_freeze / due_only_refresh / nav_backfill / status_flip\n  publication_id       TEXT,\n  same_day_revision_of TEXT                 -- 同一 observation 当天上一条 revision_id\n)"
+  }
+ },
+ "cohorts": {
+  "rows": 26,
+  "distinct_cohort_id": 26,
+  "by_business_date": [
+   {
+    "business_date": "2026-10-30",
+    "n": 1,
+    "revisions": 0
+   },
+   {
+    "business_date": "2026-11-01",
+    "n": 1,
+    "revisions": 0
+   },
+   {
+    "business_date": "2026-11-03",
+    "n": 1,
+    "revisions": 0
+   },
+   {
+    "business_date": "2026-11-04",
+    "n": 1,
+    "revisions": 0
+   },
+   {
+    "business_date": "2026-11-05",
+    "n": 1,
+    "revisions": 0
+   },
+   {
+    "business_date": "2026-11-06",
+    "n": 1,
+    "revisions": 0
+   },
+   {
+    "business_date": "2026-11-09",
+    "n": 3,
+    "revisions": 0
+   },
+   {
+    "business_date": "2026-11-10",
+    "n": 1,
+    "revisions": 0
+   },
+   {
+    "business_date": "2026-11-11",
+    "n": 1,
+    "revisions": 0
+   },
+   {
+    "business_date": "2026-11-12",
+    "n": 1,
+    "revisions": 0
+   },
+   {
+    "business_date": "2026-11-13",
+    "n": 1,
+    "revisions": 0
+   },
+   {
+    "business_date": "2026-11-19",
+    "n": 1,
+    "revisions": 0
+   },
+   {
+    "business_date": "2026-12-03",
+    "n": 2,
+    "revisions": 0
+   },
+   {
+    "business_date": "2026-12-04",
+    "n": 1,
+    "revisions": 0
+   },
+   {
+    "business_date": "2026-12-07",
+    "n": 1,
+    "revisions": 0
+   },
+   {
+    "business_date": "2026-12-08",
+    "n": 2,
+    "revisions": 0
+   },
+   {
+    "business_date": "2026-12-09",
+    "n": 1,
+    "revisions": 0
+   },
+   {
+    "business_date": "2026-12-10",
+    "n": 3,
+    "revisions": 0
+   },
+   {
+    "business_date": "2026-12-11",
+    "n": 2,
+    "revisions": 1
+   }
+  ],
+  "by_created_date": [
+   {
+    "d": "2026-11-01",
+    "n": 2
+   },
+   {
+    "d": "2026-11-04",
+    "n": 1
+   },
+   {
+    "d": "2026-11-05",
+    "n": 1
+   },
+   {
+    "d": "2026-11-06",
+    "n": 1
+   },
+   {
+    "d": "2026-11-09",
+    "n": 1
+   },
+   {
+    "d": "2026-11-10",
+    "n": 3
+   },
+   {
+    "d": "2026-11-11",
+    "n": 1
+   },
+   {
+    "d": "2026-11-12",
+    "n": 1
+   },
+   {
+    "d": "2026-11-13",
+    "n": 1
+   },
+   {
+    "d": "2026-11-16",
+    "n": 1
+   },
+   {
+    "d": "2026-11-20",
+    "n": 1
+   },
+   {
+    "d": "2026-12-04",
+    "n": 3
+   },
+   {
+    "d": "2026-12-08",
+    "n": 2
+   },
+   {
+    "d": "2026-12-09",
+    "n": 1
+   },
+   {
+    "d": "2026-12-10",
+    "n": 3
+   },
+   {
+    "d": "2026-12-11",
+    "n": 1
+   },
+   {
+    "d": "2026-12-12",
+    "n": 2
+   }
+  ],
+  "revision_flag": [
+   {
+    "is_rev": 0,
+    "n": 25
+   },
+   {
+    "is_rev": 1,
+    "n": 1
+   }
+  ],
+  "source": [
+   {
+    "source": "live",
+    "n": 26
+   }
+  ],
+  "dup_cohort_id": 0
+ },
+ "members": {
+  "rows": 60645,
+  "distinct_pairs": 54516,
+  "distinct_cohorts": 26,
+  "distinct_codes": 2878,
+  "role_dist": [
+   {
+    "role": "control_style",
+    "rows": 52378,
+    "pairs": 52378
+   },
+   {
+    "role": "control_risk",
+    "rows": 6129,
+    "pairs": 4207
+   },
+   {
+    "role": "formal",
+    "rows": 2138,
+    "pairs": 2138
+   }
+  ],
+  "role_combo_per_pair": [
+   {
+    "combo": "control_style",
+    "pairs": 48171
+   },
+   {
+    "combo": "control_risk+control_style",
+    "pairs": 4207
+   },
+   {
+    "combo": "formal",
+    "pairs": 2138
+   }
+  ],
+  "mult_dist": [
+   {
+    "mult": 1,
+    "pairs": 50309,
+    "extra": 0
+   },
+   {
+    "mult": 2,
+    "pairs": 3489,
+    "extra": 3489
+   },
+   {
+    "mult": 3,
+    "pairs": 458,
+    "extra": 916
+   },
+   {
+    "mult": 4,
+    "pairs": 86,
+    "extra": 258
+   },
+   {
+    "mult": 5,
+    "pairs": 51,
+    "extra": 204
+   },
+   {
+    "mult": 6,
+    "pairs": 29,
+    "extra": 145
+   },
+   {
+    "mult": 7,
+    "pairs": 29,
+    "extra": 174
+   },
+   {
+    "mult": 8,
+    "pairs": 13,
+    "extra": 91
+   },
+   {
+    "mult": 9,
+    "pairs": 4,
+    "extra": 32
+   },
+   {
+    "mult": 10,
+    "pairs": 3,
+    "extra": 27
+   },
+   {
+    "mult": 11,
+    "pairs": 8,
+    "extra": 80
+   },
+   {
+    "mult": 12,
+    "pairs": 3,
+    "extra": 33
+   },
+   {
+    "mult": 13,
+    "pairs": 8,
+    "extra": 96
+   },
+   {
+    "mult": 14,
+    "pairs": 1,
+    "extra": 13
+   },
+   {
+    "mult": 15,
+    "pairs": 4,
+    "extra": 56
+   },
+   {
+    "mult": 16,
+    "pairs": 3,
+    "extra": 45
+   },
+   {
+    "mult": 19,
+    "pairs": 2,
+    "extra": 36
+   },
+   {
+    "mult": 21,
+    "pairs": 2,
+    "extra": 40
+   },
+   {
+    "mult": 23,
+    "pairs": 6,
+    "extra": 132
+   },
+   {
+    "mult": 28,
+    "pairs": 2,
+    "extra": 54
+   },
+   {
+    "mult": 29,
+    "pairs": 2,
+    "extra": 56
+   },
+   {
+    "mult": 39,
+    "pairs": 4,
+    "extra": 152
+   }
+  ],
+  "dup_pairs": 4207,
+  "dup_extra_rows": 6129,
+  "max_mult": 39,
+  "dup_codes": 873,
+  "top_mult": [
+   {
+    "cohort_id": "20261101T143258-screen-a4991b",
+    "fcode": "003037",
+    "k": 39,
+    "detail": "control_risk:000306 | control_risk:001957 | control_risk:002138 | control_risk:002632 | control_risk:002925 | control_risk:003167 | control_risk:003168 | control_risk:005138 | control_risk:005301 | control_risk:005302 | control_risk:006207 | control_risk:006896 | control_risk:008974 | control_risk:009943 | control_risk:010803 | control_risk:011656 | control_risk:011657 | control_risk:012099 | control_risk:012100 | control_risk:016618 | control_risk:016719 | control_risk:016720 | control_risk:018604 | control_risk:018679 | control_risk:018772 | control_risk:019775 | control_risk:020605 | control_risk:020736 | control_risk:020737 | control_risk:022842 | control_risk:023403 | control_risk:023487 | control_risk:024095 | control_risk:024106 | control_risk:025477 | control_risk:025623 | control_risk:200009 | control_risk:675121 | control_style:"
+   },
+   {
+    "cohort_id": "20261101T143258-screen-a4991b",
+    "fcode": "710301",
+    "k": 39,
+    "detail": "control_risk:000306 | control_risk:001957 | control_risk:002138 | control_risk:002632 | control_risk:002925 | control_risk:003167 | control_risk:003168 | control_risk:005138 | control_risk:005301 | control_risk:005302 | control_risk:006207 | control_risk:006896 | control_risk:008974 | control_risk:009943 | control_risk:010803 | control_risk:011656 | control_risk:011657 | control_risk:012099 | control_risk:012100 | control_risk:016618 | control_risk:016719 | control_risk:016720 | control_risk:018604 | control_risk:018679 | control_risk:018772 | control_risk:019775 | control_risk:020605 | control_risk:020736 | control_risk:020737 | control_risk:022842 | control_risk:023403 | control_risk:023487 | control_risk:024095 | control_risk:024106 | control_risk:025477 | control_risk:025623 | control_risk:200009 | control_risk:675121 | control_style:"
+   },
+   {
+    "cohort_id": "20261101T163244-screen-ac9b26",
+    "fcode": "003037",
+    "k": 39,
+    "detail": "control_risk:000306 | control_risk:001957 | control_risk:002138 | control_risk:002632 | control_risk:002925 | control_risk:003167 | control_risk:003168 | control_risk:005138 | control_risk:005301 | control_risk:005302 | control_risk:006207 | control_risk:006896 | control_risk:008974 | control_risk:009943 | control_risk:010803 | control_risk:011656 | control_risk:011657 | control_risk:012099 | control_risk:012100 | control_risk:016618 | control_risk:016719 | control_risk:016720 | control_risk:018604 | control_risk:018679 | control_risk:018772 | control_risk:019775 | control_risk:020605 | control_risk:020736 | control_risk:020737 | control_risk:022842 | control_risk:023403 | control_risk:023487 | control_risk:024095 | control_risk:024106 | control_risk:025477 | control_risk:025623 | control_risk:200009 | control_risk:675121 | control_style:"
+   },
+   {
+    "cohort_id": "20261101T163244-screen-ac9b26",
+    "fcode": "710301",
+    "k": 39,
+    "detail": "control_risk:000306 | control_risk:001957 | control_risk:002138 | control_risk:002632 | control_risk:002925 | control_risk:003167 | control_risk:003168 | control_risk:005138 | control_risk:005301 | control_risk:005302 | control_risk:006207 | control_risk:006896 | control_risk:008974 | control_risk:009943 | control_risk:010803 | control_risk:011656 | control_risk:011657 | control_risk:012099 | control_risk:012100 | control_risk:016618 | control_risk:016719 | control_risk:016720 | control_risk:018604 | control_risk:018679 | control_risk:018772 | control_risk:019775 | control_risk:020605 | control_risk:020736 | control_risk:020737 | control_risk:022842 | control_risk:023403 | control_risk:023487 | control_risk:024095 | control_risk:024106 | control_risk:025477 | control_risk:025623 | control_risk:200009 | control_risk:675121 | control_style:"
+   },
+   {
+    "cohort_id": "20261101T143258-screen-a4991b",
+    "fcode": "017109",
+    "k": 29,
+    "detail": "control_risk:000931 | control_risk:002377 | control_risk:002736 | control_risk:003123 | control_risk:003192 | control_risk:005455 | control_risk:007828 | control_risk:009267 | control_risk:009483 | control_risk:010240 | control_risk:012413 | control_risk:013864 | control_risk:013865 | control_risk:014712 | control_risk:014713 | control_risk:016514 | control_risk:020002 | control_risk:021395 | control_risk:022280 | control_risk:023141 | control_risk:023406 | control_risk:023636 | control_risk:023637 | control_risk:040026 | control_risk:164703 | control_risk:206015 | control_risk:270044 | control_risk:519188 | control_style:"
+   },
+   {
+    "cohort_id": "20261101T143258-screen-a4991b",
+    "fcode": "519137",
+    "k": 29,
+    "detail": "control_risk:000931 | control_risk:002377 | control_risk:002736 | control_risk:003123 | control_risk:003192 | control_risk:005455 | control_risk:007828 | control_risk:009267 | control_risk:009483 | control_risk:010240 | control_risk:012413 | control_risk:013864 | control_risk:013865 | control_risk:014712 | control_risk:014713 | control_risk:016514 | control_risk:020002 | control_risk:021395 | control_risk:022280 | control_risk:023141 | control_risk:023406 | control_risk:023636 | control_risk:023637 | control_risk:040026 | control_risk:164703 | control_risk:206015 | control_risk:270044 | control_risk:519188 | control_style:"
+   },
+   {
+    "cohort_id": "20261101T163244-screen-ac9b26",
+    "fcode": "017109",
+    "k": 28,
+    "detail": "control_risk:000931 | control_risk:002377 | control_risk:002736 | control_risk:003123 | control_risk:003192 | control_risk:005455 | control_risk:007828 | control_risk:009267 | control_risk:009483 | control_risk:010240 | control_risk:012413 | control_risk:013864 | control_risk:013865 | control_risk:014712 | control_risk:014713 | control_risk:016514 | control_risk:020002 | control_risk:021395 | control_risk:023141 | control_risk:023406 | control_risk:023636 | control_risk:023637 | control_risk:024425 | control_risk:040026 | control_risk:164703 | control_risk:270044 | control_risk:519188 | control_style:"
+   },
+   {
+    "cohort_id": "20261101T163244-screen-ac9b26",
+    "fcode": "519137",
+    "k": 28,
+    "detail": "control_risk:000931 | control_risk:002377 | control_risk:002736 | control_risk:003123 | control_risk:003192 | control_risk:005455 | control_risk:007828 | control_risk:009267 | control_risk:009483 | control_risk:010240 | control_risk:012413 | control_risk:013864 | control_risk:013865 | control_risk:014712 | control_risk:014713 | control_risk:016514 | control_risk:020002 | control_risk:021395 | control_risk:023141 | control_risk:023406 | control_risk:023636 | control_risk:023637 | control_risk:024425 | control_risk:040026 | control_risk:164703 | control_risk:270044 | control_risk:519188 | control_style:"
+   },
+   {
+    "cohort_id": "20261101T143258-screen-a4991b",
+    "fcode": "010118",
+    "k": 23,
+    "detail": "control_risk:000130 | control_risk:000174 | control_risk:000997 | control_risk:001001 | control_risk:001235 | control_risk:001889 | control_risk:006331 | control_risk:007551 | control_risk:007562 | control_risk:008302 | control_risk:010092 | control_risk:013214 | control_risk:015402 | control_risk:015479 | control_risk:015480 | control_risk:018960 | control_risk:100018 | control_risk:166008 | control_risk:675100 | control_risk:675111 | control_risk:675113 | control_risk:700005 | control_style:"
+   },
+   {
+    "cohort_id": "20261101T143258-screen-a4991b",
+    "fcode": "010119",
+    "k": 23,
+    "detail": "control_risk:000130 | control_risk:000174 | control_risk:000997 | control_risk:001001 | control_risk:001235 | control_risk:001889 | control_risk:006331 | control_risk:007551 | control_risk:007562 | control_risk:008302 | control_risk:010092 | control_risk:013214 | control_risk:015402 | control_risk:015479 | control_risk:015480 | control_risk:018960 | control_risk:100018 | control_risk:166008 | control_risk:675100 | control_risk:675111 | control_risk:675113 | control_risk:700005 | control_style:"
+   },
+   {
+    "cohort_id": "20261101T143258-screen-a4991b",
+    "fcode": "519061",
+    "k": 23,
+    "detail": "control_risk:000130 | control_risk:000174 | control_risk:000997 | control_risk:001001 | control_risk:001235 | control_risk:001889 | control_risk:006331 | control_risk:007551 | control_risk:007562 | control_risk:008302 | control_risk:010092 | control_risk:013214 | control_risk:015402 | control_risk:015479 | control_risk:015480 | control_risk:018960 | control_risk:100018 | control_risk:166008 | control_risk:675100 | control_risk:675111 | control_risk:675113 | control_risk:700005 | control_style:"
+   },
+   {
+    "cohort_id": "20261101T163244-screen-ac9b26",
+    "fcode": "010118",
+    "k": 23,
+    "detail": "control_risk:000130 | control_risk:000174 | control_risk:000997 | control_risk:001001 | control_risk:001235 | control_risk:001889 | control_risk:006331 | control_risk:007551 | control_risk:007562 | control_risk:008302 | control_risk:010092 | control_risk:013214 | control_risk:015402 | control_risk:015479 | control_risk:015480 | control_risk:018960 | control_risk:100018 | control_risk:166008 | control_risk:675100 | control_risk:675111 | control_risk:675113 | control_risk:700005 | control_style:"
+   }
+  ],
+  "top_codes_by_extra": [
+   {
+    "fcode": "519137",
+    "extra": 201,
+    "maxk": 29,
+    "pairs": 24
+   },
+   {
+    "fcode": "009483",
+    "extra": 190,
+    "maxk": 15,
+    "pairs": 22
+   },
+   {
+    "fcode": "710301",
+    "extra": 126,
+    "maxk": 39,
+    "pairs": 13
+   },
+   {
+    "fcode": "003037",
+    "extra": 96,
+    "maxk": 39,
+    "pairs": 7
+   },
+   {
+    "fcode": "710302",
+    "extra": 78,
+    "maxk": 21,
+    "pairs": 13
+   },
+   {
+    "fcode": "016514",
+    "extra": 74,
+    "maxk": 16,
+    "pairs": 6
+   },
+   {
+    "fcode": "007828",
+    "extra": 62,
+    "maxk": 11,
+    "pairs": 9
+   },
+   {
+    "fcode": "001235",
+    "extra": 58,
+    "maxk": 8,
+    "pairs": 18
+   },
+   {
+    "fcode": "017109",
+    "extra": 55,
+    "maxk": 29,
+    "pairs": 2
+   },
+   {
+    "fcode": "005931",
+    "extra": 51,
+    "maxk": 13,
+    "pairs": 9
+   },
+   {
+    "fcode": "009484",
+    "extra": 50,
+    "maxk": 10,
+    "pairs": 12
+   },
+   {
+    "fcode": "519061",
+    "extra": 44,
+    "maxk": 23,
+    "pairs": 2
+   }
+  ],
+  "matched_to_nonempty": 6129,
+  "formal_per_cohort": [
+   {
+    "cohort_id": "20261101T143258-screen-a4991b",
+    "n": 220
+   },
+   {
+    "cohort_id": "20261101T163244-screen-ac9b26",
+    "n": 205
+   },
+   {
+    "cohort_id": "20261104T073233-screen-e51c22",
+    "n": 96
+   },
+   {
+    "cohort_id": "20261105T073220-screen-0bb3f1",
+    "n": 125
+   },
+   {
+    "cohort_id": "20261106T073215-screen-42f8d1",
+    "n": 125
+   },
+   {
+    "cohort_id": "20261109T073322-screen-126d6a",
+    "n": 123
+   },
+   {
+    "cohort_id": "20261110T073216-screen-98a7b9",
+    "n": 124
+   },
+   {
+    "cohort_id": "20261110T165813-screen-275c43",
+    "n": 100
+   },
+   {
+    "cohort_id": "20261110T173117-screen-915f20",
+    "n": 84
+   },
+   {
+    "cohort_id": "20261111T073218-screen-e621be",
+    "n": 84
+   },
+   {
+    "cohort_id": "20261112T073236-screen-34e360",
+    "n": 76
+   },
+   {
+    "cohort_id": "20261113T073226-screen-65c22a",
+    "n": 80
+   },
+   {
+    "cohort_id": "20261116T073231-screen-107e1d",
+    "n": 64
+   },
+   {
+    "cohort_id": "20261120T110846-screen-d62ffd",
+    "n": 64
+   },
+   {
+    "cohort_id": "20261204T154325-screen-e2d69c",
+    "n": 44
+   },
+   {
+    "cohort_id": "20261204T160920-screen-ad20f5",
+    "n": 44
+   },
+   {
+    "cohort_id": "20261204T213226-screen-238bb0",
+    "n": 48
+   },
+   {
+    "cohort_id": "20261208T132728-screen-4553f3",
+    "n": 48
+   },
+   {
+    "cohort_id": "20261208T230542-screen-8d1097",
+    "n": 56
+   },
+   {
+    "cohort_id": "20261209T073753-screen-a6bbca",
+    "n": 56
+   },
+   {
+    "cohort_id": "20261210T171730-screen-b1afd9",
+    "n": 44
+   },
+   {
+    "cohort_id": "20261210T231210-screen-c5bc91",
+    "n": 44
+   },
+   {
+    "cohort_id": "20261210T232537-screen-2704af",
+    "n": 44
+   },
+   {
+    "cohort_id": "20261211T073802-screen-2e8975",
+    "n": 44
+   },
+   {
+    "cohort_id": "20261212T130215-screen-5606b7",
+    "n": 48
+   },
+   {
+    "cohort_id": "20261212T225733-screen-d8fcf4",
+    "n": 48
+   }
+  ]
+ },
+ "observations": {
+  "rows": 218064,
+  "distinct_pk": 218064,
+  "distinct_cohorts": 26,
+  "distinct_codes": 2878,
+  "by_horizon_status": [
+   {
+    "horizon_days": 30,
+    "status": "matured",
+    "n": 24979
+   },
+   {
+    "horizon_days": 30,
+    "status": "not_ready",
+    "n": 29537
+   },
+   {
+    "horizon_days": 90,
+    "status": "not_ready",
+    "n": 54516
+   },
+   {
+    "horizon_days": 180,
+    "status": "not_ready",
+    "n": 54516
+   },
+   {
+    "horizon_days": 365,
+    "status": "not_ready",
+    "n": 54516
+   }
+  ],
+  "by_horizon": [
+   {
+    "horizon_days": 30,
+    "n": 54516
+   },
+   {
+    "horizon_days": 90,
+    "n": 54516
+   },
+   {
+    "horizon_days": 180,
+    "n": 54516
+   },
+   {
+    "horizon_days": 365,
+    "n": 54516
+   }
+  ],
+  "revision_no_dist": [
+   {
+    "revision_no": 0,
+    "n": 197394
+   },
+   {
+    "revision_no": 1,
+    "n": 20670
+   }
+  ],
+  "computed_at_range": "2026-11-01T16:37:04+08:00 .. 2026-12-12T22:59:18+08:00",
+  "last_computed_at_range": "2026-12-11T22:00:14+08:00 .. 2026-12-12T22:59:19+08:00",
+  "end_date_range": "2026-11-27 .. 2026-12-11",
+  "obs_without_member": 0,
+  "obs_without_cohort": 0,
+  "member_without_obs": 0
+ },
+ "grid": {
+  "member_x_horizon": 218064,
+  "observation_rows": 218064,
+  "join_rows": 242580,
+  "join_distinct_pk": 218064,
+  "horizons_per_cohort": [
+   {
+    "cohort_id": "20261101T143258-screen-a4991b",
+    "h": 4,
+    "n": 9268
+   },
+   {
+    "cohort_id": "20261101T163244-screen-ac9b26",
+    "h": 4,
+    "n": 9264
+   },
+   {
+    "cohort_id": "20261104T073233-screen-e51c22",
+    "h": 4,
+    "n": 8252
+   },
+   {
+    "cohort_id": "20261105T073220-screen-0bb3f1",
+    "h": 4,
+    "n": 8032
+   },
+   {
+    "cohort_id": "20261106T073215-screen-42f8d1",
+    "h": 4,
+    "n": 8024
+   },
+   {
+    "cohort_id": "20261109T073322-screen-126d6a",
+    "h": 4,
+    "n": 8012
+   },
+   {
+    "cohort_id": "20261110T073216-screen-98a7b9",
+    "h": 4,
+    "n": 8000
+   },
+   {
+    "cohort_id": "20261110T165813-screen-275c43",
+    "h": 4,
+    "n": 7916
+   },
+   {
+    "cohort_id": "20261110T173117-screen-915f20",
+    "h": 4,
+    "n": 8340
+   },
+   {
+    "cohort_id": "20261111T073218-screen-e621be",
+    "h": 4,
+    "n": 8272
+   },
+   {
+    "cohort_id": "20261112T073236-screen-34e360",
+    "h": 4,
+    "n": 8256
+   },
+   {
+    "cohort_id": "20261113T073226-screen-65c22a",
+    "h": 4,
+    "n": 8304
+   },
+   {
+    "cohort_id": "20261116T073231-screen-107e1d",
+    "h": 4,
+    "n": 8260
+   },
+   {
+    "cohort_id": "20261120T110846-screen-d62ffd",
+    "h": 4,
+    "n": 8476
+   },
+   {
+    "cohort_id": "20261204T154325-screen-e2d69c",
+    "h": 4,
+    "n": 8428
+   },
+   {
+    "cohort_id": "20261204T160920-screen-ad20f5",
+    "h": 4,
+    "n": 8428
+   },
+   {
+    "cohort_id": "20261204T213226-screen-238bb0",
+    "h": 4,
+    "n": 8412
+   },
+   {
+    "cohort_id": "20261208T132728-screen-4553f3",
+    "h": 4,
+    "n": 8408
+   },
+   {
+    "cohort_id": "20261208T230542-screen-8d1097",
+    "h": 4,
+    "n": 8584
+   },
+   {
+    "cohort_id": "20261209T073753-screen-a6bbca",
+    "h": 4,
+    "n": 8584
+   },
+   {
+    "cohort_id": "20261210T171730-screen-b1afd9",
+    "h": 4,
+    "n": 8412
+   },
+   {
+    "cohort_id": "20261210T231210-screen-c5bc91",
+    "h": 4,
+    "n": 8420
+   },
+   {
+    "cohort_id": "20261210T232537-screen-2704af",
+    "h": 4,
+    "n": 8420
+   },
+   {
+    "cohort_id": "20261211T073802-screen-2e8975",
+    "h": 4,
+    "n": 8420
+   },
+   {
+    "cohort_id": "20261212T130215-screen-5606b7",
+    "h": 4,
+    "n": 8436
+   },
+   {
+    "cohort_id": "20261212T225733-screen-d8fcf4",
+    "h": 4,
+    "n": 8436
+   }
+  ],
+  "cartesian_minus_obs": 0
+ },
+ "fanout": {
+  "extra_total": 24516,
+  "by_horizon_status": [
+   {
+    "horizon_days": 30,
+    "status": "matured",
+    "reason_code": "(none)",
+    "extra": 4183,
+    "rows_with_mult": 2631
+   },
+   {
+    "horizon_days": 30,
+    "status": "not_ready",
+    "reason_code": "horizon_not_elapsed",
+    "extra": 1674,
+    "rows_with_mult": 1376
+   },
+   {
+    "horizon_days": 30,
+    "status": "not_ready",
+    "reason_code": "no_nav_after_cohort",
+    "extra": 272,
+    "rows_with_mult": 200
+   },
+   {
+    "horizon_days": 90,
+    "status": "not_ready",
+    "reason_code": "horizon_not_elapsed",
+    "extra": 5857,
+    "rows_with_mult": 4007
+   },
+   {
+    "horizon_days": 90,
+    "status": "not_ready",
+    "reason_code": "no_nav_after_cohort",
+    "extra": 272,
+    "rows_with_mult": 200
+   },
+   {
+    "horizon_days": 180,
+    "status": "not_ready",
+    "reason_code": "horizon_not_elapsed",
+    "extra": 5857,
+    "rows_with_mult": 4007
+   },
+   {
+    "horizon_days": 180,
+    "status": "not_ready",
+    "reason_code": "no_nav_after_cohort",
+    "extra": 272,
+    "rows_with_mult": 200
+   },
+   {
+    "horizon_days": 365,
+    "status": "not_ready",
+    "reason_code": "horizon_not_elapsed",
+    "extra": 5857,
+    "rows_with_mult": 4007
+   },
+   {
+    "horizon_days": 365,
+    "status": "not_ready",
+    "reason_code": "no_nav_after_cohort",
+    "extra": 272,
+    "rows_with_mult": 200
+   }
+  ],
+  "by_mult": [
+   {
+    "mult": 2,
+    "rows": 13956,
+    "extra": 13956
+   },
+   {
+    "mult": 3,
+    "rows": 1832,
+    "extra": 3664
+   },
+   {
+    "mult": 4,
+    "rows": 344,
+    "extra": 1032
+   },
+   {
+    "mult": 5,
+    "rows": 204,
+    "extra": 816
+   },
+   {
+    "mult": 6,
+    "rows": 116,
+    "extra": 580
+   },
+   {
+    "mult": 7,
+    "rows": 116,
+    "extra": 696
+   },
+   {
+    "mult": 8,
+    "rows": 52,
+    "extra": 364
+   },
+   {
+    "mult": 9,
+    "rows": 16,
+    "extra": 128
+   },
+   {
+    "mult": 10,
+    "rows": 12,
+    "extra": 108
+   },
+   {
+    "mult": 11,
+    "rows": 32,
+    "extra": 320
+   },
+   {
+    "mult": 12,
+    "rows": 12,
+    "extra": 132
+   },
+   {
+    "mult": 13,
+    "rows": 32,
+    "extra": 384
+   },
+   {
+    "mult": 14,
+    "rows": 4,
+    "extra": 52
+   },
+   {
+    "mult": 15,
+    "rows": 16,
+    "extra": 224
+   },
+   {
+    "mult": 16,
+    "rows": 12,
+    "extra": 180
+   },
+   {
+    "mult": 19,
+    "rows": 8,
+    "extra": 144
+   },
+   {
+    "mult": 21,
+    "rows": 8,
+    "extra": 160
+   },
+   {
+    "mult": 23,
+    "rows": 24,
+    "extra": 528
+   },
+   {
+    "mult": 28,
+    "rows": 8,
+    "extra": 216
+   },
+   {
+    "mult": 29,
+    "rows": 8,
+    "extra": 224
+   },
+   {
+    "mult": 39,
+    "rows": 16,
+    "extra": 608
+   }
+  ],
+  "role_attribution": [
+   {
+    "role": "control_risk",
+    "member_rows": 6129,
+    "extra_attrib": 26913
+   },
+   {
+    "role": "control_style",
+    "member_rows": 4207,
+    "extra_attrib": 6129
+   }
+  ]
+ },
+ "reproduced_numbers": {
+  "sql": {
+   "201192": "SELECT COUNT(*) FROM forward_observation",
+   "224620": "SELECT COUNT(*) FROM forward_observation o JOIN forward_member m ON m.cohort_id=o.cohort_id AND m.fcode=o.fcode",
+   "23428": "SELECT (SELECT COUNT(*) FROM forward_observation o JOIN forward_member m ON m.cohort_id=o.cohort_id AND m.fcode=o.fcode) - (SELECT COUNT(*) FROM forward_observation)"
+  },
+  "asof_2026_12_11": {
+   "obs": 199116,
+   "join": 222320,
+   "delta": 23204,
+   "matured": 22903,
+   "matured_30d": 22903,
+   "matured_30d_join": 26862,
+   "cohorts": 24,
+   "codes": 2875
+  },
+  "current": {
+   "obs": 218064,
+   "join": 242580,
+   "delta": 24516,
+   "matured": 24979,
+   "matured_30d": 24979,
+   "matured_30d_join": 29162,
+   "cohorts": 26,
+   "codes": 2878,
+   "member_rows": 60645,
+   "member_pairs": 54516
+  }
+ },
+ "revisions": {
+  "rows": 20670,
+  "distinct_obs": 20670,
+  "distinct_cohorts": 4,
+  "by_reason": [
+   {
+    "reason": "cohort_freeze",
+    "n": 18594
+   },
+   {
+    "reason": "due_only_refresh",
+    "n": 2076
+   }
+  ],
+  "by_cohort": [
+   {
+    "cohort_id": "20261212T130215-screen-5606b7",
+    "n": 8436,
+    "mn": "2026-12-12T13:03:57+08:00",
+    "mx": "2026-12-12T13:03:57+08:00"
+   },
+   {
+    "cohort_id": "20261212T225733-screen-d8fcf4",
+    "n": 8436,
+    "mn": "2026-12-12T22:59:18+08:00",
+    "mx": "2026-12-12T22:59:18+08:00"
+   },
+   {
+    "cohort_id": "20261113T073226-screen-65c22a",
+    "n": 2076,
+    "mn": "2026-12-12T13:04:00+08:00",
+    "mx": "2026-12-12T13:04:00+08:00"
+   },
+   {
+    "cohort_id": "20261112T073236-screen-34e360",
+    "n": 1722,
+    "mn": "2026-12-11T22:00:28+08:00",
+    "mx": "2026-12-11T22:00:28+08:00"
+   }
+  ],
+  "by_computed_date": [
+   {
+    "d": "2026-12-11",
+    "n": 1722
+   },
+   {
+    "d": "2026-12-12",
+    "n": 18948
+   }
+  ],
+  "revision_no_dist": [
+   {
+    "revision_no": 1,
+    "n": 20670
+   }
+  ],
+  "is_initial": [
+   {
+    "is_initial": 0,
+    "n": 3798
+   },
+   {
+    "is_initial": 1,
+    "n": 16872
+   }
+  ],
+  "transition": [
+   {
+    "p": "(null)",
+    "new_status": "not_ready",
+    "n": 16872
+   },
+   {
+    "p": "not_ready",
+    "new_status": "matured",
+    "n": 2076
+   },
+   {
+    "p": "matured",
+    "new_status": "matured",
+    "n": 1722
+   }
+  ],
+  "same_day_chain": 0,
+  "inputs_version_top": [
+   {
+    "v": "fa61297bca14475db0201776d3327dfa",
+    "n": 10512
+   },
+   {
+    "v": "414f6da355584fa7be935d61eb20e5ff",
+    "n": 8436
+   },
+   {
+    "v": "4fa375a56aab495cada8a5ec5306e945",
+    "n": 1722
+   }
+  ],
+  "computed_at_distinct": 4,
+  "per_obs_dist": [
+   {
+    "k": 1,
+    "obs": 20670
+   }
+  ],
+  "orphans": 0,
+  "revno_mismatch": 0,
+  "revno_checked": 20670,
+  "columns": [
+   "revision_id",
+   "observation_id",
+   "cohort_id",
+   "fcode",
+   "horizon_days",
+   "revision_no",
+   "is_initial",
+   "prev_status",
+   "new_status",
+   "prev_value",
+   "new_value",
+   "prev_return_pct",
+   "new_return_pct",
+   "inputs_version",
+   "computed_at",
+   "reason",
+   "publication_id",
+   "same_day_revision_of"
+  ]
+ }
+}

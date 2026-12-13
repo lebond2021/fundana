@@ -1006,3 +1006,25 @@ rc13 **没有** F-37 的 eligible 分母修正：12-09 当日覆盖 7,710 / 8,74
 | 回归 | 宿主 1,770 OK / skip 12 / 184.2s；镜像 1,770 OK / skip 12 / 208.4s |
 | 回滚可用性 | fundana:1.0.27 / 1.0.26 在场；0067 为加表加列，1.0.27 可读（未演练回滚，无实际需求） |
 | 资源 | 宿主可用 426GB/953GB；backups 105GB；本轮未 prune |
+
+## 30. Stage 6.17 生产验收记录（2026-12-13 16:34 → 18:35 +08:00，生产 1.0.28 → 1.0.29）
+
+| 项 | 记录 |
+| --- | --- |
+| 维护窗口 | 16:34 stop scheduler → 17:46 两容器 healthy，实际 72 分钟（窗口上限 180 分钟） |
+| 状态包 | `backups/20261213T163430-pre-1.0.29`：total 9,492,194,846B、db 9,033,629,696B、elapsed 1,546.9s、quick_check ok、reports_vs_db true、publication_during_backup false、PROTECTED、恢复点 `f2bae5d7d68b14cd3ca3ec5b53b87db2`、schema 0067、gen 102、pub `414f6da3…`、funds 9,219、nav_rows 10,468,775 |
+| 迁移 | `0068_holdings_scope_ledger` 17:02:06 / `0069_forward_time_semantics` 17:02:07 / `0070_metric_event_evidence` 17:02:08；表 91；dry-run risk high（0069 含 UPDATE），恢复点满足后放行 |
+| 镜像 | `fundana:1.0.29` = `sha256:fa52fe24f9761d189abc893572bcb018d0ca2f4e324499efe57c26622a868941`，GIT_SHA `4e277cd`；1.0.29 共四次构建，前三次因 F-94 假分红残留 / F-115 / F-116 弃用 |
+| 容器 | fundana-api + fundana-scheduler 均 1.0.29 healthy；healthz `{"ok":true,"tables":89,"code_version":"1.0.29"}`（DB 实际 91 表，口径不同） |
+| F-111 生效 | `status_effective=warn`、run `ok/raw skipped`、stall `consecutive 1`、publish `blocking 0 / warning 4`（codes dsr_skill/stale_publication/validation_cross_source/valuation_unavailable）、nav `ok 95.76% lag 0` |
+| F-94 生效 | `repair-metrics --as-of 2026-12-11`：archived 76,032 / recomputed 8,448 / failed 0；逐行比对 75,132 行仅 6 行 >0.01pp，全为 009605（365d 6.40→2.87） |
+| F-115 生效 | `/api/v1/meta/datasets`：pool `frozen / 2026-12-11`，11 数据集 4 冻结 / 7 当前，最大滞后 1 天 |
+| F-116 生效 | `/api/v1/publications/current`：nav/metric/coverage 均 2026-12-11、coverage_pct 95.7559；UI hero 显示指标日 2026-12-11，`未提供` 0 次 |
+| 发布基线 | 仍为 gen102 `414f6da355584fa7be935d61eb20e5ff`（12-12 22:58:33），本轮未产生新 generation —— 12-13 无新有效净值日 |
+| 自然窗口 | 12-13 只有 `20261213T073000-daily-c3709f` skipped（`no_new_effective_date`）；连续交易日 **0/3**，12-14/15/16 尚未发生 |
+| UI | 14 张 PNG，ZIP `ui_screenshots_stage617.zip` 1,554,267B / 19 entries / testzip ok；J7 浏览器下载未落盘（服务端 CSV 37 行 49 字段） |
+| 回归 | 宿主 1,826 OK / skip 12 / 197.2s；镜像 1,826 OK / skip 12 / 204.9s |
+| 回滚可用性 | fundana:1.0.28（`6a7888ff…`）在场；0068–0070 只加列加表，未演练回滚 |
+| 资源 | 宿主可用 394GB/953GB（41% 余量）；backups 123GB；镜像 34 / 卷 66 / Build Cache 33.99GB；本轮未 prune |
+| Git | 本地 HEAD `4e277cd`，push BLOCKED（github.com→198.19.221.96，TLS SEC_E_INVALID_TOKEN；ssh.github.com→198.19.246.39 close）；tag v1.0.29 未创建 |
+

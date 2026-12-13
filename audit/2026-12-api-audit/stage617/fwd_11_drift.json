@@ -1,0 +1,304 @@
+{
+ "matured_recomputed_unchanged": {
+  "count": 21181,
+  "samples": [
+   {
+    "oid": "20261112T073236-screen-34e360|000070|30",
+    "fcode": "000070",
+    "horizon_days": 30,
+    "n_obs": 21,
+    "end_date": "2026-12-11",
+    "total_return_pct": -0.4312138829,
+    "computed_at": "2026-12-11T07:43:42+08:00",
+    "last_computed_at": "2026-12-11T22:00:28+08:00"
+   },
+   {
+    "oid": "20261112T073236-screen-34e360|000084|30",
+    "fcode": "000084",
+    "horizon_days": 30,
+    "n_obs": 21,
+    "end_date": "2026-12-11",
+    "total_return_pct": 0.1159147859,
+    "computed_at": "2026-12-11T07:43:42+08:00",
+    "last_computed_at": "2026-12-11T22:00:28+08:00"
+   },
+   {
+    "oid": "20261112T073236-screen-34e360|000128|30",
+    "fcode": "000128",
+    "horizon_days": 30,
+    "n_obs": 21,
+    "end_date": "2026-12-11",
+    "total_return_pct": -0.0276099502,
+    "computed_at": "2026-12-11T07:43:42+08:00",
+    "last_computed_at": "2026-12-11T22:00:28+08:00"
+   },
+   {
+    "oid": "20261112T073236-screen-34e360|000129|30",
+    "fcode": "000129",
+    "horizon_days": 30,
+    "n_obs": 21,
+    "end_date": "2026-12-11",
+    "total_return_pct": -0.0184592402,
+    "computed_at": "2026-12-11T07:43:42+08:00",
+    "last_computed_at": "2026-12-11T22:00:28+08:00"
+   },
+   {
+    "oid": "20261112T073236-screen-34e360|000139|30",
+    "fcode": "000139",
+    "horizon_days": 30,
+    "n_obs": 21,
+    "end_date": "2026-12-11",
+    "total_return_pct": 0.0697007353,
+    "computed_at": "2026-12-11T07:43:42+08:00",
+    "last_computed_at": "2026-12-11T22:00:28+08:00"
+   },
+   {
+    "oid": "20261112T073236-screen-34e360|000141|30",
+    "fcode": "000141",
+    "horizon_days": 30,
+    "n_obs": 21,
+    "end_date": "2026-12-11",
+    "total_return_pct": 0.0696827992,
+    "computed_at": "2026-12-11T07:43:42+08:00",
+    "last_computed_at": "2026-12-11T22:00:28+08:00"
+   }
+  ]
+ },
+ "notready_drift": {
+  "count": 176213,
+  "end_date_advanced_after_computed": 167319,
+  "samples": [
+   {
+    "oid": "20261101T143258-screen-a4991b|000015|90",
+    "fcode": "000015",
+    "horizon_days": 90,
+    "n_obs": 30,
+    "end_date": "2026-12-11",
+    "reason_code": "horizon_not_elapsed",
+    "computed_at": "2026-11-01T16:37:04+08:00",
+    "last_computed_at": "2026-12-11T22:00:14+08:00"
+   },
+   {
+    "oid": "20261101T143258-screen-a4991b|000015|180",
+    "fcode": "000015",
+    "horizon_days": 180,
+    "n_obs": 30,
+    "end_date": "2026-12-11",
+    "reason_code": "horizon_not_elapsed",
+    "computed_at": "2026-11-01T16:37:04+08:00",
+    "last_computed_at": "2026-12-11T22:00:14+08:00"
+   },
+   {
+    "oid": "20261101T143258-screen-a4991b|000015|365",
+    "fcode": "000015",
+    "horizon_days": 365,
+    "n_obs": 30,
+    "end_date": "2026-12-11",
+    "reason_code": "horizon_not_elapsed",
+    "computed_at": "2026-11-01T16:37:04+08:00",
+    "last_computed_at": "2026-12-11T22:00:14+08:00"
+   },
+   {
+    "oid": "20261101T143258-screen-a4991b|000016|90",
+    "fcode": "000016",
+    "horizon_days": 90,
+    "n_obs": 29,
+    "end_date": "2026-12-11",
+    "reason_code": "horizon_not_elapsed",
+    "computed_at": "2026-11-01T16:37:04+08:00",
+    "last_computed_at": "2026-12-11T22:00:14+08:00"
+   },
+   {
+    "oid": "20261101T143258-screen-a4991b|000016|180",
+    "fcode": "000016",
+    "horizon_days": 180,
+    "n_obs": 29,
+    "end_date": "2026-12-11",
+    "reason_code": "horizon_not_elapsed",
+    "computed_at": "2026-11-01T16:37:04+08:00",
+    "last_computed_at": "2026-12-11T22:00:14+08:00"
+   },
+   {
+    "oid": "20261101T143258-screen-a4991b|000016|365",
+    "fcode": "000016",
+    "horizon_days": 365,
+    "n_obs": 29,
+    "end_date": "2026-12-11",
+    "reason_code": "horizon_not_elapsed",
+    "computed_at": "2026-11-01T16:37:04+08:00",
+    "last_computed_at": "2026-12-11T22:00:14+08:00"
+   }
+  ],
+  "max_drift_days": 40.0,
+  "by_cohort": [
+   {
+    "cohort_id": "20261208T230542-screen-8d1097",
+    "n": 8584,
+    "mn_end": "2026-12-10",
+    "mx_end": "2026-12-11",
+    "mn_ct": "2026-12-08"
+   },
+   {
+    "cohort_id": "20261209T073753-screen-a6bbca",
+    "n": 8584,
+    "mn_end": "2026-12-10",
+    "mx_end": "2026-12-11",
+    "mn_ct": "2026-12-09"
+   },
+   {
+    "cohort_id": "20261120T110846-screen-d62ffd",
+    "n": 8476,
+    "mn_end": "2026-12-10",
+    "mx_end": "2026-12-11",
+    "mn_ct": "2026-11-20"
+   },
+   {
+    "cohort_id": "20261204T154325-screen-e2d69c",
+    "n": 8428,
+    "mn_end": "2026-12-10",
+    "mx_end": "2026-12-11",
+    "mn_ct": "2026-12-04"
+   },
+   {
+    "cohort_id": "20261204T160920-screen-ad20f5",
+    "n": 8428,
+    "mn_end": "2026-12-10",
+    "mx_end": "2026-12-11",
+    "mn_ct": "2026-12-04"
+   },
+   {
+    "cohort_id": "20261204T213226-screen-238bb0",
+    "n": 8412,
+    "mn_end": "2026-12-10",
+    "mx_end": "2026-12-11",
+    "mn_ct": "2026-12-04"
+   },
+   {
+    "cohort_id": "20261208T132728-screen-4553f3",
+    "n": 8408,
+    "mn_end": "2026-12-10",
+    "mx_end": "2026-12-11",
+    "mn_ct": "2026-12-08"
+   },
+   {
+    "cohort_id": "20261210T231210-screen-c5bc91",
+    "n": 8264,
+    "mn_end": "2026-12-11",
+    "mx_end": "2026-12-11",
+    "mn_ct": "2026-12-10"
+   }
+  ]
+ },
+ "matured_value_changed": {
+  "count": 1722,
+  "return_delta": [
+   {
+    "mn": -1.0038912215,
+    "mx": 0.4034022328999999,
+    "avg_abs": 0.059645970979384434,
+    "n": 1722
+   }
+  ],
+  "samples": [
+   {
+    "observation_id": "20261112T073236-screen-34e360|001751|30",
+    "fcode": "001751",
+    "horizon_days": 30,
+    "prev_return_pct": -1.5792920098,
+    "new_return_pct": -2.5831832313,
+    "prev_value": "{\"annual_dec\": -0.1761883058, \"end_date\": \"2026-12-10\", \"max_gap_days\": 3, \"mdd_dec\": 0.0821538298, \"n_obs\": 20, \"reason_code\": null, \"start_date\": \"2026-11-12\", \"start_lag_days\": 1, \"status\": \"matured\", \"total_return_pct\": -1.5792920098}",
+    "new_value": "{\"annual_dec\": -0.272859809, \"end_date\": \"2026-12-11\", \"max_gap_days\": 3, \"mdd_dec\": 0.0821538298, \"n_obs\": 21, \"reason_code\": null, \"start_date\": \"2026-11-12\", \"start_lag_days\": 1, \"status\": \"matured\", \"total_return_pct\": -2.5831832313}",
+    "computed_at": "2026-12-11T22:00:28+08:00",
+    "reason": "cohort_freeze"
+   },
+   {
+    "observation_id": "20261112T073236-screen-34e360|001752|30",
+    "fcode": "001752",
+    "horizon_days": 30,
+    "prev_return_pct": -1.6359468041,
+    "new_return_pct": -2.6294237414,
+    "prev_value": "{\"annual_dec\": -0.1819433774, \"end_date\": \"2026-12-10\", \"max_gap_days\": 3, \"mdd_dec\": 0.0824115313, \"n_obs\": 20, \"reason_code\": null, \"start_date\": \"2026-11-12\", \"start_lag_days\": 1, \"status\": \"matured\", \"total_return_pct\": -1.6359468041}",
+    "new_value": "{\"annual_dec\": -0.277050873, \"end_date\": \"2026-12-11\", \"max_gap_days\": 3, \"mdd_dec\": 0.0824115313, \"n_obs\": 21, \"reason_code\": null, \"start_date\": \"2026-11-12\", \"start_lag_days\": 1, \"status\": \"matured\", \"total_return_pct\": -2.6294237414}",
+    "computed_at": "2026-12-11T22:00:28+08:00",
+    "reason": "cohort_freeze"
+   },
+   {
+    "observation_id": "20261112T073236-screen-34e360|675011|30",
+    "fcode": "675011",
+    "horizon_days": 30,
+    "prev_return_pct": -1.6641114875,
+    "new_return_pct": -2.5589680729,
+    "prev_value": "{\"annual_dec\": -0.1847906306, \"end_date\": \"2026-12-10\", \"max_gap_days\": 3, \"mdd_dec\": 0.0214321596, \"n_obs\": 20, \"reason_code\": null, \"start_date\": \"2026-11-12\", \"start_lag_days\": 1, \"status\": \"matured\", \"total_return_pct\": -1.6641114875}",
+    "new_value": "{\"annual_dec\": -0.2706561531, \"end_date\": \"2026-12-11\", \"max_gap_days\": 3, \"mdd_dec\": 0.0255896807, \"n_obs\": 21, \"reason_code\": null, \"start_date\": \"2026-11-12\", \"start_lag_days\": 1, \"status\": \"matured\", \"total_return_pct\": -2.5589680729}",
+    "computed_at": "2026-12-11T22:00:28+08:00",
+    "reason": "cohort_freeze"
+   },
+   {
+    "observation_id": "20261112T073236-screen-34e360|018596|30",
+    "fcode": "018596",
+    "horizon_days": 30,
+    "prev_return_pct": 0.9544005038,
+    "new_return_pct": 0.3486741008,
+    "prev_value": "{\"annual_dec\": 0.1225998231, \"end_date\": \"2026-12-10\", \"max_gap_days\": 3, \"mdd_dec\": 0.0354067397, \"n_obs\": 20, \"reason_code\": null, \"start_date\": \"2026-11-12\", \"start_lag_days\": 1, \"status\": \"matured\", \"total_return_pct\": 0.9544005038}",
+    "new_value": "{\"annual_dec\": 0.0432879697, \"end_date\": \"2026-12-11\", \"max_gap_days\": 3, \"mdd_dec\": 0.0354067397, \"n_obs\": 21, \"reason_code\": null, \"start_date\": \"2026-11-12\", \"start_lag_days\": 1, \"status\": \"matured\", \"total_return_pct\": 0.3486741008}",
+    "computed_at": "2026-12-11T22:00:28+08:00",
+    "reason": "cohort_freeze"
+   },
+   {
+    "observation_id": "20261112T073236-screen-34e360|018595|30",
+    "fcode": "018595",
+    "horizon_days": 30,
+    "prev_return_pct": 0.938995956,
+    "new_return_pct": 0.3333619803,
+    "prev_value": "{\"annual_dec\": 0.1205160646, \"end_date\": \"2026-12-10\", \"max_gap_days\": 3, \"mdd_dec\": 0.035458978, \"n_obs\": 20, \"reason_code\": null, \"start_date\": \"2026-11-12\", \"start_lag_days\": 1, \"status\": \"matured\", \"total_return_pct\": 0.938995956}",
+    "new_value": "{\"annual_dec\": 0.041351429, \"end_date\": \"2026-12-11\", \"max_gap_days\": 3, \"mdd_dec\": 0.035458978, \"n_obs\": 21, \"reason_code\": null, \"start_date\": \"2026-11-12\", \"start_lag_days\": 1, \"status\": \"matured\", \"total_return_pct\": 0.3333619803}",
+    "computed_at": "2026-12-11T22:00:28+08:00",
+    "reason": "cohort_freeze"
+   }
+  ],
+  "identical_return_count": 0
+ },
+ "rev_per_obs": {
+  "max": 1,
+  "dist": [
+   {
+    "k": 1,
+    "n": 20670
+   }
+  ]
+ },
+ "revision_stamp_per_cohort": [
+  {
+   "cohort_id": "20261112T073236-screen-34e360",
+   "reason": "cohort_freeze",
+   "n": 1722,
+   "mn": "2026-12-11T22:00:28+08:00",
+   "mx": "2026-12-11T22:00:28+08:00",
+   "stamps": 1
+  },
+  {
+   "cohort_id": "20261113T073226-screen-65c22a",
+   "reason": "due_only_refresh",
+   "n": 2076,
+   "mn": "2026-12-12T13:04:00+08:00",
+   "mx": "2026-12-12T13:04:00+08:00",
+   "stamps": 1
+  },
+  {
+   "cohort_id": "20261212T130215-screen-5606b7",
+   "reason": "cohort_freeze",
+   "n": 8436,
+   "mn": "2026-12-12T13:03:57+08:00",
+   "mx": "2026-12-12T13:03:57+08:00",
+   "stamps": 1
+  },
+  {
+   "cohort_id": "20261212T225733-screen-d8fcf4",
+   "reason": "cohort_freeze",
+   "n": 8436,
+   "mn": "2026-12-12T22:59:18+08:00",
+   "mx": "2026-12-12T22:59:18+08:00",
+   "stamps": 1
+  }
+ ]
+}

@@ -1,0 +1,502 @@
+{
+ "generated_at": "2026-12-13 14:38:11",
+ "today_cn": "2026-12-13",
+ "sqlite_now_local": "2026-12-13 14:38:11",
+ "asof_cut": "2026-12-12",
+ "per_cohort": [
+  {
+   "cohort_id": "20261101T143258-screen-a4991b",
+   "business_date": "2026-10-30",
+   "created_at": "2026-11-01T16:04:29+08:00",
+   "is_rev": 0,
+   "member_rows": 2949,
+   "member_pairs": 2317,
+   "obs_rows": 9268,
+   "join_rows": 11796,
+   "matured_stock": 2314,
+   "matured_join": 2946,
+   "matured_formal_stock": 219,
+   "matured_formal_join": 219,
+   "extra": 2528
+  },
+  {
+   "cohort_id": "20261101T163244-screen-ac9b26",
+   "business_date": "2026-11-01",
+   "created_at": "2026-11-01T16:34:47+08:00",
+   "is_rev": 0,
+   "member_rows": 2904,
+   "member_pairs": 2316,
+   "obs_rows": 9264,
+   "join_rows": 11616,
+   "matured_stock": 2313,
+   "matured_join": 2901,
+   "matured_formal_stock": 204,
+   "matured_formal_join": 204,
+   "extra": 2352
+  },
+  {
+   "cohort_id": "20261104T073233-screen-e51c22",
+   "business_date": "2026-11-03",
+   "created_at": "2026-11-04T07:33:27+08:00",
+   "is_rev": 0,
+   "member_rows": 2351,
+   "member_pairs": 2063,
+   "obs_rows": 8252,
+   "join_rows": 9404,
+   "matured_stock": 2063,
+   "matured_join": 2351,
+   "matured_formal_stock": 96,
+   "matured_formal_join": 96,
+   "extra": 1152
+  },
+  {
+   "cohort_id": "20261105T073220-screen-0bb3f1",
+   "business_date": "2026-11-04",
+   "created_at": "2026-11-05T07:33:21+08:00",
+   "is_rev": 0,
+   "member_rows": 2378,
+   "member_pairs": 2008,
+   "obs_rows": 8032,
+   "join_rows": 9512,
+   "matured_stock": 2008,
+   "matured_join": 2378,
+   "matured_formal_stock": 125,
+   "matured_formal_join": 125,
+   "extra": 1480
+  },
+  {
+   "cohort_id": "20261106T073215-screen-42f8d1",
+   "business_date": "2026-11-05",
+   "created_at": "2026-11-06T07:38:29+08:00",
+   "is_rev": 0,
+   "member_rows": 2371,
+   "member_pairs": 2006,
+   "obs_rows": 8024,
+   "join_rows": 9484,
+   "matured_stock": 2006,
+   "matured_join": 2371,
+   "matured_formal_stock": 125,
+   "matured_formal_join": 125,
+   "extra": 1460
+  },
+  {
+   "cohort_id": "20261109T073322-screen-126d6a",
+   "business_date": "2026-11-06",
+   "created_at": "2026-11-09T07:41:19+08:00",
+   "is_rev": 0,
+   "member_rows": 2358,
+   "member_pairs": 2003,
+   "obs_rows": 8012,
+   "join_rows": 9432,
+   "matured_stock": 2003,
+   "matured_join": 2358,
+   "matured_formal_stock": 123,
+   "matured_formal_join": 123,
+   "extra": 1420
+  },
+  {
+   "cohort_id": "20261110T073216-screen-98a7b9",
+   "business_date": "2026-11-09",
+   "created_at": "2026-11-10T07:33:35+08:00",
+   "is_rev": 0,
+   "member_rows": 2365,
+   "member_pairs": 2000,
+   "obs_rows": 8000,
+   "join_rows": 9460,
+   "matured_stock": 2000,
+   "matured_join": 2365,
+   "matured_formal_stock": 124,
+   "matured_formal_join": 124,
+   "extra": 1460
+  },
+  {
+   "cohort_id": "20261110T165813-screen-275c43",
+   "business_date": "2026-11-09",
+   "created_at": "2026-11-10T16:59:32+08:00",
+   "is_rev": 0,
+   "member_rows": 2272,
+   "member_pairs": 1979,
+   "obs_rows": 7916,
+   "join_rows": 9088,
+   "matured_stock": 1979,
+   "matured_join": 2272,
+   "matured_formal_stock": 100,
+   "matured_formal_join": 100,
+   "extra": 1172
+  },
+  {
+   "cohort_id": "20261110T173117-screen-915f20",
+   "business_date": "2026-11-09",
+   "created_at": "2026-11-10T17:32:01+08:00",
+   "is_rev": 0,
+   "member_rows": 2328,
+   "member_pairs": 2085,
+   "obs_rows": 8340,
+   "join_rows": 9312,
+   "matured_stock": 2085,
+   "matured_join": 2328,
+   "matured_formal_stock": 84,
+   "matured_formal_join": 84,
+   "extra": 972
+  },
+  {
+   "cohort_id": "20261111T073218-screen-e621be",
+   "business_date": "2026-11-10",
+   "created_at": "2026-11-11T07:38:49+08:00",
+   "is_rev": 0,
+   "member_rows": 2311,
+   "member_pairs": 2068,
+   "obs_rows": 8272,
+   "join_rows": 9244,
+   "matured_stock": 2068,
+   "matured_join": 2311,
+   "matured_formal_stock": 84,
+   "matured_formal_join": 84,
+   "extra": 972
+  },
+  {
+   "cohort_id": "20261112T073236-screen-34e360",
+   "business_date": "2026-11-11",
+   "created_at": "2026-11-12T07:33:24+08:00",
+   "is_rev": 0,
+   "member_rows": 2281,
+   "member_pairs": 2064,
+   "obs_rows": 8256,
+   "join_rows": 9124,
+   "matured_stock": 2064,
+   "matured_join": 2281,
+   "matured_formal_stock": 76,
+   "matured_formal_join": 76,
+   "extra": 868
+  },
+  {
+   "cohort_id": "20261113T073226-screen-65c22a",
+   "business_date": "2026-11-12",
+   "created_at": "2026-11-13T07:33:14+08:00",
+   "is_rev": 0,
+   "member_rows": 2300,
+   "member_pairs": 2076,
+   "obs_rows": 8304,
+   "join_rows": 9200,
+   "matured_stock": 2076,
+   "matured_join": 2300,
+   "matured_formal_stock": 80,
+   "matured_formal_join": 80,
+   "extra": 896
+  },
+  {
+   "cohort_id": "20261116T073231-screen-107e1d",
+   "business_date": "2026-11-13",
+   "created_at": "2026-11-16T07:33:20+08:00",
+   "is_rev": 0,
+   "member_rows": 2245,
+   "member_pairs": 2065,
+   "obs_rows": 8260,
+   "join_rows": 8980,
+   "matured_stock": 0,
+   "matured_join": 0,
+   "matured_formal_stock": 0,
+   "matured_formal_join": 0,
+   "extra": 720
+  },
+  {
+   "cohort_id": "20261120T110846-screen-d62ffd",
+   "business_date": "2026-11-19",
+   "created_at": "2026-11-20T11:09:20+08:00",
+   "is_rev": 0,
+   "member_rows": 2303,
+   "member_pairs": 2119,
+   "obs_rows": 8476,
+   "join_rows": 9212,
+   "matured_stock": 0,
+   "matured_join": 0,
+   "matured_formal_stock": 0,
+   "matured_formal_join": 0,
+   "extra": 736
+  },
+  {
+   "cohort_id": "20261204T154325-screen-e2d69c",
+   "business_date": "2026-12-03",
+   "created_at": "2026-12-04T15:44:07+08:00",
+   "is_rev": 0,
+   "member_rows": 2225,
+   "member_pairs": 2107,
+   "obs_rows": 8428,
+   "join_rows": 8900,
+   "matured_stock": 0,
+   "matured_join": 0,
+   "matured_formal_stock": 0,
+   "matured_formal_join": 0,
+   "extra": 472
+  },
+  {
+   "cohort_id": "20261204T160920-screen-ad20f5",
+   "business_date": "2026-12-03",
+   "created_at": "2026-12-04T16:10:02+08:00",
+   "is_rev": 0,
+   "member_rows": 2225,
+   "member_pairs": 2107,
+   "obs_rows": 8428,
+   "join_rows": 8900,
+   "matured_stock": 0,
+   "matured_join": 0,
+   "matured_formal_stock": 0,
+   "matured_formal_join": 0,
+   "extra": 472
+  },
+  {
+   "cohort_id": "20261204T213226-screen-238bb0",
+   "business_date": "2026-12-04",
+   "created_at": "2026-12-04T21:33:07+08:00",
+   "is_rev": 0,
+   "member_rows": 2230,
+   "member_pairs": 2103,
+   "obs_rows": 8412,
+   "join_rows": 8920,
+   "matured_stock": 0,
+   "matured_join": 0,
+   "matured_formal_stock": 0,
+   "matured_formal_join": 0,
+   "extra": 508
+  },
+  {
+   "cohort_id": "20261208T132728-screen-4553f3",
+   "business_date": "2026-12-07",
+   "created_at": "2026-12-08T13:28:51+08:00",
+   "is_rev": 0,
+   "member_rows": 2229,
+   "member_pairs": 2102,
+   "obs_rows": 8408,
+   "join_rows": 8916,
+   "matured_stock": 0,
+   "matured_join": 0,
+   "matured_formal_stock": 0,
+   "matured_formal_join": 0,
+   "extra": 508
+  },
+  {
+   "cohort_id": "20261208T230542-screen-8d1097",
+   "business_date": "2026-12-08",
+   "created_at": "2026-12-08T23:07:02+08:00",
+   "is_rev": 0,
+   "member_rows": 2314,
+   "member_pairs": 2146,
+   "obs_rows": 8584,
+   "join_rows": 9256,
+   "matured_stock": 0,
+   "matured_join": 0,
+   "matured_formal_stock": 0,
+   "matured_formal_join": 0,
+   "extra": 672
+  },
+  {
+   "cohort_id": "20261209T073753-screen-a6bbca",
+   "business_date": "2026-12-08",
+   "created_at": "2026-12-09T07:39:11+08:00",
+   "is_rev": 0,
+   "member_rows": 2314,
+   "member_pairs": 2146,
+   "obs_rows": 8584,
+   "join_rows": 9256,
+   "matured_stock": 0,
+   "matured_join": 0,
+   "matured_formal_stock": 0,
+   "matured_formal_join": 0,
+   "extra": 672
+  },
+  {
+   "cohort_id": "20261210T171730-screen-b1afd9",
+   "business_date": "2026-12-09",
+   "created_at": "2026-12-10T17:18:56+08:00",
+   "is_rev": 0,
+   "member_rows": 2221,
+   "member_pairs": 2103,
+   "obs_rows": 8412,
+   "join_rows": 8884,
+   "matured_stock": 0,
+   "matured_join": 0,
+   "matured_formal_stock": 0,
+   "matured_formal_join": 0,
+   "extra": 472
+  },
+  {
+   "cohort_id": "20261210T231210-screen-c5bc91",
+   "business_date": "2026-12-10",
+   "created_at": "2026-12-10T23:13:37+08:00",
+   "is_rev": 0,
+   "member_rows": 2227,
+   "member_pairs": 2105,
+   "obs_rows": 8420,
+   "join_rows": 8908,
+   "matured_stock": 0,
+   "matured_join": 0,
+   "matured_formal_stock": 0,
+   "matured_formal_join": 0,
+   "extra": 488
+  },
+  {
+   "cohort_id": "20261210T232537-screen-2704af",
+   "business_date": "2026-12-10",
+   "created_at": "2026-12-10T23:27:05+08:00",
+   "is_rev": 0,
+   "member_rows": 2227,
+   "member_pairs": 2105,
+   "obs_rows": 8420,
+   "join_rows": 8908,
+   "matured_stock": 0,
+   "matured_join": 0,
+   "matured_formal_stock": 0,
+   "matured_formal_join": 0,
+   "extra": 488
+  },
+  {
+   "cohort_id": "20261211T073802-screen-2e8975",
+   "business_date": "2026-12-10",
+   "created_at": "2026-12-11T07:43:40+08:00",
+   "is_rev": 0,
+   "member_rows": 2227,
+   "member_pairs": 2105,
+   "obs_rows": 8420,
+   "join_rows": 8908,
+   "matured_stock": 0,
+   "matured_join": 0,
+   "matured_formal_stock": 0,
+   "matured_formal_join": 0,
+   "extra": 488
+  },
+  {
+   "cohort_id": "20261212T130215-screen-5606b7",
+   "business_date": "2026-12-11",
+   "created_at": "2026-12-12T13:03:57+08:00",
+   "is_rev": 0,
+   "member_rows": 2245,
+   "member_pairs": 2109,
+   "obs_rows": 8436,
+   "join_rows": 8980,
+   "matured_stock": 0,
+   "matured_join": 0,
+   "matured_formal_stock": 0,
+   "matured_formal_join": 0,
+   "extra": 544
+  },
+  {
+   "cohort_id": "20261212T225733-screen-d8fcf4",
+   "business_date": "2026-12-11",
+   "created_at": "2026-12-12T22:59:18+08:00",
+   "is_rev": 1,
+   "member_rows": 2245,
+   "member_pairs": 2109,
+   "obs_rows": 8436,
+   "join_rows": 8980,
+   "matured_stock": 0,
+   "matured_join": 0,
+   "matured_formal_stock": 0,
+   "matured_formal_join": 0,
+   "extra": 544
+  }
+ ],
+ "reproduced_numbers": {
+  "asof_snapshot_24cohorts": {
+   "obs": 201192,
+   "join": 224620,
+   "delta": 23428,
+   "cohorts": 24
+  },
+  "current_all_26cohorts": {
+   "obs": 218064,
+   "join": 242580,
+   "delta": 24516,
+   "cohorts": 26
+  },
+  "asof_by_computed_at": {
+   "obs": 199116,
+   "join": 222320,
+   "note": "computed_at 边界会随每日重算漂移，2026-12-12 之后重算过的行全部落到边界外，所以这个口径已不能复现 201192"
+  },
+  "new_cohorts_since_cut": [
+   {
+    "cohort_id": "20261212T130215-screen-5606b7",
+    "business_date": "2026-12-11",
+    "created_at": "2026-12-12T13:03:57+08:00",
+    "obs_rows": 8436
+   },
+   {
+    "cohort_id": "20261212T225733-screen-d8fcf4",
+    "business_date": "2026-12-11",
+    "created_at": "2026-12-12T22:59:18+08:00",
+    "obs_rows": 8436
+   }
+  ],
+  "delta_explained_by_new_cohorts": 16872
+ },
+ "maturity_definitions": {
+  "A": {
+   "sql": "SELECT COUNT(*) FROM forward_observation o JOIN forward_cohort c ON c.cohort_id=o.cohort_id WHERE o.status='matured'\n   AND date(substr(c.business_date,1,10), '+' || o.horizon_days || ' days') <= date(?)\n   AND COALESCE(o.n_obs,0) > 0\n   AND EXISTS (SELECT 1 FROM fund_nav_daily n WHERE n.fcode=o.fcode AND n.nav_date > substr(c.business_date,1,10))",
+   "value": 24979,
+   "by_horizon": [
+    {
+     "horizon_days": 30,
+     "n": 24979
+    }
+   ],
+   "by_role": [
+    {
+     "role": "control_style",
+     "n": 23539
+    },
+    {
+     "role": "control_risk",
+     "n": 2631
+    },
+    {
+     "role": "formal",
+     "n": 1440
+    }
+   ]
+  },
+  "B": {
+   "sql": "SELECT COUNT(*) FROM forward_observation o JOIN forward_cohort c ON c.cohort_id=o.cohort_id WHERE o.status='matured'\n   AND date(substr(c.business_date,1,10), '+' || o.horizon_days || ' days') <= date(?)\n   AND COALESCE(o.n_obs,0) > 0\n   AND EXISTS (SELECT 1 FROM fund_nav_daily n WHERE n.fcode=o.fcode AND n.nav_date > substr(c.business_date,1,10)) AND COALESCE(c.is_revision,0)=0",
+   "value": 24979,
+   "by_horizon": [
+    {
+     "horizon_days": 30,
+     "n": 24979
+    }
+   ],
+   "by_role": [
+    {
+     "role": "control_style",
+     "n": 23539
+    },
+    {
+     "role": "control_risk",
+     "n": 2631
+    },
+    {
+     "role": "formal",
+     "n": 1440
+    }
+   ]
+  },
+  "delta_A_minus_B": 0,
+  "revision_cohorts": [
+   {
+    "cohort_id": "20261212T225733-screen-d8fcf4",
+    "business_date": "2026-12-11",
+    "created_at": "2026-12-12T22:59:18+08:00",
+    "revision_of": "20261212T130215-screen-5606b7",
+    "matured": 0
+   }
+  ],
+  "other_calibers": {
+   "raw_matured_rows": 24979,
+   "raw_matured_formal_stock": 1440,
+   "raw_matured_formal_join": 1440,
+   "summary_caliber_matured_formal": 1440,
+   "matured_30d_rows": 24979,
+   "matured_30d_formal_stock": 1440,
+   "matured_30d_formal_join": 1440,
+   "summary_caliber_matured_formal_include_rev": 1440
+  }
+ }
+}

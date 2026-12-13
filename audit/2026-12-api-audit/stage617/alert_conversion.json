@@ -1,0 +1,1838 @@
+{
+ "schema_version": "stage617-f111-1",
+ "generated_at": "2026-12-13T06:42:00.309Z",
+ "inputs": {
+  "repo": "C:/Users/nick/Documents/fund/fund",
+  "git_head": "5d86614",
+  "git_head_time": "2026-12-13T01:15:33+08:00",
+  "image": "fundana:1.0.28",
+  "schema_version_db": "0067",
+  "containers": [
+   "fundana-api",
+   "fundana-scheduler"
+  ],
+  "db": "/app/var/db/fundana.db (mode=ro, uri=True)",
+  "sampling_time": "2026-12-13T14:39:46+08:00 (Asia/Shanghai)",
+  "window": {
+   "from": "2026-11-13T14:39:46+08:00",
+   "to": "2026-12-13T14:39:46+08:00",
+   "n": 151
+  },
+  "scripts": [
+   "_p_f111_schema.py",
+   "_p_f111_runs.py",
+   "_p_f111_fail.py",
+   "_p_f111_gate.py",
+   "_p_f111_health.py",
+   "_p_f111_hist.py",
+   "_p_f111_sem.py",
+   "_p_f111_dist.py"
+  ],
+  "method": "代码阅读 + 生产只读探针 + 内存库隔离验证（真实行数据，非生产写入）",
+  "finding_id": "F-111",
+  "finding_label": "alert_conversion"
+ },
+ "verdict": {
+  "code_anchor_exists": false,
+  "root_cause": "F-111 无同名符号。与描述相符且可复现的缺陷是「受控跳过/告警被转换为技术失败」的转换规则只在 _scheduler_block(1017-1028) 与 _technical_block(1097) 落地，_run_block(702-708) 仍按原始 status 判 fail，_stall_block(1060-1065) 仍把 busy/pending 计为未成功 → 同一 run 行在 checks.run 与 technical_status 上给出相反结论，端点 503 取决于前者。",
+  "why_open_3_rounds": "标签无代码锚点 → 每轮闭环检查找不到对应符号；且 publication_gate 92/92 恒 warning、warning 码恒定，『告警』字段本身没有区分度，无法证伪。",
+  "is_business_alert": false,
+  "is_legit_gate": false,
+  "is_no_new_date": false,
+  "is_real_conversion_failure": true,
+  "is_source_lock_run_fault": false
+ },
+ "code_paths": [
+  {
+   "item": "alert_conversion 是否存在（符号检索）",
+   "file": "(repo-wide)",
+   "line": "n/a",
+   "snippet": "grep -rn 'alert_conversion' fundana/ → 0 hit；docker exec fundana-api grep -rn 'alert_conversion' /app --include=*.py → 0 hit；git log -S 'alert_conversion' → 仅 5d86614 / 12786a0 两个文档提交。该标识只在 audit/reports/current/audit_report.md:2185,2491 / findings_closure_matrix.md:769,787,809 / next_phase_plan.md:15 出现，没有任何代码锚点。"
+  },
+  {
+   "item": "run 块：原始 status 直接判 fail（告警→失败的第一处转换）",
+   "file": "fundana/ops_health.py",
+   "line": "702-708",
+   "snippet": "if last[\"status\"] == \"abandoned\":\n    data[\"status\"] = \"warn\"\n    ...\nelif last[\"status\"] in (\"failed\", \"aborted\"):\n    data[\"status\"] = \"fail\"\n    data[\"detail\"] = \"最近一次日更状态 %s\" % last[\"status\"]"
+  },
+  {
+   "item": "run 块：running 一律 ok，无墙钟上限（PENDING 掩盖点）",
+   "file": "fundana/ops_health.py",
+   "line": "712-714",
+   "snippet": "else:\n    data[\"status\"] = \"ok\"\n    data[\"detail\"] = \"最近一次日更 %s\" % (last[\"status\"])"
+  },
+  {
+   "item": "技术块：同一行却走 classify（与 run 块口径分裂）",
+   "file": "fundana/ops_health.py",
+   "line": "1093-1098",
+   "snippet": "last = conn.execute(\"SELECT run_id, status, started_at, finished_at, notes FROM run WHERE mode='daily' ORDER BY started_at DESC LIMIT 1\").fetchone()\noutcome = health_mod.from_run_row(last) if last is not None else None\nif outcome and outcome[\"outcome\"] == health_mod.FAILED:\n    problems.append(\"最近一轮日更为技术异常（%s）\" % (outcome.get(\"reason\") or \"无原因码\"))"
+  },
+  {
+   "item": "classify：misrecord / blocked_by 把 failed 降为受控跳过",
+   "file": "fundana/health.py",
+   "line": "148-155",
+   "snippet": "if outcome == FAILED and reason_s == MISRECORD_REASON:\n    evaluated = assess_gate_misrecord(notes_d)\n    if evaluated:\n        outcome = CONTROLLED_SKIP\nif outcome == FAILED and blocked and reason_s not in ANOMALY_REASONS:\n    outcome = CONTROLLED_SKIP"
+  },
+  {
+   "item": "classify 入口常量（PENDING/BUSY/FAILED 集合）",
+   "file": "fundana/health.py",
+   "line": "40-61",
+   "snippet": "PENDING_STATUSES={\"running\",\"started\",\"in_progress\",\"queued\"}\nBUSY_STATUSES={\"locked_out\",\"busy\"}\nFAILED_STATUSES={\"failed\",\"aborted\",\"error\"}\nMISRECORD_REASON=\"no_effective_nav_date\""
+  },
+  {
+   "item": "调度器块：已经做对的参照实现（F-96）",
+   "file": "fundana/ops_health.py",
+   "line": "1017-1028",
+   "snippet": "if outcome is not None:\n    data[\"last_outcome\"] = outcome[\"outcome\"]\n    if outcome[\"outcome\"] == health_mod.FAILED:\n        status = \"fail\"\n    elif outcome[\"outcome\"] == health_mod.CONTROLLED_SKIP:\n        status = \"ok\""
+  },
+  {
+   "item": "停滞块：任何非 success（含 busy/pending）都算「没成功」",
+   "file": "fundana/ops_health.py",
+   "line": "1060-1072",
+   "snippet": "for row in rows:\n    if row[\"status\"] == \"success\":\n        last_success = row[\"finished_at\"] or row[\"started_at\"]\n        break\n    consecutive += 1\n    reasons.append(_reason(row[\"notes\"]) or str(row[\"status\"]))\n...\nstatus = \"warn\" if consecutive >= int(warn_windows) else \"ok\""
+  },
+  {
+   "item": "业务块：把 busy/pending 排除出「被阻断窗口」（与停滞块冲突）",
+   "file": "fundana/ops_health.py",
+   "line": "1127-1132",
+   "snippet": "if item[\"outcome\"] in (health_mod.BUSY, health_mod.PENDING):\n    # 并发占用与\"本轮还在跑\"都不算一个\"被阻断的窗口\"（同一窗口内会补上），\n    # 但也不是成功，继续往前看。\n    windows.append({...}); continue"
+  },
+  {
+   "item": "发布块：只有 gate blocked 才 fail，gate warning 只进 detail",
+   "file": "fundana/ops_health.py",
+   "line": "952-961",
+   "snippet": "if gate and gate[\"status\"] == \"blocked\":\n    status, detail = \"fail\", \"最近一次发布尝试被门禁 blocked（%s）\" % gate[\"created_at\"]\n...\nelif gate_status == \"warning\":\n    detail = \"最近发布 %s（门禁 warning，已记录）\" % pub[\"created_at\"]"
+  },
+  {
+   "item": "心跳阈值与僵尸回收判据",
+   "file": "fundana/ops_health.py",
+   "line": "39-65",
+   "snippet": "def stale_minutes(cfg): ... return max(5, value)   # DEFAULT_STALE_MINUTES=45\ndef stale_runs(conn, minutes, now=None):\n    cutoff = (now - timedelta(minutes=minutes)).isoformat(timespec=\"seconds\")\n    ... WHERE status='running' AND COALESCE(heartbeat_at, started_at) < ?"
+  },
+  {
+   "item": "reap 只在日更开跑时调用（检测延迟=下一个窗口）",
+   "file": "fundana/daily.py",
+   "line": "382",
+   "snippet": "reaped = ops_health.reap(conn, ops_health.stale_minutes(cfg))"
+  },
+  {
+   "item": "run.heartbeat_at 的写者：每个 run_stage 落库后 touch_run",
+   "file": "fundana/db.py",
+   "line": "207-220",
+   "snippet": "def append(self, item: dict) -> None:\n    ...\n    self._conn.execute(\"INSERT OR REPLACE INTO run_stage(run_id, seq, stage, status, recorded_at, detail_json) VALUES(?,?,?,?,?,?)\", ...)\n    self._conn.commit()\n    touch_run(self._conn, self._run_id)"
+  },
+  {
+   "item": "touch_run：仅 status='running' 时刷新",
+   "file": "fundana/db.py",
+   "line": "179-193",
+   "snippet": "conn.execute(\"UPDATE run SET heartbeat_at=? WHERE run_id=? AND status='running'\", (now_iso(), run_id))"
+  },
+  {
+   "item": "HTTP 语义：只有 snapshot.status=='fail' 才 503",
+   "file": "fundana/api/server.py",
+   "line": "391-405",
+   "snippet": "data = ops_health.snapshot(conn, self.cfg, reap_first=reap_first)\nhealthy = data.get(\"status\") != \"fail\"\nself._json(200 if healthy else 503, healthy, data, error=None if healthy else {\"code\": \"daily_unhealthy\", ...})"
+  },
+  {
+   "item": "gate 状态只有三值，实际生产 92/92 恒为 warning",
+   "file": "fundana/publish/gate.py",
+   "line": "1456",
+   "snippet": "status = \"blocked\" if blocks else (\"warning\" if warnings else \"pass\")"
+  },
+  {
+   "item": "precheck 的 success/done 兼容修复（已落地，属另一问题）",
+   "file": "fundana/publish/guard.py",
+   "line": "125-131",
+   "snippet": "# screen 引擎成功时写的是 status='done' ... 只认 'success' 会让每一轮发布都被自家门禁拦下\nstatus = (run.get(\"status\") or \"\").lower()\nif status not in (\"success\", \"done\"):\n    problems.append(\"screen_run_not_success: status=%s\" % (status or \"?\"))"
+  }
+ ],
+ "current_health": {
+  "generated_at": "2026-12-13T14:37:05+08:00",
+  "status": "warn",
+  "technical_status": "ok",
+  "business_status": "warn",
+  "business_state": "blocked",
+  "stale_minutes": 45,
+  "reaped": [],
+  "technical": {
+   "status": "ok",
+   "detail": "心跳、调度时效与最近一轮均正常",
+   "problems": [],
+   "scheduler": {
+    "status": "ok",
+    "detail": "心跳 13s 前；上一轮为受控跳过（门禁/无新数据）（no_new_effective_date）",
+    "path": "/app/var/state/scheduler-heartbeat.json",
+    "age_seconds": 12.9,
+    "heartbeat": {
+     "pid": 1,
+     "updated_at": 1797143812.4104404,
+     "updated_at_local": "2026-12-13T14:36:52",
+     "slots": [
+      "07:30",
+      "22:50"
+     ],
+     "next_run": "2026-12-13T22:50:00",
+     "last_run_at": 1797118350.676209,
+     "last_exit": 0,
+     "last_run_at_local": "2026-12-13T07:32:30",
+     "last_duration_s": 150.7,
+     "last_slot": "2026-12-13T07:30",
+     "last_outcome": "controlled_skip",
+     "last_status": "controlled_skip",
+     "last_reason": "no_new_effective_date",
+     "last_blocked_by": [],
+     "last_outcome_label": "受控跳过（门禁/无新数据）",
+     "last_backup_at": 1797119721.3348181,
+     "last_backup_exit": 0,
+     "backup_dir": "/backup",
+     "started_at": 1797094273.0937984
+    }
+   },
+   "last_run_outcome": {
+    "outcome": "controlled_skip",
+    "status": "skipped",
+    "legacy_status": "skipped",
+    "reason": "no_new_effective_date",
+    "blocked_by": [],
+    "evaluated": false,
+    "evaluation": null,
+    "label": "受控跳过（门禁/无新数据）"
+   }
+  },
+  "business": {
+   "state": "blocked",
+   "detail": "连续 1 个日更窗口未产生新发布；原因：no_new_effective_date；最近发布净值日 2026-12-11（2 天前）；上次成功轮 2026-12-12T22:58:33+08:00",
+   "consecutive_blocked_windows": 1,
+   "warn_windows": 3,
+   "reasons": [
+    "no_new_effective_date"
+   ],
+   "blocked_by": [],
+   "windows": [
+    {
+     "run_id": "20261213T073000-daily-c3709f",
+     "outcome": "controlled_skip",
+     "reason": "no_new_effective_date",
+     "blocked_by": [],
+     "at": "2026-12-13T07:30:00+08:00"
+    }
+   ],
+   "last_success_run_at": "2026-12-12T22:58:33+08:00",
+   "publication": {
+    "publication_id": "414f6da355584fa7be935d61eb20e5ff",
+    "generation": 102,
+    "created_at": "2026-12-12T22:58:33+08:00",
+    "nav_as_of": "2026-12-11"
+   },
+   "latest_nav_date": "2026-12-11",
+   "published_lag_days": 2,
+   "published_lag_sessions": 0,
+   "stale_warn_days": 3,
+   "note": "受控跳过不是发布成功：连续窗口数与陈旧天数同时给出，不清零历史记录。"
+  },
+  "checks": {
+   "run": {
+    "last": {
+     "run_id": "20261213T073000-daily-c3709f",
+     "mode": "daily",
+     "status": "skipped",
+     "started_at": "2026-12-13T07:30:00+08:00",
+     "finished_at": "2026-12-13T07:32:30+08:00",
+     "notes": "{\"nav_date\": \"2026-12-11\", \"as_of\": \"2026-12-11\", \"prev_max_nav_date\": \"2026-12-11\", \"prev_effective_date\": \"2026-12-11\", \"prev_effective_source\": \"run_context\", \"metric_current_pct\": 99.98, \"universe\": 8742, \"coverage_pct\": 95.49, \"scope_coverage_pct\": 95.49, \"min_scope_pct\": 90.0, \"snapshot_written\": 8294, \"snapshot_universe\": 8755, \"universe_hash\": \"3d110c0b5411\", \"by_reason\": {\"included\": 8420, \"lifecycle_liquidated\": 445, \"no_nav_never\": 39, \"stale_no_nav\": 28, \"unknown_lifecycle\": 68, \"grace_new_fund\": 191, \"estab_future_unverified\": 24, \"discovered_today\": 4}, \"same_day_revisions\": 0, \"reason\": \"no_new_effective_date\"}",
+     "abandon_reason": null
+    },
+    "running": [],
+    "abandoned_7d": 2,
+    "stale": [],
+    "age_hours": 7.08,
+    "status": "ok",
+    "detail": "最近一次日更 skipped"
+   },
+   "nav": {
+    "status": "ok",
+    "detail": "有效净值日 2026-12-11（池口径 8742 只，覆盖 95.49%；筛选池 8348 只；未知生命周期 92 只）；口径冲突 2 项",
+    "effective_date": "2026-12-11",
+    "source": "run_context",
+    "universe": 8742,
+    "effective_coverage_pct": 95.76,
+    "max_date": "2026-12-11",
+    "business_date": "2026-12-11",
+    "metric_as_of": "2026-12-11",
+    "expected_business_date": "2026-12-11",
+    "lag_days": 0,
+    "min_coverage_pct": 90,
+    "pools": {
+     "should_disclose": {
+      "size": 8742,
+      "covered": 8348,
+      "coverage_pct": 95.49,
+      "effective_date": "2026-12-11"
+     },
+     "screening": {
+      "size": 8348,
+      "covered": 8348,
+      "coverage_pct": 100,
+      "effective_date": "2026-12-11",
+      "current_coverage_pct": 100
+     },
+     "monitor": {
+      "size": 9219,
+      "covered": 8350,
+      "coverage_pct": 90.57,
+      "effective_date": "2026-12-11",
+      "current_coverage_pct": 90.57
+     }
+    },
+    "excluded": {
+     "unknown_lifecycle": 92,
+     "grace_new_fund": 191,
+     "stale_no_nav": 28,
+     "lifecycle": 445,
+     "by_reason": {
+      "discovered_today": 4,
+      "estab_future_unverified": 24,
+      "grace_new_fund": 191,
+      "included": 8420,
+      "lifecycle_liquidated": 445,
+      "no_nav_never": 39,
+      "stale_no_nav": 28,
+      "unknown_lifecycle": 68
+     }
+    },
+    "new_funds": {
+     "window_days": 30,
+     "size": 612,
+     "with_nav": 323,
+     "backfill_pct": 52.78
+    },
+    "coverage": {
+     "published": {
+      "basis": "frozen_context",
+      "coverage_pct": 95.76,
+      "universe": 8718,
+      "business_date": "2026-12-11",
+      "nav_as_of": "2026-12-11",
+      "evidence_id": "9aff911ee2e55893c5cecc891e1a8d98"
+     },
+     "current_candidate": {
+      "basis": "recomputed_at_business_date",
+      "coverage_pct": 95.49,
+      "universe": 8742,
+      "covered": 8348,
+      "business_date": "2026-12-11"
+     },
+     "delta_pp": 0.27,
+     "drift": {
+      "basis": "universe_scope_v2",
+      "frozen": 8718,
+      "current": 8742,
+      "added": [
+       "031128",
+       "031215",
+       "031234",
+       "031238",
+       "031279",
+       "031391",
+       "031402",
+       "031407",
+       "031449",
+       "031748",
+       "031759",
+       "031770",
+       "031780",
+       "031819",
+       "031820",
+       "031846",
+       "031887",
+       "031928",
+       "031940",
+       "031952",
+       "031972",
+       "031992",
+       "032168",
+       "032212"
+      ],
+      "removed": [],
+      "added_n": 24,
+      "removed_n": 0,
+      "reason_counts": {
+       "added:estab_future_unverified": 24
+      }
+     }
+    },
+    "conflicts": [
+     "unknown_lifecycle_in_denominator: 92 只生命周期未知（estab_date 缺失）已计入应披露分母，需补全档案",
+     "published_vs_current_candidate: 发布口径 95.76%（分母 8718）vs 当前候选 95.49%（分母 8742）；成员漂移 +24/-0（逐只见 coverage.drift）"
+    ],
+    "by_date": [
+     {
+      "date": "2026-12-11",
+      "funds": 8348,
+      "coverage_pct": 95.49,
+      "eligible": 8420,
+      "coverage_pct_eligible": 99.14
+     },
+     {
+      "date": "2026-12-10",
+      "funds": 7823,
+      "coverage_pct": 89.49,
+      "eligible": 8420,
+      "coverage_pct_eligible": 92.91
+     },
+     {
+      "date": "2026-12-09",
+      "funds": 7821,
+      "coverage_pct": 89.46,
+      "eligible": 8420,
+      "coverage_pct_eligible": 92.89
+     },
+     {
+      "date": "2026-12-08",
+      "funds": 7835,
+      "coverage_pct": 89.62,
+      "eligible": 8420,
+      "coverage_pct_eligible": 93.05
+     },
+     {
+      "date": "2026-12-07",
+      "funds": 7819,
+      "coverage_pct": 89.44,
+      "eligible": 8420,
+      "coverage_pct_eligible": 92.86
+     },
+     {
+      "date": "2026-12-04",
+      "funds": 8313,
+      "coverage_pct": 95.09,
+      "eligible": 8420,
+      "coverage_pct_eligible": 98.73
+     },
+     {
+      "date": "2026-12-03",
+      "funds": 7821,
+      "coverage_pct": 89.46,
+      "eligible": 8420,
+      "coverage_pct_eligible": 92.89
+     }
+    ],
+    "recomputed": {
+     "effective_date": "2026-12-11",
+     "effective_coverage_pct": 95.49,
+     "universe": 8742
+    }
+   },
+   "publish": {
+    "status": "ok",
+    "detail": "最近发布 2026-12-12T22:58:33+08:00（门禁 warning，已记录）",
+    "publication": {
+     "publication_id": "414f6da355584fa7be935d61eb20e5ff",
+     "run_id": "20261212T225733-screen-d8fcf4",
+     "generation": 102,
+     "created_at": "2026-12-12T22:58:33+08:00",
+     "status": "committed",
+     "nav_as_of": "2026-12-11"
+    },
+    "gate": {
+     "publication_id": "414f6da355584fa7be935d61eb20e5ff",
+     "run_id": "20261212T225733-screen-d8fcf4",
+     "status": "warning",
+     "created_at": "2026-12-12T22:58:26+08:00"
+    },
+    "gate_status": "warning"
+   },
+   "scheduler": {
+    "status": "ok",
+    "detail": "心跳 13s 前；上一轮为受控跳过（门禁/无新数据）（no_new_effective_date）",
+    "path": "/app/var/state/scheduler-heartbeat.json",
+    "age_seconds": 12.9,
+    "heartbeat": {
+     "pid": 1,
+     "updated_at": 1797143812.4104404,
+     "updated_at_local": "2026-12-13T14:36:52",
+     "slots": [
+      "07:30",
+      "22:50"
+     ],
+     "next_run": "2026-12-13T22:50:00",
+     "last_run_at": 1797118350.676209,
+     "last_exit": 0,
+     "last_run_at_local": "2026-12-13T07:32:30",
+     "last_duration_s": 150.7,
+     "last_slot": "2026-12-13T07:30",
+     "last_outcome": "controlled_skip",
+     "last_status": "controlled_skip",
+     "last_reason": "no_new_effective_date",
+     "last_blocked_by": [],
+     "last_outcome_label": "受控跳过（门禁/无新数据）",
+     "last_backup_at": 1797119721.3348181,
+     "last_backup_exit": 0,
+     "backup_dir": "/backup",
+     "started_at": 1797094273.0937984
+    }
+   },
+   "stall": {
+    "status": "ok",
+    "consecutive_windows": 1,
+    "reasons": [
+     "no_new_effective_date"
+    ],
+    "last_success_at": "2026-12-12T22:58:33+08:00",
+    "warn_windows": 3,
+    "detail": "最近 1 个日更窗口没有成功（原因：no_new_effective_date）；上次成功 2026-12-12T22:58:33+08:00"
+   },
+   "gap": {
+    "status": "warn",
+    "detail": "5743 个缺口待回补（其中放弃重试 567，仍计入未解决），最早 2026-11-27",
+    "open": 5743,
+    "oldest_gap_date": "2026-11-27",
+    "max_attempts": 5,
+    "resolved_7d": 152,
+    "gave_up": 567,
+    "due_now": 166,
+    "due_by_time": 5168,
+    "due_by_state": 166,
+    "by_reason": {
+     "historical_gap": 3947,
+     "missing_on_as_of": 839,
+     "never_nav": 957
+    },
+    "by_state": {
+     "due": 663,
+     "not_due": 1382,
+     "not_expected": 3698
+    }
+   },
+   "cross_source": {
+    "comparable": 1462,
+    "mismatch": 0,
+    "soft": 0,
+    "ratio": 0,
+    "soft_ratio": 0,
+    "dates": 62,
+    "sources": [
+     "dj_nav"
+    ],
+    "since": null,
+    "batch_id": null,
+    "status": "ok",
+    "detail": "近 7 天跨源可比 1462 条（62 个业务日），不一致率 0.00%",
+    "days": 7,
+    "min_comparable": 20,
+    "require_cross_source": false,
+    "independence": {
+     "batches": 3,
+     "by_level": {
+      "different_vendor_unverified": 34
+     },
+     "verified": 0,
+     "unverified": 34,
+     "different_vendor": 34,
+     "independent_comparable": 1462,
+     "independent_mismatch": 0,
+     "detail": "近 7 天 3 个抽样批次：不同供应商 34 条，其中已确认独立 0 条"
+    }
+   },
+   "raw_evidence": {
+    "status": "warn",
+    "detail": "404 条原始响应缺失（已重取 96 / 失败 64）",
+    "total": 500,
+    "by_state": {
+     "missing": 404,
+     "recovered": 96
+    },
+    "refetch_ok": 96,
+    "refetch_failed": 64
+   }
+  }
+ },
+ "run_distribution": {
+  "window": {
+   "from": "2026-11-13T14:39:46+08:00",
+   "to": "2026-12-13T14:39:46+08:00",
+   "n": 151
+  },
+  "n_runs": 151,
+  "by_status": {
+   "success": 92,
+   "abandoned": 4,
+   "skipped": 37,
+   "failed": 15,
+   "partial": 3
+  },
+  "by_mode": {
+   "daily": 66,
+   "fuse": 29,
+   "screen": 29,
+   "initial": 4,
+   "nav-fuse": 12,
+   "maintenance": 1,
+   "holdings-repair": 2,
+   "corporate-actions": 2,
+   "fees-recompute": 2,
+   "lifecycle-sync": 3,
+   "research": 1
+  },
+  "by_status_reason": {
+   "success|-": 92,
+   "skipped|-": 30,
+   "failed|-": 14,
+   "skipped|coverage_below_publish_threshold": 5,
+   "partial|-": 3,
+   "skipped|no_new_effective_date": 2,
+   "abandoned|stage611 lifecycle-sync 两次启动失败：列名不符 / 输出路径权限，进程退出前未提交，无数据写入": 2,
+   "abandoned|heartbeat_silent_4850.4min": 1,
+   "abandoned|heartbeat_silent_4848.1min": 1,
+   "failed|no_effective_nav_date": 1
+  },
+  "daily_n": 66,
+  "daily_by_status": {
+   "success": 14,
+   "abandoned": 1,
+   "skipped": 36,
+   "failed": 15
+  },
+  "daily_by_trigger": {
+   "scheduler-slot": 24,
+   "manual/adhoc": 42
+  },
+  "daily": [
+   {
+    "run_id": "20261116T073000-daily-2c2405",
+    "started_at": "2026-11-16T07:30:00+08:00",
+    "finished_at": "2026-11-16T07:33:20+08:00",
+    "trigger": "scheduler-slot",
+    "exit": null,
+    "status": "success",
+    "reason": null,
+    "duration_s": 200
+   },
+   {
+    "run_id": "20261117T073000-daily-3eccf5",
+    "started_at": "2026-11-17T07:30:00+08:00",
+    "finished_at": "2026-11-20T16:20:23+08:00",
+    "trigger": "scheduler-slot",
+    "exit": null,
+    "status": "abandoned",
+    "reason": "heartbeat_silent_4850.4min",
+    "duration_s": 291023
+   },
+   {
+    "run_id": "20261120T110453-daily-3cdb29",
+    "started_at": "2026-11-20T11:04:53+08:00",
+    "finished_at": "2026-11-20T11:09:20+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "success",
+    "reason": null,
+    "duration_s": 267
+   },
+   {
+    "run_id": "20261120T132316-daily-bfffab",
+    "started_at": "2026-11-20T13:23:16+08:00",
+    "finished_at": "2026-11-20T13:23:18+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "skipped",
+    "reason": null,
+    "duration_s": 2
+   },
+   {
+    "run_id": "20261120T132533-daily-f7d1de",
+    "started_at": "2026-11-20T13:25:33+08:00",
+    "finished_at": "2026-11-20T13:25:35+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "skipped",
+    "reason": null,
+    "duration_s": 2
+   },
+   {
+    "run_id": "20261120T141341-daily-9c6876",
+    "started_at": "2026-11-20T14:13:41+08:00",
+    "finished_at": "2026-11-20T14:13:43+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "skipped",
+    "reason": null,
+    "duration_s": 2
+   },
+   {
+    "run_id": "20261120T141801-daily-f5a0de",
+    "started_at": "2026-11-20T14:18:01+08:00",
+    "finished_at": "2026-11-20T14:18:03+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "skipped",
+    "reason": null,
+    "duration_s": 2
+   },
+   {
+    "run_id": "20261120T213001-daily-677bcd",
+    "started_at": "2026-11-20T21:30:01+08:00",
+    "finished_at": "2026-11-20T21:32:31+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "failed",
+    "reason": null,
+    "duration_s": 150
+   },
+   {
+    "run_id": "20261121T073001-daily-377138",
+    "started_at": "2026-11-21T07:30:01+08:00",
+    "finished_at": "2026-11-21T07:30:05+08:00",
+    "trigger": "scheduler-slot",
+    "exit": null,
+    "status": "skipped",
+    "reason": null,
+    "duration_s": 4
+   },
+   {
+    "run_id": "20261121T213000-daily-c3f9b3",
+    "started_at": "2026-11-21T21:30:00+08:00",
+    "finished_at": "2026-11-21T21:31:05+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "skipped",
+    "reason": null,
+    "duration_s": 65
+   },
+   {
+    "run_id": "20261122T073000-daily-198c7e",
+    "started_at": "2026-11-22T07:30:00+08:00",
+    "finished_at": "2026-11-22T07:30:09+08:00",
+    "trigger": "scheduler-slot",
+    "exit": null,
+    "status": "skipped",
+    "reason": null,
+    "duration_s": 9
+   },
+   {
+    "run_id": "20261122T213000-daily-55eecf",
+    "started_at": "2026-11-22T21:30:00+08:00",
+    "finished_at": "2026-11-22T21:30:09+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "skipped",
+    "reason": null,
+    "duration_s": 9
+   },
+   {
+    "run_id": "20261123T073000-daily-d15db6",
+    "started_at": "2026-11-23T07:30:00+08:00",
+    "finished_at": "2026-11-23T07:30:25+08:00",
+    "trigger": "scheduler-slot",
+    "exit": null,
+    "status": "skipped",
+    "reason": null,
+    "duration_s": 25
+   },
+   {
+    "run_id": "20261123T213000-daily-fcbe2d",
+    "started_at": "2026-11-23T21:30:00+08:00",
+    "finished_at": "2026-11-23T21:33:23+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "failed",
+    "reason": null,
+    "duration_s": 203
+   },
+   {
+    "run_id": "20261124T073001-daily-757b7e",
+    "started_at": "2026-11-24T07:30:01+08:00",
+    "finished_at": "2026-11-24T07:30:11+08:00",
+    "trigger": "scheduler-slot",
+    "exit": null,
+    "status": "skipped",
+    "reason": null,
+    "duration_s": 10
+   },
+   {
+    "run_id": "20261124T213000-daily-a706ac",
+    "started_at": "2026-11-24T21:30:00+08:00",
+    "finished_at": "2026-11-24T21:32:27+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "failed",
+    "reason": null,
+    "duration_s": 147
+   },
+   {
+    "run_id": "20261125T073002-daily-d2f165",
+    "started_at": "2026-11-25T07:30:02+08:00",
+    "finished_at": "2026-11-25T07:30:06+08:00",
+    "trigger": "scheduler-slot",
+    "exit": null,
+    "status": "skipped",
+    "reason": null,
+    "duration_s": 4
+   },
+   {
+    "run_id": "20261125T213000-daily-f85372",
+    "started_at": "2026-11-25T21:30:00+08:00",
+    "finished_at": "2026-11-25T21:32:33+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "failed",
+    "reason": null,
+    "duration_s": 153
+   },
+   {
+    "run_id": "20261126T073001-daily-510eed",
+    "started_at": "2026-11-26T07:30:01+08:00",
+    "finished_at": "2026-11-26T07:30:11+08:00",
+    "trigger": "scheduler-slot",
+    "exit": null,
+    "status": "skipped",
+    "reason": null,
+    "duration_s": 10
+   },
+   {
+    "run_id": "20261126T213000-daily-284b09",
+    "started_at": "2026-11-26T21:30:00+08:00",
+    "finished_at": "2026-11-26T21:32:28+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "failed",
+    "reason": null,
+    "duration_s": 148
+   },
+   {
+    "run_id": "20261127T073002-daily-229cc0",
+    "started_at": "2026-11-27T07:30:02+08:00",
+    "finished_at": "2026-11-27T07:30:27+08:00",
+    "trigger": "scheduler-slot",
+    "exit": null,
+    "status": "skipped",
+    "reason": null,
+    "duration_s": 25
+   },
+   {
+    "run_id": "20261127T213001-daily-050f5e",
+    "started_at": "2026-11-27T21:30:01+08:00",
+    "finished_at": "2026-11-27T21:32:46+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "failed",
+    "reason": null,
+    "duration_s": 165
+   },
+   {
+    "run_id": "20261128T073001-daily-6b5458",
+    "started_at": "2026-11-28T07:30:01+08:00",
+    "finished_at": "2026-11-28T07:30:24+08:00",
+    "trigger": "scheduler-slot",
+    "exit": null,
+    "status": "skipped",
+    "reason": null,
+    "duration_s": 23
+   },
+   {
+    "run_id": "20261128T213000-daily-d9d49a",
+    "started_at": "2026-11-28T21:30:00+08:00",
+    "finished_at": "2026-11-28T21:30:13+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "skipped",
+    "reason": null,
+    "duration_s": 13
+   },
+   {
+    "run_id": "20261129T073000-daily-e3c2ea",
+    "started_at": "2026-11-29T07:30:00+08:00",
+    "finished_at": "2026-11-29T07:30:05+08:00",
+    "trigger": "scheduler-slot",
+    "exit": null,
+    "status": "skipped",
+    "reason": null,
+    "duration_s": 5
+   },
+   {
+    "run_id": "20261129T213001-daily-41f498",
+    "started_at": "2026-11-29T21:30:01+08:00",
+    "finished_at": "2026-11-29T21:30:05+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "skipped",
+    "reason": null,
+    "duration_s": 4
+   },
+   {
+    "run_id": "20261130T073001-daily-8118c8",
+    "started_at": "2026-11-30T07:30:01+08:00",
+    "finished_at": "2026-11-30T07:30:11+08:00",
+    "trigger": "scheduler-slot",
+    "exit": null,
+    "status": "skipped",
+    "reason": null,
+    "duration_s": 10
+   },
+   {
+    "run_id": "20261130T213001-daily-fa2654",
+    "started_at": "2026-11-30T21:30:01+08:00",
+    "finished_at": "2026-11-30T21:30:09+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "skipped",
+    "reason": null,
+    "duration_s": 8
+   },
+   {
+    "run_id": "20261201T073001-daily-0b3fe3",
+    "started_at": "2026-12-01T07:30:01+08:00",
+    "finished_at": "2026-12-01T07:32:26+08:00",
+    "trigger": "scheduler-slot",
+    "exit": null,
+    "status": "failed",
+    "reason": null,
+    "duration_s": 145
+   },
+   {
+    "run_id": "20261201T213001-daily-9e75a7",
+    "started_at": "2026-12-01T21:30:01+08:00",
+    "finished_at": "2026-12-01T21:30:15+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "skipped",
+    "reason": null,
+    "duration_s": 14
+   },
+   {
+    "run_id": "20261202T073001-daily-4a779c",
+    "started_at": "2026-12-02T07:30:01+08:00",
+    "finished_at": "2026-12-02T07:32:28+08:00",
+    "trigger": "scheduler-slot",
+    "exit": null,
+    "status": "failed",
+    "reason": null,
+    "duration_s": 147
+   },
+   {
+    "run_id": "20261202T213001-daily-3ff0a1",
+    "started_at": "2026-12-02T21:30:01+08:00",
+    "finished_at": "2026-12-02T21:32:30+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "failed",
+    "reason": null,
+    "duration_s": 149
+   },
+   {
+    "run_id": "20261203T073001-daily-0af41d",
+    "started_at": "2026-12-03T07:30:01+08:00",
+    "finished_at": "2026-12-03T07:30:29+08:00",
+    "trigger": "scheduler-slot",
+    "exit": null,
+    "status": "skipped",
+    "reason": null,
+    "duration_s": 28
+   },
+   {
+    "run_id": "20261203T213001-daily-388389",
+    "started_at": "2026-12-03T21:30:01+08:00",
+    "finished_at": "2026-12-03T21:32:54+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "failed",
+    "reason": null,
+    "duration_s": 173
+   },
+   {
+    "run_id": "20261204T073001-daily-daacdd",
+    "started_at": "2026-12-04T07:30:01+08:00",
+    "finished_at": "2026-12-04T07:30:24+08:00",
+    "trigger": "scheduler-slot",
+    "exit": null,
+    "status": "skipped",
+    "reason": null,
+    "duration_s": 23
+   },
+   {
+    "run_id": "20261204T152855-daily-548d3e",
+    "started_at": "2026-12-04T15:28:55+08:00",
+    "finished_at": "2026-12-04T15:32:35+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "failed",
+    "reason": null,
+    "duration_s": 220
+   },
+   {
+    "run_id": "20261204T153146-daily-e038d1",
+    "started_at": "2026-12-04T15:31:46+08:00",
+    "finished_at": "2026-12-04T15:35:16+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "failed",
+    "reason": null,
+    "duration_s": 210
+   },
+   {
+    "run_id": "20261204T154049-daily-89f4ff",
+    "started_at": "2026-12-04T15:40:49+08:00",
+    "finished_at": "2026-12-04T15:44:07+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "success",
+    "reason": null,
+    "duration_s": 198
+   },
+   {
+    "run_id": "20261204T160658-daily-8e4411",
+    "started_at": "2026-12-04T16:06:58+08:00",
+    "finished_at": "2026-12-04T16:10:02+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "success",
+    "reason": null,
+    "duration_s": 184
+   },
+   {
+    "run_id": "20261204T161958-daily-fe22cc",
+    "started_at": "2026-12-04T16:19:58+08:00",
+    "finished_at": "2026-12-04T16:20:06+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "skipped",
+    "reason": null,
+    "duration_s": 8
+   },
+   {
+    "run_id": "20261204T213001-daily-35ea38",
+    "started_at": "2026-12-04T21:30:01+08:00",
+    "finished_at": "2026-12-04T21:33:07+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "success",
+    "reason": null,
+    "duration_s": 186
+   },
+   {
+    "run_id": "20261205T073001-daily-39c768",
+    "started_at": "2026-12-05T07:30:01+08:00",
+    "finished_at": "2026-12-05T07:30:11+08:00",
+    "trigger": "scheduler-slot",
+    "exit": null,
+    "status": "skipped",
+    "reason": null,
+    "duration_s": 10
+   },
+   {
+    "run_id": "20261205T213000-daily-ce4f2e",
+    "started_at": "2026-12-05T21:30:00+08:00",
+    "finished_at": "2026-12-05T21:30:15+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "skipped",
+    "reason": null,
+    "duration_s": 15
+   },
+   {
+    "run_id": "20261206T073001-daily-7a58ea",
+    "started_at": "2026-12-06T07:30:01+08:00",
+    "finished_at": "2026-12-06T07:30:12+08:00",
+    "trigger": "scheduler-slot",
+    "exit": null,
+    "status": "skipped",
+    "reason": null,
+    "duration_s": 11
+   },
+   {
+    "run_id": "20261206T213002-daily-dda3f7",
+    "started_at": "2026-12-06T21:30:02+08:00",
+    "finished_at": "2026-12-06T21:30:19+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "skipped",
+    "reason": null,
+    "duration_s": 17
+   },
+   {
+    "run_id": "20261207T073001-daily-df120a",
+    "started_at": "2026-12-07T07:30:01+08:00",
+    "finished_at": "2026-12-07T07:30:17+08:00",
+    "trigger": "scheduler-slot",
+    "exit": null,
+    "status": "skipped",
+    "reason": null,
+    "duration_s": 16
+   },
+   {
+    "run_id": "20261207T213002-daily-424c05",
+    "started_at": "2026-12-07T21:30:02+08:00",
+    "finished_at": "2026-12-07T21:31:01+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "skipped",
+    "reason": null,
+    "duration_s": 59
+   },
+   {
+    "run_id": "20261208T073001-daily-ab8b5c",
+    "started_at": "2026-12-08T07:30:01+08:00",
+    "finished_at": "2026-12-08T07:32:30+08:00",
+    "trigger": "scheduler-slot",
+    "exit": null,
+    "status": "failed",
+    "reason": null,
+    "duration_s": 149
+   },
+   {
+    "run_id": "20261208T132458-daily-d710f9",
+    "started_at": "2026-12-08T13:24:58+08:00",
+    "finished_at": "2026-12-08T13:28:09+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "success",
+    "reason": null,
+    "duration_s": 191
+   },
+   {
+    "run_id": "20261208T230138-daily-9c738d",
+    "started_at": "2026-12-08T23:01:38+08:00",
+    "finished_at": "2026-12-08T23:06:20+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "success",
+    "reason": null,
+    "duration_s": 282
+   },
+   {
+    "run_id": "20261209T073001-daily-bf3406",
+    "started_at": "2026-12-09T07:30:01+08:00",
+    "finished_at": "2026-12-09T07:38:29+08:00",
+    "trigger": "scheduler-slot",
+    "exit": null,
+    "status": "success",
+    "reason": null,
+    "duration_s": 508
+   },
+   {
+    "run_id": "20261209T213002-daily-c27253",
+    "started_at": "2026-12-09T21:30:02+08:00",
+    "finished_at": "2026-12-09T21:39:54+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "failed",
+    "reason": null,
+    "duration_s": 592
+   },
+   {
+    "run_id": "20261210T080034-daily-68287f",
+    "started_at": "2026-12-10T08:00:34+08:00",
+    "finished_at": "2026-12-10T08:05:02+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "skipped",
+    "reason": "no_new_effective_date",
+    "duration_s": 268
+   },
+   {
+    "run_id": "20261210T124419-daily-44371a",
+    "started_at": "2026-12-10T12:44:19+08:00",
+    "finished_at": "2026-12-10T12:48:08+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "skipped",
+    "reason": "coverage_below_publish_threshold",
+    "duration_s": 229
+   },
+   {
+    "run_id": "20261210T144213-daily-ea919b",
+    "started_at": "2026-12-10T14:42:13+08:00",
+    "finished_at": "2026-12-10T14:44:18+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "skipped",
+    "reason": "coverage_below_publish_threshold",
+    "duration_s": 125
+   },
+   {
+    "run_id": "20261210T170234-daily-81686b",
+    "started_at": "2026-12-10T17:02:34+08:00",
+    "finished_at": "2026-12-10T17:05:59+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "skipped",
+    "reason": "coverage_below_publish_threshold",
+    "duration_s": 205
+   },
+   {
+    "run_id": "20261210T170855-daily-1cacb2",
+    "started_at": "2026-12-10T17:08:55+08:00",
+    "finished_at": "2026-12-10T17:09:12+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "skipped",
+    "reason": "coverage_below_publish_threshold",
+    "duration_s": 17
+   },
+   {
+    "run_id": "20261210T171416-daily-177d1d",
+    "started_at": "2026-12-10T17:14:16+08:00",
+    "finished_at": "2026-12-10T17:18:14+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "success",
+    "reason": null,
+    "duration_s": 238
+   },
+   {
+    "run_id": "20261210T213001-daily-d4c52e",
+    "started_at": "2026-12-10T21:30:01+08:00",
+    "finished_at": "2026-12-10T21:33:59+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "skipped",
+    "reason": "coverage_below_publish_threshold",
+    "duration_s": 238
+   },
+   {
+    "run_id": "20261210T230800-daily-0464e5",
+    "started_at": "2026-12-10T23:08:00+08:00",
+    "finished_at": "2026-12-10T23:12:54+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "success",
+    "reason": null,
+    "duration_s": 294
+   },
+   {
+    "run_id": "20261210T232038-daily-de29ef",
+    "started_at": "2026-12-10T23:20:38+08:00",
+    "finished_at": "2026-12-10T23:26:23+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "success",
+    "reason": null,
+    "duration_s": 345
+   },
+   {
+    "run_id": "20261211T073000-daily-62d1fd",
+    "started_at": "2026-12-11T07:30:00+08:00",
+    "finished_at": "2026-12-11T07:38:46+08:00",
+    "trigger": "scheduler-slot",
+    "exit": null,
+    "status": "success",
+    "reason": null,
+    "duration_s": 526
+   },
+   {
+    "run_id": "20261211T213000-daily-4351d5",
+    "started_at": "2026-12-11T21:30:00+08:00",
+    "finished_at": "2026-12-11T21:33:17+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "failed",
+    "reason": "no_effective_nav_date",
+    "duration_s": 197
+   },
+   {
+    "run_id": "20261212T125636-daily-99fb95",
+    "started_at": "2026-12-12T12:56:36+08:00",
+    "finished_at": "2026-12-12T13:03:14+08:00",
+    "trigger": "manual/adhoc",
+    "exit": null,
+    "status": "success",
+    "reason": null,
+    "duration_s": 398
+   },
+   {
+    "run_id": "20261212T225000-daily-00111d",
+    "started_at": "2026-12-12T22:50:00+08:00",
+    "finished_at": "2026-12-12T22:58:33+08:00",
+    "trigger": "scheduler-slot",
+    "exit": null,
+    "status": "success",
+    "reason": null,
+    "duration_s": 513
+   },
+   {
+    "run_id": "20261213T073000-daily-c3709f",
+    "started_at": "2026-12-13T07:30:00+08:00",
+    "finished_at": "2026-12-13T07:32:30+08:00",
+    "trigger": "scheduler-slot",
+    "exit": null,
+    "status": "skipped",
+    "reason": "no_new_effective_date",
+    "duration_s": 150
+   }
+  ],
+  "run_stage_failed_top": [
+   {
+    "stage": "index",
+    "n": 18
+   },
+   {
+    "stage": "metrics",
+    "n": 13
+   },
+   {
+    "stage": "publish_precheck",
+    "n": 11
+   },
+   {
+    "stage": "publish_verify",
+    "n": 2
+   },
+   {
+    "stage": "run_context",
+    "n": 1
+   },
+   {
+    "stage": "publish",
+    "n": 1
+   }
+  ],
+  "exit_field": "run 表无 exit 列（run_id,mode,started_at,finished_at,status,config_hash,code_version,notes,heartbeat_at,abandon_reason）；逐轮 exit 仅存于 scheduler-heartbeat.json 的 last_exit（只保留最后一轮）。"
+ },
+ "gate_distribution": {
+  "totals": {
+   "warning": 92
+  },
+  "blocks_nonempty": 0,
+  "warning_codes": {
+   "valuation_unavailable": 92,
+   "forward_not_ready": 87,
+   "dsr_skill": 58,
+   "dynamic_boundary": 52,
+   "cross_board_family": 52,
+   "board_drift": 36,
+   "lifecycle_coverage": 20,
+   "board_turnover": 12,
+   "stale_publication": 9,
+   "validation_cross_source": 6,
+   "enhanced_empty": 3
+  },
+  "last20": [
+   {
+    "publication_id": "414f6da355584fa7be935d61eb20e5ff",
+    "run_id": "20261212T225733-screen-d8fcf4",
+    "status": "warning",
+    "created_at": "2026-12-12T22:58:26+08:00",
+    "blocks": "[]",
+    "warnings": "[\"validation_cross_source\", \"valuation_unavailable\", \"stale_publication\", \"dsr_skill\"]"
+   },
+   {
+    "publication_id": "fa61297bca14475db0201776d3327dfa",
+    "run_id": "20261212T130215-screen-5606b7",
+    "status": "warning",
+    "created_at": "2026-12-12T13:03:06+08:00",
+    "blocks": "[]",
+    "warnings": "[\"validation_cross_source\", \"valuation_unavailable\", \"stale_publication\", \"dsr_skill\"]"
+   },
+   {
+    "publication_id": "19d13f5a71a5469fa7a93078370b418a",
+    "run_id": "20261211T073802-screen-2e8975",
+    "status": "warning",
+    "created_at": "2026-12-11T07:38:41+08:00",
+    "blocks": "[]",
+    "warnings": "[\"validation_cross_source\", \"valuation_unavailable\", \"stale_publication\", \"board_drift\", \"dsr_skill\"]"
+   },
+   {
+    "publication_id": "e270edc3de454a448891ddcc634055a1",
+    "run_id": "20261210T232537-screen-2704af",
+    "status": "warning",
+    "created_at": "2026-12-10T23:26:17+08:00",
+    "blocks": "[]",
+    "warnings": "[\"validation_cross_source\", \"valuation_unavailable\", \"stale_publication\", \"board_drift\", \"dsr_skill\"]"
+   },
+   {
+    "publication_id": "a50fdb160e504062ba9a61c814aa79ac",
+    "run_id": "20261210T231210-screen-c5bc91",
+    "status": "warning",
+    "created_at": "2026-12-10T23:12:49+08:00",
+    "blocks": "[]",
+    "warnings": "[\"validation_cross_source\", \"valuation_unavailable\", \"stale_publication\", \"board_drift\", \"dsr_skill\"]"
+   },
+   {
+    "publication_id": "908d533c7a444b9ca30bdd2b9fec6890",
+    "run_id": "20261210T171730-screen-b1afd9",
+    "status": "warning",
+    "created_at": "2026-12-10T17:18:09+08:00",
+    "blocks": "[]",
+    "warnings": "[\"validation_cross_source\", \"forward_not_ready\", \"valuation_unavailable\", \"stale_publication\", \"board_drift\", \"board_turnover\", \"dsr_skill\"]"
+   },
+   {
+    "publication_id": "34c2519d83d141cfa9ebcee445a4e20a",
+    "run_id": "20261209T213912-screen-4f437f",
+    "status": "warning",
+    "created_at": "2026-12-09T21:39:48+08:00",
+    "blocks": "[]",
+    "warnings": "[\"enhanced_empty\", \"forward_not_ready\", \"valuation_unavailable\", \"stale_publication\", \"board_drift\", \"dsr_skill\"]"
+   },
+   {
+    "publication_id": "25b882d696c04f74851e5d525a0e75fa",
+    "run_id": "20261209T073753-screen-a6bbca",
+    "status": "warning",
+    "created_at": "2026-12-09T07:38:24+08:00",
+    "blocks": "[]",
+    "warnings": "[\"enhanced_empty\", \"forward_not_ready\", \"valuation_unavailable\", \"stale_publication\", \"board_drift\", \"dsr_skill\"]"
+   },
+   {
+    "publication_id": "b511f63ff9e74f729561b9dc185439fe",
+    "run_id": "20261208T230542-screen-8d1097",
+    "status": "warning",
+    "created_at": "2026-12-08T23:06:15+08:00",
+    "blocks": "[]",
+    "warnings": "[\"enhanced_empty\", \"forward_not_ready\", \"valuation_unavailable\", \"stale_publication\", \"board_drift\", \"board_turnover\", \"dsr_skill\"]"
+   },
+   {
+    "publication_id": "48069f312c1548bea388553e2815cfc2",
+    "run_id": "20261208T132728-screen-4553f3",
+    "status": "warning",
+    "created_at": "2026-12-08T13:28:04+08:00",
+    "blocks": "[]",
+    "warnings": "[\"forward_not_ready\", \"valuation_unavailable\", \"dsr_skill\"]"
+   },
+   {
+    "publication_id": "63ca7dd660cc45368fed0be0a4e5b3df",
+    "run_id": "20261204T213226-screen-238bb0",
+    "status": "warning",
+    "created_at": "2026-12-04T21:33:02+08:00",
+    "blocks": "[]",
+    "warnings": "[\"forward_not_ready\", \"valuation_unavailable\", \"dsr_skill\"]"
+   },
+   {
+    "publication_id": "47431e32232e4647a481b9fbfdbec99d",
+    "run_id": "20261204T160920-screen-ad20f5",
+    "status": "warning",
+    "created_at": "2026-12-04T16:09:57+08:00",
+    "blocks": "[]",
+    "warnings": "[\"forward_not_ready\", \"valuation_unavailable\", \"dsr_skill\"]"
+   },
+   {
+    "publication_id": "8d1039d3ff4745399edada27cdd272ac",
+    "run_id": "20261204T154325-screen-e2d69c",
+    "status": "warning",
+    "created_at": "2026-12-04T15:44:02+08:00",
+    "blocks": "[]",
+    "warnings": "[\"forward_not_ready\", \"valuation_unavailable\", \"dsr_skill\"]"
+   },
+   {
+    "publication_id": "bd84ab9ba5984cc7b24ef4c84788fc40",
+    "run_id": "20261204T153432-screen-ddc3dd",
+    "status": "warning",
+    "created_at": "2026-12-04T15:35:11+08:00",
+    "blocks": "[]",
+    "warnings": "[\"forward_not_ready\", \"valuation_unavailable\", \"dsr_skill\"]"
+   },
+   {
+    "publication_id": "295979231d4f493c8f36c560eb0ad68d",
+    "run_id": "20261204T153141-screen-fb9089",
+    "status": "warning",
+    "created_at": "2026-12-04T15:32:30+08:00",
+    "blocks": "[]",
+    "warnings": "[\"forward_not_ready\", \"valuation_unavailable\", \"board_turnover\", \"dsr_skill\"]"
+   },
+   {
+    "publication_id": "4af24f51c5cb45978250581896c34151",
+    "run_id": "20261120T110846-screen-d62ffd",
+    "status": "warning",
+    "created_at": "2026-11-20T11:09:17+08:00",
+    "blocks": "[]",
+    "warnings": "[\"forward_not_ready\", \"valuation_unavailable\", \"board_turnover\", \"cross_board_family\", \"dsr_skill\"]"
+   },
+   {
+    "publication_id": "ea4c7bd07ad6408cb632ebd87969cbb8",
+    "run_id": "20261116T073231-screen-107e1d",
+    "status": "warning",
+    "created_at": "2026-11-16T07:33:16+08:00",
+    "blocks": "[]",
+    "warnings": "[\"forward_not_ready\", \"valuation_unavailable\", \"board_turnover\", \"cross_board_family\", \"dsr_skill\"]"
+   },
+   {
+    "publication_id": "962a5310d9ed480790021631c10781db",
+    "run_id": "20261113T073226-screen-65c22a",
+    "status": "warning",
+    "created_at": "2026-11-13T07:33:10+08:00",
+    "blocks": "[]",
+    "warnings": "[\"forward_not_ready\", \"valuation_unavailable\", \"board_turnover\", \"cross_board_family\", \"dsr_skill\"]"
+   },
+   {
+    "publication_id": "4fa375a56aab495cada8a5ec5306e945",
+    "run_id": "20261112T073236-screen-34e360",
+    "status": "warning",
+    "created_at": "2026-11-12T07:33:21+08:00",
+    "blocks": "[]",
+    "warnings": "[\"forward_not_ready\", \"valuation_unavailable\", \"board_turnover\", \"cross_board_family\", \"dsr_skill\"]"
+   },
+   {
+    "publication_id": "9a61995b75f944709a1c2aaf90cf5f03",
+    "run_id": "20261111T073218-screen-e621be",
+    "status": "warning",
+    "created_at": "2026-11-11T07:33:00+08:00",
+    "blocks": "[]",
+    "warnings": "[\"forward_not_ready\", \"valuation_unavailable\", \"cross_board_family\", \"dsr_skill\"]"
+   }
+  ],
+  "attempt_totals": {
+   "committed": 14,
+   "failed": 1
+  },
+  "attempt_failed": [
+   {
+    "attempt_id": 9,
+    "run_id": "20261209T213002-daily-c27253",
+    "started_at": "2026-12-09T21:39:24+08:00",
+    "finished_at": "2026-12-09T21:39:54+08:00",
+    "status": "failed",
+    "generation": null,
+    "revision_id": null,
+    "stage": "publish",
+    "detail": "publication_older_than_current: new run 20261209T213912-screen-4f437f nav_as_of=2026-12-04 metric_as_of=2026-12-04 < current 20261209T073753-screen-a6bbca nav_as_of=2026-12-08 metric_as_of=2026-12-08; 如需回滚请显式 --allow-older"
+   }
+  ],
+  "publication_totals": {
+   "committed": 101
+  },
+  "pub_last": {
+   "publication_id": "414f6da355584fa7be935d61eb20e5ff",
+   "generation": 102,
+   "created_at": "2026-12-12T22:58:33+08:00",
+   "nav_as_of": "2026-12-11",
+   "status": "committed"
+  },
+  "note": "92/92 全部 warning、0 blocked、0 pass，且 warning 恒为同 4 个码 → gate 结论在健康页上没有区分度，「告警」与「失败」无法用该字段分辨。"
+ },
+ "counterexamples": [
+  {
+   "run_id": "20261211T213000-daily-4351d5",
+   "status": "failed",
+   "reason": "no_effective_nav_date",
+   "health_outcome": "controlled_skip (assess_gate_misrecord 评估通过)",
+   "run_block": "fail",
+   "expected": "checks.run.status 应为 ok + outcome=controlled_skip（采集已到 8111 只/92.78%，只是无新有效净值日）；当前 checks.run=fail 而 technical_status=ok，同一行两个口径。修复后端点应 200。"
+  },
+  {
+   "run_id": "20261117T073000-daily-3eccf5",
+   "status": "abandoned",
+   "reason": "heartbeat_silent_4850.4min",
+   "health_outcome": "failed",
+   "run_block": "warn",
+   "expected": "僵尸 run 应判 fail（不是 warn），且必须在 11-17 07:32 之后 ≤45min 内可见；实际该 run 从 11-17 07:32:17 静默到 11-20 16:20:23 才被回收（4848.1min），期间业务块显示 ok。"
+  },
+  {
+   "run_id": "20261120T213001-daily-677bcd",
+   "status": "failed",
+   "reason": "publish_guard_precheck: screen_run_not_success status=done",
+   "health_outcome": "failed",
+   "run_block": "fail",
+   "expected": "fail 正确——这是真门禁缺陷（screen 引擎写 done 被当失败），已由 guard.py:125-131 修复；不得为通过而记 skip。"
+  },
+  {
+   "run_id": "20261213T073000-daily-c3709f",
+   "status": "skipped",
+   "reason": "no_new_effective_date",
+   "health_outcome": "controlled_skip",
+   "run_block": "ok",
+   "expected": "ok（合法门禁：无新有效净值日），当前一致；business_state=blocked 承载业务阻断，不应把 status 抬成 fail。"
+  },
+  {
+   "run_id": "20261208T073001-daily-ab8b5c",
+   "status": "failed",
+   "reason": "as_of_mismatch: screen_run nav_as_of=2026-12-04 != as_of=2026-12-07",
+   "health_outcome": "failed",
+   "run_block": "fail",
+   "expected": "fail 正确（拿旧批次冒充新发布）；属真实异常，不得降级。"
+  },
+  {
+   "run_id": "20261209T213002-daily-c27253",
+   "status": "failed",
+   "reason": "publish_exception: publication_older_than_current",
+   "health_outcome": "failed",
+   "run_block": "fail",
+   "expected": "fail 正确（发布序回退）；publication_attempt 同轮 1 条 failed，与 run 结论一致。"
+  },
+  {
+   "run_id": "synthetic-running-30h-heartbeat-5min",
+   "status": "running",
+   "reason": "—",
+   "health_outcome": "pending",
+   "run_block": "ok",
+   "expected": "应 fail/warn：无墙钟上限时，一个已跑 30 小时但仍在刷心跳的 run 被判 ok（实测 would_be_status=ok）。需要 max_runtime 判据，否则 hang 永久不可见。"
+  }
+ ],
+ "pending_semantics": {
+  "timeout": {
+   "stale_minutes": 45,
+   "source": "ops.stale_run_minutes（默认 DEFAULT_STALE_MINUTES=45，下限 5）",
+   "file": "fundana/ops_health.py:39-44",
+   "reap_file": "fundana/ops_health.py:68-92",
+   "reap_trigger": "fundana/daily.py:382（日更开跑时）或 /api/v1/health/daily?reap=1",
+   "wall_clock_max_runtime": "不存在（无 max_runtime/最长执行时间判据）"
+  },
+  "heartbeat_source": {
+   "table": "run.heartbeat_at",
+   "writer": "fundana/db.py:179-193 touch_run ← fundana/db.py:207-220 RunStages.append（每落一条 run_stage 刷新一次）",
+   "scheduler_heartbeat": "var/state/scheduler-heartbeat.json（fundana/ops_health.py:972-974，阈值 900s）"
+  },
+  "max_gap": {
+   "sample": "最近 14 个 daily run 的 run_stage.recorded_at 序列",
+   "max_min": 4.2,
+   "p50_min": 0.03,
+   "note": "阶段粒度=心跳粒度；p50 0.03min、最大 4.2min，45min 阈值约有 10x 余量——长阶段（如 metrics 全量）超过 45min 会被误判为僵尸。",
+   "per_run": [
+    {
+     "run_id": "20261213T073000-daily-c3709f",
+     "status": "skipped",
+     "stages": 12,
+     "max_gap_min": 1.77,
+     "top3_gaps": [
+      1.77,
+      0.4,
+      0.13
+     ],
+     "tail_min": 0
+    },
+    {
+     "run_id": "20261212T225000-daily-00111d",
+     "status": "success",
+     "stages": 30,
+     "max_gap_min": 2.83,
+     "top3_gaps": [
+      2.83,
+      2.08,
+      0.83
+     ],
+     "tail_min": -0.87
+    },
+    {
+     "run_id": "20261212T125636-daily-99fb95",
+     "status": "success",
+     "stages": 30,
+     "max_gap_min": 1.72,
+     "top3_gaps": [
+      1.72,
+      1.65,
+      0.72
+     ],
+     "tail_min": -0.83
+    },
+    {
+     "run_id": "20261211T213000-daily-4351d5",
+     "status": "failed",
+     "stages": 10,
+     "max_gap_min": 2.08,
+     "top3_gaps": [
+      2.08,
+      0.5,
+      0.33
+     ],
+     "tail_min": 0
+    },
+    {
+     "run_id": "20261211T073000-daily-62d1fd",
+     "status": "success",
+     "stages": 30,
+     "max_gap_min": 4.2,
+     "top3_gaps": [
+      4.2,
+      4.17,
+      1.65
+     ],
+     "tail_min": -4.98
+    },
+    {
+     "run_id": "20261210T232038-daily-de29ef",
+     "status": "success",
+     "stages": 30,
+     "max_gap_min": 1.7,
+     "top3_gaps": [
+      1.7,
+      1.1,
+      0.7
+     ],
+     "tail_min": -0.78
+    },
+    {
+     "run_id": "20261210T230800-daily-0464e5",
+     "status": "success",
+     "stages": 30,
+     "max_gap_min": 1.68,
+     "top3_gaps": [
+      1.68,
+      0.83,
+      0.72
+     ],
+     "tail_min": -0.78
+    },
+    {
+     "run_id": "20261210T213001-daily-d4c52e",
+     "status": "skipped",
+     "stages": 10,
+     "max_gap_min": 3.4,
+     "top3_gaps": [
+      3.4,
+      0.27,
+      0.12
+     ],
+     "tail_min": 0
+    },
+    {
+     "run_id": "20261210T171416-daily-177d1d",
+     "status": "success",
+     "stages": 29,
+     "max_gap_min": 1.6,
+     "top3_gaps": [
+      1.6,
+      0.7,
+      0.68
+     ],
+     "tail_min": -0.75
+    },
+    {
+     "run_id": "20261210T170855-daily-1cacb2",
+     "status": "skipped",
+     "stages": 9,
+     "max_gap_min": 0.12,
+     "top3_gaps": [
+      0.12,
+      0.1,
+      0.03
+     ],
+     "tail_min": 0
+    },
+    {
+     "run_id": "20261210T170234-daily-81686b",
+     "status": "skipped",
+     "stages": 9,
+     "max_gap_min": 3.23,
+     "top3_gaps": [
+      3.23,
+      0.08,
+      0.07
+     ],
+     "tail_min": 0
+    },
+    {
+     "run_id": "20261210T144213-daily-ea919b",
+     "status": "skipped",
+     "stages": 9,
+     "max_gap_min": 1.92,
+     "top3_gaps": [
+      1.92,
+      0.08,
+      0.03
+     ],
+     "tail_min": 0
+    },
+    {
+     "run_id": "20261210T124419-daily-44371a",
+     "status": "skipped",
+     "stages": 9,
+     "max_gap_min": 3.35,
+     "top3_gaps": [
+      3.35,
+      0.32,
+      0.12
+     ],
+     "tail_min": 0
+    },
+    {
+     "run_id": "20261210T080034-daily-68287f",
+     "status": "skipped",
+     "stages": 9,
+     "max_gap_min": 4.17,
+     "top3_gaps": [
+      4.17,
+      0.13,
+      0.12
+     ],
+     "tail_min": 0
+    }
+   ]
+  },
+  "masking_proof": [
+   {
+    "synthetic": "started 30h ago, heartbeat 5 min ago",
+    "run_block_status": "ok",
+    "run_block_detail": "最近一次日更 running",
+    "stale_count": 0,
+    "technical_problems": [],
+    "would_be_status": "ok"
+   },
+   {
+    "synthetic": "started 30h ago, heartbeat 44 min ago",
+    "run_block_status": "ok",
+    "run_block_detail": "最近一次日更 running",
+    "stale_count": 0,
+    "technical_problems": [],
+    "would_be_status": "ok"
+   },
+   {
+    "synthetic": "started 30h ago, heartbeat 46 min ago",
+    "run_block_status": "warn",
+    "run_block_detail": "1 个 run 心跳超时未回收",
+    "stale_count": 1,
+    "technical_problems": [
+     "1 个 run 心跳超时未回收"
+    ],
+    "would_be_status": "fail"
+   },
+   {
+    "synthetic": "started 30h ago, heartbeat 600 min ago",
+    "run_block_status": "warn",
+    "run_block_detail": "1 个 run 心跳超时未回收",
+    "stale_count": 1,
+    "technical_problems": [
+     "1 个 run 心跳超时未回收"
+    ],
+    "would_be_status": "fail"
+   }
+  ],
+  "zombie_case": {
+   "run_id": "20261117T073000-daily-3eccf5",
+   "last_stage": {
+    "seq": 11,
+    "stage": "fuse",
+    "status": "ok",
+    "recorded_at": "2026-11-17T07:32:17+08:00"
+   },
+   "silence_min": 4848.1,
+   "note": "进程在 fuse 阶段后消失，run 停在 running 3.4 天；期间 daily_between 显示 11-17 07:30 之后直到 11-20 11:04 没有任何 daily 启动 → reap 没有机会运行。"
+  },
+  "conclusion": "PENDING 不会「永久」掩盖心跳停止（45min 后 stale→technical fail，且下一次 daily 会 reap），但会永久掩盖「仍在刷心跳的长跑/hang」：_run_block 无墙钟上限，且 technical fail 不参与 snapshot.status（只由 blocks 决定），因此这类 run 在 HTTP 层始终 200/ok。"
+ },
+ "fix_plan": [
+  {
+   "finding": "run 块用原始 status 判 fail，与技术块/调度器块的 classify 口径冲突（同一行：checks.run=fail，technical_status=ok）",
+   "change": "_run_block 改为 health.from_run_row(last) 驱动：outcome==FAILED→fail；CONTROLLED_SKIP→ok（detail 带 reason）；PENDING→ok；BUSY→warn；abandoned 仍 fail（比现状更严）。raw_status/outcome 同时返回，不丢原始值。",
+   "file": "fundana/ops_health.py:702-714",
+   "test": "输入 20261211T213000-daily-4351d5(failed,no_effective_nav_date)→ 期望 checks.run.status=ok 且 outcome=controlled_skip、HTTP 200；输入 20261120T213001-daily-677bcd(failed,无 reason)→ 期望 fail、HTTP 503；输入 20261117T073000-daily-3eccf5(abandoned)→ 期望 fail（原 warn）。"
+  },
+  {
+   "finding": "_stall_block 把所有非 success（含 busy/pending）计为「没成功的窗口」，与 _business_block 的排除规则相反",
+   "change": "统一走 health.from_run_row：consecutive 只累计 FAILED+CONTROLLED_SKIP，BUSY/PENDING 单列 pending_windows 且不计入阈值。",
+   "file": "fundana/ops_health.py:1060-1072",
+   "test": "输入 [BUSY,BUSY,CONTROLLED_SKIP] → 期望 consecutive=1、status=ok、pending_windows=2；输入 [CONTROLLED_SKIP×3] → 期望 warn（不降门禁）；输入 [SUCCESS,...] → ok。"
+  },
+  {
+   "finding": "PENDING 无墙钟上限：跑了 30h 仍在刷心跳的 run 被判 ok（隔离验证 would_be_status=ok）",
+   "change": "_run_block 增加 max_runtime 判据：age=(now-started_at) > ops.max_run_minutes（默认 180，日更实测最长 291s 的成功轮 vs 291023s 的僵尸）→ status=warn，detail 写明已跑时长与最后阶段；超过 2× 阈值→fail。不改变心跳判据。",
+   "file": "fundana/ops_health.py:673-715",
+   "test": "输入 started_at=now-30h、heartbeat_at=now-5min、status=running → 期望 warn（detail 含 30h）而非 ok；输入 now-170min/心跳 2min 前 → 期望 ok（不误伤）。"
+  },
+  {
+   "finding": "technical 与 blocks 两套结论并列，HTTP 只看 blocks；technical_status=fail 时端点仍 200",
+   "change": "snapshot 增加 status_effective = worst(blocks, technical)；_health_daily 用 status_effective 决定 503，并在 payload 里保留 status/technical_status 原值；同时加断言 checks.run.outcome == technical.last_run_outcome.outcome（不一致时写进 technical.problems）。",
+   "file": "fundana/ops_health.py:1270-1288 + fundana/api/server.py:401-405",
+   "test": "构造 checks.run=ok、technical=fail（心跳超时 46min 的 synthetic run）→ 期望 HTTP 503 且 error.code=daily_unhealthy；构造 checks.run=ok、technical=ok → 200。"
+  },
+  {
+   "finding": "publication_gate 恒为 warning（92/92，同 4 个码），告警字段无区分度，无法证伪「告警被当失败」",
+   "change": "不改 status 语义（blocked 仍 blocked），只加字段：warning_count / blocking_count / warning_codes，并让 _publish_block 把它们写进 checks.publish；健康页据此区分「已知缺口」与「门禁失败」。",
+   "file": "fundana/publish/gate.py:1456 + fundana/ops_health.py:952-961",
+   "test": "输入 blocks=[]&warnings=[4 个已知码] → 期望 status=warning、blocking_count=0、checks.publish.status=ok；输入 blocks=[\"empty_boards\"] → status=blocked、checks.publish.status=fail；输入两者皆空 → status=pass。"
+  }
+ ],
+ "limits": [
+  "alert_conversion 无代码锚点：本报告的根因是「与描述相符且可复现的转换缺陷」，不是同名符号。若上游任务书另有所指，需给出符号/文件位置。",
+  "生产只读探针：全部经 docker exec -i fundana-api python - 以 mode=ro 连接 /app/var/db/fundana.db；未写库、未跑 migration、未起副本容器。",
+  "历史时点不可回放：snapshot(now=...) 只影响 age 计算，_run_block/_publish_block/_stall_block 一律取「当前最新行」，因此无法用 now 复现 11-21/12-05/12-12 当时的端点输出；相关结论改用「真实行 + 内存库」隔离验证（_p_f111_sem.py）。",
+  "run 表无 exit 列；逐轮 exit 仅在 scheduler-heartbeat.json 的 last_exit 中保留最后一轮，历史 exit 不可得（unverified）。",
+  "run_stage 只有 recorded_at（单时间戳），无 started/finished；心跳间隔以相邻阶段时间差近似，尾段负值（finished_at 早于最后一条 stage 0.8–5.0min）说明存在 finish 之后仍追加阶段的顺序问题，未深究。",
+  "30 天窗口边界敏感：14:28 采样得 154 run/67 daily，14:39 采样得 151 run/66 daily，差异来自窗口起点右移，非数据变动。",
+  "publication_gate 只有 92 行（每份发布 1 行）；attempt 仅 15 行，样本不足以做趋势判断。",
+  "HTTP 503 结论为代码推断 + 内存库隔离验证，未对生产端点构造 fail 场景（只读约束）。"
+ ]
+}

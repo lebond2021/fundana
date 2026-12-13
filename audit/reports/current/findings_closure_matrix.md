@@ -817,3 +817,29 @@ Stage 6.7 遗留的 5 项分析缺陷（F-46…F-50）与口径决策项 F-56 �
 - F-99 的「FIXED」只覆盖**投影写入与派生回填**；136 条历史 NULL 是数据事实，不是待办遗漏。
 - F-103 的池语义（D-105 B）已生产生效，但**悬崖本身没解决**，不得混写为「F-103 已修」。
 - F-110 是本轮新开、本轮未改，任何材料不得把 016662/003039 的入选说成「风险已排除」。
+
+### Stage 6.17（2026-12-13）缺陷表
+
+| 编号 | 级别 | 描述 | 状态 | 代码 | 隔离验证 | 生产生效 |
+| --- | --- | --- | --- | --- | --- | --- |
+| F-94 | P0 | 派生分红/拆分进收益链，缩放基金 365d 虚增 +102.61% | **FIXED** | ✓ 三闸（缩放屏蔽 / 同日分红优先 / 恒等式复核） | ✓ F94GuardTest 7 + 影子 40 只 0 伪反例 | ✓ archived 76,032 / recomputed 8,448 / failed 0，009605 6 行修正 |
+| F-111 | P1 | 受控跳过被转成技术失败（`alert_conversion` 标签全仓无符号） | **FIXED** | ✓ `_run_block`/`_stall_block`/`status_effective`/`publish counts` | ✓ Stage617F111 17 | ✓ `status_effective=warn`、`blocking_count=0/warning_count=4` 均新字段 |
+| F-115 | P1 | datasets 的 publication SELECT 漏 `context_id`，池永远 unbound | **FIXED** | ✓ | ✓ F115 2 | ✓ `pool frozen / 2026-12-11`，UI 告警消失 |
+| F-116 | P1 | `/publications/current` 不含日期，UI 指标日"未提供" | **FIXED** | ✓ `_publication_row`/`_merge_publication_dates` | ✓ F116 5 | ✓ API 与 UI 均为 2026-12-11，`未提供` 0 次 |
+| F-103 | P0 | 2027-01-08 到期悬崖 96.17% < 97%，缺 72 只 | **OPEN** | ✗ 需业务口径裁决 | ✓ 251=191 grace+60 unknown，交集 0 | ✗ |
+| F-110 | P1 | 持仓披露深度塌陷无旗标 | **OPEN** | ✗ | ✗ | ✗ |
+| F-105 | P1 | forward summary JOIN 未去重 | **OPEN** | ✗ | ✗ | ✗ |
+| F-106 | P1 | forward evaluate 重复计数 | **OPEN** | ✗ | ✗ | ✗ |
+| F-107 | P2 | `computed_at` 不随 n_obs/end_date 变 | **OPEN** | ✗ | ✗ | ✗ |
+| F-108 | P2 | `revisions.last_computed_at` 同名不同义 | **OPEN** | ✗ | ✗ | ✗ |
+| F-109 | P2 | 修订表无 formula_contract / config_hash / 输入 hash | **OPEN** | ✗ | ✗ | ✗ |
+| F-117 | P2 | 009605 有 3 个事件无对应净值观测对 | **OPEN**（新） | ✗ | ✓ 重建 undefined_reasons | ✗ 不进链 |
+| F-118 | P2 | `cn_calendar` 无 2027 节假日表 | **OPEN**（新） | ✗ | ✗ | ✗ |
+
+**计数（Stage 6.17 实际改动）**：FIXED 4（F-94 / F-111 / F-115 / F-116）+ OPEN 9（F-103 / F-110 / F-105 / F-106 / F-107 / F-108 / F-109 / F-117 / F-118）+ 沿续 2（F-112 / F-114）。**不宣称 114 项修复率**：F-01…F-93 沿用各轮表格，本轮未逐行复核。
+
+**三态提醒**：
+- F-94 的 FIXED 覆盖"事件选择与收益链"，不覆盖事件表覆盖率（175/9,219 只基金有事件记录）。
+- F-111 的 FIXED 是"告警不再被转成技术失败"，不等于告警本身消失：`dsr_skill` 等 4 条 warning 仍在。
+- F-115/F-116 都是**展示层绑定**，不改变发布事实与指标值。
+

@@ -1,0 +1,102 @@
+{
+ "forward_cohort": {
+  "sql": "CREATE TABLE forward_cohort(\n  cohort_id TEXT PRIMARY KEY,\n  run_id TEXT NOT NULL,\n  publication_id TEXT,\n  business_date TEXT NOT NULL,\n  source TEXT NOT NULL DEFAULT 'live',   -- live|retro\n  strategy_version TEXT,\n  formula_contract TEXT,\n  universe_count INTEGER,\n  investable_count INTEGER,\n  freeze_json TEXT,\n  created_at TEXT NOT NULL\n, is_revision INTEGER NOT NULL DEFAULT 0, revision_of TEXT)",
+  "indexes": {
+   "idx_forward_cohort_business": {
+    "unique": 0,
+    "origin": "c",
+    "cols": [
+     "business_date",
+     "is_revision"
+    ]
+   },
+   "sqlite_autoindex_forward_cohort_1": {
+    "unique": 1,
+    "origin": "pk",
+    "cols": [
+     "cohort_id"
+    ]
+   }
+  }
+ },
+ "forward_member": {
+  "sql": "CREATE TABLE forward_member(\n  cohort_id TEXT NOT NULL,\n  fcode TEXT NOT NULL,\n  role TEXT NOT NULL,            -- formal|control_style|control_risk\n  matched_to TEXT NOT NULL DEFAULT '',\n  style_code TEXT,\n  formal_score REAL,\n  PRIMARY KEY (cohort_id, fcode, role, matched_to)\n)",
+  "indexes": {
+   "idx_fmember_role": {
+    "unique": 0,
+    "origin": "c",
+    "cols": [
+     "cohort_id",
+     "role"
+    ]
+   },
+   "sqlite_autoindex_forward_member_1": {
+    "unique": 1,
+    "origin": "pk",
+    "cols": [
+     "cohort_id",
+     "fcode",
+     "role",
+     "matched_to"
+    ]
+   }
+  }
+ },
+ "forward_observation": {
+  "sql": "CREATE TABLE forward_observation(\n  cohort_id TEXT NOT NULL,\n  fcode TEXT NOT NULL,\n  horizon_days INTEGER NOT NULL,\n  status TEXT NOT NULL,          -- matured|not_ready|unverifiable\n  start_date TEXT,\n  end_date TEXT,\n  n_obs INTEGER,\n  max_gap_days INTEGER,\n  start_lag_days INTEGER,\n  total_return_pct REAL,\n  annual_dec REAL,\n  mdd_dec REAL,\n  reason_code TEXT,\n  computed_at TEXT NOT NULL, revision_no INTEGER NOT NULL DEFAULT 0, last_computed_at TEXT,\n  PRIMARY KEY (cohort_id, fcode, horizon_days)\n)",
+  "indexes": {
+   "sqlite_autoindex_forward_observation_1": {
+    "unique": 1,
+    "origin": "pk",
+    "cols": [
+     "cohort_id",
+     "fcode",
+     "horizon_days"
+    ]
+   }
+  }
+ },
+ "forward_observation_revision": {
+  "sql": "CREATE TABLE forward_observation_revision(\n  revision_id          TEXT PRIMARY KEY,\n  observation_id       TEXT NOT NULL,       -- cohort_id|fcode|horizon_days（forward.observation_id）\n  cohort_id            TEXT,\n  fcode                TEXT,\n  horizon_days         INTEGER,\n  revision_no          INTEGER NOT NULL DEFAULT 0,\n  is_initial           INTEGER NOT NULL DEFAULT 0,  -- 1 = 该 observation 的首次落库（无前值）\n  prev_status          TEXT,                -- 首写为 NULL（不存在前状态）\n  new_status           TEXT NOT NULL,\n  prev_value           TEXT,                -- 观察载荷 JSON（状态 + 结果数值 + 依据字段）\n  new_value            TEXT,\n  prev_return_pct      REAL,                -- total_return_pct 单列出来，便于直接查数值变化\n  new_return_pct       REAL,\n  inputs_version       TEXT,                -- 这次计算用的是哪一版输入（publication_id / run_id）\n  computed_at          TEXT NOT NULL,       -- 这次计算发生的时刻（本地日期用于 same_day_revision_of）\n  reason               TEXT,                -- 触发原因：cohort_freeze / due_only_refresh / nav_backfill / status_flip\n  publication_id       TEXT,\n  same_day_revision_of TEXT                 -- 同一 observation 当天上一条 revision_id\n)",
+  "indexes": {
+   "idx_fwd_rev_same_day": {
+    "unique": 0,
+    "origin": "c",
+    "cols": [
+     "observation_id",
+     "computed_at"
+    ]
+   },
+   "idx_fwd_rev_inputs": {
+    "unique": 0,
+    "origin": "c",
+    "cols": [
+     "inputs_version"
+    ]
+   },
+   "idx_fwd_rev_cohort": {
+    "unique": 0,
+    "origin": "c",
+    "cols": [
+     "cohort_id",
+     "computed_at"
+    ]
+   },
+   "idx_fwd_rev_obs": {
+    "unique": 0,
+    "origin": "c",
+    "cols": [
+     "observation_id",
+     "revision_no"
+    ]
+   },
+   "sqlite_autoindex_forward_observation_revision_1": {
+    "unique": 1,
+    "origin": "pk",
+    "cols": [
+     "revision_id"
+    ]
+   }
+  }
+ }
+}
