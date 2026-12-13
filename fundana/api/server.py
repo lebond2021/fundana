@@ -147,6 +147,37 @@ def authorized(cfg, headers) -> bool:
     return hmac.compare_digest(provided, expected)
 
 
+def _publication_row(conn, manifest: dict):
+    """取当前发布行，用于补齐 manifest 里没有的日期字段（F-116）。"""
+    try:
+        return conn.execute(
+            "SELECT nav_as_of, metric_as_of, coverage_as_of, coverage_pct"
+            "  FROM publication"
+            " WHERE publication_id=? OR run_id=?"
+            " ORDER BY generation DESC LIMIT 1",
+            (manifest.get("publication_id"), manifest.get("run_id"))).fetchone()
+    except Exception:
+        return None
+
+
+def _merge_publication_dates(manifest: dict, row) -> dict:
+    """manifest（validated.json）不含日期，前端 hero 只能显示"未提供"。
+
+    日期是发布冻结事实，库里 publication 行才有；这里只补缺失字段，不覆盖
+    manifest 已有值，避免把旁证写成冻结证据（F-116）。
+    """
+    if not row:
+        return manifest
+    for key in ("nav_as_of", "metric_as_of", "coverage_as_of", "coverage_pct"):
+        if manifest.get(key) not in (None, ""):
+            continue
+        try:
+            manifest[key] = row[key]
+        except (IndexError, KeyError):
+            continue
+    return manifest
+
+
 def _daily_unhealthy_message(data: dict) -> str:
     """503 的原因要指向真正变红的那个面，不能固定回落到 run 块（F-111）。"""
     checks = data.get("checks") or {}
@@ -434,6 +465,7 @@ class Handler(BaseHTTPRequestHandler):
             conn = db.connect(self.cfg)
             from .. import coverage_evidence
             from ..publish import assessment as assessment_mod
+            manifest = _merge_publication_dates(manifest, _publication_row(conn, manifest))
             self._json(200, True, manifest,
                        meta={"revision": str(rev),
                              "coverage": coverage_evidence.latest_status(conn, self.cfg),
