@@ -50,7 +50,9 @@ WORKDIR /app
 COPY requirements.txt requirements-ci.txt ./
 # zstandard 是运行期依赖：容器里也装，保证 state_bundle.py 在「有 zstd 命令行」和
 # 「只有 python-zstandard」两种环境下行为一致。
-RUN pip install --no-cache-dir -r requirements.txt zstandard
+# 构建机的出网质量不稳定：pypi 索引页可能读超时（ReadTimeoutError 15s），
+# 表现为「from versions: none」而不是网络错误，容易误判成包不存在。加长超时与重试。
+RUN pip install --no-cache-dir --timeout 120 --retries 5 -r requirements.txt zstandard
 
 COPY . .
 
