@@ -24,6 +24,7 @@ from typing import Any
 # 老调用点（测试、报表）继续用 risk_gate.period_end。
 from .disclosure import disclosure_lag_days, period_end
 from .screen import thresholds as T
+from . import holdings_evidence as hscope
 
 __all__ = ["period_end", "holdings_risk", "assess", "bond_kind", "issuer_key"]
 
@@ -175,14 +176,53 @@ def _latest_holdings(conn, fcode: str, as_of: str) -> tuple[str | None, list[dic
     return period, [dict(r) for r in detail]
 
 
+def _ev_extra(ev: dict[str, Any], alloc_bond: float | None) -> dict[str, Any]:
+    """把披露口径证据摊平到 holdings dict 里，供 assess 与报告共用。"""
+    classes = ev.get("classes") or {}
+    return {
+        "scope": ev.get("scope"),
+        "scope_basis": ev.get("scope_basis"),
+        "sum_pct": ev.get("sum_pct"),
+        "bond_alloc_pct_of_nav": alloc_bond,
+        "certified_absence": bool(ev.get("certified_absence")),
+        "scope_limited": bool(ev.get("scope_limited", True)),
+        "evidence_period": ev.get("report_period"),
+        "class_basis": {c: (classes.get(c) or {}).get("basis") for c in hscope.CLASSES},
+        "class_period": {c: (classes.get(c) or {}).get("period") for c in hscope.CLASSES},
+        "periods": ev.get("periods") or [],
+    }
+
+
 def holdings_risk(conn, fcode: str, as_of: str) -> dict[str, Any]:
+    """当前披露口径下的持仓风险。
+
+    F-110：季报常常只披露前五大债券，旧实现把这 5 行当完整组合 —— 某类别没出现
+    就算 0，于是"清理掉混写的转债行"反而让 PURE_CONVERTIBLE_BLOCK 由拦转放。
+    现在类别权重取自 holdings_evidence.evidence()：完整披露用当期值，部分披露用
+    窗口内**实际观测到**的最大值（下界），从未观测到标记 basis=unproven 而不是 0；
+    集中度仍只用当期行（下界），scope 与占比一起返回，由 assess 落成证据旗标。
+    """
     period, rows = _latest_holdings(conn, fcode, as_of)
+    alloc = _alloc(conn, fcode, as_of)
+    alloc_bond = alloc.get("bond_pct")
+    ev = hscope.evidence(conn, fcode, as_of, kind=bond_kind, bond_alloc_pct=alloc_bond,
+                         max_age_days=MAX_HOLDING_AGE_DAYS)
+    extra = _ev_extra(ev, alloc_bond)
     if not rows:
         return {"available": False, "report_period": period, "n_holdings": 0,
                 "top10_pct": None, "top1_pct": None, "credit_issuer_top_pct": None,
                 "credit_issuer_top3_pct": None, "convertible_pct": None,
                 "rate_pct": None, "credit_pct": None, "bond_alloc_pct": None,
-                "reason": "stale_holdings" if period else "no_holdings"}
+                "reason": "stale_holdings" if period else "no_holdings", **extra}
+    # suspect_sum 期（跨期混写/重复）不能当披露口径：evidence() 已经退回到上一个
+    # 非 suspect 期，集中度也要跟着换期，否则等于用污染行算集中度。
+    ev_period = ev.get("report_period")
+    if ev_period and ev_period != period:
+        rows = [dict(x) for x in conn.execute(
+            "SELECT bond_code, bond_name, pct_nav, bond_class FROM fund_holding_bond"
+            " WHERE fcode=? AND report_period=? ORDER BY pct_nav DESC",
+            (fcode, ev_period)).fetchall()]
+        period = ev_period
     items = []
     for r in rows:
         pct = r.get("pct_nav")
@@ -197,7 +237,7 @@ def holdings_risk(conn, fcode: str, as_of: str) -> dict[str, Any]:
                 "top10_pct": None, "top1_pct": None, "credit_issuer_top_pct": None,
                 "credit_issuer_top3_pct": None, "convertible_pct": None,
                 "rate_pct": None, "credit_pct": None, "bond_alloc_pct": None,
-                "reason": "no_pct_nav"}
+                "reason": "no_pct_nav", **extra}
     pcts = sorted((x["pct"] for x in items), reverse=True)
     credit = [x for x in items if x["kind"] == "credit"]
     by_issuer: dict[str, float] = {}
@@ -205,6 +245,12 @@ def holdings_risk(conn, fcode: str, as_of: str) -> dict[str, Any]:
         by_issuer[x["issuer"]] = by_issuer.get(x["issuer"], 0.0) + x["pct"]
     issuer_sorted = sorted(by_issuer.values(), reverse=True)
     total = sum(pcts)
+    classes = ev.get("classes") or {}
+
+    def _cls(name: str, fallback: float) -> float:
+        val = (classes.get(name) or {}).get("pct")
+        return round(float(val), 2) if val is not None else round(fallback, 2)
+
     return {
         "available": True,
         "report_period": period,
@@ -213,10 +259,12 @@ def holdings_risk(conn, fcode: str, as_of: str) -> dict[str, Any]:
         "top1_pct": round(pcts[0], 2),
         "credit_issuer_top_pct": round(issuer_sorted[0], 2) if issuer_sorted else 0.0,
         "credit_issuer_top3_pct": round(sum(issuer_sorted[:3]), 2) if issuer_sorted else 0.0,
-        "convertible_pct": round(sum(x["pct"] for x in items if x["kind"] == "convertible"), 2),
-        "rate_pct": round(sum(x["pct"] for x in items if x["kind"] == "rate"), 2),
-        "credit_pct": round(sum(x["pct"] for x in items if x["kind"] == "credit"), 2),
+        "convertible_pct": _cls("convertible", sum(x["pct"] for x in items
+                                                   if x["kind"] == "convertible")),
+        "rate_pct": _cls("rate", sum(x["pct"] for x in items if x["kind"] == "rate")),
+        "credit_pct": _cls("credit", sum(x["pct"] for x in items if x["kind"] == "credit")),
         "bond_alloc_pct": round(total, 2),
+        **extra,
     }
 
 
@@ -336,6 +384,26 @@ def _alloc(conn, fcode: str, as_of: str) -> dict[str, float | None]:
             "cash_pct": _last_series_value(raw, "现金占净比")}
 
 
+def _fmt_pct(value: Any) -> str:
+    if value is None:
+        return "—"
+    try:
+        return "%.2f" % float(value)
+    except (TypeError, ValueError):
+        return "—"
+
+
+def _basis_note(label: str, basis: str | None, periods: dict[str, Any]) -> str:
+    """类别权重的取数口径说明：完整披露 / 观测下界 / 从未观测。"""
+    if basis == "complete":
+        return "%s取完整披露期 %s" % (label, periods.get("convertible") or "—")
+    if basis == "observed":
+        return "%s取披露窗口内实际观测到的最大值（下界，未观测不等于 0）" % label
+    if basis == "unproven":
+        return "%s在披露窗口内从未出现（下界 0，不能证明为 0）" % label
+    return ""
+
+
 def _flag(code: str, label: str, status: str, value: Any, threshold: str,
           detail: str) -> dict[str, Any]:
     return {"code": code, "label": label, "status": status, "value": value,
@@ -405,6 +473,19 @@ def assess(conn, fcode: str, style: str | None = None, as_of: str | None = None,
                                stale_note + "，不能证明当前集中度与含权暴露"))
 
     if holdings.get("available"):
+        if holdings.get("scope_limited"):
+            # F-110：披露口径不足本身要留证据旗标（watch，不 block）。集中度与
+            # 类别权重都是下界；把「合计/债券占净比」写进 detail，审计时能直接对账。
+            # 用 watch 而不是 unknown：口径不足是"证据强度"问题，类别值仍是可用下界，
+            # 若整批债券基金都变 unknown，榜单状态就失去区分度（实测 161 只里 136 只）。
+            flags.append(_flag(
+                "holdings_scope", "持仓披露口径", "watch", holdings.get("scope"),
+                "完整披露（披露合计≈债券占净比）",
+                "该期 %s 披露合计 %s%% / 债券占净比 %s%%（%s）；集中度与类别权重为下界，"
+                "未出现的类别不等于 0" % (
+                    holdings.get("report_period"),
+                    _fmt_pct(holdings.get("sum_pct")), _fmt_pct(holdings.get("bond_alloc_pct_of_nav")),
+                    holdings.get("scope_basis") or "unknown")))
         if rate_like:
             _add(flags, "top10", "前十大债券集中度", holdings["top10_pct"],
                  RATE_TOP10_BLOCK, RATE_TOP10_WATCH, "前十大≤120%（利率债/指数）")
@@ -429,10 +510,12 @@ def assess(conn, fcode: str, style: str | None = None, as_of: str | None = None,
                 _add(flags, "credit_issuer_top3", "信用债前三大发行人",
                      holdings["credit_issuer_top3_pct"], PURE_CREDIT_TOP3_BLOCK,
                      PURE_CREDIT_TOP3_WATCH, "前三大信用发行人≤45%")
+        cbasis = (holdings.get("class_basis") or {}).get("convertible")
         _add(flags, "convertible", "可转债暴露", holdings["convertible_pct"],
              ENH_CONVERTIBLE_BLOCK if enhanced else PURE_CONVERTIBLE_BLOCK,
              ENH_CONVERTIBLE_WATCH if enhanced else PURE_CONVERTIBLE_WATCH,
-             "可转债≤40%（增强债）/≤5%（纯债）")
+             "可转债≤40%（增强债）/≤5%（纯债）",
+             detail=_basis_note("可转债", cbasis, holdings.get("class_period") or {}))
 
     equity = alloc.get("stock_pct")
     if equity is None and not rate_like:
@@ -490,9 +573,13 @@ def assess(conn, fcode: str, style: str | None = None, as_of: str | None = None,
         flags.append(_flag("worst60_all", "历史最差60日", "watch", allworst["pct"],
                            "仅作证据，不作硬门", "历史极端窗口；不直接判定当前风险"))
 
-    blocked = [f["code"] for f in flags if f["status"] == "block"]
-    watch = [f["code"] for f in flags if f["status"] == "watch"]
-    unknown = [f["code"] for f in flags if f["status"] == "unknown"]
+    # holdings_scope 只表达"证据强度不足"，不参与状态汇总 —— 否则所有只披露前五大的
+    # 债券基金都会从 ok 变成 watch（实测 161 只里 137 只），榜单状态彻底失去区分度。
+    # 它在 flags 里保留（UI/审计可见），并在 summary.holdings_scope/basis 里显式给出。
+    evidence_flags = [f for f in flags if f["code"] != "holdings_scope"]
+    blocked = [f["code"] for f in evidence_flags if f["status"] == "block"]
+    watch = [f["code"] for f in evidence_flags if f["status"] == "watch"]
+    unknown = [f["code"] for f in evidence_flags if f["status"] == "unknown"]
     status = "block" if blocked else ("watch" if watch else ("unknown" if unknown else "ok"))
     return {
         "as_of": as_of,
@@ -504,7 +591,14 @@ def assess(conn, fcode: str, style: str | None = None, as_of: str | None = None,
         "summary": {"status": status, "blocked": bool(blocked), "watch": bool(watch),
                     "unknown": bool(unknown), "blocked_flags": blocked,
                     "watch_flags": watch, "unknown_flags": unknown,
-                    "n_flags": len(flags)},
+                    "n_flags": len(flags),
+                    # F-110：把「这一票是完整披露还是下界」写到 summary，供榜单与报告
+                    # 区分"确认过没有转债"和"只看到前五大、没看到转债"。
+                    "holdings_scope": holdings.get("scope"),
+                    "holdings_basis": ("lower_bound"
+                                       if holdings.get("scope_limited") else
+                                       ("complete" if holdings.get("scope") else None)),
+                    "certified_absence": bool(holdings.get("certified_absence"))},
         "note": "独立风险门只做集中度/压力体检；block 会写入 L8R，watch/unknown 只展示，"
                 "不改变收益分。",
     }

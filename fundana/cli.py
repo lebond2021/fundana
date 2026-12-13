@@ -1543,6 +1543,75 @@ def cmd_nav_fusion_events(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_holdings_scope(args: argparse.Namespace) -> int:
+    """F-110：把「某期持仓披露到什么程度」写进 fund_holding_disclosure 台账。
+
+    只记录证据（口径、合计、占净比、src 侧观测时间与 sha），不改持仓行、不改风险结论。
+    风险门自己从行实时判定；台账用于审计对账与"同一期被重灌过几次"的追溯。
+    """
+    from . import holdings_evidence as hscope
+    from . import risk_gate
+
+    cfg = load_config()
+    conn = db.connect(cfg)
+    guards.ensure_schema(conn)
+    as_of = args.as_of or db.today_cn()
+    codes = [c.strip() for c in (args.codes or "").split(",") if c.strip()]
+    if not codes:
+        if args.period:
+            codes = [r[0] for r in conn.execute(
+                "SELECT DISTINCT fcode FROM fund_holding_bond WHERE report_period=?"
+                " ORDER BY fcode", (args.period,))]
+        else:
+            print("[FAIL] 需要 --codes 或 --period")
+            return 2
+    if args.limit:
+        codes = codes[:args.limit]
+    if not args.dry_run and _guard_write(conn, "holdings-scope") is None:
+        return 4
+    now = as_of + "T00:00:00+08:00"
+    counts: dict[str, int] = {}
+    written = 0
+    revisions = 0
+    samples = []
+    for code in codes:
+        hr = risk_gate.holdings_risk(conn, code, as_of)
+        if not hr.get("available"):
+            key = hr.get("reason") or "unavailable"
+            counts[key] = counts.get(key, 0) + 1
+            continue
+        for item in hr.get("periods") or []:
+            period = item.get("report_period")
+            if not period:
+                continue
+            scope = item.get("scope") or hscope.SCOPE_UNKNOWN
+            counts[scope] = counts.get(scope, 0) + 1
+            row = conn.execute(
+                "SELECT MAX(observed_at) AS o, MAX(raw_sha256) AS h FROM src_zqcc_holding"
+                " WHERE code=? AND report_period=?", (code, period)).fetchone()
+            obs_at = row["o"] if row else None
+            sha = row["h"] if row else None
+            if args.dry_run:
+                continue
+            res = hscope.record_disclosure(
+                conn, code, period, scope=scope, n_holdings=item.get("n_holdings"),
+                sum_pct=item.get("sum_pct"), bond_alloc_pct=hr.get("bond_alloc_pct_of_nav"),
+                observed_at=obs_at, raw_sha256=sha, basis=hr.get("scope_basis"), now=now)
+            if res.get("written"):
+                written += 1
+                revisions += 1 if res.get("revision") else 0
+                if len(samples) < 8:
+                    samples.append({"fcode": code, "report_period": period,
+                                    "scope": scope, "reason": res.get("reason")})
+    if not args.dry_run:
+        conn.commit()
+    out = {"as_of": as_of, "codes": len(codes), "written": written,
+           "revisions": revisions, "scope_counts": counts, "dry_run": bool(args.dry_run),
+           "samples": samples}
+    print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
+    return 0
+
+
 def cmd_replay(args: argparse.Namespace) -> int:
     """离线复算：不触网，从 fund_nav_daily 重算指标并与已存 fund_metric 逐字段比对。"""
     from .metrics import engine as metrics_engine
@@ -2706,6 +2775,14 @@ def build_parser() -> argparse.ArgumentParser:
     nfe = sub.add_parser("nav-fusion-events", help="最近的融合/撤源事件")
     nfe.add_argument("--limit", type=int, default=20)
     nfe.set_defaults(func=cmd_nav_fusion_events)
+
+    hs = sub.add_parser("holdings-scope", help="F-110：记录持仓披露口径台账")
+    hs.add_argument("--as-of", default=None, help="基准日，默认今天（北京时间）")
+    hs.add_argument("--period", default=None, help="按报告期批量，如 2026Q3")
+    hs.add_argument("--codes", default=None, help="逗号分隔的基金代码")
+    hs.add_argument("--limit", type=int, default=None)
+    hs.add_argument("--dry-run", action="store_true")
+    hs.set_defaults(func=cmd_holdings_scope)
 
     sv = sub.add_parser("serve", help="本地只读 API")
     sv.add_argument("--host", default=None)

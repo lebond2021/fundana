@@ -1064,6 +1064,12 @@ class Handler(BaseHTTPRequestHandler):
             risk_summary = (item["risk"] or {}).get("summary") or {}
             item["risk_status"] = risk_summary.get("status")
             item["risk_blocked"] = bool(risk_summary.get("blocked"))
+            # F-110：风险结论的证据强度随结论一起下发。"risk_status=ok" 不等于
+            # 完整披露已确认安全；holdings_scope/top5_partial + lower_bound 时，
+            # 类别权重只是下界，未出现的类别不等于 0。
+            item["risk_scope"] = risk_summary.get("holdings_scope")
+            item["risk_basis"] = risk_summary.get("holdings_basis")
+            item["risk_certified_absence"] = risk_summary.get("certified_absence")
             item["risk_flags"] = [str(f.get("code")) for f in
                                   ((item["risk"] or {}).get("flags") or [])
                                   if f.get("status") in ("block", "watch")]

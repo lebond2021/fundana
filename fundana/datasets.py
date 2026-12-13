@@ -350,10 +350,11 @@ def inventory(conn, cfg=None, *, publication: dict | None = None,
         hold_avail = _scalar(conn, "SELECT MAX(observed_at) FROM src_zqcc_holding")
     items.append(_dataset(
         "holdings",
-        scope="fund_holding_bond（季报前十大持仓）",
+        scope="fund_holding_bond（季报持仓：完整/前五大，按披露口径标注）",
         as_of=hold_period, available_at=hold_avail, source="基金季报（src_zqcc_holding）",
         version=None, frozen_value=None, ref_date=business_date,
-        note="报告期是业务日期，观察时间是抓取时间，两者不可互换"))
+        note="报告期是业务日期，观察时间是抓取时间，两者不可互换；"
+             "只披露前五大的期次不能当作完整前十大"))
 
     # 9) 费率
     fee_as_of = None
