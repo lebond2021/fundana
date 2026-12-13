@@ -47,6 +47,11 @@ class Window:
     # 份额转换或数据错误），这时"记 0"只是保守选择，必须让调用方看得见。
     split_events: int = 0
     split_unproven: int = 0
+    # F-94（Stage 6.17）：真实公司行为事件进入收益链的行数，以及事件表里有、
+    # 但区间内没有对应观测而被孤立的条数。没有这两个数字，"已接事件"无法证伪。
+    event_returns: int = 0
+    events_applied: int = 0
+    events_orphan: int = 0
 
     @property
     def n(self) -> int:
@@ -258,7 +263,39 @@ def reconstruct_return(cur: NavRow, prev: NavRow | None) -> float | None:
     return d_nav / prev.unit_nav
 
 
-def _return_series(rows: Sequence[NavRow], anchor: NavRow | None = None
+def _event_window(events: dict[str, tuple[float, float]], start: str, end: str
+                  ) -> tuple[float, float, bool]:
+    """归属到 (start, end] 的现金分红与份额倍数。
+
+    除息日几乎不会正好落在观测日上（周更/定开基金尤其），因此按区间归属而不是
+    按日精确匹配；否则这些基金的分红会被整段丢掉。
+    """
+    div, split, hit = 0.0, 1.0, False
+    for day, (d, s) in events.items():
+        if start < day <= end:
+            div += d
+            split *= s
+            hit = True
+    return div, split, hit
+
+
+def _count_event_returns(rows: Sequence[NavRow], anchor: NavRow | None,
+                         events: dict[str, tuple[float, float]]) -> int:
+    """真正被事件改写过的收益行数（按"相邻观测区间命中事件"计数）。"""
+    if not events:
+        return 0
+    prev = anchor
+    hit = 0
+    for r in rows:
+        if prev is not None and prev.unit_nav and r.unit_nav:
+            if _event_window(events, prev.nav_date, r.nav_date)[2]:
+                hit += 1
+        prev = r
+    return hit
+
+
+def _return_series(rows: Sequence[NavRow], anchor: NavRow | None = None,
+                   events: dict[str, tuple[float, float]] | None = None
                    ) -> tuple[list[float], list[str], str | None, int, int]:
     """逐观测的有效收益序列（小数）-> (returns, base_date, 还原行数, 丢弃行数)。
 
@@ -280,8 +317,20 @@ def _return_series(rows: Sequence[NavRow], anchor: NavRow | None = None
     base = anchor.nav_date if anchor is not None else None
     recon = 0
     dropped = 0
+    events = events or {}
     for r in rows:
         g = r.growth_pct
+        if events and prev is not None and prev.unit_nav and r.unit_nav:
+            div, split, hit = _event_window(events, prev.nav_date, r.nav_date)
+            if hit:
+                # F-94：已登记事件优先于一切启发式。经济收益 =
+                # (拆分后净值 × 份额倍数 + 每份现金分红) / 前收单位净值 − 1。
+                out.append((r.unit_nav * split + div) / prev.unit_nav - 1.0)
+                dates.append(r.nav_date)
+                if base is None:
+                    base = prev.nav_date
+                prev = r
+                continue
         pseudo_zero = False
         if prev is not None and r.unit_nav and prev.unit_nav:
             _sp = split_ratio(r, prev)
@@ -324,19 +373,22 @@ def _return_series(rows: Sequence[NavRow], anchor: NavRow | None = None
     return out, dates, base, recon, dropped
 
 
-def effective_returns(rows: Sequence[NavRow], anchor: NavRow | None = None) -> tuple[list[float], int]:
+def effective_returns(rows: Sequence[NavRow], anchor: NavRow | None = None,
+                      events: dict[str, tuple[float, float]] | None = None
+                      ) -> tuple[list[float], int]:
     """逐观测的有效收益序列（小数），返回 (returns, 还原行数)。语义见 _return_series。"""
-    out, _dates, _base, recon, _dropped = _return_series(rows, anchor)
+    out, _dates, _base, recon, _dropped = _return_series(rows, anchor, events)
     return out, recon
 
 
-def effective_series(rows: Sequence[NavRow], anchor: NavRow | None = None
+def effective_series(rows: Sequence[NavRow], anchor: NavRow | None = None,
+                     events: dict[str, tuple[float, float]] | None = None
                      ) -> tuple[list[str], list[float], int]:
     """与 effective_returns 同口径，但额外返回每笔收益的观测日 -> (dates, returns, recon)。
 
     需要"按日期"而不是"按下标"对齐观测的调用方（尾部指标的自然月/滚动窗口）用这个。
     """
-    out, dates, _base, recon, _dropped = _return_series(rows, anchor)
+    out, dates, _base, recon, _dropped = _return_series(rows, anchor, events)
     return dates, out, recon
 
 
@@ -355,7 +407,9 @@ def basis_quality(basis: str) -> str:
     return BASIS_QUALITY.get(basis, "none")
 
 
-def resolve_returns(window: Window, anchor: NavRow | None = None) -> tuple[list[float], str, int]:
+def resolve_returns(window: Window, anchor: NavRow | None = None,
+                    events: dict[str, tuple[float, float]] | None = None
+                    ) -> tuple[list[float], str, int]:
     """按 daily_growth_pct > accum_nav > unit_nav 的优先级还原日收益序列。
 
     返回 (returns, basis, proxy_rows)。basis 记录实际使用的口径。
@@ -370,9 +424,17 @@ def resolve_returns(window: Window, anchor: NavRow | None = None) -> tuple[list[
     window.split_events, window.split_unproven = split_stats(
         window.rows, anchor or window.anchor_row)
     growth_ok = sum(1 for r in window.rows if r.growth_pct is not None)
+    if events:
+        window.events_applied = len({d for d in events
+                                     if window.rows and d <= window.rows[-1].nav_date
+                                     and d > (anchor.nav_date if anchor else window.rows[0].nav_date)})
+        window.events_orphan = max(0, len(events) - window.events_applied)
     if growth_ok >= max(1, int(len(window.rows) * 0.9)):
         returns, dates, base, recon, dropped = _return_series(
-            window.rows, anchor or window.anchor_row)
+            window.rows, anchor or window.anchor_row, events)
+        if events:
+            window.event_returns = _count_event_returns(window.rows,
+                                                        anchor or window.anchor_row, events)
         window.reconstructed_rows = recon
         window.base_date = base
         window.dropped_obs = dropped
@@ -383,16 +445,23 @@ def resolve_returns(window: Window, anchor: NavRow | None = None) -> tuple[list[
     # accum_nav 代理：用累计净值差分（含分红，但不含分红再投资复利，属代理口径）
     acc_ok = sum(1 for r in window.rows if r.acc_nav)
     if acc_ok >= max(2, int(len(window.rows) * 0.9)):
-        returns = _diff_returns(window, "acc_nav")
+        returns = _diff_returns(window, "acc_nav", events)
         if returns:
+            window.event_returns = max(window.event_returns,
+                                       _count_event_returns(window.rows,
+                                                            anchor or window.anchor_row, events or {}))
             return returns, "accum_proxy", len(returns)
-    returns = _diff_returns(window, "unit_nav")
+    returns = _diff_returns(window, "unit_nav", events)
     if returns:
+        window.event_returns = max(window.event_returns,
+                                   _count_event_returns(window.rows,
+                                                        anchor or window.anchor_row, events or {}))
         return returns, "price_return_proxy", len(returns)
     return [], "none", 0
 
 
-def _diff_returns(window: Window, field_name: str) -> list[float]:
+def _diff_returns(window: Window, field_name: str,
+                  events: dict[str, tuple[float, float]] | None = None) -> list[float]:
     """净值差收益。F-46：缺失行不补 0，跨缺口按水平差还原整段收益。
 
     旧实现把"缺行"与"上一值为 0"都记成 0.00% 收益，导致稀疏披露基金的
@@ -414,6 +483,16 @@ def _diff_returns(window: Window, field_name: str) -> list[float]:
             prev_row = r
             base = r.nav_date
             continue
+        if events and field_name == "unit_nav" and r.unit_nav and prev_row and prev_row.unit_nav:
+            # F-94：净值差路径同样先看真实事件，否则"没有 growth_pct"的基金
+            # （大量纯债/定开基金）永远拿不到事件证据。
+            div, split, hit = _event_window(events, prev_row.nav_date, r.nav_date)
+            if hit:
+                out.append((r.unit_nav * split + div) / prev_row.unit_nav - 1.0)
+                dates.append(r.nav_date)
+                prev = cur
+                prev_row = r
+                continue
         sp = split_ratio(r, prev_row)
         if sp is not None and abs(sp - 1.0) > 0.05:
             out.append(0.0)      # 拆分/折算：差价为 0 收益，不能记成 -50%

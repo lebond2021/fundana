@@ -108,6 +108,15 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
     if not series:
         return {"fcode": fcode, "ok": False, "reason": "no_nav", "periods": 0, "dry": {}}
     sig = nav_signature(series)
+    # F-94（Stage 6.17）：真实公司行为事件进收益链。事件表为空/缺表时返回 {}，
+    # 调用方自然退回启发式路径，不因缺证据把整轮指标算崩。
+    events: dict[str, tuple[float, float]] = {}
+    if not dry_run or True:
+        try:
+            from . import totalreturn as _tr
+            events = _tr.load_events(conn, fcode, series[0].nav_date, as_of)
+        except Exception:                                        # noqa: BLE001
+            events = {}
     rf = float(cfg.get("risk", "risk_free_rate", default=0.0164))
     mar = float(cfg.get("risk", "mar", default=0.0))
     trading_days = int(cfg.get("risk", "trading_days_per_year", default=252))
@@ -121,6 +130,8 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
                                   ("return_basis", "basis_quality", "return_span_days", "dropped_obs"))
     has_basis_daily_cols = daily_ok and _has_columns(
         conn, "fund_metric_daily", ("return_basis", "basis_quality"))
+    has_event_daily = daily_ok and _has_columns(
+        conn, "fund_metric_daily", ("event_rows", "events_applied"))
     # 迁移 0059 的风险证据列：同上，老库/测试桩没有就降级写入。
     has_risk_cols = _has_columns(conn, "fund_metric",
                                  ("mdd_observed_only", "max_gap_days", "obs_freq_days",
@@ -148,7 +159,7 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
                 continue
         win = window_mod.build_window(series, period_days, as_of, grace,
                                       gap_cap or None)
-        returns, basis, proxy_rows = window_mod.resolve_returns(win, win.anchor_row)
+        returns, basis, proxy_rows = window_mod.resolve_returns(win, win.anchor_row, events)
         # 无效窗口（空窗/点数不足/缺口/覆盖不足）不允许出数：短历史不得冒称长周期指标。
         fatal = [r for r in win.reasons
                  if r.startswith(("empty_window", "insufficient_points", "coverage_gap", "gap_exceeded"))]
@@ -197,6 +208,11 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
             reasons.append(f"split_events:{win.split_events}")
         if win.split_unproven:
             reasons.append(f"split_unproven:{win.split_unproven}")
+        # F-94：事件真正改写了多少行、有多少条事件在窗口内没有落点。
+        if win.event_returns:
+            reasons.append(f"event_returns:{win.event_returns}")
+        if win.events_orphan:
+            reasons.append(f"events_orphan:{win.events_orphan}")
         undefined.extend(reasons)
         if dry_run:
             dry[period_days] = {**metrics, "undefined_reasons": reasons, "basis": basis,
@@ -207,7 +223,9 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
         # 时退回旧列清单，不因为缺列把整轮指标算崩。
         basis_meta = {"return_basis": basis, "basis_quality": window_mod.basis_quality(basis),
                       "return_span_days": win.return_span_days or None,
-                      "dropped_obs": int(win.dropped_obs or 0)}
+                      "dropped_obs": int(win.dropped_obs or 0),
+                      "event_rows": int(win.event_returns or 0),
+                      "events_applied": int(win.events_applied or 0)}
         cols = ["fcode", "period_days", "formula_contract", "nav_sig", "start_date", "end_date",
                 "n_obs", "years", "total_return_pct", "annual_dec", "vol_dec",
                 "positive_ratio_pct", "flat_ratio_pct", "non_negative_ratio_pct", "mdd_dec",
@@ -283,6 +301,9 @@ def _write_daily(conn, fcode: str, as_of: str, period_days: int, contract_id: st
     if basis_meta:
         cols += ["return_basis", "basis_quality"]
         vals += [basis_meta.get("return_basis"), basis_meta.get("basis_quality")]
+        if _has_columns(conn, "fund_metric_daily", ("event_rows", "events_applied")):
+            cols += ["event_rows", "events_applied"]
+            vals += [basis_meta.get("event_rows"), basis_meta.get("events_applied")]
     # F-65：窗口起止日必须随日快照落库，否则下游只能拿 as_of 猜（那会伪造末日）。
     if _has_columns(conn, "fund_metric_daily", ("start_date", "end_date")):
         cols += ["start_date", "end_date"]
