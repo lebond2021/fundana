@@ -303,14 +303,16 @@ class SnapshotTest(unittest.TestCase):
         self.assertEqual(block["status"], "fail")
         self.assertIn("blocked", block["detail"])
 
-    def test_abandoned_last_run_is_warn(self):
+    def test_abandoned_last_run_is_fail(self):
+        # F-111：abandoned 是"没跑完就被回收"，不是告警。旧实现报 warn，等于
+        # 把一次真实中断降到"可忽略"；classify 里它仍映射 FAILED，这里保持 fail。
         _add_run(self.conn, "r1", status="abandoned", started=-300.0, heartbeat=-300.0,
                  finished=-300.0)
         self.conn.execute("UPDATE run SET abandon_reason='heartbeat_silent_300.0min'")
         self.conn.commit()
         block = ops_health.snapshot(self.conn, self.cfg, now=_now())["checks"]["run"]
-        self.assertEqual(block["status"], "warn")
-        self.assertIn("看门狗回收", block["detail"])
+        self.assertEqual(block["status"], "fail")
+        self.assertIn("看门狗", block["detail"])
 
     def test_nav_lag_warns_after_threshold(self):
         self.conn.execute("INSERT INTO fund VALUES('000001','bond','active')")

@@ -33,6 +33,9 @@ DEFAULT_NAV_LAG_WARN_DAYS = 2
 DEFAULT_NAV_STALE_FAIL_DAYS = 5
 DEFAULT_PUBLISH_STALE_FAIL_DAYS = 5
 DEFAULT_HEARTBEAT_MAX_AGE_S = 900
+# F-111：单轮墙钟上限。成功轮实测 291s，静默僵尸 run 291023s（≈4850 min）。
+# 心跳只要还在刷，旧实现就永远 ok（没有上限）；这里给一个不依赖心跳的独立判据。
+DEFAULT_MAX_RUN_MINUTES = 180
 
 
 # ── 1. 僵尸 run 回收 ─────────────────────────────────────────
@@ -670,10 +673,26 @@ def _last_weekday(today: date) -> date:
     return day
 
 
-def _run_block(conn, now: datetime, minutes: int) -> dict[str, Any]:
+def _run_block(conn, now: datetime, minutes: int, cfg=None) -> dict[str, Any]:
+    from . import health as health_mod
+
+    max_minutes = DEFAULT_MAX_RUN_MINUTES
+    if cfg is not None:
+        try:
+            max_minutes = int(cfg.get("ops", "max_run_minutes",
+                                      default=DEFAULT_MAX_RUN_MINUTES) or 0)
+        except Exception:                         # noqa: BLE001 - 配置坏了不许拖垮健康页
+            max_minutes = DEFAULT_MAX_RUN_MINUTES
+    # F-111：这是"日更健康"快照，最近一轮必须取 daily，才能与 technical 块
+    # 的判据对齐；旧实现取全表最近一行，一次 fuse/screen 轮次就能把 daily 的
+    # 结论盖掉，于是 checks.run 与 technical.last_run_outcome 各说各话。
     last = conn.execute(
         "SELECT run_id, mode, status, started_at, finished_at, notes, abandon_reason"
-        " FROM run ORDER BY started_at DESC LIMIT 1").fetchone()
+        " FROM run WHERE mode='daily' ORDER BY started_at DESC LIMIT 1").fetchone()
+    if last is None:
+        last = conn.execute(
+            "SELECT run_id, mode, status, started_at, finished_at, notes, abandon_reason"
+            " FROM run ORDER BY started_at DESC LIMIT 1").fetchone()
     running = [dict(r) for r in conn.execute(
         "SELECT run_id, mode, started_at, heartbeat_at FROM run"
         " WHERE status='running' ORDER BY started_at")]
@@ -681,6 +700,11 @@ def _run_block(conn, now: datetime, minutes: int) -> dict[str, Any]:
         beat = db.parse_ts(item.get("heartbeat_at") or item.get("started_at"))
         item["silent_minutes"] = (round((now - beat).total_seconds() / 60.0, 1)
                                   if beat else None)
+        started = db.parse_ts(item.get("started_at"))
+        item["elapsed_minutes"] = (round((now - started).total_seconds() / 60.0, 1)
+                                   if started else None)
+        if max_minutes and (item["elapsed_minutes"] or 0) > max_minutes:
+            item["overrun"] = True
     abandoned_7d = conn.execute(
         "SELECT COUNT(*) FROM run WHERE status='abandoned' AND finished_at >= ?",
         ((now - timedelta(days=7)).isoformat(timespec="seconds"),)).fetchone()[0]
@@ -699,16 +723,43 @@ def _run_block(conn, now: datetime, minutes: int) -> dict[str, Any]:
     if finished:
         age_h = round((now - finished).total_seconds() / 3600.0, 2)
     data["age_hours"] = age_h
-    if last["status"] == "abandoned":
-        data["status"] = "warn"
-        data["detail"] = "最近一次日更被看门狗回收（%s），需要人工确认断点" % (
-            last["abandon_reason"] or "无原因码")
-    elif last["status"] in ("failed", "aborted"):
+    # F-111：受控跳过 / 门禁拦截 / 进行中 / 并发占用必须与技术失败分开。
+    # 旧实现直接读原始 status，把 failed+no_effective_nav_date（采集已完成、被发布
+    # 资格门禁拦下）判成 fail；同一个 run 在 technical 块里走 classify 却是
+    # controlled_skip —— 一份快照给出两个相反结论，503 只看前者。
+    outcome = health_mod.from_run_row(last)
+    verdict = outcome.get("outcome")
+    data["outcome"] = outcome
+    data["raw_status"] = last["status"]
+    data["max_run_minutes"] = max_minutes
+    longest = max([r.get("elapsed_minutes") or 0 for r in running] or [0])
+    overrun = [r for r in running if r.get("overrun")]
+    if verdict == health_mod.FAILED:
         data["status"] = "fail"
-        data["detail"] = "最近一次日更状态 %s" % last["status"]
+        data["detail"] = "最近一次日更为技术异常（原始状态 %s，%s）" % (
+            last["status"], outcome.get("reason") or "无原因码")
+        if last["status"] == "abandoned":
+            data["detail"] = "最近一次日更被看门狗回收（%s），按技术异常处理" % (
+                last["abandon_reason"] or "无原因码")
     elif data["stale"]:
         data["status"] = "warn"
         data["detail"] = "%d 个 run 心跳超时未回收" % len(data["stale"])
+    elif overrun:
+        # 心跳还在刷但墙钟已经很久：僵尸与"单阶段跑了几小时"都属异常，不能报 ok。
+        data["status"] = ("fail" if max_minutes and longest > 2 * max_minutes else "warn")
+        data["detail"] = "有 %d 个 run 已运行 %.0f 分钟（上限 %d 分钟）" % (
+            len(overrun), longest, max_minutes)
+    elif verdict == health_mod.CONTROLLED_SKIP:
+        data["status"] = "ok"
+        data["detail"] = "最近一次日更为%s（%s）" % (
+            outcome.get("label"), outcome.get("reason") or "无原因码")
+    elif verdict == health_mod.BUSY:
+        data["status"] = "warn"
+        data["detail"] = "最近一次日更为并发占用（%s）" % (outcome.get("reason") or "lock_held")
+    elif verdict == health_mod.PENDING:
+        data["status"] = "ok"
+        data["detail"] = "最近一次日更仍在进行（已 %.0f 分钟，上限 %d 分钟）" % (
+            longest, max_minutes)
     else:
         data["status"] = "ok"
         data["detail"] = "最近一次日更 %s" % (last["status"])
@@ -929,9 +980,21 @@ def _publish_block(conn, effective_nav_date: str | None = None,
         "SELECT publication_id, run_id, generation, created_at, status, nav_as_of"
         " FROM publication ORDER BY created_at DESC LIMIT 1").fetchone()
     gate = conn.execute(
-        "SELECT publication_id, run_id, status, created_at FROM publication_gate"
-        " ORDER BY created_at DESC LIMIT 1").fetchone()
+        "SELECT publication_id, run_id, status, created_at, blocks_json, warnings_json"
+        " FROM publication_gate ORDER BY created_at DESC LIMIT 1").fetchone()
     gate_status = gate["status"] if gate else None
+
+    def _codes(raw) -> list[str]:
+        try:
+            val = json.loads(raw or "[]")
+        except (TypeError, ValueError):
+            return []
+        if isinstance(val, dict):
+            val = val.get("codes") or []
+        return [str(v.get("code") if isinstance(v, dict) else v) for v in (val or [])]
+
+    gate_blocks = _codes(gate["blocks_json"]) if gate else []
+    gate_warnings = _codes(gate["warnings_json"]) if gate else []
     if not pub:
         return {"status": "fail", "detail": "从未发布过报告", "publication": None,
                 "gate": dict(gate) if gate else None, "gate_status": gate_status}
@@ -964,9 +1027,20 @@ def _publish_block(conn, effective_nav_date: str | None = None,
         status = "fail"
         detail = "已连续 %d 天没有新的成功发布（最近 %s，阈值 %d 天）" % (
             stale_days, pub["created_at"], int(max_silent))
+    # F-111：blocking_count=0 的 warning 与"真的被拦下"必须在健康页分得清。
+    gate_info = None
+    if gate:
+        gate_info = {k: gate[k] for k in ("publication_id", "run_id", "status", "created_at")}
+        gate_info["blocking_count"] = len(gate_blocks)
+        gate_info["warning_count"] = len(gate_warnings)
+        gate_info["blocking_codes"] = gate_blocks[:10]
+        gate_info["warning_codes"] = sorted(set(gate_warnings))[:10]
     return {"status": status, "detail": detail,
-            "publication": dict(pub), "gate": dict(gate) if gate else None,
-            "gate_status": gate_status}
+            "publication": dict(pub), "gate": gate_info,
+            "gate_status": gate_status,
+            "blocking_count": len(gate_blocks),
+            "warning_count": len(gate_warnings),
+            "warning_codes": sorted(set(gate_warnings))}
 
 
 def heartbeat_path(cfg):
@@ -1054,24 +1128,38 @@ def _stall_block(conn, now: datetime, *, warn_windows: int = 3) -> dict[str, Any
              or re.search(r"reason=([a-z_]+)", text))
         return m.group(1) if m else None
 
+    from . import health as health_mod
+
     consecutive = 0
     reasons: list[str] = []
+    pending: list[dict[str, Any]] = []
     last_success = None
     for row in rows:
-        if row["status"] == "success":
+        outcome = health_mod.from_run_row(row)
+        verdict = outcome.get("outcome")
+        if verdict == health_mod.SUCCESS:
             last_success = row["finished_at"] or row["started_at"]
             break
+        if verdict in (health_mod.BUSY, health_mod.PENDING):
+            # F-111：并发占用与"本轮还在跑"不是停滞，单列出来，也不切断连续计数
+            # （旧实现把它们算成"没有成功"，于是 07:30 刚开跑几分钟就报警）。
+            pending.append({"run_id": row["run_id"], "outcome": verdict,
+                            "reason": _reason(row["notes"]) or str(row["status"])})
+            continue
         consecutive += 1
         reasons.append(_reason(row["notes"]) or str(row["status"]))
 
     detail = "最近 %d 个日更窗口没有成功" % consecutive if consecutive else "最近一轮日更成功"
     if consecutive:
         detail += "（原因：%s）" % "、".join(reasons[:5])
+    if pending:
+        detail += "；另有 %d 轮进行中/并发占用（不计入停滞）" % len(pending)
     if last_success:
         detail += "；上次成功 %s" % last_success
     status = "warn" if consecutive >= int(warn_windows) else "ok"
     return {"status": status, "consecutive_windows": consecutive,
-            "reasons": reasons[:5], "last_success_at": last_success,
+            "reasons": reasons[:5], "pending_windows": pending[:10],
+            "pending_count": len(pending), "last_success_at": last_success,
             "warn_windows": int(warn_windows), "detail": detail}
 
 
@@ -1227,7 +1315,7 @@ def snapshot(conn, cfg, *, now: datetime | None = None,
     nav = _nav_block(conn, cfg, now)
     nav_eff = nav.get("effective_date")
     blocks = {
-        "run": _run_block(conn, now, minutes),
+        "run": _run_block(conn, now, minutes, cfg),
         "nav": nav,
         "publish": _publish_block(conn, nav_eff, cfg, now),
         "scheduler": _scheduler_block(cfg, now, conn),
@@ -1274,9 +1362,26 @@ def snapshot(conn, cfg, *, now: datetime | None = None,
     # 当成发布成功。
     business_state = {"ok": "ok", "blocked": "warn", "stale": "warn",
                       "anomaly": "fail"}.get(business.get("state"), "unknown")
+    # F-111：technical 块不进 worst 时，technical_status=fail 也照样 200——
+    # 端点只看 blocks。这里合成 status_effective（blocks ∪ technical 取最差），
+    # 供 HTTP 503 判据；status / technical_status 原值保留给读表的人。
+    tech_status = technical.get("status") or "unknown"
+    status_effective = (worst.get("status", "unknown")
+                        if order.get(worst.get("status"), 0) >= order.get(tech_status, 0)
+                        else tech_status)
+    # 同一行 run 在 checks.run 与 technical 上必须给同一个分类，不一致要自己说出来。
+    run_outcome = (blocks.get("run") or {}).get("outcome") or {}
+    tech_outcome = (technical.get("last_run_outcome") or {})
+    if (run_outcome.get("outcome") or "none") != (tech_outcome.get("outcome") or "none"):
+        technical.setdefault("problems", []).append(
+            "checks.run 与 technical.last_run_outcome 分类不一致（%s vs %s）"
+            % (run_outcome.get("outcome") or "none", tech_outcome.get("outcome") or "none"))
+        if status_effective != "fail":
+            status_effective = "warn"
     return {
         "generated_at": now.isoformat(timespec="seconds"),
         "status": worst.get("status", "unknown"),
+        "status_effective": status_effective,
         "technical_status": technical.get("status"),
         "business_status": business_state,
         "business_state": business.get("state"),

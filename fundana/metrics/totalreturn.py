@@ -76,28 +76,90 @@ def _f(value: Any) -> float | None:
     return v
 
 
-def load_events(conn: sqlite3.Connection, fcode: str, start: str, end: str
+# unit/acc 中位比在此区间外才当"累计净值是缩放副本"。区间不能收得太窄：分红长年累积的
+# 债券基金 acc 可以是 unit 的 1.7 倍（519161 median 0.59），累计净值是独立序列，把它当缩放
+# 副本会把这些真实分红全部丢掉，365d 收益从 −12.18% 变成 −10.83%（错得比不修还隐蔽）。
+NAV_SCALE_LO = 0.45
+NAV_SCALE_HI = 2.2
+
+
+def nav_scale(conn: sqlite3.Connection, fcode: str, n: int = 60) -> float | None:
+    """unit_nav / acc_nav 的中位比值：≈1 表示累计净值是独立序列，≈0.01/0.1 表示是缩放副本。"""
+    try:
+        rows = conn.execute(
+            "SELECT unit_nav, acc_nav FROM fund_nav_daily WHERE fcode=?"
+            " AND unit_nav>0 AND acc_nav>0 ORDER BY nav_date DESC LIMIT ?",
+            (fcode, n)).fetchall()
+    except sqlite3.Error:
+        return None
+    vals = sorted(float(r["unit_nav"]) / float(r["acc_nav"]) for r in rows
+                  if r["acc_nav"])
+    return round(vals[len(vals) // 2], 4) if vals else None
+
+
+def load_events(conn: sqlite3.Connection, fcode: str, start: str, end: str,
+                meta: dict[str, int] | None = None
                 ) -> dict[str, tuple[float, float]]:
-    """取区间内真实公司行为：{除息日: (每份现金分红, 份额倍数)}。
+    """取区间内可用于收益还原的公司行为：{除息日: (每份现金分红, 份额倍数)}。
 
     同一天多条事件合并（多次分红相加、拆分取乘积）；没有事件表时返回空字典，
     调用方自然退回启发式路径，不因缺表而崩。
+
+    **两道交付闸（F-94 Stage 6.17 影子对照的结论，不是防御性编程）**
+
+    1. 缩放报价基金（median unit/acc 明显偏离 1）：累计净值是单位净值的缩放副本，
+       `Δacc − Δnav` 等于 `(scale−1)·Δnav`，每次下跌都会推出一笔"分红"。全库
+       14,469 条派生分红中 14,236 条（98.4%）落在 53 只这类基金上，逐条加回会让
+       511380 的 365d 收益从 −10.18% 虚增到 +102.61%。这类基金的现金分红一律不采信
+       （拆分/折算仍可用，份额倍数正是从单位净值跳变算出来的）。
+    2. 同日 split + dividend：派现会把单位净值砸下去，解析器再用"净值跳变、累计不动"
+       反推出一个假拆分（005817 2024-01-16 的因子 1.0987 恰好等于 0.1/1.112），两者
+       叠加会把真实收益放大一个数量级（真实 +0.0090% → +8.99%）。因此同日有现金分红时，
+       **派生**拆分一律不采信（厂商公告的拆分仍然保留），并在 `meta` 里留痕。
+
+    `meta` 若给出，会累加被闸掉的事件条数，供调用方写进 undefined_reasons。
     """
     has = conn.execute("SELECT 1 FROM sqlite_master WHERE type='table'"
                        " AND name='fund_corporate_action'").fetchone()
     if not has:
         return {}
-    out: dict[str, tuple[float, float]] = {}
+    scale = nav_scale(conn, fcode)
+    scaled = scale is not None and not (NAV_SCALE_LO <= scale <= NAV_SCALE_HI)
+    raw: dict[str, list[tuple[str, float, float, str]]] = {}
     for r in conn.execute(
-            "SELECT event_type, ex_date, cash_per_unit, split_factor"
-            " FROM fund_corporate_action WHERE fcode=? AND ex_date>=? AND ex_date<=?",
+            "SELECT event_type, ex_date, cash_per_unit, split_factor,"
+            " verification_status FROM fund_corporate_action"
+            " WHERE fcode=? AND ex_date>=? AND ex_date<=?",
             (fcode, start, end)):
-        day = str(r["ex_date"])
-        div, split = out.get(day, (0.0, 1.0))
-        if r["event_type"] == "dividend" and r["cash_per_unit"]:
-            div += float(r["cash_per_unit"])
-        elif r["event_type"] in ("split", "convert") and r["split_factor"]:
-            split *= float(r["split_factor"])
+        raw.setdefault(str(r["ex_date"]), []).append(
+            (str(r["event_type"]), float(r["cash_per_unit"] or 0.0),
+             float(r["split_factor"] or 1.0), str(r["verification_status"] or "")))
+    out: dict[str, tuple[float, float]] = {}
+    for day, items in raw.items():
+        div = sum(d for t, d, _s, _st in items if t == "dividend" and d)
+        split = 1.0
+        derived_split = False
+        for t, _d, s, st in items:
+            if t in ("split", "convert") and s:
+                split *= s
+                if st == "DERIVED_SERIES":
+                    derived_split = True
+        if div > 0 and scaled:
+            if meta is not None:
+                meta["ignored_scaled_dividends"] = \
+                    meta.get("ignored_scaled_dividends", 0) + 1
+            div = 0.0
+        elif div > 0 and derived_split:
+            # 同日"分红 + 派生拆分"几乎总是同一处价格下跌被读成两件事：派现会把单位净值
+            # 砸下去，解析器再用"净值跳变、累计不动"反推出一个假拆分（005817 的
+            # 2024-01-16 因子 1.0987 正好等于 0.1/1.112）。以现金分红为准，丢掉派生拆分。
+            split = 1.0
+            for t, _d, s, st in items:
+                if t in ("split", "convert") and s and st != "DERIVED_SERIES":
+                    split *= s
+            if meta is not None:
+                meta["ignored_derived_splits"] = \
+                    meta.get("ignored_derived_splits", 0) + 1
         out[day] = (div, split)
     return {k: v for k, v in out.items() if v[0] > 0 or abs(v[1] - 1.0) > EVENT_TOL}
 

@@ -1467,6 +1467,12 @@ def evaluate(conn, cfg, run_id: str, built: dict[str, Any]) -> dict[str, Any]:
               "status": status, "checks": checks, "downgraded": downgraded,
               "blocks": [c["code"] for c in blocks],
               "warnings": [c["code"] for c in warnings],
+              # F-111：警告是"发布时已接受并记录的已知缺口"，不是事故；但也不能
+              # 只留一个 status=warning 就完事——数量与码表必须能被健康页读取，
+              # 生产上 92 条 gate 全是 warning 且码表恒为 4 个，等于没有区分度。
+              "warning_count": len(warnings), "blocking_count": len(blocks),
+              "warning_codes": sorted({c["code"] for c in warnings}),
+              "blocking_codes": sorted({c["code"] for c in blocks}),
               "generated_at": db.now_iso()}
     conn.execute(
         "INSERT OR REPLACE INTO publication_gate(publication_id, run_id, status, blocks_json,"

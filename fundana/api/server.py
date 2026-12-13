@@ -147,6 +147,18 @@ def authorized(cfg, headers) -> bool:
     return hmac.compare_digest(provided, expected)
 
 
+def _daily_unhealthy_message(data: dict) -> str:
+    """503 的原因要指向真正变红的那个面，不能固定回落到 run 块（F-111）。"""
+    checks = data.get("checks") or {}
+    run = checks.get("run") or {}
+    if run.get("status") == "fail" and run.get("detail"):
+        return str(run["detail"])
+    tech = data.get("technical") or {}
+    if tech.get("status") == "fail" and tech.get("detail"):
+        return str(tech["detail"])
+    return str(run.get("detail") or tech.get("detail") or "daily_unhealthy")
+
+
 class Handler(BaseHTTPRequestHandler):
     cfg = None
     server_version = "fundana/0.2"
@@ -295,6 +307,8 @@ class Handler(BaseHTTPRequestHandler):
             self._rankings(qs)
         elif path == "/api/v1/strategy/evidence":
             self._strategy_evidence()
+        elif path == "/api/v1/forward/cohorts":
+            self._forward_cohorts(qs)
         elif path == "/api/v1/screen/thresholds":
             self._threshold_evidence(qs)
         elif path == "/api/v1/meta/boards":
@@ -398,11 +412,14 @@ class Handler(BaseHTTPRequestHandler):
         conn = db.connect(self.cfg)
         reap_first = (qs.get("reap") or ["0"])[0] in ("1", "true", "yes")
         data = ops_health.snapshot(conn, self.cfg, reap_first=reap_first)
-        healthy = data.get("status") != "fail"
+        # F-111：判据必须含 technical（blocks 之外的进程/心跳/僵尸面），
+        # 否则 technical_status=fail 时端点仍返回 200。
+        effective = data.get("status_effective") or data.get("status")
+        healthy = effective != "fail"
         self._json(200 if healthy else 503, healthy, data,
                    error=None if healthy else
                    {"code": "daily_unhealthy",
-                    "message": data.get("checks", {}).get("run", {}).get("detail", "")})
+                    "message": _daily_unhealthy_message(data)})
 
     def _publication(self) -> None:
         try:
@@ -683,6 +700,26 @@ class Handler(BaseHTTPRequestHandler):
             return
         data = screen_engine.threshold_evidence(conn, batch_id)
         self._json(200, True, data)
+
+    def _forward_cohorts(self, qs) -> None:
+        """前瞻队列一览（F-111 附带）：forward.cohort_list 一直存在，但没接线，
+        /api/v1/forward/cohorts 长期 404，前端与验收只能读 summary。"""
+        from .. import forward as forward_mod
+        try:
+            limit = int((qs.get("limit") or ["20"])[0])
+        except (TypeError, ValueError):
+            limit = 20
+        limit = max(1, min(limit, 200))
+        conn = db.connect(self.cfg)
+        try:
+            rows = forward_mod.cohort_list(conn, limit=limit)
+        except Exception as exc:                          # noqa: BLE001 - 老库无表时降级
+            self._json(200, True, {"cohorts": [], "limit": limit},
+                       meta={"note": "前瞻队列不可用：%s" % exc})
+            return
+        self._json(200, True, {"cohorts": rows, "limit": limit},
+                   meta={"total": len(rows),
+                         "note": "只读；成员数与观测状态按 cohort 现算，不改任何记录"})
 
     def _strategy_evidence(self) -> None:
         """策略证据（F-50）：把工程有效与研究有效分开，research_only 显式可见。"""

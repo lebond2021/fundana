@@ -131,6 +131,9 @@ INTERNAL_COLUMNS = {
         "obs_freq_days": "平均观测间隔（自然日，日频≈1.4 / 周频≈7）",
         "risk_estimable": "1=观测足以估计风险指标；0=不足（不得当 0 风险）",
         "risk_estimable_reason": "不可估计/跨缺口的具体原因",
+        # F-94（Stage 6.17）：真实公司行为（分红/拆分）接入收益链的证据列。
+        "event_rows": "窗口内命中的公司行为事件数（分红/拆分金额与日期来自公告）",
+        "events_applied": "其中被实际用于收益还原的事件数（未命中的计 events_orphan）",
     },
     "fund_tail_metric": {
         "fcode": "主键", "window_days": "窗口", "formula_contract": "口径版本",

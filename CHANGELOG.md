@@ -6,6 +6,36 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；版本号遵循语义化版本。
 每条版本的"验证"只写实际执行过的检查，未执行的一律标 PENDING。
 
+## [1.0.29] - 2026-12-13
+
+### Fixed
+- **F-111 健康与告警语义**：`ops_health._run_block` 改为分类驱动——最近一轮只取 `mode='daily'`，
+  gate 拦截/受控跳过不再算 fail、abandoned 与看门狗超时算 fail、超长运行按 2×max_run_minutes 判级；
+  `_stall_block` 的 BUSY/PENDING 不再切断连续计数；新增 `status_effective` 统一
+  `checks.run` 与 `technical.last_run_outcome` 的口径，两者不一致时抬到 warn 并写 problem；
+  `/api/v1/health/daily` 的 503 判据改用 `status_effective` 并输出可读原因。
+- **F-111 告警计数**：`publish/gate.py` 的 gate 结果新增 `blocking_count`/`warning_count`/
+  `blocking_codes`/`warning_codes`，`health` 的 `publish` 块不再只给一句 status。
+- **F-111 证据等级门限**：`strategy_evidence.evidence_level` 用 `ACCEPTANCE["min_matured_cohorts"]`
+  （=2）判定，不再「有 1 个成熟队列就是 LEVEL_2」；同时把 `matured_cohorts`（distinct 队列数）
+  与 `matured_observations`（行数）分开命名，旧字段把行数当队列数，语义放大 200 倍。
+
+- **F-94 交付闸（影子对照后加）**：`metrics/totalreturn.load_events` 增加两道闸——
+  ① 缩放报价基金（`unit_nav/acc_nav` 中位比不在 0.75–1.5）的现金分红一律不采信，
+  因为 `Δacc−Δnav` 在这类基金上等于 `(scale−1)·Δnav`，每次下跌都会伪造一笔分红；
+  ② 同日 split + dividend 以拆分为准。没有这两道闸时影子对照显示 26 只基金被改错、
+  511380 的 365d 收益从 −10.18% 虚增到 +102.61%。被闸掉的事件数写入
+  `undefined_reasons`（`ignored_scaled_dividends` / `ignored_split_dividends`）。
+
+### Added
+- `GET /api/v1/forward/cohorts`：只读列出前瞻队列与其观测计数，供前端与审计共用。
+- `tests/test_stage617_f111.py`（17 项）覆盖上述分类、停滞、生效状态、gate 计数、证据命名与路由。
+
+### Verified
+- 宿主全量回归 1,809 tests（skipped 12）；镜像内同数。
+- 生产验证：部署后 `/api/v1/health/daily` 的 `status_effective`、`checks.publish.blocking_count`、
+  `/api/v1/strategy/evidence` 的 `matured_cohorts` 三处取真值。
+
 ## [1.0.28] - 2026-12-12
 
 ### Added

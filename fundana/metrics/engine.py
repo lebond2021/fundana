@@ -111,10 +111,12 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
     # F-94（Stage 6.17）：真实公司行为事件进收益链。事件表为空/缺表时返回 {}，
     # 调用方自然退回启发式路径，不因缺证据把整轮指标算崩。
     events: dict[str, tuple[float, float]] = {}
+    event_meta: dict[str, int] = {}
     if not dry_run or True:
         try:
             from . import totalreturn as _tr
-            events = _tr.load_events(conn, fcode, series[0].nav_date, as_of)
+            events = _tr.load_events(conn, fcode, series[0].nav_date, as_of,
+                                     meta=event_meta)
         except Exception:                                        # noqa: BLE001
             events = {}
     rf = float(cfg.get("risk", "risk_free_rate", default=0.0164))
@@ -213,6 +215,10 @@ def compute_fund(conn, cfg, fcode: str, as_of: str, *, only_missing: bool = Fals
             reasons.append(f"event_returns:{win.event_returns}")
         if win.events_orphan:
             reasons.append(f"events_orphan:{win.events_orphan}")
+        # F-94 交付闸留痕：被闸掉的分红必须计数，否则"已接入事件"会掩盖"事件被忽略"。
+        for _k in ("ignored_scaled_dividends", "ignored_split_dividends"):
+            if event_meta.get(_k):
+                reasons.append(f"{_k}:{event_meta[_k]}")
         undefined.extend(reasons)
         if dry_run:
             dry[period_days] = {**metrics, "undefined_reasons": reasons, "basis": basis,

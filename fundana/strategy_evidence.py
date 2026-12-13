@@ -99,11 +99,27 @@ DISCLAIMER = ("本榜单为研究/观察性质，用于缩小人工研究范围�
 
 
 def _matured(conn) -> int:
+    """成熟**观测行**数（每只基金×每个持有期一行），不是 cohort 数。
+
+    F-111 附带修正：旧字段把行数写成 `matured_cohorts`，验收线
+    `min_matured_cohorts=2` 因此永远对不上真实队列数——一个 cohort 里 200 只基金
+    成熟就等于 200"个 cohort"，语义被放大 200 倍。行数与队列数必须分别给。
+    """
     try:
         return int(conn.execute(
             "SELECT COUNT(*) AS n FROM forward_observation WHERE status='matured'"
         ).fetchone()["n"])
     except Exception:                                     # noqa: BLE001 - 只读展示
+        return 0
+
+
+def _matured_cohorts(conn) -> int:
+    """真正成熟的 cohort 个数（distinct cohort_id），验收线用的就是这个。"""
+    try:
+        return int(conn.execute(
+            "SELECT COUNT(DISTINCT cohort_id) AS n FROM forward_observation"
+            " WHERE status='matured'").fetchone()["n"])
+    except Exception:                                     # noqa: BLE001
         return 0
 
 
@@ -115,9 +131,14 @@ def _total_obs(conn) -> int:
 
 
 def evidence_level(conn) -> str:
-    """按"有没有成熟前瞻"给等级；不因为工程通过就升到 VALIDATED。"""
-    matured = _matured(conn)
-    if matured <= 0:
+    """按"有没有足够成熟前瞻队列"给等级；不因为工程通过就升到 VALIDATED。
+
+    F-111：等级门限必须与验收线同源。旧实现只要存在 1 个成熟队列就给 LEVEL_2，
+    而验收线 `ACCEPTANCE["min_matured_cohorts"]` 是 2——同一条数据在两个地方
+    给出两个结论。现在统一用验收线：不足 2 个成熟队列仍是 LEVEL_1（只有研究期统计）。
+    """
+    need = int(ACCEPTANCE["min_matured_cohorts"])
+    if _matured_cohorts(conn) < need:
         return LEVEL_1
     return LEVEL_2
 
@@ -127,6 +148,7 @@ def snapshot(conn, *, formula_contract: str | None = None,
     """当前策略的证据快照（只读）。research_only 由证据等级决定，不可配置。"""
     level = evidence_level(conn)
     matured = _matured(conn)
+    matured_cohorts = _matured_cohorts(conn)
     total = _total_obs(conn)
     research_only = level != LEVEL_3
     return {
@@ -136,7 +158,13 @@ def snapshot(conn, *, formula_contract: str | None = None,
         "formula_contract": formula_contract,
         "verdict": ("INSUFFICIENT" if research_only else "VALIDATED"),
         "acceptance": dict(ACCEPTANCE),
-        "research": {**RESEARCH, "matured_cohorts": matured, "total_observations": total},
+        "research": {**RESEARCH, "matured_cohorts": matured_cohorts,
+                     "matured_observations": matured,
+                     "total_observations": total,
+                     "note": ("matured_cohorts 是 distinct cohort_id 的个数"
+                              "（验收线 min_matured_cohorts 用它）；"
+                              "matured_observations 是成熟观测行数（基金×持有期），"
+                              "两者不可互换")},
         "computed": {
             "rank_ic_fwd180_mean": COHORT_REBUILD["rank_ic_fwd180_mean"],
             "rank_ic_fwd180_ci95": COHORT_REBUILD["rank_ic_fwd180_ci95"],
