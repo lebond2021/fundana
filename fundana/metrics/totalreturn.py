@@ -97,6 +97,46 @@ def nav_scale(conn: sqlite3.Connection, fcode: str, n: int = 60) -> float | None
     return round(vals[len(vals) // 2], 4) if vals else None
 
 
+def _derived_dividend_confirmed(conn: sqlite3.Connection, fcode: str, ex_date: str,
+                                div: float,
+                                cache: dict[str, list[tuple[str, float, float]]] | None = None,
+                                ) -> bool:
+    """派生分红是否被累计净值恒等式证实：Δacc − Δunit ≈ 分红。
+
+    累计净值 = 单位净值 + 累计分配，所以同一观测区间内
+    `(acc_t − acc_prev) − (unit_t − unit_prev)` 就是这段时间派出去的现金。用它核对派生
+    金额，等于让数据自己作证，而不是相信"累计和单位差了一点就是分红"的启发式。
+
+    观测可能不是每日的（周更基金跨 7 天），但恒等式与市场涨跌无关，跨多天同样成立。
+    """
+    if div <= 0:
+        return False
+    rows = cache.get(fcode) if cache is not None else None
+    if rows is None:
+        try:
+            got = conn.execute(
+                "SELECT nav_date, unit_nav, acc_nav FROM fund_nav_daily"
+                " WHERE fcode=? AND unit_nav>0 AND acc_nav>0 ORDER BY nav_date",
+                (fcode,)).fetchall()
+        except sqlite3.Error:
+            return False
+        rows = [(str(r["nav_date"]), float(r["unit_nav"]), float(r["acc_nav"]))
+                for r in got]
+        if cache is not None:
+            cache[fcode] = rows
+    prev = cur = None
+    for d, u, a in rows:
+        if d < ex_date:
+            prev = (d, u, a)
+        elif d >= ex_date:
+            cur = (d, u, a)
+            break
+    if prev is None or cur is None:
+        return False
+    identity = (cur[2] - prev[2]) - (cur[1] - prev[1])
+    return abs(identity - div) <= max(0.0005, 0.02 * div)
+
+
 def load_events(conn: sqlite3.Connection, fcode: str, start: str, end: str,
                 meta: dict[str, int] | None = None
                 ) -> dict[str, tuple[float, float]]:
@@ -126,15 +166,24 @@ def load_events(conn: sqlite3.Connection, fcode: str, start: str, end: str,
     scale = nav_scale(conn, fcode)
     scaled = scale is not None and not (NAV_SCALE_LO <= scale <= NAV_SCALE_HI)
     raw: dict[str, list[tuple[str, float, float, str]]] = {}
-    for r in conn.execute(
-            "SELECT event_type, ex_date, cash_per_unit, split_factor,"
-            " verification_status FROM fund_corporate_action"
-            " WHERE fcode=? AND ex_date>=? AND ex_date<=?",
-            (fcode, start, end)):
+    # verification_status 是迁移 0066 加的列；极简测试桩与 0066 之前的库没有它，
+    # 此时把状态当空串处理（=来源未知），派生/公告拆分的区分退化为"同日分红优先"仍然成立。
+    try:
+        _cols = {row[1] for row in conn.execute(
+            "PRAGMA table_info(fund_corporate_action)")}
+    except Exception:                                     # noqa: BLE001
+        _cols = set()
+    _has_status = "verification_status" in _cols
+    _sql = ("SELECT event_type, ex_date, cash_per_unit, split_factor"
+            + (", verification_status" if _has_status else "")
+            + " FROM fund_corporate_action WHERE fcode=? AND ex_date>=? AND ex_date<=?")
+    for r in conn.execute(_sql, (fcode, start, end)):
         raw.setdefault(str(r["ex_date"]), []).append(
             (str(r["event_type"]), float(r["cash_per_unit"] or 0.0),
-             float(r["split_factor"] or 1.0), str(r["verification_status"] or "")))
+             float(r["split_factor"] or 1.0),
+             str(r["verification_status"] or "") if _has_status else ""))
     out: dict[str, tuple[float, float]] = {}
+    _nav_cache: dict[str, list[tuple[str, float, float]]] = {}
     for day, items in raw.items():
         div = sum(d for t, d, _s, _st in items if t == "dividend" and d)
         split = 1.0
@@ -144,6 +193,23 @@ def load_events(conn: sqlite3.Connection, fcode: str, start: str, end: str,
                 split *= s
                 if st == "DERIVED_SERIES":
                     derived_split = True
+        # 只有明确标成派生（DERIVED_SERIES）的分红才需要恒等式复核；0066 之前的库/极简
+        # 测试桩没有状态列，此时按"来源未知"处理，保持既有行为而不是一律否定。
+        derived_div = div > 0 and all(
+            st == "DERIVED_SERIES"
+            for t, d, _s, st in items if t == "dividend" and d)
+        if derived_div and not _derived_dividend_confirmed(
+                conn, fcode, day, div, cache=_nav_cache):
+            # 派生分红是"累计净值差 − 单位净值差"反推出来的，只是候选不是事实：009605 的
+            # 2026-11-30 被派生出 0.0373，但当天 unit 1.0892→1.0888、acc 1.2846→1.2842
+            # 同幅下跌，累计恒等式算出 0，根本没有分配；采信它等于凭空加 3.53pp。
+            # 反过来 519161 的 2026-07-10 派生 0.054 与恒等式完全吻合（acc 1.7589→1.7417、
+            # unit 1.1437→1.0725），丢了会把 −1.50% 算成 0.00%。
+            # 判据就是累计净值恒等式：Δacc − Δunit ≈ 分红。
+            if meta is not None:
+                meta["ignored_derived_dividends"] = \
+                    meta.get("ignored_derived_dividends", 0) + 1
+            div = 0.0
         if div > 0 and scaled:
             if meta is not None:
                 meta["ignored_scaled_dividends"] = \
