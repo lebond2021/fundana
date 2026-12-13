@@ -12,6 +12,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import statistics
 import uuid
@@ -25,7 +26,9 @@ NON_FORMAL_LAYERS = ("L6C", "L7", "L8")
 
 
 def _f(cfg, key: str, default):
-    v = (cfg.get("forward", default={}) or {}) if cfg is not None else {}
+    # F-115: dict.get 的关键字 default 只对配置对象成立，纯 dict 会抛
+    # TypeError: dict.get() takes no keyword arguments。统一走位置参数。
+    v = (cfg.get("forward", {}) or {}) if cfg is not None else {}
     return v.get(key, default)
 
 
@@ -52,7 +55,11 @@ REVISION_TABLE = "forward_observation_revision"
 # 所以修订行自带"当时是按什么算的"，不必回头去猜。
 OBSERVATION_FIELDS = ("status", "start_date", "end_date", "n_obs", "max_gap_days",
                       "start_lag_days", "total_return_pct", "annual_dec", "mdd_dec",
-                      "reason_code")
+                      "reason_code", "input_hash")
+
+# 计算输入指纹的口径版本：收益路径、窗口规则、门槛任一改变都要进位，
+# 否则"同 hash"会被误读成"同输入"（F-109）。
+FORWARD_CONTRACT = "forward-observe-2026.12.1"
 
 # 什么算"结论变了"：状态 + 结果数值。依据字段（n_obs / end_date / reason_code…）
 # 会随净值到账每天变化，但它们不改变结论；若一并算作变更，not_ready 行会每天刷一条
@@ -122,6 +129,16 @@ def _row_get(row, key: str, default=None):
         return default
 
 
+def _member_roles(conn, cohort_id: str) -> dict[str, set]:
+    """(cohort, fcode) -> 角色集合。同一基金可以同时是 formal 与对照（或多条 matched_to），
+    但经济观察只有一条 —— 汇总必须按观察聚合，不能按 member 行聚合（F-105/F-106）。"""
+    out: dict[str, set] = {}
+    for r in conn.execute(
+            "SELECT fcode, role FROM forward_member WHERE cohort_id=?", (cohort_id,)):
+        out.setdefault(r["fcode"], set()).add(r["role"])
+    return out
+
+
 def _obs_row(conn, key):
     try:
         return conn.execute(
@@ -144,6 +161,10 @@ def _write_observation(conn, key, payload: dict, cols: set, *, revision_no: int,
         data.append(("revision_no", revision_no))
     if "last_computed_at" in cols:
         data.append(("last_computed_at", touch))
+    if "last_attempted_at" in cols:
+        data.append(("last_attempted_at", touch))
+    if computed_at is not None and "last_value_changed_at" in cols:
+        data.append(("last_value_changed_at", computed_at))
     if exists:
         if computed_at is not None and "computed_at" in cols:
             data.append(("computed_at", computed_at))
@@ -403,6 +424,26 @@ def _chain(rows: list[dict]) -> tuple[float | None, float | None, int]:
     return (wealth - 1.0) * 100.0, mdd, max_gap
 
 
+def _input_hash(cohort: dict, fcode: str, horizon: int, rows: list[dict],
+                version: str | None, min_ratio: float) -> str:
+    """观察的实际输入指纹：起算日、期限、用到的净值行、门槛、输入版本、口径版本。
+
+    没有它，两轮 evaluate 之间"值变了"无法回答是输入变了还是逻辑变了（F-109）。
+    """
+    payload = {
+        "contract": FORWARD_CONTRACT,
+        "business_date": str(cohort.get("business_date") or "")[:10],
+        "fcode": fcode,
+        "horizon_days": int(horizon),
+        "min_ratio": min_ratio,
+        "inputs_version": version,
+        "rows": [[str(r.get("nav_date") or "")[:10], r.get("unit_nav"), r.get("acc_nav")]
+                 for r in rows],
+    }
+    return hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True,
+                                     default=str).encode("utf-8")).hexdigest()
+
+
 def _observe(conn, cohort: dict, fcode: str, horizon: int, min_ratio: float,
              grace_days: int, rows: list[dict] | None = None,
              today: str | None = None) -> dict[str, Any]:
@@ -481,8 +522,19 @@ def evaluate(conn, cfg, cohort_id: str | None = None, *, due_only: bool = False,
         skipped["horizon_not_due"] += len(horizons) - len(due)
         if not due:
             continue
-        members = [dict(r) for r in conn.execute(
-            "SELECT fcode, role FROM forward_member WHERE cohort_id=?", (co["cohort_id"],))]
+        # F-106：member 行按 (cohort,fcode,role,matched_to) 存，同一基金可能多行。
+        # 经济观察的键是 (cohort, fcode, horizon)，所以先按 fcode 收敛，避免同一观察
+        # 被重算 N 次（最高重数 39）、counts 被放大、_series 被重复查 N 次。
+        members: list[dict] = []
+        _seen: dict[str, dict] = {}
+        for r in conn.execute(
+                "SELECT fcode, role FROM forward_member WHERE cohort_id=?", (co["cohort_id"],)):
+            m = _seen.get(r["fcode"])
+            if m is None:
+                m = _seen[r["fcode"]] = {"fcode": r["fcode"], "role": r["role"], "roles": []}
+                members.append(m)
+            if r["role"] not in m["roles"]:
+                m["roles"].append(r["role"])
         done: set[tuple] = set()
         if due_only:
             done = {(r["fcode"], int(r["horizon_days"])) for r in conn.execute(
@@ -503,6 +555,7 @@ def evaluate(conn, cfg, cohort_id: str | None = None, *, due_only: bool = False,
                 tgt = targets[h].isoformat()
                 rows = [r for r in series if r["nav_date"] <= tgt]
                 obs = _observe(conn, co, m["fcode"], h, min_ratio, grace, rows=rows, today=today_s)
+                obs["input_hash"] = _input_hash(co, m["fcode"], h, rows, version, min_ratio)
                 counts[obs["status"]] = counts.get(obs["status"], 0) + 1
                 trail = record_revision(
                     conn, observation_id(co["cohort_id"], m["fcode"], h), prev=None, new=obs,
@@ -550,8 +603,11 @@ def summary(conn, cohort_id: str | None = None, *,
         row = conn.execute(
             "SELECT COUNT(*), COUNT(DISTINCT observation_id), MAX(computed_at)"
             " FROM forward_observation_revision").fetchone()
+        # F-108：台账 computed_at 是**修订发生时刻**，与 observation.computed_at（当前
+        # 值产生时刻）同名不同义。这里同时给新名字，旧键保留以免读端断裂。
         rev.update({"trail_available": True, "revision_rows": row[0] or 0,
-                    "revised_observations": row[1] or 0, "last_computed_at": row[2]})
+                    "revised_observations": row[1] or 0, "last_revision_at": row[2],
+                    "last_computed_at": row[2]})
     except Exception:                                          # noqa: BLE001
         pass
     matured_formal_total = 0
@@ -563,16 +619,24 @@ def summary(conn, cohort_id: str | None = None, *,
             "SELECT DISTINCT horizon_days FROM forward_observation WHERE cohort_id=?"
             " ORDER BY horizon_days", (co["cohort_id"],))]
         for h in horizons:
+            # F-105：原来这里 JOIN forward_member，一个观察会被成员的每一行复制一次
+            # （201,192 唯一观察 → 224,620 JOIN 行，+11.2%）。观察本身已带 cohort/fcode/
+            # horizon，角色是**关系**不是观察的属性，因此单独取角色集合再按观察聚合。
             rows = [dict(r) for r in conn.execute(
-                "SELECT o.*, m.role FROM forward_observation o JOIN forward_member m"
-                "  ON m.cohort_id = o.cohort_id AND m.fcode = o.fcode"
+                "SELECT o.* FROM forward_observation o"
                 " WHERE o.cohort_id = ? AND o.horizon_days = ?", (co["cohort_id"], h))]
+            roles = _member_roles(conn, co["cohort_id"])
+            for r in rows:
+                r["roles"] = roles.get(r["fcode"]) or set()
+                r["role"] = "formal" if "formal" in r["roles"] else (
+                    "control_style" if "control_style" in r["roles"] else
+                    ("control_risk" if "control_risk" in r["roles"] else None))
             formal = [r["total_return_pct"] for r in rows
-                      if r["role"] == "formal" and r["status"] == "matured" and r["total_return_pct"] is not None]
+                      if "formal" in r["roles"] and r["status"] == "matured" and r["total_return_pct"] is not None]
             style = [r["total_return_pct"] for r in rows
-                     if r["role"] == "control_style" and r["status"] == "matured" and r["total_return_pct"] is not None]
+                     if "control_style" in r["roles"] and r["status"] == "matured" and r["total_return_pct"] is not None]
             risk = [r["total_return_pct"] for r in rows
-                    if r["role"] == "control_risk" and r["status"] == "matured" and r["total_return_pct"] is not None]
+                    if "control_risk" in r["roles"] and r["status"] == "matured" and r["total_return_pct"] is not None]
             f_stats, s_stats, r_stats = _stats(formal), _stats(style), _stats(risk)
             excess = None
             if f_stats.get("n") and s_stats.get("n"):
