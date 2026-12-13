@@ -26,7 +26,7 @@ def _conn():
         CREATE TABLE publication (publication_id TEXT PRIMARY KEY, generation INTEGER,
             created_at TEXT, nav_as_of TEXT, metric_as_of TEXT, status TEXT,
             coverage_as_of TEXT, coverage_pct REAL, coverage_qualified INTEGER,
-            coverage_basis TEXT);
+            coverage_basis TEXT, context_id TEXT, coverage_evidence_id TEXT);
         CREATE TABLE fund_nav_daily (fcode TEXT, nav_date TEXT, unit_nav REAL);
         CREATE TABLE fund_metric (fcode TEXT, period_days INTEGER, end_date TEXT,
             formula_contract TEXT, computed_at TEXT);
@@ -57,9 +57,9 @@ class StubCfg:
 
 
 def _seed(conn, *, pub_nav="2026-12-10", db_nav="2026-12-11"):
-    conn.execute("INSERT INTO publication VALUES (?,?,?,?,?,?,?,?,?,?)",
+    conn.execute("INSERT INTO publication VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                  ("pub1", 100, "2026-12-11T07:43:00+08:00", pub_nav, pub_nav, "committed",
-                  pub_nav, 88.88, 1, "coverage_evidence"))
+                  pub_nav, 88.88, 1, "coverage_evidence", None, None))
     conn.executemany("INSERT INTO fund_nav_daily VALUES (?,?,?)",
                      [("000001", pub_nav, 1.0), ("000002", db_nav, 1.0)])
     conn.executemany(

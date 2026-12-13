@@ -14,7 +14,7 @@ def _conn(rows):
     conn.execute("CREATE TABLE publication (publication_id TEXT PRIMARY KEY, generation INT,"
                  " created_at TEXT, nav_as_of TEXT, metric_as_of TEXT, status TEXT,"
                  " coverage_as_of TEXT, coverage_pct REAL, coverage_qualified INT,"
-                 " coverage_basis TEXT, context_id TEXT)")
+                 " coverage_basis TEXT, context_id TEXT, coverage_evidence_id TEXT)")
     conn.execute("CREATE TABLE run_context_v2 (context_id TEXT PRIMARY KEY, created_at TEXT,"
                  " business_date TEXT, completed_at TEXT, universe_size INT, coverage_pct REAL,"
                  " universe_hash TEXT, coverage_as_of TEXT, coverage_evidence_json TEXT,"
@@ -26,8 +26,8 @@ def _conn(rows):
                      " VALUES (?,?,?,?,?,?,?,?,?,?)",
                      (ctx, created, "2026-12-11", created, 8742, 88.88, "uh", cov_as_of, ev, ev_id))
     conn.execute("INSERT INTO publication VALUES ('p1',100,'2026-12-11T07:38:46+08:00',"
-                 "'2026-12-10','2026-12-10','committed','2026-12-10',88.88,0,'legacy',?)",
-                 (rows[0][0],))
+                 "'2026-12-10','2026-12-10','committed','2026-12-10',88.88,0,'legacy',?,?)",
+                 (rows[0][0], None))
     conn.commit()
     return conn
 

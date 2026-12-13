@@ -111,8 +111,12 @@ def inventory(conn, cfg=None, *, publication: dict | None = None,
         publication = {}
         if _has_table(conn, "publication"):
             row = conn.execute(
+                # F-115：这里必须带上 context_id —— F-92 让池绑定发布上下文后，池的 as_of
+                # 完全依赖这一列；漏选会让生产 UI 一直显示"基金池与生命周期：没有可用的
+                # as_of"并把冻结池标成 unbound（2026-12-13 17:46 实测）。
                 "SELECT publication_id, generation, created_at, nav_as_of, metric_as_of,"
-                " status, coverage_as_of, coverage_pct, coverage_qualified, coverage_basis"
+                " status, coverage_as_of, coverage_pct, coverage_qualified, coverage_basis,"
+                " context_id, coverage_evidence_id"
                 " FROM publication WHERE status='committed'"
                 " ORDER BY generation DESC LIMIT 1").fetchone()
             if row:
